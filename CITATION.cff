@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Better Tabs for Zotero"
+abstract: "Zotero plugin for groups of tabs, pinned tabs, labels after APA 7, a vertical list of collapsed groups, saved groups and automatic grouping."
+type: software
+authors:
+  - alias: "CorsiQa."
+repository-code: "https://github.com/CorsiQa/zotero-better-tabs"
+license: AGPL-3.0-or-later
+version: "1.0.0-beta.1"
+keywords:
+  - Zotero
+  - Zotero plugin
+  - tabs
+  - tab groups
+  - literature review

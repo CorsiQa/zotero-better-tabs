@@ -1,0 +1,87 @@
+/* Better Tabs – bootstrap
+ *
+ * Zotero calls these functions when the plugin is installed, started, shut down
+ * or uninstalled. The actual logic lives in content/*.js.
+ *
+ * Adapted from Better Annotations (bootstrap.js, commit 775e8db).
+ */
+
+/* global Zotero, Services, Components, APP_SHUTDOWN, BetterTabs */
+
+var chromeHandle = null;
+
+function install(data, reason) {}
+
+async function startup({ id, version, rootURI }, reason) {
+  await Zotero.initializationPromise;
+  try {
+    // chrome://better-tabs/content/ for windows of the plugin (from W3 on)
+    const aomStartup = Components.classes["@mozilla.org/addons/addon-manager-startup;1"]
+      .getService(Components.interfaces.amIAddonManagerStartup);
+    const manifestURI = Services.io.newURI(rootURI + "manifest.json");
+    chromeHandle = aomStartup.registerChrome(manifestURI, [["content", "better-tabs", "content/"]]);
+  }
+  catch (e) {
+    Zotero.logError(e);
+  }
+  try {
+    Services.scriptloader.loadSubScript(rootURI + "content/core.js");
+    for (const lang of ["en", "de"]) {
+      try {
+        Services.scriptloader.loadSubScript(rootURI + "content/locale/" + lang + ".js");
+      }
+      catch (e) {
+        Zotero.logError(e); // missing language: English is used instead
+      }
+    }
+    for (const file of ["design-tokens", "tabs-api", "titles", "conflicts", "prefs-style", "prefs-ui", "prefs-pages", "preview"]) {
+      Services.scriptloader.loadSubScript(rootURI + "content/" + file + ".js");
+    }
+    await BetterTabs.startup({ id, version, rootURI });
+  }
+  catch (e) {
+    Zotero.logError(e);
+  }
+}
+
+function onMainWindowLoad({ window }, reason) {
+  try {
+    BetterTabs?.onMainWindowLoad(window);
+  }
+  catch (e) {
+    Zotero.logError(e);
+  }
+}
+
+function onMainWindowUnload({ window }, reason) {
+  try {
+    BetterTabs?.onMainWindowUnload(window);
+  }
+  catch (e) {
+    Zotero.logError(e);
+  }
+}
+
+function shutdown(data, reason) {
+  if (reason === APP_SHUTDOWN) {
+    return;
+  }
+  try {
+    if (typeof BetterTabs !== "undefined" && BetterTabs) {
+      BetterTabs.shutdown();
+    }
+  }
+  catch (e) {
+    Zotero.logError(e);
+  }
+  if (chromeHandle) {
+    chromeHandle.destruct();
+    chromeHandle = null;
+  }
+  BetterTabs = undefined;
+}
+
+function uninstall(data, reason) {
+  // The data folder in the Zotero data directory is kept on purpose,
+  // so that a reinstallation finds the settings, groups and pinned tabs again.
+}

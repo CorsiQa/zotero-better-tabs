@@ -1,0 +1,827 @@
+/* Better Tabs – settings page: frame and controls
+ *
+ * Adapted from Better Annotations (content/prefs-ui.js, commit 775e8db):
+ * DOM helpers, cards with switches, fields, stepper, “i”, tabs, header with
+ * version, update status and language, conflict warning and the tab “About”.
+ * The parts of Better Annotations for profiles, colors, library and export
+ * were removed. The content of the tabs is in content/prefs-pages.js.
+ */
+
+/* global Zotero, Services, BetterTabs */
+
+BetterTabs.Prefs = {
+  init(win) {
+    try {
+      const doc = win.document;
+      const root = doc.getElementById("btabs-root");
+      if (!root || root.hasAttribute("data-ready")) {
+        return;
+      }
+      const pane = new BetterTabs.PaneController(win, doc, root);
+      this.current = pane; // for debugging
+      pane.start();
+    }
+    catch (e) {
+      BetterTabs.logError(e);
+    }
+  },
+};
+
+BetterTabs.PaneController = class {
+  constructor(win, doc, root) {
+    this.win = win;
+    this.doc = doc;
+    this.root = root;
+    this.SB = BetterTabs;
+    this.Store = BetterTabs.Store;
+    this.popover = null;
+    this.previews = [];
+  }
+
+  S(key, args) {
+    return this.SB.S(key, args);
+  }
+
+  // -------------------------------------------------------------------
+  // DOM helpers
+  // -------------------------------------------------------------------
+
+  /** HTML element: h("div", { class, text, title, style, on: {click} }, ...children) */
+  h(tag, attrs, ...children) {
+    const el = this.doc.createElementNS("http://www.w3.org/1999/xhtml", tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v === undefined || v === null || v === false) {
+        continue;
+      }
+      if (k === "class") {
+        el.className = v;
+      }
+      else if (k === "text") {
+        el.textContent = v;
+      }
+      else if (k === "style") {
+        el.style.cssText = v;
+      }
+      else if (k === "on") {
+        for (const [type, fn] of Object.entries(v)) {
+          el.addEventListener(type, fn);
+        }
+      }
+      else if (k === "value") {
+        el.value = v;
+      }
+      else if (k === "checked") {
+        el.checked = !!v;
+      }
+      else if (k === "disabled") {
+        el.disabled = true;
+      }
+      else {
+        el.setAttribute(k, v === true ? "" : String(v));
+      }
+    }
+    for (const c of children.flat()) {
+      if (c === null || c === undefined || c === false) {
+        continue;
+      }
+      el.append(typeof c === "string" ? this.doc.createTextNode(c) : c);
+    }
+    return el;
+  }
+
+  /** Native Zotero button (XUL), matching the rest of the settings. */
+  button(label, onCommand, { disabled = false, tooltip = null } = {}) {
+    const b = this.doc.createXULElement("button");
+    b.setAttribute("label", label);
+    if (tooltip) {
+      b.setAttribute("tooltiptext", tooltip);
+    }
+    if (disabled) {
+      b.setAttribute("disabled", "true");
+    }
+    b.addEventListener("command", () => onCommand());
+    return b;
+  }
+
+  setDisabled(el, disabled) {
+    if (disabled) {
+      el.setAttribute("disabled", "true");
+    }
+    else {
+      el.removeAttribute("disabled");
+    }
+  }
+
+  checkbox(label, checked, onChange) {
+    const cb = this.doc.createXULElement("checkbox");
+    cb.setAttribute("label", label);
+    if (checked) {
+      cb.setAttribute("checked", "true");
+    }
+    cb.addEventListener("command", () => onChange(cb.checked ?? cb.hasAttribute("checked")));
+    return cb;
+  }
+
+  /** A XUL menulist from [{ value, label }] that calls onSelect with the chosen value. */
+  menulist(items, selected, onSelect) {
+    const doc = this.doc;
+    const ml = doc.createXULElement("menulist");
+    const popup = doc.createXULElement("menupopup");
+    ml.append(popup);
+    for (const it of items) {
+      if (it === "-") {
+        popup.append(doc.createXULElement("menuseparator"));
+        continue;
+      }
+      const mi = doc.createXULElement("menuitem");
+      mi.setAttribute("label", it.label);
+      mi.setAttribute("value", it.value);
+      if (it.disabled) {
+        mi.setAttribute("disabled", "true");
+      }
+      if (it.value === selected) {
+        mi.setAttribute("selected", "true");
+      }
+      popup.append(mi);
+    }
+    ml.addEventListener("command", () => {
+      const item = ml.selectedItem;
+      onSelect(item ? item.getAttribute("value") : null);
+    });
+    this.SB.setTimeout(() => this.selectMenu(ml, selected), 0);
+    return ml;
+  }
+
+  selectMenu(ml, value) {
+    try {
+      const item = Array.from(ml.querySelectorAll("[value]")).find(i => i.getAttribute("value") === value);
+      if (item) {
+        ml.selectedItem = item;
+      }
+    }
+    catch (e) {
+      this.SB.logError(e);
+    }
+  }
+
+  /**
+   * Segmented choice for a few short options (as the palette order in
+   * Better Annotations): [{ value, label, tooltip }].
+   */
+  segments(items, selected, onSelect, label) {
+    const box = this.h("span", { class: "btabs-segs", role: "radiogroup", "aria-label": label || null });
+    const buttons = items.map(it => this.h("button", {
+      class: "btabs-seg" + (it.value === selected ? " btabs-seg-on" : ""),
+      role: "radio",
+      "aria-checked": it.value === selected ? "true" : "false",
+      title: it.tooltip || null,
+      "data-value": it.value,
+      on: {
+        click: () => {
+          for (const b of buttons) {
+            const on = b.getAttribute("data-value") === it.value;
+            b.classList.toggle("btabs-seg-on", on);
+            b.setAttribute("aria-checked", on ? "true" : "false");
+          }
+          onSelect(it.value);
+        },
+      },
+    }, it.label));
+    box.append(...buttons);
+    return box;
+  }
+
+  /** Card: head with title, optional “i” and description; body with rows. */
+  card(title, infoText, description, ...children) {
+    const titleRow = this.h("div", { class: "btabs-card-title" }, this.h("h3", { text: title }), infoText ? this.info(infoText) : null);
+    const head = this.h("div", { class: "btabs-card-head" }, titleRow,
+      description ? this.h("div", { class: "btabs-card-desc", text: description }) : null);
+    const body = this.h("div", { class: "btabs-card-body" });
+    for (const child of children.flat().filter(Boolean)) {
+      if (child.localName === "div" && !child.className) {
+        child.classList.add("btabs-box");
+      }
+      body.append(this.asRow(child));
+    }
+    const card = this.h("section", { class: "btabs-card" }, head, body);
+    this.syncCardBody(card);
+    return card;
+  }
+
+  /**
+   * Card of a function from the roadmap: “planned” badge with its ID while
+   * the function has no effect yet, and an optional on/off switch. The
+   * options are shown only while the switch is on.
+   */
+  featureCard({ title, info, desc, planned, switchKey }, ...children) {
+    const on = switchKey ? this.SB.setting(switchKey) === true : true;
+    const card = this.card(title, info, desc, ...(on ? children : []));
+    const titleRow = card.querySelector(".btabs-card-title");
+    titleRow.append(this.h("span", { class: "btabs-title-gap" }));
+    if (planned) {
+      titleRow.append(this.h("span", {
+        class: "btabs-planned",
+        title: this.S("plannedTip", { id: planned }),
+        text: this.S("planned") + " · " + planned,
+      }));
+    }
+    if (switchKey) {
+      const title = titleRow.querySelector("h3");
+      title.id = this.SB.uid("btabs-h");
+      titleRow.append(this.h("button", {
+        class: "btabs-switch",
+        role: "switch",
+        "aria-checked": on ? "true" : "false",
+        "aria-describedby": title.id,
+        title: title.textContent,
+        on: { click: () => this.set(switchKey, !on, { rerender: true }) },
+      }, this.h("span", { class: "btabs-switch-knob", "aria-hidden": "true" })));
+      card.classList.toggle("btabs-card-off", !on);
+    }
+    return card;
+  }
+
+  /** Hide the body of a card that has nothing to show (e.g. a function that is off). */
+  syncCardBody(card) {
+    const body = card && card.querySelector(":scope > .btabs-card-body");
+    if (!body) {
+      return;
+    }
+    const empty = ![...body.children].some(c => !c.hidden && !(c.classList.contains("btabs-box") && !c.childElementCount));
+    body.hidden = empty;
+    card.classList.toggle("btabs-card-nobody", empty);
+  }
+
+  /** Replace the content of a box; empty entries (null, false) are left out. */
+  fill(box, ...children) {
+    box.replaceChildren(...children.flat().filter(Boolean).map(c => this.asRow(c)));
+    this.syncCardBody(box.closest(".btabs-card"));
+  }
+
+  /**
+   * A row of a card is always a block: Zotero's XUL checkboxes and buttons
+   * keep the width of their text, so their line would end there.
+   */
+  asRow(el) {
+    const name = el && el.localName;
+    if (name === "checkbox" || name === "button" || name === "menulist") {
+      return this.h("div", { class: "btabs-optrow" }, el);
+    }
+    return el;
+  }
+
+  /** Part of a card with a heading; title may be [title, text of an “i”]. */
+  subsection(title, ...children) {
+    const [text, info] = Array.isArray(title) ? title : [title, null];
+    return this.h("div", { class: "btabs-subsec" },
+      text ? this.h("div", { class: "btabs-subhead-row" }, this.h("h4", { class: "btabs-subhead", text }), info ? this.info(info) : null) : null,
+      ...children);
+  }
+
+  /** Row with a label on the left and its control on the right; info: text of a small “i”. */
+  field(label, control, info) {
+    return this.h("div", { class: "btabs-field" },
+      this.h("span", { class: "btabs-field-label" }, this.h("label", { text: label }), info ? this.info(info) : null),
+      control);
+  }
+
+  /**
+   * Number with − and + (instead of the system's spin buttons): a field for
+   * typing, arrow keys and the two buttons. step: size of one step.
+   */
+  stepper(value, min, max, label, onChange, fallback, step = 1) {
+    let current = Number(value);
+    const input = this.h("input", {
+      class: "btabs-step-val",
+      type: "text",
+      inputmode: "numeric",
+      role: "spinbutton",
+      "aria-label": String(label || "").replace(/:\s*$/, ""),
+      "aria-valuemin": String(min),
+      "aria-valuemax": String(max),
+    });
+    if (max >= 1000) {
+      input.style.width = "4.4ch";
+    }
+    const sign = (plus) => {
+      const NS = "http://www.w3.org/2000/svg";
+      const svg = this.doc.createElementNS(NS, "svg");
+      svg.setAttribute("width", "10");
+      svg.setAttribute("height", "10");
+      svg.setAttribute("viewBox", "0 0 10 10");
+      svg.setAttribute("aria-hidden", "true");
+      const p = this.doc.createElementNS(NS, "path");
+      p.setAttribute("d", plus ? "M1.5 5h7M5 1.5v7" : "M1.5 5h7");
+      p.setAttribute("style", "fill:none;stroke:currentColor;stroke-width:1.2;stroke-linecap:round");
+      svg.append(p);
+      return svg;
+    };
+    const dec = this.h("button", { class: "btabs-step-btn", tabindex: "-1", "aria-hidden": "true" }, sign(false));
+    const inc = this.h("button", { class: "btabs-step-btn", tabindex: "-1", "aria-hidden": "true" }, sign(true));
+    const show = () => {
+      input.value = String(current);
+      input.setAttribute("aria-valuenow", String(current));
+      dec.disabled = current <= min;
+      inc.disabled = current >= max;
+    };
+    const commit = (v) => {
+      const next = this.Store.clampInt(v, min, max, fallback !== undefined ? fallback : min);
+      const changed = next !== current;
+      current = next;
+      show();
+      if (changed) {
+        onChange(current);
+      }
+    };
+    dec.addEventListener("click", () => commit(current - step));
+    inc.addEventListener("click", () => commit(current + step));
+    input.addEventListener("change", () => commit(input.value));
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+        e.preventDefault();
+        commit(current + (e.key === "ArrowUp" ? step : -step));
+      }
+      else if (e.key === "Enter") {
+        commit(input.value);
+      }
+    });
+    show();
+    return this.h("div", { class: "btabs-stepper" }, dec, input, inc);
+  }
+
+  /** One sentence below an option. */
+  hint(text) {
+    return this.h("div", { class: "btabs-hint", text });
+  }
+
+  /** Small “i” that shows an explanation on hover or focus. */
+  info(text) {
+    const pop = this.h("span", { class: "btabs-info-pop", role: "tooltip" },
+      String(text).split("\n\n").map(par => this.h("span", { class: "btabs-info-par", text: par })));
+    const icon = this.h("span", {
+      class: "btabs-info",
+      tabindex: "0",
+      role: "button",
+      "aria-label": this.S("infoTitle"),
+    }, "i", pop);
+    const place = () => {
+      const margin = 8;
+      const rootRect = this.root.getBoundingClientRect();
+      const iconRect = icon.getBoundingClientRect();
+      const viewWidth = this.win.innerWidth;
+      const viewHeight = this.win.innerHeight;
+      const minLeft = Math.max(rootRect.left, 0) + margin;
+      const maxRight = Math.min(rootRect.right, viewWidth) - margin;
+      const width = Math.max(200, Math.min(330, maxRight - minLeft));
+      const left = Math.min(Math.max(iconRect.left - 10, minLeft), maxRight - width);
+      Object.assign(pop.style, { position: "fixed", width: width + "px", left: left + "px", top: (iconRect.bottom + 7) + "px", right: "auto" });
+      const height = pop.offsetHeight || 0;
+      if (iconRect.bottom + 7 + height > viewHeight - margin && iconRect.top - 7 - height > margin) {
+        pop.style.top = (iconRect.top - 7 - height) + "px";
+      }
+    };
+    icon.addEventListener("mouseenter", place);
+    icon.addEventListener("focus", place);
+    return icon;
+  }
+
+  // -------------------------------------------------------------------
+  // Settings
+  // -------------------------------------------------------------------
+
+  /**
+   * Save one setting. rerender: build the page again (for options that
+   * show or hide other options); otherwise only the previews follow.
+   */
+  async set(key, value, { rerender = false } = {}) {
+    try {
+      await this.own(() => this.Store.setSetting(key, value));
+    }
+    catch (e) {
+      this.SB.logError(e);
+      this.alert(this.S("saveError", { msg: e.message }));
+      return;
+    }
+    if (rerender) {
+      this.render();
+    }
+    else {
+      this.refreshPreviews();
+    }
+  }
+
+  /** Mark own changes to the store so that the observer ignores them. */
+  async own(fn) {
+    this._self = (this._self || 0) + 1;
+    try {
+      return await fn();
+    }
+    finally {
+      this._self--;
+    }
+  }
+
+  onStoreChange(what) {
+    if (this._self) {
+      return;
+    }
+    if (what === "settings") {
+      this.render();
+    }
+  }
+
+  refreshPreviews() {
+    this.previews = this.previews.filter(p => p.isConnected());
+    for (const p of this.previews) {
+      try {
+        p.update();
+      }
+      catch (e) {
+        this.SB.logError(e);
+      }
+    }
+  }
+
+  // -------------------------------------------------------------------
+  // Startup and rendering
+  // -------------------------------------------------------------------
+  start() {
+    this.root.setAttribute("data-ready", "1");
+    this.injectStyle();
+    this.render();
+    this._unlisten = this.Store.onChange(what => this.onStoreChange(what));
+    this._unlistenUpdates = this.SB.Updates.onChange(() => this.updateBadge());
+    this._unlistenConflicts = this.SB.Conflicts.onChange(() => this.renderConflictWarning());
+    this.checkForUpdates();
+    this.win.addEventListener("unload", () => {
+      this._unlisten();
+      this._unlistenUpdates();
+      this._unlistenConflicts();
+      this.closePopover();
+    });
+  }
+
+  /** The tabs of the settings page, in this order (agreed structure, see ROADMAP.md). */
+  get TABS() {
+    return [["tabs", "tabTabs"], ["groups", "tabGroups"], ["vertical", "tabVertical"], ["organize", "tabOrganize"],
+      ["advanced", "tabAdvanced"], ["about", "tabAbout"]];
+  }
+
+  render() {
+    this.closePopover();
+    const scroller = this.findScroller();
+    const scrollTop = scroller ? scroller.scrollTop : 0;
+    const style = this.root.querySelector("style");
+    this.root.replaceChildren();
+    if (style) {
+      this.root.append(style);
+    }
+    this.previews = [];
+    const S = (k, a) => this.S(k, a);
+    const settings = this.Store.data.settings;
+
+    this.root.append(this.renderHeader());
+
+    const tabs = this.TABS;
+    if (!tabs.some(([id]) => id === this.tab)) {
+      this.tab = tabs.some(([id]) => id === settings.uiTab) ? settings.uiTab : "tabs";
+    }
+    this.tabButtons = new Map();
+    this.panels = new Map();
+    const nav = this.h("div", { class: "btabs-tabs", role: "tablist" });
+    for (const [id, key] of tabs) {
+      const b = this.h("button", {
+        class: "btabs-tab",
+        role: "tab",
+        "data-tab": id,
+        on: { click: () => this.showTab(id) },
+      }, S(key));
+      this.tabButtons.set(id, b);
+      nav.append(b);
+      this.panels.set(id, this.h("div", { class: "btabs-panel", role: "tabpanel", "data-tab": id }));
+    }
+    this.root.append(nav, ...this.panels.values());
+    this.navEl = nav;
+    this.conflictEl = null;
+    this.renderConflictWarning();
+
+    // Content of the tabs: content/prefs-pages.js
+    for (const [id] of tabs) {
+      try {
+        this.renderPage(id, this.panels.get(id));
+      }
+      catch (e) {
+        this.SB.logError(e);
+        this.panels.get(id).append(this.h("div", { class: "btabs-warning", text: String(e) }));
+      }
+    }
+    if (this.notice) {
+      const panel = this.panels.get(this.tab);
+      panel.insertBefore(this.h("div", { class: "btabs-notice btabs-notice-top", text: this.notice }), panel.firstChild);
+      this.notice = null;
+    }
+    this.showTab(this.tab, false);
+    if (scroller) {
+      scroller.scrollTop = scrollTop;
+    }
+  }
+
+  /** The element of the settings window that scrolls. */
+  findScroller() {
+    let el = this.root.parentElement;
+    while (el) {
+      const cs = this.win.getComputedStyle(el);
+      if (/(auto|scroll)/.test(cs.overflowY) && el.scrollHeight > el.clientHeight) {
+        return el;
+      }
+      el = el.parentElement;
+    }
+    return null;
+  }
+
+  renderAbout(panel) {
+    const S = (k, a) => this.S(k, a);
+    const SB = this.SB;
+    const P = SB.PROJECT;
+    const link = (label, url) => this.button(label, () => this.openURL(url));
+    panel.append(
+      this.card(S("secAbout"), null, null,
+        this.h("div", { class: "btabs-prose" }, ...String(S("aboutText")).split("\n\n").map(t => this.h("p", { class: "btabs-about-text", text: t }))),
+        this.h("div", { class: "btabs-hint btabs-about-meta", text: S("versionLabel", { v: SB.version || "?" }) + " · "
+          + S("aboutCompat", { min: P.zoteroMin, max: P.zoteroMax }) + " · " + S("aboutLicense", { license: P.license })
+            + (P.author ? " · " + S("aboutAuthor", { author: P.author }) : "") }),
+      ),
+      this.card(S("secLinks"), null, null,
+        this.h("div", { class: "btabs-bar" },
+          link(S("btnDocs"), P.docs),
+          link(S("btnReleaseNotes"), P.releases),
+          link(S("btnReportIssue"), P.bugReport),
+          link(S("btnFeatureRequest"), P.featureRequest),
+          link(S("btnSourceCode"), P.repo),
+        ),
+      ),
+      this.card(S("secCredits"), null, S("aboutCredits"),
+        this.h("ul", { class: "btabs-credits" }, P.credits.map(([name, author, url, key]) => this.h("li", {},
+          this.h("a", {
+            href: url,
+            on: {
+              click: (e) => {
+                e.preventDefault();
+                this.openURL(url);
+              },
+            },
+          }, name),
+          " (" + author + "): " + S(key)))),
+      ),
+      this.card(S("secData"), null, S("infoData"),
+        this.h("div", { class: "btabs-bar" },
+          this.h("span", { class: "btabs-hint btabs-grow" }, S("storageLocation") + " ", this.h("code", { class: "btabs-path", text: this.Store.dir })),
+          this.button(S("btnShowFolder"), () => this.showFolder())),
+      ),
+    );
+  }
+
+  renderHeader() {
+    const S = (k, a) => this.S(k, a);
+    const SB = this.SB;
+    const icon = this.h("img", { class: "btabs-logo", src: SB.rootURI + "content/icons/icon.svg", alt: "" });
+    this.badge = this.h("span", { class: "btabs-badge" });
+    this.updateBtn = this.button(S("btnCheckUpdates"), () => this.onUpdateButton());
+    const languageMenu = this.menulist(
+      SB.LANGUAGES.map(([value, label]) => ({ value, label: value === "auto" ? S("langAuto") : label })),
+      this.Store.data.settings.language || "auto",
+      lang => this.onLanguage(lang),
+    );
+    languageMenu.classList.add("btabs-lang");
+    languageMenu.setAttribute("tooltiptext", S("infoGeneral"));
+    const header = this.h("div", { class: "btabs-header" },
+      icon,
+      this.h("div", { class: "btabs-head-main" },
+        this.h("div", { class: "btabs-head-title" },
+          this.h("span", { class: "btabs-name", text: S("pluginName") }),
+          this.h("span", { class: "btabs-version", text: "v" + (SB.version || "?") }),
+          this.badge,
+          this.info(S("infoUpdates")),
+        ),
+        this.h("div", { class: "btabs-tagline", text: S("tagline") }),
+        this.updateHint = this.h("div", { class: "btabs-update-hint", hidden: true },
+          this.updateHintText = this.h("span"),
+          this.h("div", { class: "btabs-bar btabs-end" },
+            this.button(S("btnEnableAutoUpdates"), () => this.onEnableAutoUpdates())),
+        ),
+      ),
+      this.h("div", { class: "btabs-head-side" },
+        this.updateBtn,
+        this.h("div", { class: "btabs-lang-row", title: S("infoGeneral") }, this.globeIcon(), languageMenu),
+      ),
+    );
+    this.updateBadge();
+    return header;
+  }
+
+  globeIcon() {
+    const svg = this.SB.Icons.make(this.doc, "globe", 14);
+    svg.setAttribute("class", "btabs-globe");
+    return svg;
+  }
+
+  showTab(id, persist = true) {
+    this.tab = id;
+    for (const [key, panel] of this.panels) {
+      panel.hidden = key !== id;
+      this.tabButtons.get(key).classList.toggle("btabs-tab-on", key === id);
+      this.tabButtons.get(key).setAttribute("aria-selected", key === id ? "true" : "false");
+    }
+    if (persist && this.Store.data.settings.uiTab !== id) {
+      this.own(() => this.Store.setSetting("uiTab", id));
+    }
+  }
+
+  openURL(url) {
+    try {
+      Zotero.launchURL(url);
+    }
+    catch (e) {
+      this.SB.logError(e);
+    }
+  }
+
+  async onLanguage(lang) {
+    if (!lang || lang === (this.Store.data.settings.language || "auto")) {
+      return;
+    }
+    await this.own(() => this.Store.setSetting("language", lang));
+    this.notice = this.S("optRestartHint");
+    this.render();
+  }
+
+  // --- Updates ---------------------------------------------------------
+  updateBadge() {
+    if (!this.badge) {
+      return;
+    }
+    const S = (k, a) => this.S(k, a);
+    const st = this.SB.Updates.state;
+    const map = {
+      idle: ["", ""],
+      checking: [S("upChecking"), "busy"],
+      current: [S("upCurrent"), "ok"],
+      available: [S("upAvailable", { v: st.version }), "warn"],
+      error: [S("upError"), "err"],
+      installing: [S("upInstalling"), "busy"],
+      installed: [S("upInstalled"), "ok"],
+    };
+    const [text, kind] = map[st.status] || map.idle;
+    this.badge.textContent = text;
+    this.badge.className = "btabs-badge" + (kind ? " btabs-badge-" + kind : "");
+    this.badge.hidden = !text;
+    if (st.status === "error") {
+      this.badge.setAttribute("title", S("upErrorTip"));
+    }
+    else {
+      this.badge.removeAttribute("title");
+    }
+    if (this.updateHint) {
+      const show = st.status === "available" && st.autoUpdate === false;
+      this.updateHint.hidden = !show;
+      this.updateHintText.textContent = show ? S("upAutoOffHint", { v: st.version }) : "";
+    }
+    if (this.updateBtn) {
+      this.updateBtn.setAttribute("label", st.status === "available" ? S("btnInstallUpdate") : S("btnCheckUpdates"));
+      this.setDisabled(this.updateBtn, st.status === "checking" || st.status === "installing" || st.status === "installed");
+    }
+  }
+
+  /** Check for updates when the settings open; install right away if automatic updates are allowed. */
+  async checkForUpdates() {
+    const U = this.SB.Updates;
+    const st = U.state.status === "idle" ? await U.check() : U.state;
+    if (st.status === "available" && st.autoUpdate === true) {
+      U.install();
+    }
+  }
+
+  async onEnableAutoUpdates() {
+    try {
+      await this.SB.Updates.enableAutoUpdates();
+      this.notice = this.S("upAutoEnabled");
+      this.render();
+    }
+    catch (e) {
+      this.SB.logError(e);
+      this.alert(this.S("saveError", { msg: e.message }));
+    }
+  }
+
+  onUpdateButton() {
+    const U = this.SB.Updates;
+    if (U.state.status === "available") {
+      U.install();
+    }
+    else {
+      U.check();
+    }
+  }
+
+  // --- Popover (palette menu) -----------------------------------------
+  closePopover() {
+    if (this.popover) {
+      this.popover.cleanup();
+      this.popover.el.remove();
+      this.popover = null;
+    }
+  }
+
+  /** Show el as a popover below anchor; closes on a click outside and Esc. */
+  openPopover(el, anchor) {
+    this.closePopover();
+    this.root.append(el);
+    const rootRect = this.root.getBoundingClientRect();
+    const a = anchor.getBoundingClientRect();
+    el.style.left = Math.max(0, Math.min(a.right - rootRect.left - el.offsetWidth, rootRect.width - el.offsetWidth)) + "px";
+    el.style.top = (a.bottom - rootRect.top + 6) + "px";
+    const onDown = (e) => {
+      if (!el.contains(e.target) && !anchor.contains(e.target)) {
+        this.closePopover();
+      }
+    };
+    const onKey = (e) => {
+      if (e.key === "Escape") {
+        this.closePopover();
+      }
+    };
+    this.doc.addEventListener("mousedown", onDown, true);
+    this.doc.addEventListener("keydown", onKey, true);
+    this.popover = {
+      el,
+      cleanup: () => {
+        this.doc.removeEventListener("mousedown", onDown, true);
+        this.doc.removeEventListener("keydown", onKey, true);
+      },
+    };
+  }
+
+  // --- Dialogs and files ------------------------------------------------
+  alert(text) {
+    Services.prompt.alert(this.win, this.S("pluginName"), text);
+  }
+
+  confirm(title, text, actionLabel) {
+    const ps = Services.prompt;
+    const flags = ps.BUTTON_POS_0 * ps.BUTTON_TITLE_IS_STRING + ps.BUTTON_POS_1 * ps.BUTTON_TITLE_IS_STRING + ps.BUTTON_POS_1_DEFAULT;
+    return ps.confirmEx(this.win, title, text, flags, actionLabel, this.S("dlgCancel"), null, null, {}) === 0;
+  }
+
+  showFolder() {
+    try {
+      if (Zotero.File.reveal) {
+        Zotero.File.reveal(this.Store.path);
+        return;
+      }
+    }
+    catch (e) {}
+    try {
+      Zotero.launchFile(this.Store.dir);
+    }
+    catch (e) {
+      this.SB.logError(e);
+    }
+  }
+
+  // --- Conflict warning -------------------------------------------------
+  renderConflictWarning() {
+    const C = this.SB.Conflicts;
+    const S = (k, a) => this.S(k, a);
+    const old = this.conflictEl;
+    this.conflictEl = null;
+    if (!this.navEl || !C.warningVisible()) {
+      old?.remove();
+      return;
+    }
+    const plugins = C.activePlugins();
+    const close = this.h("button", {
+      class: "btabs-warning-close",
+      title: S("btnCloseWarning"),
+      "aria-label": S("btnCloseWarning"),
+      on: { click: () => C.dismiss().catch(e => this.SB.logError(e)) },
+    }, this.SB.Icons.make(this.doc, "close", 16));
+    const el = this.h("div", { class: "btabs-warning", role: "note" },
+      this.h("div", { class: "btabs-prose" }, ...C.warningText(plugins).split("\n\n").map(t => this.h("p", { text: t }))),
+      this.h("div", { class: "btabs-bar btabs-warning-actions" },
+        this.button(S("btnManagePlugins"), () => C.openPluginManager())),
+      close);
+    if (old) {
+      old.replaceWith(el);
+    }
+    else {
+      this.navEl.after(el);
+    }
+    this.conflictEl = el;
+  }
+
+  injectStyle() {
+    const style = this.h("style", {});
+    style.textContent = BetterTabs.PREFS_CSS + "\n" + BetterTabs.Design.cssVariables("#btabs-root");
+    this.root.append(style);
+  }
+};

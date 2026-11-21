@@ -1,0 +1,839 @@
+/* Better Tabs – core: constants, settings, strings, store, helpers
+ *
+ * Loaded into the plugin scope by bootstrap.js. All modules attach
+ * themselves to the object `BetterTabs`.
+ *
+ * Parts of this file are adapted from Better Annotations
+ * (https://github.com/CorsiQa/zotero-better-annotations, content/core.js,
+ * commit 775e8db): language handling, S(), Store, Updates, helpers.
+ */
+
+/* global Zotero, ChromeUtils */
+
+var BetterTabs = {
+  id: null,
+  version: null,
+  rootURI: null,
+  PREFIX: "btabs",
+  PANE_ID: "better-tabs-prefpane",
+  DATA_DIR: "better-tabs",
+
+  /**
+   * Settings: default value and rule per key. The Store keeps only keys
+   * listed here and replaces invalid values with the default.
+   *   bool | int [min, max] | enum [values] | string max | list of strings | colors
+   * Every function has its default after the installation (see ROADMAP.md).
+   */
+  SCHEMA: {
+    // General
+    language: { def: "auto", type: "string", max: 10 },
+    uiTab: { def: "tabs", type: "string", max: 20 },
+
+    // Tab “Tabs”: labels
+    titleFormat: { def: "zotero", type: "enum", values: ["zotero", "parts", "citation"] },
+    titleParts: { def: ["year", "title"], type: "list", values: ["author", "year", "title", "shortTitle", "publication"] },
+    titleSeparator: { def: "dot", type: "enum", values: ["dot", "dash", "comma", "space"] },
+    citationForm: { def: "parenthetical", type: "enum", values: ["parenthetical", "narrative"] },
+    // Size and shape
+    tabMinWidth: { def: 100, type: "int", min: 40, max: 400 },
+    tabMaxWidth: { def: 200, type: "int", min: 60, max: 600 },
+    showIcon: { def: true, type: "bool" },
+    twoLines: { def: false, type: "bool" },
+    marquee: { def: "off", type: "enum", values: ["off", "hover", "always"] },
+    // Layout
+    tabAlign: { def: "start", type: "enum", values: ["start", "end"] },
+    separatorLibrary: { def: false, type: "bool" },
+    // Pinned tabs
+    pinEnabled: { def: true, type: "bool" },
+    pinnedGroupShape: { def: "square", type: "enum", values: ["square", "named"] },
+    pinAlign: { def: "start", type: "enum", values: ["start", "end"] },
+    separatorPinned: { def: false, type: "bool" },
+    // Preview on hover
+    hoverPreview: { def: false, type: "bool" },
+    hoverPreviewSize: { def: "medium", type: "enum", values: ["small", "medium", "large"] },
+    // Windows
+    windowTearOff: { def: false, type: "bool" },
+    windowTabBar: { def: false, type: "bool" },
+
+    // Tab “Groups”
+    groupsEnabled: { def: true, type: "bool" },
+    dragToGroup: { def: true, type: "bool" },
+    // Look of the group tab, collapsed and expanded, and of its member tabs
+    headCollapsedSurface: { def: "border", type: "enum", values: ["none", "border", "fill"] },
+    headCollapsedMarker: { def: "none", type: "enum", values: ["none", "dot", "chip", "edge"] },
+    headExpandedSurface: { def: "border", type: "enum", values: ["none", "border", "fill"] },
+    headExpandedMarker: { def: "none", type: "enum", values: ["none", "dot", "chip", "edge"] },
+    memberStyle: { def: "bar", type: "enum", values: ["none", "bar", "border", "fill", "edge", "dot"] },
+    groupCount: { def: true, type: "bool" },
+    groupCountPosition: { def: "after", type: "enum", values: ["after", "badge"] },
+    groupPalette: { def: "palTabs", type: "string", max: 30 },
+    collectionMenu: { def: true, type: "bool" },
+    groupFromBA: { def: false, type: "bool" },
+
+    // Tab “Vertical Tabs”
+    popoutEnabled: { def: true, type: "bool" },
+    popoutDelay: { def: 400, type: "int", min: 0, max: 3000 },
+    popoutSize: { def: "normal", type: "enum", values: ["normal", "small"] },
+    popoutWidth: { def: 280, type: "int", min: 160, max: 600 },
+    popoutOverflow: { def: "scroll", type: "enum", values: ["scroll", "matrix"] },
+    pinnedTwoStage: { def: true, type: "bool" },
+
+    // Tab “Organize”
+    overviewEnabled: { def: true, type: "bool" },
+    overviewPosition: { def: "end", type: "enum", values: ["end", "start"] },
+    savedGroupsEnabled: { def: true, type: "bool" },
+    autoGroup: { def: "off", type: "enum", values: ["off", "collection", "subcollection", "tags", "baProfile", "baLabel"] },
+    autoGroupTags: { def: [], type: "list" },
+
+    // Tab “Advanced”
+    customTabBar: { def: true, type: "bool" },
+    emergencyButton: { def: true, type: "bool" },
+    dragDwell: { def: 300, type: "int", min: 100, max: 1500 },
+    pinnedNameDelay: { def: 250, type: "int", min: 0, max: 2000 },
+    hoverPreviewDelay: { def: 700, type: "int", min: 200, max: 3000 },
+    collectionOpenLimit: { def: 20, type: "int", min: 2, max: 200 },
+    fillStrength: { def: 35, type: "int", min: 10, max: 100 },
+    undoSteps: { def: 30, type: "int", min: 5, max: 200 },
+
+    // Internal
+    recentColors: { def: [], type: "colors" },
+    conflictDismissed: { def: [], type: "list" },
+    conflictWarned: { def: [], type: "list" },
+  },
+
+  get DEFAULT_SETTINGS() {
+    const out = {};
+    for (const [key, rule] of Object.entries(this.SCHEMA)) {
+      out[key] = Array.isArray(rule.def) ? rule.def.slice() : rule.def;
+    }
+    return out;
+  },
+
+  /** Zotero's eight annotation colors and the four extra colors of Zotero+ (design system “Better for Zotero”). */
+  STOCK_COLORS: ["#ffd400", "#ff6666", "#5fb236", "#2ea8e5", "#a28ae5", "#e56eee", "#f19837", "#aaaaaa"],
+  PLUS_COLORS: ["#2bc4a9", "#ff85b8", "#6b7ff0", "#b4d334"],
+
+  /**
+   * Group colors: nine slots in the order of Chrome's tab groups
+   * (gray, blue, red, yellow, green, pink, purple, teal, orange).
+   * The palettes of Better Annotations are mapped onto these slots by
+   * their position in the Zotero+ order (see design system).
+   */
+  GROUP_SLOTS: [7, 3, 1, 0, 2, 9, 4, 8, 6],
+
+  /** Palettes of Better Annotations in the Zotero+ order (12 colors each). */
+  BA_PALETTES: [
+    ["palZoteroPlus", ["#ffd400", "#ff6666", "#5fb236", "#2ea8e5", "#a28ae5", "#e56eee", "#f19837", "#aaaaaa", "#2bc4a9", "#ff85b8", "#6b7ff0", "#b4d334"]],
+    ["palPastel", ["#ffe9a3", "#ffb8b8", "#bfe8b5", "#aedaf2", "#cfc2f5", "#f3bdf2", "#ffd0a6", "#d9d9d9", "#aeeadb", "#ffc6de", "#bcc6f7", "#dcefa6"]],
+    ["palPastelBold", ["#ffd966", "#ff8f8f", "#93d67f", "#7dc4ee", "#b29df2", "#eb8fe8", "#ffb26b", "#bdbdbd", "#73d9c1", "#ff9fc8", "#98a6f4", "#c8e36a"]],
+    ["palNeon", ["#ffff33", "#ff4d4d", "#39ff14", "#00e5ff", "#bf5fff", "#ff3fd2", "#ff9f1c", "#c8c8c8", "#00ffc6", "#ff6ec7", "#6e7bff", "#c6ff00"]],
+    ["palStrong", ["#fad51e", "#fa1e1e", "#1efa1e", "#1e9efa", "#6f1efa", "#dd1efa", "#fa851e", "#8c8c8c", "#1eface", "#fa1e8c", "#1e43fa", "#b8fa1e"]],
+    ["palMuted", ["#b8ae7d", "#b87d7d", "#7db87d", "#7d9fb8", "#927db8", "#b07db8", "#b8987d", "#a8a8a8", "#7db8ac", "#b87d9a", "#7d87b8", "#a6b87d"]],
+    ["palEarth", ["#d4a62a", "#c0613f", "#7a9a52", "#4f8a96", "#8d74a8", "#a35c8a", "#d9935f", "#a39b86", "#5f9e8f", "#c98a8a", "#5e6b9e", "#a3ad5a"]],
+  ],
+
+  /** Group palettes with nine colors each; “Better Tabs” is the default. */
+  get PALETTES() {
+    const nine = colors => this.GROUP_SLOTS.map(i => colors[i]);
+    return [
+      { key: "palTabs", colors: nine(this.BA_PALETTES[0][1]) },
+      ...this.BA_PALETTES.slice(1).map(([key, colors]) => ({ key, colors: nine(colors) })),
+    ];
+  },
+
+  palette(key) {
+    return this.PALETTES.find(p => p.key === key) || this.PALETTES[0];
+  },
+
+  // ---------------------------------------------------------------------
+  // Project and strings
+  // ---------------------------------------------------------------------
+
+  /** Links for “Help and Links”. repo, zoteroMin and zoteroMax are read from manifest.json at startup. */
+  PROJECT: {
+    repo: "https://github.com/CorsiQa/zotero-better-tabs",
+    get docs() {
+      return this.repo + "#readme";
+    },
+    get releases() {
+      return this.repo + "/releases";
+    },
+    get issues() {
+      return this.repo + "/issues";
+    },
+    get featureRequest() {
+      return this.repo + "/issues/new?template=feature_request.yml";
+    },
+    get bugReport() {
+      return this.repo + "/issues/new?template=bug_report.yml";
+    },
+    license: "AGPL-3.0-or-later",
+    zoteroMin: "10",
+    zoteroMax: "11",
+    credits: [
+      ["Better Annotations", "CorsiQa.", "https://github.com/CorsiQa/zotero-better-annotations", "creditBA"],
+    ],
+  },
+
+  /** Strings per language, loaded from content/locale/*.js. */
+  STRINGS: {},
+
+  /** Language code, display name, locale for dates. */
+  LANGUAGES: [
+    ["auto", null],
+    ["en", "English", "en-US"],
+    ["de", "Deutsch", "de-DE"],
+  ],
+
+  /** Map a Zotero locale (e.g. "de-AT") to a plugin language. */
+  mapLocale(locale) {
+    const l = String(locale || "en").replace("_", "-").toLowerCase();
+    return l.split("-")[0];
+  },
+
+  /** A list in the language of the plugin: “A, B und C”. */
+  listText(items) {
+    try {
+      return new Intl.ListFormat(this.lang, { style: "long", type: "conjunction" }).format(items.map(String));
+    }
+    catch (e) {
+      return items.join(", ");
+    }
+  },
+
+  get lang() {
+    let l = this.Store && this.Store.data && this.Store.data.settings.language;
+    if (!l || l === "auto") {
+      try {
+        l = this.mapLocale(Zotero.locale);
+      }
+      catch (e) {
+        l = "en";
+      }
+    }
+    return this.STRINGS[l] ? l : "en";
+  },
+
+  /** Get a translated string; {placeholders} are replaced. */
+  S(key, args) {
+    const table = this.STRINGS[this.lang] || this.STRINGS.en;
+    let text = key in table ? table[key] : (this.STRINGS.en[key] ?? key);
+    if (args && typeof text === "string") {
+      for (const [k, v] of Object.entries(args)) {
+        text = text.split("{" + k + "}").join(String(v));
+      }
+    }
+    return text;
+  },
+
+  setting(key) {
+    const s = this.Store && this.Store.data ? this.Store.data.settings : {};
+    if (key in s) {
+      return s[key];
+    }
+    const rule = this.SCHEMA[key];
+    return rule ? (Array.isArray(rule.def) ? rule.def.slice() : rule.def) : undefined;
+  },
+
+  // ---------------------------------------------------------------------
+  // Lifecycle
+  // ---------------------------------------------------------------------
+  async startup({ id, version, rootURI }) {
+    this.id = id;
+    this.version = version;
+    this.rootURI = rootURI;
+    Zotero.BetterTabs = this;
+
+    await this.readManifest();
+    await this.Store.init();
+    try {
+      this.TabsAPI.init();
+    }
+    catch (e) {
+      this.logError(e);
+    }
+
+    try {
+      await Zotero.PreferencePanes.register({
+        pluginID: id,
+        id: this.PANE_ID,
+        src: rootURI + "content/preferences.xhtml",
+        label: this.S("pluginName"),
+        image: rootURI + "content/icons/icon.svg",
+      });
+    }
+    catch (e) {
+      this.logError(e);
+    }
+
+    this.Conflicts.init().catch(e => this.logError(e));
+    this.logAddons().catch(e => this.logError(e));
+    this.log("started, version " + version + ", " + this.TabsAPI.describe());
+  },
+
+  /**
+   * manifest.json is the single source for the repository URL and the
+   * supported Zotero versions shown on the About tab.
+   */
+  async readManifest() {
+    try {
+      const m = JSON.parse(await Zotero.File.getContentsFromURLAsync(this.rootURI + "manifest.json"));
+      const z = m.applications && m.applications.zotero;
+      if (m.author) {
+        this.PROJECT.author = m.author;
+      }
+      if (m.homepage_url) {
+        this.PROJECT.repo = m.homepage_url.replace(/\/$/, "");
+      }
+      if (z) {
+        this.PROJECT.zoteroMin = String(z.strict_min_version || "").replace(/(\.0)+$/, "");
+        this.PROJECT.zoteroMax = String(z.strict_max_version || "").replace(/\.\*$/, "");
+      }
+    }
+    catch (e) {
+      this.logError(e);
+    }
+  },
+
+  /**
+   * Debug output: ID, name and version of every active plugin. Helps to
+   * confirm the IDs of plugins in the conflict list (e.g. Ethereal Style,
+   * whose current versions are only available as builds).
+   */
+  async logAddons() {
+    const AM = this.Updates.addonManager();
+    const addons = await AM.getAllAddons();
+    const list = addons.filter(a => a && a.isActive && a.type === "extension")
+      .map(a => a.id + " (" + a.name + " " + a.version + ")");
+    this.log("active plugins: " + list.join("; "));
+  },
+
+  onMainWindowLoad(win) {
+    this.log("main window loaded" + (win && win.Zotero_Tabs ? "" : " (no Zotero_Tabs)"));
+  },
+
+  onMainWindowUnload(win) {},
+
+  shutdown() {
+    for (const part of [this.Conflicts, this.TabsAPI]) {
+      try {
+        part && part.shutdown && part.shutdown();
+      }
+      catch (e) {
+        this.logError(e);
+      }
+    }
+    if (Zotero.BetterTabs === this) {
+      delete Zotero.BetterTabs;
+    }
+  },
+
+  // ---------------------------------------------------------------------
+  // Helpers
+  // ---------------------------------------------------------------------
+  log(msg) {
+    Zotero.debug("[BetterTabs] " + msg);
+  },
+
+  logError(e) {
+    Zotero.debug("[BetterTabs] Error: " + (e && e.stack ? e.stack : e));
+    try {
+      Zotero.logError(e);
+    }
+    catch (_) {}
+  },
+
+  /** setTimeout via the main window (not guaranteed to exist in the plugin scope). */
+  setTimeout(fn, ms) {
+    const win = Zotero.getMainWindow && Zotero.getMainWindow();
+    if (win) {
+      return win.setTimeout(fn, ms || 0);
+    }
+    Zotero.Promise.delay(ms || 0).then(fn);
+    return 0;
+  },
+
+  /** Normalize a color to "#rrggbb" (lower case); null if invalid. */
+  normalize(color) {
+    if (typeof color !== "string") {
+      return null;
+    }
+    const c = color.trim().toLowerCase();
+    if (/^#[0-9a-f]{6}$/.test(c)) {
+      return c;
+    }
+    if (/^#[0-9a-f]{3}$/.test(c)) {
+      return "#" + c[1] + c[1] + c[2] + c[2] + c[3] + c[3];
+    }
+    if (/^[0-9a-f]{6}$/.test(c)) {
+      return "#" + c;
+    }
+    const m = c.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);
+    if (m) {
+      return "#" + [m[1], m[2], m[3]].map(v => Math.max(0, Math.min(255, +v)).toString(16).padStart(2, "0")).join("");
+    }
+    return null;
+  },
+
+  /** "#rrggbb" → { h: 0–360, s: 0–1, v: 0–1 }. */
+  hexToHsv(hex) {
+    const n = parseInt(hex.slice(1), 16);
+    const r = (n >> 16 & 255) / 255;
+    const g = (n >> 8 & 255) / 255;
+    const b = (n & 255) / 255;
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    const d = max - min;
+    let h = 0;
+    if (d) {
+      if (max === r) {
+        h = ((g - b) / d) % 6;
+      }
+      else if (max === g) {
+        h = (b - r) / d + 2;
+      }
+      else {
+        h = (r - g) / d + 4;
+      }
+      h *= 60;
+      if (h < 0) {
+        h += 360;
+      }
+    }
+    return { h, s: max ? d / max : 0, v: max };
+  },
+
+  hsvToHex({ h, s, v }) {
+    const f = (n) => {
+      const k = (n + h / 60) % 6;
+      return v - v * s * Math.max(0, Math.min(k, 4 - k, 1));
+    };
+    return "#" + [f(5), f(3), f(1)].map(x => Math.round(x * 255).toString(16).padStart(2, "0")).join("");
+  },
+
+  /** Relative luminance (WCAG) of "#rrggbb". */
+  luminance(hex) {
+    const n = parseInt(hex.slice(1), 16);
+    const lin = (c) => {
+      const x = c / 255;
+      return x <= 0.04045 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4);
+    };
+    return 0.2126 * lin(n >> 16 & 255) + 0.7152 * lin(n >> 8 & 255) + 0.0722 * lin(n & 255);
+  },
+
+  /** Text color on a filled color: ink or white, whichever has more contrast. */
+  textOn(hex) {
+    const c = this.normalize(hex);
+    if (!c) {
+      return "#1f2330";
+    }
+    const L = this.luminance(c);
+    const onInk = (L + 0.05) / (this.luminance("#1f2330") + 0.05);
+    const onWhite = 1.05 / (L + 0.05);
+    return onInk >= onWhite ? "#1f2330" : "#ffffff";
+  },
+
+  uid(prefix) {
+    return (prefix || "id") + "_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  },
+
+  /** Open the settings; delayed so that a menu can close first. */
+  openPrefs() {
+    this.setTimeout(() => {
+      try {
+        if (Zotero.Utilities?.Internal?.openPreferences) {
+          Zotero.Utilities.Internal.openPreferences(this.PANE_ID);
+          return;
+        }
+        Zotero.getMainWindow().openDialog("chrome://zotero/content/preferences/preferences.xhtml", "zotero-prefs",
+          "chrome,titlebar,toolbar,centerscreen,resizable=yes", { pane: this.PANE_ID });
+      }
+      catch (e) {
+        this.logError(e);
+      }
+    }, 120);
+  },
+
+  /** Remember a color chosen in the picker (at most 12, newest first). */
+  async addRecentColor(color) {
+    const c = this.normalize(color);
+    if (!c) {
+      return;
+    }
+    const list = [c, ...(this.setting("recentColors") || []).filter(x => x !== c)].slice(0, 12);
+    await this.Store.setSetting("recentColors", list);
+  },
+
+  notify(text) {
+    try {
+      const pw = new Zotero.ProgressWindow();
+      pw.changeHeadline(this.S("pluginName"));
+      pw.addDescription(text);
+      pw.show();
+      pw.startCloseTimer(Math.min(12000, Math.max(5000, String(text).length * 60)));
+    }
+    catch (e) {
+      this.log(text);
+    }
+  },
+};
+
+// -------------------------------------------------------------------------
+// Icons: line icons drawn like Zotero's own 16 px icons
+// (adapted from Better Annotations, content/core.js, commit 775e8db)
+// -------------------------------------------------------------------------
+BetterTabs.Icons = {
+  /**
+   * Line icon in the current text color. kind: globe, close, chevron,
+   * tabs, power. size: displayed size in px (the grid is 16 units, chevron 8).
+   */
+  make(doc, kind, size) {
+    const NS = "http://www.w3.org/2000/svg";
+    const svg = doc.createElementNS(NS, "svg");
+    const grid = kind === "chevron" ? 8 : 16;
+    const px = size || grid;
+    svg.setAttribute("width", String(px));
+    svg.setAttribute("height", String(px));
+    svg.setAttribute("viewBox", "0 0 " + grid + " " + grid);
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("data-btabs-icon", kind);
+    const stroke = Math.round((grid / px) * 1000) / 1000;
+    const line = (d) => {
+      const el = doc.createElementNS(NS, "path");
+      el.setAttribute("d", d);
+      el.setAttribute("style", "fill:none;stroke:currentColor;stroke-width:" + stroke + ";stroke-linecap:round;stroke-linejoin:round");
+      svg.append(el);
+    };
+    switch (kind) {
+      case "globe":
+        line("M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM1.5 8h13M8 1.5c1.8 1.8 2.6 4 2.6 6.5S9.8 12.7 8 14.5M8 1.5C6.2 3.3 5.4 5.5 5.4 8s.8 4.7 2.6 6.5");
+        break;
+      case "close":
+        line("M4.5 4.5l7 7M11.5 4.5l-7 7");
+        break;
+      case "chevron":
+        line("M1 2.75 4 5.75 7 2.75");
+        break;
+      case "tabs":
+        // A tab row: two tabs on a baseline
+        line("M1.5 13.5V5.5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v8M7.5 13.5V7.5a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v6M.5 13.5h15");
+        break;
+      case "power":
+        // Back to Zotero's tab bar
+        line("M8 1.5v6M4.8 3.6a5.5 5.5 0 1 0 6.4 0");
+        break;
+      case "document":
+        line("M3.5 1.5h6l3 3v10h-9zM9.5 1.5v3h3");
+        break;
+      case "library":
+        line("M2.5 2.5v11M5.5 2.5v11M8.5 3l3.2 10.5M1.5 13.5h13");
+        break;
+    }
+    return svg;
+  },
+};
+
+// -------------------------------------------------------------------------
+// Store: settings in a JSON file in the Zotero data directory
+// (adapted from Better Annotations, content/core.js, commit 775e8db).
+// Groups and pins follow in groups.json (roadmap F4).
+// -------------------------------------------------------------------------
+BetterTabs.Store = {
+  dir: null,
+  path: null,
+  data: null,
+  _lastRaw: null,
+  _listeners: new Set(),
+
+  get SB() {
+    return BetterTabs;
+  },
+
+  join(...parts) {
+    return parts.join(Zotero.isWin ? "\\" : "/");
+  },
+
+  /** Observers for changes (“settings”). */
+  onChange(fn) {
+    this._listeners.add(fn);
+    return () => this._listeners.delete(fn);
+  },
+
+  emit(what, key) {
+    for (const fn of [...this._listeners]) {
+      try {
+        fn(what, key);
+      }
+      catch (e) {
+        this.SB.logError(e);
+      }
+    }
+  },
+
+  async readJSON(path) {
+    let raw;
+    try {
+      raw = await Zotero.File.getContentsAsync(path);
+    }
+    catch (e) {
+      return { raw: null, data: null }; // file missing
+    }
+    try {
+      return { raw, data: JSON.parse(raw) };
+    }
+    catch (e) {
+      this.SB.logError(e);
+      try {
+        await Zotero.File.putContentsAsync(path + ".broken-" + Date.now(), raw);
+      }
+      catch (_) {}
+      return { raw: null, data: null };
+    }
+  },
+
+  async init() {
+    this.dir = this.join(Zotero.DataDirectory.dir, this.SB.DATA_DIR);
+    this.path = this.join(this.dir, "settings.json");
+    const { raw, data } = await this.readJSON(this.path);
+    this.data = this.sanitize(data);
+    if (data) {
+      this._lastRaw = raw;
+      return;
+    }
+    await this.persist();
+  },
+
+  clampInt(v, min, max, fallback) {
+    const n = parseInt(v, 10);
+    if (!Number.isFinite(n)) {
+      return fallback;
+    }
+    return Math.max(min, Math.min(max, n));
+  },
+
+  /** One value checked against its rule; undefined if invalid. */
+  cleanValue(rule, v) {
+    switch (rule.type) {
+      case "bool":
+        return typeof v === "boolean" ? v : undefined;
+      case "int":
+        return v === undefined || v === null || v === "" ? undefined : this.clampInt(v, rule.min, rule.max, rule.def);
+      case "enum":
+        return rule.values.includes(v) ? v : undefined;
+      case "string":
+        return typeof v === "string" ? v.slice(0, rule.max || 200) : undefined;
+      case "list": {
+        if (!Array.isArray(v)) {
+          return undefined;
+        }
+        let list = v.filter(x => typeof x === "string").map(x => x.slice(0, 200));
+        if (rule.values) {
+          list = list.filter(x => rule.values.includes(x));
+        }
+        return list.filter((x, i, a) => a.indexOf(x) === i).slice(0, 200);
+      }
+      case "colors":
+        return Array.isArray(v)
+          ? v.map(c => this.SB.normalize(c)).filter(Boolean).filter((c, i, a) => a.indexOf(c) === i).slice(0, 12)
+          : undefined;
+    }
+    return undefined;
+  },
+
+  /** Turn unknown or broken content into a valid data object. */
+  sanitize(input) {
+    const SB = this.SB;
+    const out = { version: 1, settings: SB.DEFAULT_SETTINGS };
+    const s = input && typeof input === "object" && input.settings && typeof input.settings === "object" ? input.settings : {};
+    for (const [key, rule] of Object.entries(SB.SCHEMA)) {
+      const v = this.cleanValue(rule, s[key]);
+      if (v !== undefined) {
+        out.settings[key] = v;
+      }
+    }
+    if (out.settings.language !== "auto" && !SB.LANGUAGES.some(([code]) => code === out.settings.language)) {
+      out.settings.language = "auto";
+    }
+    if (out.settings.tabMaxWidth < out.settings.tabMinWidth) {
+      out.settings.tabMaxWidth = out.settings.tabMinWidth;
+    }
+    return out;
+  },
+
+  async persist() {
+    const json = JSON.stringify(this.data, null, 2);
+    await Zotero.File.createDirectoryIfMissingAsync(this.dir);
+    if (this._lastRaw && this._lastRaw !== json) {
+      try {
+        await Zotero.File.putContentsAsync(this.path + ".bak", this._lastRaw);
+      }
+      catch (e) {
+        this.SB.logError(e);
+      }
+    }
+    await Zotero.File.putContentsAsync(this.path, json);
+    this._lastRaw = json;
+  },
+
+  async setSetting(key, value) {
+    const rule = this.SB.SCHEMA[key];
+    if (!rule) {
+      throw new Error("unknown setting " + key);
+    }
+    const v = this.cleanValue(rule, value);
+    this.data.settings[key] = v === undefined ? rule.def : v;
+    await this.persist();
+    this.emit("settings", key);
+  },
+
+  /** Reset all settings except language, the open tab and internal lists. */
+  async resetSettings() {
+    const keep = ["language", "uiTab", "recentColors", "conflictDismissed", "conflictWarned"];
+    const next = this.SB.DEFAULT_SETTINGS;
+    for (const key of keep) {
+      next[key] = this.data.settings[key];
+    }
+    this.data.settings = next;
+    await this.persist();
+    this.emit("settings", null);
+  },
+};
+
+// -------------------------------------------------------------------------
+// Updates: uses Zotero's add-on manager and therefore the same
+// update_url from manifest.json as the automatic update check.
+// (taken over from Better Annotations, content/core.js, commit 775e8db)
+// -------------------------------------------------------------------------
+BetterTabs.Updates = {
+  state: { status: "idle", version: null, install: null, checked: null },
+  _listeners: new Set(),
+
+  get SB() {
+    return BetterTabs;
+  },
+
+  onChange(fn) {
+    this._listeners.add(fn);
+    return () => this._listeners.delete(fn);
+  },
+
+  set(state) {
+    this.state = Object.assign({ version: null, install: null, checked: this.state.checked, autoUpdate: this.state.autoUpdate }, state);
+    for (const fn of [...this._listeners]) {
+      try {
+        fn(this.state);
+      }
+      catch (e) {
+        this.SB.logError(e);
+      }
+    }
+  },
+
+  addonManager() {
+    try {
+      return ChromeUtils.importESModule("resource://gre/modules/AddonManager.sys.mjs").AddonManager;
+    }
+    catch (e) {
+      return ChromeUtils.import("resource://gre/modules/AddonManager.jsm").AddonManager;
+    }
+  },
+
+  /** Does Zotero install updates of this plugin by itself? */
+  autoUpdateEnabled(AM, addon) {
+    try {
+      const v = addon.applyBackgroundUpdates;
+      if (v === AM.AUTOUPDATE_DISABLE) {
+        return false;
+      }
+      if (v === AM.AUTOUPDATE_ENABLE) {
+        return true;
+      }
+      return AM.autoUpdateDefault !== false;
+    }
+    catch (e) {
+      return null;
+    }
+  },
+
+  async enableAutoUpdates() {
+    const AM = this.addonManager();
+    const addon = await AM.getAddonByID(this.SB.id);
+    if (!addon) {
+      return;
+    }
+    addon.applyBackgroundUpdates = AM.autoUpdateDefault ? AM.AUTOUPDATE_DEFAULT : AM.AUTOUPDATE_ENABLE;
+    this.set(Object.assign({}, this.state, { autoUpdate: true }));
+  },
+
+  /** Ask Zotero's add-on manager for a newer version; the result goes to this.state. */
+  async check() {
+    if (this.state.status === "checking" || this.state.status === "installing") {
+      return this.state;
+    }
+    this.set({ status: "checking" });
+    try {
+      const AM = this.addonManager();
+      const addon = await AM.getAddonByID(this.SB.id);
+      if (!addon) {
+        throw new Error("add-on not found");
+      }
+      this.state.autoUpdate = this.autoUpdateEnabled(AM, addon);
+      const result = await new Promise((resolve) => {
+        let available = null;
+        let settled = false;
+        const finish = (r) => {
+          if (!settled) {
+            settled = true;
+            resolve(r);
+          }
+        };
+        addon.findUpdates({
+          onUpdateAvailable: (a, install) => {
+            available = install;
+          },
+          onNoUpdateAvailable: () => {},
+          onUpdateFinished: (a, error) => {
+            if (error) {
+              finish({ status: "error" });
+            }
+            else if (available) {
+              finish({ status: "available", version: available.version, install: available });
+            }
+            else {
+              finish({ status: "current" });
+            }
+          },
+        }, AM.UPDATE_WHEN_USER_REQUESTED);
+        this.SB.setTimeout(() => finish({ status: "error" }), 30000);
+      });
+      this.set(Object.assign(result, { checked: new Date().toISOString() }));
+    }
+    catch (e) {
+      this.SB.logError(e);
+      this.set({ status: "error" });
+    }
+    return this.state;
+  },
+
+  install() {
+    const install = this.state.install;
+    if (!install) {
+      return;
+    }
+    const version = this.state.version;
+    this.set({ status: "installing", version, install });
+    try {
+      install.addListener({
+        onInstallEnded: () => this.set({ status: "installed", version }),
+        onInstallFailed: () => this.set({ status: "error" }),
+        onDownloadFailed: () => this.set({ status: "error" }),
+        onInstallCancelled: () => this.set({ status: "available", version, install }),
+      });
+      install.install();
+    }
+    catch (e) {
+      this.SB.logError(e);
+      this.set({ status: "error" });
+    }
+  },
+};

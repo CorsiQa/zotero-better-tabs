@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
+  <!-- Provisional icon of Better Tabs (design system “Better for Zotero”):
+       the paper card of the family with a pinned tab, a group tab with its
+       frame and bar, and two lines of text. The final logo follows later. -->
+  <rect x="8" y="10" width="80" height="76" rx="14" fill="#F4F1EA" stroke="#C9C2B3" stroke-width="2"/>
+  <rect x="18" y="22" width="16" height="16" rx="4" fill="#2BC4A9"/>
+  <rect x="39.5" y="23.5" width="37" height="13" rx="3.5" fill="none" stroke="#2EA8E5" stroke-width="3"/>
+  <rect x="40" y="42" width="36" height="4" rx="2" fill="#2EA8E5"/>
+  <rect x="18" y="56" width="58" height="8" rx="4" fill="#C9C2B3"/>
+  <rect x="18" y="70" width="40" height="8" rx="4" fill="#C9C2B3"/>
+</svg>
