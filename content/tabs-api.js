@@ -119,7 +119,81 @@ BetterTabs.TabsAPI = {
     return win && win.Zotero_Tabs ? win.Zotero_Tabs.selectedID : null;
   },
 
-  // --- Actions (used from F3 on) ---------------------------------------
+  /**
+   * Everything the tab bar needs to draw one tab, in Zotero's order. Mirrors
+   * what Zotero_Tabs._update() passes to the React tab bar (Zotero 10.0.8).
+   */
+  tabsForBar(win) {
+    const tabs = win && win.Zotero_Tabs;
+    if (!tabs || !Array.isArray(tabs._tabs)) {
+      return [];
+    }
+    return tabs._tabs.map((t, index) => {
+      const contentType = String(t.type || "").split("-")[0];
+      const library = t.id === "zotero-pane" || contentType === "library";
+      return {
+        id: t.id,
+        index,
+        type: t.type,
+        contentType,
+        library,
+        title: t.title || "",
+        renderTitle: contentType === "reader",
+        selected: t.id === tabs.selectedID,
+        isItemType: !library,
+        icon: (t.data && t.data.icon) || null,
+        itemID: t.data && t.data.itemID,
+        audioStatus: t.audioStatus || null,
+      };
+    });
+  },
+
+  /** Text and markup (italics etc.) of a title, as Zotero shows it in its tab bar. */
+  renderTitle(title, target) {
+    try {
+      return Zotero.Utilities.Internal.renderItemTitle(title, target);
+    }
+    catch (e) {
+      target.textContent = title;
+      return title;
+    }
+  },
+
+  /**
+   * Call fn after every redraw of Zotero's tab bar: Zotero_Tabs._update()
+   * runs after each change (add, close, select, move, rename, load).
+   * Returns a function that removes the hook.
+   */
+  hookUpdate(win, fn) {
+    const tabs = win && win.Zotero_Tabs;
+    if (!tabs || typeof tabs._update !== "function") {
+      throw new Error("Zotero_Tabs._update not found");
+    }
+    const original = tabs._update;
+    const wrapper = function (...args) {
+      const result = original.apply(this, args);
+      try {
+        fn();
+      }
+      catch (e) {
+        BetterTabs.logError(e);
+      }
+      return result;
+    };
+    wrapper.btabsOriginal = original;
+    tabs._update = wrapper;
+    return () => {
+      if (tabs._update === wrapper) {
+        tabs._update = original;
+      }
+      else {
+        // Another plugin wrapped it after us: leave the chain intact, stop calling fn
+        fn = () => {};
+      }
+    };
+  },
+
+  // --- Actions -----------------------------------------------------------
 
   select(win, id) {
     win.Zotero_Tabs.select(id);
@@ -129,7 +203,24 @@ BetterTabs.TabsAPI = {
     win.Zotero_Tabs.close(ids);
   },
 
+  /** index as in Zotero: position before the tab that has this index now (1 … number of tabs). */
   move(win, id, index) {
     win.Zotero_Tabs.move(id, index);
+  },
+
+  /** Zotero's context menu of a tab (screen coordinates). */
+  openMenu(win, screenX, screenY, id) {
+    win.Zotero_Tabs._openMenu(screenX, screenY, id);
+  },
+
+  toggleAudio(win, id) {
+    win.Zotero_Tabs.toggleAudio(id);
+  },
+
+  refocus(win) {
+    try {
+      win.Zotero_Tabs.refocus();
+    }
+    catch (e) {}
   },
 };

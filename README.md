@@ -3,7 +3,7 @@
 Groups, pinned tabs and a better tab bar for Zotero.
 
 > [!NOTE]
-> **In development.** This repository is private and the plugin is not released yet. The current builds contain the settings page with a live preview; the functions follow step by step, see [ROADMAP.md](ROADMAP.md).
+> **In development.** This repository is private and the plugin is not released yet. The current builds contain the settings page with a live preview and the tab bar of Better Tabs with the basic tab settings; groups and the other functions follow step by step, see [ROADMAP.md](ROADMAP.md).
 
 Better Tabs changes the basic settings of Zotero's tabs and adds functions that you can turn on one by one:
 
@@ -35,6 +35,7 @@ The code runs directly in Zotero without a build step.
 | `content/tabs-api.js` | The only file that touches Zotero's internal tab interfaces (`Zotero_Tabs`) |
 | `content/design-tokens.js` | Design tokens; the shared block is generated from the design system “Better for Zotero” |
 | `content/titles.js` | Labels of tabs (parts, APA 7) |
+| `content/tabbar.js` | The tab bar of Better Tabs in the main window; switches back to Zotero's tab bar on request or after errors |
 | `content/conflicts.js` | Notice about other plugins that change the tabs |
 | `content/prefs-ui.js`, `content/prefs-pages.js`, `content/prefs-style.js` | Settings page: frame and controls, content of the tabs, styles |
 | `content/preview.js` | Live preview of the tab bar in the settings |

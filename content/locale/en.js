@@ -28,6 +28,10 @@ BetterTabs.STRINGS.en = {
   "planned": "Planned",
   "plannedTip": "Function {id} of the roadmap. You can set it now; it takes effect in a later version.",
 
+  "tbPowerTip": "Back to Zotero's tab bar (turn on again under Settings → Better Tabs → Advanced)",
+  "tbSwitchedOff": "Zotero's own tab bar is active again. Turn the tab bar of Better Tabs on again under Settings → Better Tabs → Advanced.",
+  "tbErrorFallback": "The tab bar of Better Tabs ran into errors and was switched off. Zotero's own tab bar is active again. Please send the debug output (lines with [BetterTabs]).",
+
   "tabTabs": "Tabs",
   "tabGroups": "Groups",
   "tabVertical": "Vertical Tabs",

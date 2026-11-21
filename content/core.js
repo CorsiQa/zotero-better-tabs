@@ -269,6 +269,12 @@ var BetterTabs = {
     this.Conflicts.init().catch(e => this.logError(e));
     this.logAddons().catch(e => this.logError(e));
     this.log("started, version " + version + ", " + this.TabsAPI.describe());
+
+    // Main windows that are already open (plugin installed or updated while Zotero runs)
+    this.TabBars.init();
+    for (const win of this.TabBars.windows()) {
+      this.onMainWindowLoad(win);
+    }
   },
 
   /**
@@ -310,12 +316,15 @@ var BetterTabs = {
 
   onMainWindowLoad(win) {
     this.log("main window loaded" + (win && win.Zotero_Tabs ? "" : " (no Zotero_Tabs)"));
+    this.TabBars.add(win);
   },
 
-  onMainWindowUnload(win) {},
+  onMainWindowUnload(win) {
+    this.TabBars.remove(win);
+  },
 
   shutdown() {
-    for (const part of [this.Conflicts, this.TabsAPI]) {
+    for (const part of [this.TabBars, this.Conflicts, this.TabsAPI]) {
       try {
         part && part.shutdown && part.shutdown();
       }

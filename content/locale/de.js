@@ -28,6 +28,10 @@ BetterTabs.STRINGS.de = {
   "planned": "Geplant",
   "plannedTip": "Funktion {id} der Roadmap. Du kannst sie schon einstellen; sie wirkt ab einer späteren Version.",
 
+  "tbPowerTip": "Zurück zur Tableiste von Zotero (wieder einschalten unter Einstellungen → Better Tabs → Erweitert)",
+  "tbSwitchedOff": "Die Tableiste von Zotero ist wieder aktiv. Die Tableiste von Better Tabs schaltest du unter Einstellungen → Better Tabs → Erweitert wieder ein.",
+  "tbErrorFallback": "Die Tableiste von Better Tabs hatte Fehler und wurde ausgeschaltet. Die Tableiste von Zotero ist wieder aktiv. Bitte schick mir die Debug-Ausgabe (Zeilen mit [BetterTabs]).",
+
   "tabTabs": "Tabs",
   "tabGroups": "Gruppen",
   "tabVertical": "Vertikale Tabs",

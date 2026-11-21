@@ -1,6 +1,6 @@
 # Roadmap Better Tabs
 
-Verbindliche Funktionsliste mit Status, Kategorie (Ort in den Einstellungen) und Standardwert nach der Installation. Sie wird bei jeder Änderung aktualisiert. Stand: 21.11.2026.
+Verbindliche Funktionsliste mit Status, Kategorie (Ort in den Einstellungen) und Standardwert nach der Installation. Sie wird bei jeder Änderung aktualisiert. Stand: 21.11.2026 (zweite Iteration).
 
 ## Rahmen
 
@@ -8,7 +8,7 @@ Verbindliche Funktionsliste mit Status, Kategorie (Ort in den Einstellungen) und
 - Plattformen: Windows, macOS, Linux.
 - Version: wie bei Better Annotations, Semantic Versioning ab 1.0.0-beta.1. Die Version steigt nur auf Anweisung.
 - Eine Iteration umfasst einen Funktionsblock (eine Zeile oder eine zusammengehörige Gruppe von Zeilen).
-- Status: offen · in Arbeit · fertig · zurückgestellt.
+- Status: offen · in Arbeit · im Test (gebaut, wartet auf den Test in Zotero) · fertig · zurückgestellt.
 - Abkürzungen der Kategorien: Tabs, Gruppen, Vertikal (Vertikale Tabs), Organisieren, Erweitert. Funktionen ohne eigene Einstellung stehen unter „–“.
 - Aufwand: S bis eine Iteration klein, M eine Iteration, L mehr als eine Iteration. Risiko: Abhängigkeit von Zotero-Interna und technisches Risiko.
 
@@ -30,21 +30,21 @@ Die Vorschau (WYSIWYG) zeigt alle visuellen Einstellungen sofort. Jede neue visu
 | ID | Funktion | Kategorie | Standard | Abhängig von | Aufwand | Risiko | Status |
 |---|---|---|---|---|---|---|---|
 | F1 | Grundgerüst: manifest, bootstrap, core, Store (settings.json), Übersetzungen en/de, design-tokens.js, Einstellungsseite mit allen Reitern und Vorschau, Konfliktwarnung, Build- und Release-Skripte | – | – | – | M | niedrig | fertig |
-| F2 | Kapselung tabs-api.js: Zotero_Tabs, Tab-Ereignisse, Erkennung der Funktionen von Zotero 10 und 11 (natives Anpinnen, Herausziehen, mehrere Hauptfenster), MenuManager, Sammlungsauswahl im Plural | – | – | F1 | M | mittel | in Arbeit (Grundstock in F1) |
-| F3 | Eigene Tableiste im Aussehen von Zotero: Auswählen, Schließen, Mittelklick, Zoteros Kontextmenü, Scrollen, Umsortieren per Ziehen, Tastatur und Fokus, Vorlese-Symbol. Not-Aus als eigener Button am äußersten Rand neben dem Button mit offenen Tabs; wird zum Release gegebenenfalls entfernt | Erweitert | an; Not-Aus-Button an | F2 | L | hoch | offen |
+| F2 | Kapselung tabs-api.js: Zotero_Tabs, Tab-Ereignisse, Erkennung der Funktionen von Zotero 10 und 11 (natives Anpinnen, Herausziehen, mehrere Hauptfenster), MenuManager, Sammlungsauswahl im Plural | – | – | F1 | M | mittel | in Arbeit (Tab-Daten, Hook auf Zotero_Tabs._update, Aktionen, Funktionserkennung fertig; MenuManager und Sammlungen offen) |
+| F3 | Eigene Tableiste im Aussehen von Zotero: Auswählen, Schließen, Mittelklick, Zoteros Kontextmenü, Scrollen, Umsortieren per Ziehen, Tastatur und Fokus, Vorlese-Symbol. Not-Aus als eigener Button am äußersten Rand neben dem Button mit offenen Tabs; wird zum Release gegebenenfalls entfernt | Erweitert | an; Not-Aus-Button an | F2 | L | hoch | im Test |
 | F4 | Datenmodell und Speicherung (groups.json): Gruppen und Pins an Bibliothek und Item-Schlüssel gebunden. Tableiste und alle Gruppen sind nach einem Neustart genau wie vorher. Rückgängig für alle Aktionen an Gruppen und Pins von Beginn an | Erweitert (Schritte) | 30 Schritte | F1 | M | mittel | offen |
 
 ## Phase 1 – Allgemeine Tab-Einstellungen
 
 | ID | Funktion | Kategorie | Standard | Abhängig von | Aufwand | Risiko | Status |
 |---|---|---|---|---|---|---|---|
-| T1 | Beschriftung: wie in Zotero, Bausteine (Autoren, Jahr, Titel, Kurztitel, Publikation) in wählbarer Reihenfolge mit Trennzeichen, oder Zitation nach APA 7 (in Klammern oder narrativ). Gilt nur für die Tableiste und die vertikale Liste | Tabs | wie in Zotero (Bausteine: Jahr, Titel) | F3 | M | niedrig | offen (Formatierung und Vorschau fertig) |
-| T2 | Breite der Tabs (Mindest- und Höchstbreite) | Tabs | 100 / 200 px | F3 | S | niedrig | offen |
-| T3 | Symbol des Eintragstyps ausblenden | Tabs | sichtbar | F3 | S | niedrig | offen |
-| T4 | Zweizeiliger Text | Tabs | aus | F3 | S | mittel | offen |
-| T5 | Lauftext (beim Hovern oder immer); wird zurückgestellt, falls es nicht ohne größeren Aufwand geht | Tabs | aus | F3 | S | niedrig | offen |
-| T6 | Tableiste links- oder rechtsbündig | Tabs | links | F3 | S | niedrig | offen |
-| T7 | Trennlinie zwischen Bibliothek und Dokument-Tabs | Tabs | aus | F3 | S | niedrig | offen |
+| T1 | Beschriftung: wie in Zotero, Bausteine (Autoren, Jahr, Titel, Kurztitel, Publikation) in wählbarer Reihenfolge mit Trennzeichen, oder Zitation nach APA 7 (in Klammern oder narrativ). Gilt nur für die Tableiste und die vertikale Liste | Tabs | wie in Zotero (Bausteine: Jahr, Titel) | F3 | M | niedrig | im Test |
+| T2 | Breite der Tabs (Mindest- und Höchstbreite) | Tabs | 100 / 200 px | F3 | S | niedrig | im Test |
+| T3 | Symbol des Eintragstyps ausblenden | Tabs | sichtbar | F3 | S | niedrig | im Test |
+| T4 | Zweizeiliger Text | Tabs | aus | F3 | S | mittel | im Test |
+| T5 | Lauftext (beim Hovern oder immer); wird zurückgestellt, falls es nicht ohne größeren Aufwand geht | Tabs | aus | F3 | S | niedrig | im Test |
+| T6 | Tableiste links- oder rechtsbündig (Bibliotheks-Tab bleibt links) | Tabs | links | F3 | S | niedrig | im Test |
+| T7 | Trennlinie zwischen Bibliothek und Dokument-Tabs | Tabs | aus | F3 | S | niedrig | im Test |
 
 ## Phase 2 – Gruppen (Kern)
 

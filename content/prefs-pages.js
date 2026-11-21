@@ -102,17 +102,17 @@ Object.assign(BetterTabs.PaneController.prototype, {
 
     panel.append(
       this.previewCard("bar"),
-      this.featureCard({ title: S("secLabels"), info: S("infoLabels"), desc: S("cardLabels"), planned: "T1" },
+      this.featureCard({ title: S("secLabels"), info: S("infoLabels"), desc: S("cardLabels") },
         this.field(S("optTitleFormat"), this.menu("titleFormat", SB.SCHEMA.titleFormat.values, "fmt_", { rerender: true })),
         ...labelRows),
-      this.featureCard({ title: S("secShape"), info: S("infoShape"), desc: S("cardShape"), planned: "T2–T5" },
+      this.featureCard({ title: S("secShape"), info: S("infoShape"), desc: S("cardShape") },
         this.number("tabMinWidth", "optTabMinWidth", 10),
         this.number("tabMaxWidth", "optTabMaxWidth", 10),
         this.h("div", { class: "btabs-checks" },
           this.check("showIcon", "optShowIcon"),
           this.check("twoLines", "optTwoLines")),
         this.field(S("optMarquee"), this.seg("marquee", SB.SCHEMA.marquee.values, "marquee_"), S("infoMarquee"))),
-      this.featureCard({ title: S("secLayout"), desc: S("cardLayout"), planned: "T6–T7" },
+      this.featureCard({ title: S("secLayout"), desc: S("cardLayout") },
         this.field(S("optTabAlign"), this.seg("tabAlign", SB.SCHEMA.tabAlign.values, "align_")),
         this.h("div", { class: "btabs-checks" }, this.check("separatorLibrary", "optSeparatorLibrary"))),
       this.featureCard({ title: S("secPinned"), info: S("infoPinned"), desc: S("cardPinned"), planned: "P1–P3", switchKey: "pinEnabled" },
@@ -252,7 +252,7 @@ Object.assign(BetterTabs.PaneController.prototype, {
     const S = (k, a) => this.S(k, a);
     panel.append(
       this.h("div", { class: "btabs-hint btabs-tab-intro", text: S("advancedIntro") }),
-      this.featureCard({ title: S("secTabBar"), info: S("infoTabBar"), desc: S("cardTabBar"), planned: "F3" },
+      this.featureCard({ title: S("secTabBar"), info: S("infoTabBar"), desc: S("cardTabBar") },
         this.h("div", { class: "btabs-checks" },
           this.check("customTabBar", "optCustomTabBar"),
           this.check("emergencyButton", "optEmergencyButton"))),
