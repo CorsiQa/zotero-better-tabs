@@ -110,10 +110,21 @@ BetterTabs.Preview = class {
     el.style.setProperty("--g-text", BetterTabs.textOn(c));
   }
 
-  tab(doc, { selected = false, member = null, pinned = false, first = false, last = false } = {}) {
+  /** Zotero's own icon (as in the tab bar): kind "pdf", "library" or "collection". */
+  zicon(kind) {
+    return this.pane.h("span", { class: "btabs-pv-icon btabs-pv-zicon btabs-pv-z-" + kind, "aria-hidden": "true" });
+  }
+
+  tab(doc, { selected = false, member = null, pinned = false, first = false, last = false, inner = false, row = false } = {}) {
     const p = this.pane;
-    const icon = BetterTabs.Icons.make(p.doc, "document", 16);
-    icon.setAttribute("class", "btabs-pv-icon");
+    let icon;
+    if (member !== null && this.s.tintIcon && this.s.groupsEnabled) {
+      icon = BetterTabs.Icons.make(p.doc, "documentFilled", 16);
+      icon.setAttribute("class", "btabs-pv-icon btabs-tint-icon");
+    }
+    else {
+      icon = this.zicon("pdf");
+    }
     const text = this.label(doc);
     const el = p.h("div", {
       class: "btabs-pv-tab btabs-pv-doc" + (selected ? " btabs-pv-sel" : "") + (pinned ? " btabs-pv-pin" : ""),
@@ -124,10 +135,20 @@ BetterTabs.Preview = class {
       close.setAttribute("class", "btabs-pv-close");
       el.append(close);
     }
-    if (member !== null && this.s.memberStyle !== "none") {
+    if (member !== null) {
       this.colorVars(el, member);
+    }
+    if (member !== null && !row) {
+      inner && el.classList.add("btabs-mb-in");
+      last && el.classList.add("btabs-mb-last");
+    }
+    // Rows of the vertical list carry only the (tinted) icon, as in the real list
+    if (member !== null && !row && this.s.memberStyle !== "none") {
       if (this.s.memberStyle === "dot") {
         el.insertBefore(p.h("span", { class: "btabs-mk btabs-mk-dot" }), el.firstChild);
+      }
+      else if (this.s.memberStyle === "edge") {
+        el.insertBefore(p.h("span", { class: "btabs-edge" }), el.firstChild);
       }
       else {
         el.classList.add("btabs-mb-" + this.s.memberStyle);
@@ -139,7 +160,7 @@ BetterTabs.Preview = class {
       this.target(el, "tabs:secPinned");
     }
     else if (member !== null) {
-      this.target(el, "groups:secHeadExpanded", "groups:secMarks", "tabs:secLabels", "tabs:secShape", "tabs:secTooltip");
+      this.target(el, "groups:secHeadExpanded", "tabs:secLabels", "tabs:secShape", "tabs:secTooltip");
     }
     else {
       this.target(el, "tabs:secLabels", "tabs:secShape", "tabs:secTooltip");
@@ -160,18 +181,21 @@ BetterTabs.Preview = class {
         + (!collapsed && !pinned && s.memberStyle === "line" ? " btabs-line-head" : ""),
     });
     this.colorVars(el, slot);
-    if (marker === "dot" || marker === "square") {
+    if (marker === "edge" && !(pinned && s.pinnedGroupShape === "square")) {
+      el.append(p.h("span", { class: "btabs-edge" }));
+    }
+    else if (marker === "dot" || marker === "square") {
       el.append(p.h("span", { class: "btabs-mk btabs-mk-" + marker }));
     }
     if (pinned) {
       this.target(el, "tabs:secPinned", "groups:secGroupColors");
     }
     else {
-      this.target(el, collapsed ? "groups:secHeadCollapsed" : "groups:secHeadExpanded", "groups:secGroupColors", "groups:secGroupCount", "groups:secMarks");
+      this.target(el, collapsed ? "groups:secHeadCollapsed" : "groups:secHeadExpanded", "groups:secGroupColors", "groups:secGroupCount");
     }
-    if (pinned && s.pinnedGroupShape === "square" && marker === "none") {
-      // A square without a marker shows the first letter of the name
-      el.append(p.h("span", { class: "btabs-mk", text: name.slice(0, 1) }));
+    if (pinned && s.pinnedGroupShape === "square") {
+      // A pinned square shows the first letter of the name
+      el.append(p.h("span", { class: "btabs-pv-initial", text: name.slice(0, 1) }));
     }
     el.append(p.h("span", { class: "btabs-pv-name", text: name }));
     if (s.groupCount && !(pinned && s.pinnedGroupShape === "square" && s.groupCountPosition !== "badge")) {
@@ -189,12 +213,8 @@ BetterTabs.Preview = class {
   libraryTab(selected) {
     const p = this.pane;
     const s = this.s;
-    // As in Zotero, the tab shows the selected collection with its icon
-    const icon = () => {
-      const el = BetterTabs.Icons.make(p.doc, "folder", 16);
-      el.setAttribute("class", "btabs-pv-icon");
-      return el;
-    };
+    // As in Zotero, the tab shows the selected collection with Zotero's own icon
+    const icon = () => this.zicon("collection");
     const path = s.libPath ? [p.S("pvLibrary"), p.S("pvCollection"), p.S("pvSubcollection")] : [p.S("pvSubcollection")];
     const text = () => {
       const span = p.h("span", { class: "btabs-pv-name" });
@@ -210,14 +230,9 @@ BetterTabs.Preview = class {
     const el = p.h("div", {
       class: "btabs-pv-tab btabs-pv-lib" + (selected ? " btabs-pv-sel" : "") + (square ? " btabs-pv-libsq" : " btabs-pv-lib-" + s.libWidthMode),
     }, icon(), square ? null : text());
+    // Not in the real size: the preview only shows the difference between the settings
     if (!square && s.libWidthMode === "fixed") {
-      el.style.width = s.libWidth + "px";
-    }
-    if (!square && s.libWidthMode === "range") {
-      const [a, b] = s.libPath ? [s.libPathMinWidth, s.libPathMaxWidth] : [s.libMinWidth, s.libMaxWidth];
-      el.style.minWidth = Math.min(a, b) + "px";
-      el.style.maxWidth = Math.max(a, b) + "px";
-      el.style.flex = "1 1 " + Math.max(a, b) + "px";
+      el.style.width = Math.round(Math.max(60, Math.min(200, s.libWidth * 0.6))) + "px";
     }
     this.target(el, "tabs:secLibraryTab");
     if (square && s.libHoverExpand) {
@@ -234,7 +249,7 @@ BetterTabs.Preview = class {
   overviewButton(n) {
     const p = this.pane;
     const chev = BetterTabs.Icons.make(p.doc, "chevron", 8);
-    return this.target(p.h("span", { class: "btabs-pv-btn" }, String(n), chev), "organize:secOverview");
+    return this.target(p.h("span", { class: "btabs-pv-btn btabs-pv-ov" }, p.h("span", { text: String(n) }), chev), "organize:secOverview");
   }
 
   powerButton() {
@@ -245,7 +260,8 @@ BetterTabs.Preview = class {
   /** Classes and variables of the tab settings; the vertical list takes them over too. */
   scope(s) {
     return {
-      class: "btabs-pv-scope btabs-pv-size-" + s.tabTextSize + (s.twoLines ? " btabs-pv-two" : "") + (s.showIcon ? "" : " btabs-pv-noicon"),
+      class: "btabs-pv-scope btabs-pv-size-" + s.tabTextSize + (s.twoLines ? " btabs-pv-two" : "") + (s.showIcon ? "" : " btabs-pv-noicon")
+        + (s.groupSpacing && s.groupsEnabled ? " btabs-pv-spacing" : ""),
       style: "--pv-min:" + s.tabMinWidth + "px;--pv-max:" + s.tabMaxWidth + "px;" + BetterTabs.Marks.style(s),
     };
   }
@@ -281,9 +297,20 @@ BetterTabs.Preview = class {
     }
     if (groups) {
       main.push(this.head(this.pane.S("pvGroupTheory"), 1, 3, true));
-      main.push(this.head(this.pane.S("pvGroupReading"), 6, 2, false));
-      main.push(this.tab(D.kt, { member: 6, selected: true, first: true }));
-      main.push(this.tab(D.gr, { member: 6, last: true }));
+      const open = [
+        this.head(this.pane.S("pvGroupReading"), 6, 2, false),
+        this.tab(D.kt, { member: 6, selected: true, first: true }),
+        this.tab(D.gr, { member: 6, last: true, inner: true }),
+      ];
+      if (s.groupArea) {
+        // Area behind the group
+        const area = this.pane.h("div", { class: "btabs-pv-garea" }, ...open);
+        this.colorVars(area, 6);
+        main.push(area);
+      }
+      else {
+        main.push(...open);
+      }
     }
     else {
       main.push(this.tab(D.kt, { selected: true }), this.tab(D.gr), this.tab(D.ba));
@@ -333,7 +360,7 @@ BetterTabs.Preview = class {
     const list = p.h("div", {
       class: "btabs-pv-pop" + (s.popoutSize === "small" ? " btabs-pv-small" : "") + (s.popoutOverflow === "matrix" ? " btabs-pv-matrix" : ""),
       style: "--pv-pop-w:" + s.popoutWidth + "px",
-    }, docs.map((d, i) => this.tab(d, { member: 1, selected: i === 1 })));
+    }, docs.map((d, i) => this.tab(d, { member: 1, selected: i === 1, row: true })));
     this.target(list, "vertical:secPopout");
     const bar = this.frame(s, this.libraryTab(false), s.separatorLibrary ? this.sep() : null, head, this.tab(D.kt), this.tab(D.gr));
     const sc = this.scope(s);

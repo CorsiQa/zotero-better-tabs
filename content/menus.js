@@ -44,20 +44,22 @@ BetterTabs.Menus = {
       target: "main/tab",
       menus: [
         { menuType: "separator", onShowing: (ev, ctx) => ctx.setVisible(!!this.tabOf(ctx)) },
+        item(tab => S(tab.keys.every(k => G.isPinnedKey(k)) ? "menuUnpinTab" : "menuPinTab"),
+          () => SB.setting("pinEnabled"), tab => G.setPinnedTabs(tab.keys, !tab.keys.every(k => G.isPinnedKey(k)))),
         item(tab => (tab.keys.length > 1 ? SB.S("menuNewGroupN", { n: tab.keys.length })
-          : S(G.groupOfKey(tab.key) ? "menuMoveToNewGroup" : "menuNewGroup")), () => true, tab => this.newGroup(tab)),
+          : S(G.groupOfKey(tab.key) ? "menuMoveToNewGroup" : "menuNewGroup")), () => SB.setting("groupsEnabled"), tab => this.newGroup(tab)),
         {
           menuType: "submenu",
           onShowing: (ev, ctx) => {
             const tab = this.tabOf(ctx);
-            const others = tab ? G.data.groups.filter(g => !tab.keys.every(k => g.members.includes(k))) : [];
+            const others = tab && SB.setting("groupsEnabled") ? G.data.groups.filter(g => !tab.keys.every(k => g.members.includes(k))) : [];
             ctx.setVisible(others.length > 0);
             if (others.length) {
               ctx.menuElem.setAttribute("label", S("menuAddToGroup"));
               this.fillGroupList(ctx.menuElem, others, tab);
             }
           },
-          menus: [item("menuNewGroupDots", () => true, tab => this.newGroup(tab))],
+          menus: [item("menuNewGroupDots", () => SB.setting("groupsEnabled"), tab => this.newGroup(tab))],
         },
         item("menuRemoveFromGroup", tab => tab.keys.some(k => G.groupOfKey(k)), tab => G.remove(tab.keys)),
         item(tab => SB.S("menuCloseMarked", { n: tab.keys.length }), tab => tab.keys.length > 1, tab => this.closeMarked(tab)),
@@ -80,7 +82,7 @@ BetterTabs.Menus = {
   tabOf(ctx) {
     const SB = this.SB;
     const win = ctx.menuElem && ctx.menuElem.ownerGlobal;
-    if (!win || !SB.setting("groupsEnabled") || !SB.TabBars.bars.has(win)) {
+    if (!win || !SB.TabBars.bars.has(win)) {
       return null;
     }
     const tab = SB.TabsAPI.tabsForBar(win).find(t => t.id === ctx.tabID);
@@ -139,7 +141,7 @@ BetterTabs.Menus = {
 
   /** A round color dot as image of a menu entry. */
   dot(color) {
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><circle cx="8" cy="8" r="5.5" fill="${color}" stroke="rgba(0,0,0,.25)"/></svg>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><rect x="2.5" y="2.5" width="11" height="11" rx="3" fill="${color}" stroke="rgba(0,0,0,.18)"/></svg>`;
     return "data:image/svg+xml," + encodeURIComponent(svg);
   },
 };

@@ -19,8 +19,8 @@ BetterTabs.Shortcuts = {
     removeFromGroup: { label: "scRemoveFromGroup", def: "" },
     nextGroup: { label: "scNextGroup", def: "" },
     previousGroup: { label: "scPreviousGroup", def: "" },
-    collapseAll: { label: "scCollapseAll", def: "" },
-    expandAll: { label: "scExpandAll", def: "" },
+    toggleAllGroups: { label: "scToggleAllGroups", def: "accel+shift+J" },
+    pinTab: { label: "scPinTab", def: "" },
     undo: { label: "scUndo", def: "" },
   },
 

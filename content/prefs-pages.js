@@ -62,8 +62,9 @@ Object.assign(BetterTabs.PaneController.prototype, {
     );
   },
 
-  check(key, labelKey, { rerender = false } = {}) {
-    return this.checkbox(this.S(labelKey), this.SB.setting(key) === true, v => this.set(key, v, { rerender }));
+  check(key, labelKey, { rerender = false, info = null } = {}) {
+    const cb = this.checkbox(this.S(labelKey), this.SB.setting(key) === true, v => this.set(key, v, { rerender }));
+    return info ? this.h("span", { class: "btabs-check-info" }, cb, this.info(info)) : cb;
   },
 
   number(key, labelKey, step = 1) {
@@ -133,27 +134,22 @@ Object.assign(BetterTabs.PaneController.prototype, {
       if (SB.setting("libWidthMode") === "fixed") {
         libRows.push(this.number("libWidth", "optLibWidth", 10));
       }
-      else if (SB.setting("libWidthMode") === "range") {
-        const pair = SB.setting("libPath") ? ["libPathMinWidth", "libPathMaxWidth"] : ["libMinWidth", "libMaxWidth"];
-        libRows.push(this.field(S(SB.setting("libPath") ? "optLibRangePath" : "optLibRange"),
-          this.rangePair(pair[0], pair[1], { sliderMin: 60, sliderMax: 400 }), S("infoLibRange")));
-      }
+
     }
     libRows.push(this.h("div", { class: "btabs-checks" }, this.check("libPath", "optLibPath", { rerender: true })), this.hint(S("hintLibPath")));
 
     panel.append(
       this.previewCard("bar"),
       this.featureCard({ title: S("secLabels"), info: S("infoLabels"), desc: S("cardLabels"),
-        keys: ["titleFormat", "titleParts", "titleSeparator", "citationLength"] },
+        keys: ["titleFormat", "titleParts", "titleSeparator", "citationLength", "showIcon"] },
       this.field(S("optTitleFormat"), this.menu("titleFormat", SB.SCHEMA.titleFormat.values, "fmt_", { rerender: true })),
-      ...labelRows),
+      ...labelRows,
+      this.h("div", { class: "btabs-checks" }, this.check("showIcon", "optShowIcon"))),
       this.featureCard({ title: S("secShape"), info: S("infoShape"), desc: S("cardShape"),
-        keys: ["tabMinWidth", "tabMaxWidth", "tabTextSize", "showIcon", "twoLines"] },
+        keys: ["tabMinWidth", "tabMaxWidth", "tabTextSize", "twoLines"] },
       this.field(S("optTabWidth"), this.rangePair("tabMinWidth", "tabMaxWidth", { sliderMin: 60, sliderMax: 300 }), S("infoTabWidth")),
       this.field(S("optTabTextSize"), this.seg("tabTextSize", SB.SCHEMA.tabTextSize.values, "textSize_")),
-      this.h("div", { class: "btabs-checks" },
-        this.check("showIcon", "optShowIcon"),
-        this.check("twoLines", "optTwoLines"))),
+      this.h("div", { class: "btabs-checks" }, this.check("twoLines", "optTwoLines"))),
       this.featureCard({ title: S("secTooltip"), info: S("infoTooltip"), desc: S("cardTooltip"),
         keys: ["instantTooltip", "tooltipLine1", "tooltipLine2", "tooltipAuthors"] },
       this.field(S("optTooltipKind"), this.segments([
@@ -164,11 +160,12 @@ Object.assign(BetterTabs.PaneController.prototype, {
       this.field(S("optTooltipLine2"), this.partsChips("tooltipLine2", "optTooltipLine2"), S("infoTooltipLine2")),
       this.field(S("optTooltipAuthors"), this.seg("tooltipAuthors", SB.SCHEMA.tooltipAuthors.values, "citeLength_", { tooltips: true }))),
       this.featureCard({ title: S("secLibraryTab"), info: S("infoLibraryTab"), desc: S("cardLibraryTab"),
-        keys: ["libMode", "libWidthMode", "libWidth", "libMinWidth", "libMaxWidth", "libPathMinWidth", "libPathMaxWidth", "libPath", "libHoverExpand"] }, ...libRows),
+        keys: ["libMode", "libWidthMode", "libWidth", "libPath", "libHoverExpand"] }, ...libRows),
+      this.accentCard(),
       this.featureCard({ title: S("secLayout"), desc: S("cardLayout"), keys: ["tabAlign", "separatorLibrary"] },
         this.field(S("optTabAlign"), this.seg("tabAlign", SB.SCHEMA.tabAlign.values, "align_")),
         this.h("div", { class: "btabs-checks" }, this.check("separatorLibrary", "optSeparatorLibrary"))),
-      this.featureCard({ title: S("secPinned"), info: S("infoPinned"), desc: S("cardPinned"), planned: "P1–P3", switchKey: "pinEnabled",
+      this.featureCard({ title: S("secPinned"), info: S("infoPinned"), desc: S("cardPinned"), switchKey: "pinEnabled",
         keys: ["pinnedGroupShape", "pinAlign", "separatorPinned"] },
       this.field(S("optPinnedGroupShape"), this.seg("pinnedGroupShape", SB.SCHEMA.pinnedGroupShape.values, "pinShape_")),
       this.field(S("optPinAlign"), this.seg("pinAlign", SB.SCHEMA.pinAlign.values, "align_")),
@@ -182,6 +179,34 @@ Object.assign(BetterTabs.PaneController.prototype, {
         this.check("windowTearOff", "optWindowTearOff"),
         this.check("windowTabBar", "optWindowTabBar"))),
     );
+  },
+
+  /** Accent color of Better Tabs' highlights: Tab Teal, Zotero's blue, or a custom color. */
+  accentCard() {
+    const S = (k, a) => this.S(k, a);
+    const SB = this.SB;
+    const rows = [this.field(S("optAccent"), this.seg("accentMode", SB.SCHEMA.accentMode.values, "accent_", { rerender: true, tooltips: true }))];
+    if (SB.setting("accentMode") === "custom") {
+      const color = SB.setting("accentColor");
+      const native = this.h("input", { type: "color", class: "btabs-color-native", value: color, "aria-label": S("optAccentColor") });
+      const hex = this.h("input", { type: "text", class: "btabs-text-input btabs-hex-input", value: color, maxlength: "7", spellcheck: "false", "aria-label": "Hex" });
+      native.addEventListener("input", () => {
+        hex.value = native.value;
+        this.set("accentColor", native.value);
+      });
+      hex.addEventListener("change", () => {
+        const c = SB.normalize(hex.value);
+        if (c) {
+          native.value = c;
+          this.set("accentColor", c);
+        }
+        else {
+          hex.value = SB.setting("accentColor");
+        }
+      });
+      rows.push(this.field(S("optAccentColor"), this.h("span", { class: "btabs-inline" }, native, hex)));
+    }
+    return this.featureCard({ title: S("secAccent"), info: S("infoAccent"), desc: S("cardAccent"), keys: ["accentMode", "accentColor"] }, ...rows);
   },
 
   // --- Tab “Groups” --------------------------------------------------------
@@ -202,23 +227,26 @@ Object.assign(BetterTabs.PaneController.prototype, {
 
     panel.append(
       this.previewCard("bar"),
-      this.featureCard({ title: S("secGroups"), info: S("infoGroups"), desc: S("cardGroups"), switchKey: "groupsEnabled", keys: ["dragToGroup"] },
-        this.h("div", {}, this.hint(S("hintGroupsUse"))),
-        this.subsection(S("subDragToGroup"),
-          this.h("div", { class: "btabs-checks" }, this.check("dragToGroup", "optDragToGroup")),
-          this.hint(S("hintDragToGroup")))),
+      this.featureCard({ title: S("secGroups"), info: S("infoGroups"), desc: S("cardGroups"), switchKey: "groupsEnabled", keys: ["dragToGroup", "animations"] },
+        this.h("div", { class: "btabs-checks" },
+          this.check("dragToGroup", "optDragToGroup", { info: S("hintDragToGroup") }),
+          this.check("animations", "optAnimations"))),
       this.featureCard({ title: S("secHeadCollapsed"), info: S("infoHeadStyle"), desc: S("cardHeadCollapsed"),
         keys: ["headCollapsedSurface", "headCollapsedMarker"] },
         this.field(S("optSurface"), this.seg("headCollapsedSurface", surfaces, "surface_")),
         this.field(S("optMarker"), this.seg("headCollapsedMarker", markers, "marker_"))),
       this.featureCard({ title: S("secHeadExpanded"), desc: S("cardHeadExpanded"),
-        keys: ["headExpandedSurface", "headExpandedMarker", "memberStyle"] },
+        keys: ["headExpandedSurface", "headExpandedMarker", "memberStyle", "markStrength", "fillStrength", "groupSpacing", "groupArea", "tintIcon"] },
         this.field(S("optSurface"), this.seg("headExpandedSurface", surfaces, "surface_")),
         this.field(S("optMarker"), this.seg("headExpandedMarker", markers, "marker_")),
-        this.field(S("optMemberStyle"), this.menu("memberStyle", SB.SCHEMA.memberStyle.values, "member_"), S("infoMemberStyle"))),
-      this.featureCard({ title: S("secMarks"), info: S("infoMarks"), desc: S("cardMarks"), keys: ["markerStrength", "animations"] },
-        this.field(S("optMarkerStrength"), this.rangeSingle("markerStrength", { step: 5, unit: "%" }), S("infoMarkerStrength")),
-        this.h("div", { class: "btabs-checks" }, this.check("animations", "optAnimations"))),
+        this.field(S("optMemberStyle"), this.menu("memberStyle", SB.SCHEMA.memberStyle.values, "member_", { rerender: true }), S("infoMemberStyle")),
+        this.field(S("optMarkStrength"), this.rangeSingle("markStrength", { step: 5, unit: "%" }), S("infoMarkStrength")),
+        SB.setting("memberStyle") === "fill" || SB.setting("groupArea")
+          ? this.field(S("optFillStrength"), this.rangeSingle("fillStrength", { step: 5, unit: "%" }), S("infoFillStrength")) : null,
+        this.h("div", { class: "btabs-checks" },
+          this.check("groupSpacing", "optGroupSpacing"),
+          this.check("groupArea", "optGroupArea", { rerender: true }),
+          this.check("tintIcon", "optTintIcon"))),
       this.featureCard({ title: S("secGroupColors"), info: S("infoGroupColors"), desc: S("cardGroupColors"), keys: ["groupPalette"] },
         this.field(S("optPalette"), paletteBtn)),
       this.featureCard({ title: S("secGroupCount"), desc: S("cardGroupCount"), switchKey: "groupCount", keys: ["groupCountPosition"] },
@@ -270,13 +298,13 @@ Object.assign(BetterTabs.PaneController.prototype, {
     const SB = this.SB;
     panel.append(
       this.previewCard("popout"),
-      this.featureCard({ title: S("secPopout"), info: S("infoPopout"), desc: S("cardPopout"), planned: "V1–V3", switchKey: "popoutEnabled",
+      this.featureCard({ title: S("secPopout"), info: S("infoPopout"), desc: S("cardPopout"), switchKey: "popoutEnabled",
         keys: ["popoutDelay", "popoutSize", "popoutWidth", "popoutOverflow"] },
         this.number("popoutDelay", "optPopoutDelay", 50),
         this.field(S("optPopoutSize"), this.seg("popoutSize", SB.SCHEMA.popoutSize.values, "size_")),
         this.number("popoutWidth", "optPopoutWidth", 10),
         this.field(S("optPopoutOverflow"), this.seg("popoutOverflow", SB.SCHEMA.popoutOverflow.values, "overflow_"), S("infoPopoutOverflow"))),
-      this.featureCard({ title: S("secPinnedTwoStage"), info: S("infoPinnedTwoStage"), desc: S("cardPinnedTwoStage"), planned: "V4", switchKey: "pinnedTwoStage" }),
+      this.featureCard({ title: S("secPinnedTwoStage"), info: S("infoPinnedTwoStage"), desc: S("cardPinnedTwoStage"), switchKey: "pinnedTwoStage" }),
     );
   },
 
@@ -328,11 +356,10 @@ Object.assign(BetterTabs.PaneController.prototype, {
         this.number("dragDwell", "optDragDwell", 50),
         this.number("pinnedNameDelay", "optPinnedNameDelay", 50),
         this.number("hoverPreviewDelay", "optHoverPreviewDelay", 50)),
-      this.featureCard({ title: S("secLimits"), desc: S("cardLimits"), keys: ["collectionOpenLimit", "fillStrength", "undoSteps"] },
+      this.featureCard({ title: S("secLimits"), desc: S("cardLimits"), keys: ["collectionOpenLimit", "undoSteps"] },
         this.number("collectionOpenLimit", "optCollectionOpenLimit", 1),
-        this.number("fillStrength", "optFillStrength", 5),
         this.number("undoSteps", "optUndoSteps", 5)),
-      this.featureCard({ title: S("secShortcuts"), info: S("infoShortcuts"), desc: S("cardShortcuts") }, this.shortcutRows()),
+      this.featureCard({ title: S("secShortcuts"), info: S("infoShortcuts"), desc: S("cardShortcuts"), keys: ["shortcuts"] }, this.shortcutRows()),
       this.featureCard({ title: S("secBackup"), info: S("infoBackup"), desc: S("cardBackup") },
         this.h("div", { class: "btabs-bar" },
           this.button(S("btnExportSettings"), () => this.exportSettings()),
@@ -358,24 +385,18 @@ Object.assign(BetterTabs.PaneController.prototype, {
         class: "btabs-key" + (combo ? "" : " btabs-key-empty") + (conflict ? " btabs-key-warn" : ""),
         title: S("keyRecordTip"),
         on: { click: () => this.recordShortcut(action, keyBtn) },
-      }, combo ? K.format(combo) : S("keyNone"));
+      }, this.h("span", { class: "btabs-key-text", text: combo ? K.format(combo) : S("keyNone") }));
+      // × inside the field, right-aligned, as the close buttons of Better Annotations
       const clear = this.h("button", {
-        class: "btabs-key-clear",
+        class: "btabs-x btabs-key-clear",
         title: S("keyClear"),
         "aria-label": S("keyClear"),
         on: { click: () => this.own(() => K.set(action, "")).then(() => this.render()) },
-      }, "×");
+      }, this.SB.Icons.make(this.doc, "close", 14));
       clear.hidden = !combo;
-      const reset = this.h("button", {
-        class: "btabs-key-clear",
-        title: S("keyDefault", { key: def.def ? K.format(def.def) : S("keyNone") }),
-        "aria-label": S("keyDefault", { key: def.def ? K.format(def.def) : S("keyNone") }),
-        on: { click: () => this.own(() => K.set(action, def.def)).then(() => this.render()) },
-      }, "↺");
-      reset.hidden = combo === def.def;
       rows.append(this.h("div", { class: "btabs-key-row" },
         this.h("span", { class: "btabs-key-label", text: S(def.label) }),
-        this.h("span", { class: "btabs-key-ctl" }, keyBtn, clear, reset),
+        this.h("span", { class: "btabs-key-ctl" }, keyBtn, clear),
         conflict ? this.h("div", { class: "btabs-key-note", text: S("keyConflict", { name: conflict }) }) : null));
     }
     rows.append(this.hint(S("hintShortcuts")));
@@ -386,7 +407,8 @@ Object.assign(BetterTabs.PaneController.prototype, {
   recordShortcut(action, btn) {
     const K = this.SB.Shortcuts;
     const S = (k, a) => this.S(k, a);
-    btn.textContent = S("keyPress");
+    const label = btn.querySelector(".btabs-key-text") || btn;
+    label.textContent = S("keyPress");
     btn.classList.add("btabs-key-rec");
     const done = () => {
       this.win.removeEventListener("keydown", onKey, true);
@@ -414,7 +436,7 @@ Object.assign(BetterTabs.PaneController.prototype, {
         return; // a modifier alone: keep waiting
       }
       if (!K.valid(combo)) {
-        btn.textContent = S("keyNeedsModifier");
+        label.textContent = S("keyNeedsModifier");
         return;
       }
       done();

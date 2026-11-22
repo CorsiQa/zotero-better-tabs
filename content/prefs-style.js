@@ -34,10 +34,10 @@ BetterTabs.PREFS_CSS = `
 #btabs-root .btabs-pal-row:hover { background: color-mix(in srgb, var(--btabs-accent) 14%, transparent); }
 #btabs-root .btabs-pal-title { width: 6em; flex: none; }
 #btabs-root .btabs-mini { display: flex; gap: 2px; }
-#btabs-root .btabs-mini > span { width: 14px; height: 14px; border-radius: 3px; box-sizing: border-box; border: 1px solid rgba(0,0,0,.15); }
+#btabs-root .btabs-mini > span { width: 14px; height: 14px; border-radius: 3.5px; box-sizing: border-box; box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
 #btabs-root .btabs-pop-hint { margin: 6px 6px 2px; }
 #btabs-root .btabs-segs { display: inline-flex; border: 1px solid var(--btabs-border); border-radius: 6px; overflow: hidden; }
-#btabs-root .btabs-seg { -moz-appearance: none; appearance: none; border: none; margin: 0; min-width: 0; padding: 3px 10px; font: inherit; font-size: 12.5px;
+#btabs-root .btabs-seg { -moz-appearance: none; appearance: none; border: none; margin: 0; min-width: 0; padding: 2px 8px; font: inherit; font-size: 12.5px; line-height: 16px;
   background: transparent; color: inherit; cursor: pointer; }
 #btabs-root .btabs-seg-on { background: var(--btabs-accent); color: #fff; }
 #btabs-root .btabs-notice { margin: 4px 0 8px; padding: 7px 10px; border-radius: 6px; line-height: 1.4;
@@ -89,17 +89,17 @@ BetterTabs.PREFS_CSS = `
    with title, “i” and a short description; rows with lines across the width */
 #btabs-root .btabs-card { position: relative; margin-bottom: 12px; border-radius: 6px; border: 1px solid var(--btabs-line);
   background: var(--material-background, #fff); overflow: hidden; }
-#btabs-root .btabs-card-head { padding: 9px var(--btabs-pad); background: var(--btabs-head); }
-#btabs-root .btabs-card-title { display: flex; align-items: center; gap: 6px; min-height: 20px; }
+#btabs-root .btabs-card-head { padding: 7px var(--btabs-pad) 7px; background: var(--btabs-head); }
+#btabs-root .btabs-card-title { display: flex; align-items: center; gap: 6px; height: 20px; }
 #btabs-root .btabs-card-title h3 { margin: 0; font-size: 13px; font-weight: 700; }
-#btabs-root .btabs-card-desc { margin-top: 2px; color: var(--btabs-muted); font-size: 12px; line-height: 1.4; }
+#btabs-root .btabs-card-desc { margin-top: 0; color: var(--btabs-muted); font-size: 12px; line-height: 1.3; }
 #btabs-root .btabs-card-body { padding: 0 var(--btabs-pad) 2px; }
 #btabs-root .btabs-card-body[hidden] { display: none; }
 /* Rows: every element of the body (and of boxes and option lists) except hints */
 #btabs-root .btabs-card-body > :not(.btabs-hint):not(.btabs-box):not(.btabs-notice):not(.btabs-library),
 #btabs-root .btabs-box > :not(.btabs-hint):not(.btabs-notice),
 #btabs-root .btabs-hint-row {
-  margin: 0 calc(-1 * var(--btabs-pad)); padding: 8px var(--btabs-pad); border-top: 1px solid var(--btabs-line); box-sizing: border-box; }
+  margin: 0 calc(-1 * var(--btabs-pad)); padding: 6px var(--btabs-pad); border-top: 1px solid var(--btabs-line); box-sizing: border-box; }
 #btabs-root .btabs-box { display: block; margin: 0; padding: 0; }
 #btabs-root .btabs-optrow { display: block; }
 /* Several bars that belong together: one row, no line between them */
@@ -108,7 +108,7 @@ BetterTabs.PREFS_CSS = `
 #btabs-root .btabs-spacer { flex: 1; }
 #btabs-root .btabs-optrow > checkbox, #btabs-root .btabs-optrow > button, #btabs-root .btabs-optrow > menulist { margin: 0; }
 /* Options that belong together: one row, no lines between them */
-#btabs-root .btabs-checks { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+#btabs-root .btabs-checks { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
 #btabs-root .btabs-checks > * { margin: 0; }
 #btabs-root .btabs-checks > .btabs-hint { margin: -3px 0 2px; padding-inline-start: 22px; }
 /* A text of several paragraphs: one row */
@@ -117,7 +117,7 @@ BetterTabs.PREFS_CSS = `
 /* Version line below the About text: more space than between its paragraphs */
 #btabs-root .btabs-card-body > .btabs-hint.btabs-about-meta:not(.btabs-hint-row) { margin-top: 2px; }
 /* A hint explains the row above it */
-#btabs-root .btabs-card-body > .btabs-hint:not(.btabs-hint-row), #btabs-root .btabs-box > .btabs-hint:not(.btabs-hint-row) { margin: -4px 0 0; padding-bottom: 8px; }
+#btabs-root .btabs-card-body > .btabs-hint:not(.btabs-hint-row), #btabs-root .btabs-box > .btabs-hint:not(.btabs-hint-row) { margin: -3px 0 0; padding-bottom: 6px; }
 #btabs-root .btabs-card .btabs-bar { flex-wrap: wrap; }
 #btabs-root .btabs-card-body .btabs-notice { margin: 8px 0; }
 #btabs-root .btabs-card-body > .btabs-credits { list-style: none; }
@@ -206,7 +206,7 @@ BetterTabs.PREFS_CSS = `
 #btabs-root .btabs-seg + .btabs-seg { border-inline-start: 1px solid var(--btabs-border); }
 #btabs-root .btabs-seg:focus-visible { outline: 2px solid var(--btabs-accent); outline-offset: -2px; }
 #btabs-root .btabs-parts { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
-#btabs-root .btabs-part { -moz-appearance: none; appearance: none; margin: 0; padding: 2px 10px; border-radius: 10px; font: inherit; font-size: 12.5px;
+#btabs-root .btabs-part { -moz-appearance: none; appearance: none; margin: 0; padding: 1px 8px; border-radius: 9px; font: inherit; font-size: 12.5px; line-height: 16px;
   border: 1px solid var(--btabs-border); background: transparent; color: inherit; cursor: pointer; }
 #btabs-root .btabs-part-on { background: var(--btabs-accent); border-color: var(--btabs-accent); color: #fff; }
 #btabs-root .btabs-part-n { display: inline-block; min-width: 1em; margin-inline-end: 3px; font-variant-numeric: tabular-nums; opacity: .8; }
@@ -243,9 +243,31 @@ BetterTabs.PREFS_CSS = `
 #btabs-root .btabs-pv-close { position: absolute; right: 4px; top: 50%; margin-top: -8px; width: 16px; height: 16px; border-radius: 3px;
   display: none; color: var(--fill-secondary, #666); }
 #btabs-root .btabs-pv-tab:hover .btabs-pv-close, #btabs-root .btabs-pv-sel .btabs-pv-close { display: block; }
-#btabs-root .btabs-pv-lib { flex: 1 1 200px; min-width: 100px; max-width: 200px; padding: 0 8px; }
-#btabs-root .btabs-pv-lib-fixed { flex: none; min-width: 0; max-width: none; }
-#btabs-root .btabs-pv-lib-fit { flex: none; min-width: 0; max-width: 360px; }
+/* Library tab in the preview: smaller than in Zotero, only the difference between the settings counts */
+#btabs-root .btabs-pv-lib { flex: none; width: max-content; min-width: 70px; max-width: 130px; padding: 0 8px; }
+#btabs-root .btabs-pv-lib .btabs-pv-name { flex: 0 1 auto; }
+#btabs-root .btabs-pv-lib-fixed { min-width: 0; max-width: none; }
+#btabs-root .btabs-pv-lib-fit { min-width: 0; max-width: 240px; }
+#btabs-root .btabs-pv-lib-flexible:has(.btabs-pv-pathsep) { min-width: 100px; max-width: 190px; }
+/* Zotero's own icons (they load inside Zotero) */
+#btabs-root .btabs-pv-zicon { background: center / 16px 16px no-repeat; -moz-context-properties: fill, fill-opacity; }
+#btabs-root .btabs-pv-z-pdf { background-image: url("chrome://zotero/skin/item-type/16/light/attachment-pdf.svg"); }
+#btabs-root .btabs-pv-z-collection { background-image: url("chrome://zotero/skin/collection-tree/16/light/collection.svg"); }
+#btabs-root .btabs-pv-z-library { background-image: url("chrome://zotero/skin/collection-tree/16/light/library.svg"); }
+@media (prefers-color-scheme: dark) {
+  #btabs-root .btabs-pv-z-pdf { background-image: url("chrome://zotero/skin/item-type/16/dark/attachment-pdf.svg"); }
+  #btabs-root .btabs-pv-z-collection { background-image: url("chrome://zotero/skin/collection-tree/16/dark/collection.svg"); }
+  #btabs-root .btabs-pv-z-library { background-image: url("chrome://zotero/skin/collection-tree/16/dark/library.svg"); }
+}
+#btabs-root .btabs-pv-initial { font-weight: 700; }
+#btabs-root .btabs-pv-tab .btabs-tint-icon { color: var(--g); }
+/* Groups set apart: spacing and an area behind the group */
+#btabs-root .btabs-pv-spacing .btabs-pv-head:not(.btabs-pv-pin) { margin-inline-start: 4px; }
+#btabs-root .btabs-pv-spacing .btabs-pv-tab.btabs-mb-in { margin-inline-start: -2px; }
+#btabs-root .btabs-pv-spacing .btabs-pv-tab.btabs-mb-last, #btabs-root .btabs-pv-spacing .btabs-pv-head.btabs-collapsed { margin-inline-end: 4px; }
+#btabs-root .btabs-pv-garea { display: flex; flex: 0 1 auto; overflow: hidden; align-items: center; gap: 4px; min-width: 0; padding: 0 3px; margin: -2px 0; height: calc(var(--pv-h) + 4px);
+  border-radius: 7px; background: color-mix(in srgb, var(--g) var(--mk-area), transparent); }
+#btabs-root .btabs-pv-garea > .btabs-pv-doc { flex: 1 1 var(--pv-max); }
 #btabs-root .btabs-pv-pathsep { opacity: .55; padding: 0 .3em; }
 #btabs-root .btabs-pv-lib.btabs-pv-libsq { flex: none; min-width: 0; width: var(--pv-h); max-width: none; padding: 0; justify-content: center; }
 #btabs-root .btabs-pv-libpop { position: absolute; left: 0; top: 0; height: 100%; box-sizing: border-box; display: flex; align-items: center; gap: 5px;
@@ -258,10 +280,10 @@ BetterTabs.PREFS_CSS = `
 #btabs-root .btabs-sepsegs .btabs-seg[data-value="dot"] { font-weight: 800; }
 /* Reset of a card and of a settings tab */
 #btabs-root .btabs-card-reset { -moz-appearance: none; appearance: none; flex: none; display: inline-flex; align-items: center; justify-content: center;
-  width: 22px; height: 22px; margin: 0; padding: 0; border: 1px solid transparent; border-radius: 5px; background: transparent; color: var(--btabs-muted); cursor: pointer; }
+  width: 20px; height: 20px; margin: 0; padding: 0; border: 1px solid transparent; border-radius: 5px; background: transparent; color: var(--btabs-muted); cursor: pointer; }
 #btabs-root .btabs-card-reset:hover { color: var(--btabs-accent); border-color: var(--btabs-border); background: var(--btabs-bg); }
 #btabs-root .btabs-card-reset:focus-visible { outline: 2px solid var(--btabs-accent); outline-offset: -2px; }
-#btabs-root .btabs-card-reset[hidden] { display: none; }
+#btabs-root .btabs-card-reset[hidden] { display: inline-flex; visibility: hidden; }
 #btabs-root .btabs-page-reset { display: flex; justify-content: flex-end; margin: 4px 2px 10px; }
 /* One slider with two handles (tab width) */
 #btabs-root .btabs-rangepair { display: flex; align-items: center; gap: 8px; justify-self: stretch; min-width: 0; }
@@ -292,15 +314,16 @@ BetterTabs.PREFS_CSS = `
 #btabs-root .btabs-pv-head { flex: none; min-width: 0; max-width: 16em; padding: 0 8px; font-weight: 600; }
 #btabs-root .btabs-pv-head .btabs-pv-name { flex: none; }
 #btabs-root .btabs-sf-fill .btabs-pv-count, #btabs-root .btabs-sf-fill .btabs-pv-icon { color: inherit; opacity: .85; }
-#btabs-root .btabs-sf-fill .btabs-pv-badge { background: var(--g-text); color: var(--g); }
+#btabs-root .btabs-sf-fill .btabs-pv-badge { background: var(--pv-bar); color: var(--fill-secondary, #666); box-shadow: 0 0 0 1px var(--g); }
 #btabs-root .btabs-pv-scope { --material-tabbar: var(--pv-bar); --material-button: var(--pv-tab); }
 ${BetterTabs.Marks.css("#btabs-root .btabs-pv-scope", ".btabs-pv-tab", ".btabs-pv-head")}
 #btabs-root .btabs-pv-count { flex: none; color: var(--fill-secondary, #777); font-weight: 400; font-variant-numeric: tabular-nums; }
-#btabs-root .btabs-pv-badge { position: absolute; top: -3px; right: -3px; min-width: 14px; height: 14px; padding: 0 3px; box-sizing: border-box; border-radius: 7px;
-  font-size: 9.5px; line-height: 14px; text-align: center; font-weight: 700; background: var(--g); color: var(--g-text); box-shadow: 0 0 0 1.5px var(--pv-bar); }
+#btabs-root .btabs-pv-badge { position: absolute; top: -.3em; right: -.3em; display: flex; align-items: center; justify-content: center;
+  min-width: 1.05em; height: 1.05em; padding: 0 .22em; box-sizing: border-box; border-radius: .6em; font-size: .72em; line-height: 1; font-weight: 600;
+  font-variant-numeric: tabular-nums; background: var(--g); color: color-mix(in srgb, var(--g-text) 72%, var(--g)); box-shadow: 0 0 0 1.5px var(--pv-bar); }
 /* Button with the number of tabs and a hint of a menu, and the emergency switch */
-#btabs-root .btabs-pv-btn { flex: none; display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 7px; border-radius: 5px;
-  border: 1px solid var(--btabs-line); background: var(--pv-tab); font-variant-numeric: tabular-nums; font-weight: 600; }
+#btabs-root .btabs-pv-btn { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 3px; height: 24px; min-width: 24px; padding: 0 5px;
+  border-radius: 5px; background: transparent; color: var(--fill-secondary, #666); font-variant-numeric: tabular-nums; font-weight: 400; line-height: 1; }
 #btabs-root .btabs-pv-btn svg { color: var(--fill-secondary, #666); }
 #btabs-root .btabs-pv-power { padding: 0 4px; font-weight: 400; color: var(--btabs-danger); }
 #btabs-root .btabs-pv-power svg { color: inherit; }
@@ -323,7 +346,7 @@ ${BetterTabs.Marks.css("#btabs-root .btabs-pv-scope", ".btabs-pv-tab", ".btabs-p
 #btabs-root button.btabs-pal-row { -moz-appearance: none; appearance: none; margin: 0; min-width: 0; border: 1px solid transparent; background: transparent;
   font: inherit; color: inherit; text-align: start; }
 #btabs-root .btabs-pal-pick { justify-self: end; border-color: var(--btabs-border); }
-#btabs-root .btabs-palmenu { width: 300px; }
+#btabs-root .btabs-palmenu { width: max-content; }
 /* Preview: hover shows which cards change an element, click goes there */
 #btabs-root .btabs-pv-target { cursor: pointer; }
 #btabs-root .btabs-pv-target:hover { outline: 1.5px dashed color-mix(in srgb, var(--btabs-accent) 70%, transparent); outline-offset: 1px; }
@@ -341,18 +364,31 @@ ${BetterTabs.Marks.css("#btabs-root .btabs-pv-scope", ".btabs-pv-tab", ".btabs-p
   border-bottom: 1px solid var(--btabs-line); }
 #btabs-root .btabs-key-row:last-of-type { border-bottom: 0; }
 #btabs-root .btabs-key-ctl { display: inline-flex; align-items: center; gap: 4px; }
-#btabs-root .btabs-key { -moz-appearance: none; appearance: none; min-width: 130px; margin: 0; padding: 3px 10px; font: inherit; font-size: 12.5px;
+#btabs-root .btabs-key { -moz-appearance: none; appearance: none; min-width: 150px; margin: 0; padding: 2px 10px; font: inherit; font-size: 12.5px;
   font-variant-numeric: tabular-nums; text-align: center; border-radius: 5px; border: 1px solid var(--btabs-border); background: var(--btabs-bg); color: inherit; cursor: pointer; }
 #btabs-root .btabs-key:hover { border-color: var(--btabs-accent); }
 #btabs-root .btabs-key-empty { color: var(--btabs-muted); }
 #btabs-root .btabs-key-rec { border-color: var(--btabs-accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--btabs-accent) 30%, transparent); }
 #btabs-root .btabs-key-warn { border-color: var(--btabs-danger); }
-#btabs-root .btabs-key-clear { -moz-appearance: none; appearance: none; width: 22px; height: 22px; margin: 0; padding: 0; border: 1px solid transparent;
-  border-radius: 5px; background: transparent; color: var(--btabs-muted); font: inherit; cursor: pointer; }
-#btabs-root .btabs-key-clear:hover { border-color: var(--btabs-border); color: var(--btabs-accent); }
-#btabs-root .btabs-key-clear[hidden] { visibility: hidden; display: inline-block; }
 #btabs-root .btabs-key-note { grid-column: 1 / -1; color: var(--btabs-danger); font-size: 11.5px; }
 #btabs-root .btabs-keys > .btabs-hint { margin-top: 8px; }
 #btabs-root .btabs-rangesingle .btabs-range { min-width: 200px; }
+/* XUL buttons (Zotero's style) a little lower, text closer to the edges */
+#btabs-root .btabs-xbtn { min-height: 22px; margin: 0; padding-block: 0; padding-inline: 6px; }
+#btabs-root .btabs-xbtn .button-box { padding-block: 0; padding-inline: 2px; }
+/* Close or clear: a flat × as in Better Annotations (icon 14–16 px, muted, tinted on hover) */
+#btabs-root .btabs-x { -moz-appearance: none; appearance: none; flex: none; display: inline-flex; align-items: center; justify-content: center;
+  width: 20px; height: 20px; margin: 0; padding: 0; border: 0; border-radius: 5px; background: transparent; color: var(--btabs-muted); cursor: default; }
+#btabs-root .btabs-x:hover { background: color-mix(in srgb, var(--btabs-muted) 16%, transparent); color: var(--btabs-ink, inherit); }
+#btabs-root .btabs-x:focus-visible { outline: 2px solid var(--color-focus-border, var(--btabs-accent)); outline-offset: -1px; }
+#btabs-root .btabs-key-ctl { position: relative; }
+#btabs-root .btabs-key-ctl > .btabs-key-clear { position: absolute; inset-inline-end: 2px; top: 50%; margin-top: -10px; }
+#btabs-root .btabs-key-ctl > .btabs-key-clear[hidden] { display: none; }
+#btabs-root .btabs-key { padding-inline: 10px 24px; }
+#btabs-root .btabs-check-info { display: inline-flex; align-items: center; gap: 4px; }
+#btabs-root .btabs-check-info > checkbox { margin: 0; }
+#btabs-root .btabs-color-native { width: 28px; height: 20px; margin: 0; padding: 0; border: 1px solid var(--btabs-border); border-radius: 4px; background: none; }
+#btabs-root .btabs-hex-input { width: 7.5ch; font-family: ui-monospace, Menlo, Consolas, monospace; }
+#btabs-root .btabs-inline { display: inline-flex; align-items: center; gap: 6px; }
 @media (prefers-reduced-motion: reduce) { #btabs-root .btabs-pv-libpop { transition: none !important; } #btabs-root .btabs-card.btabs-flash { animation: none; } }
 `;

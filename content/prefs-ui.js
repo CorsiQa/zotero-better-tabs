@@ -92,6 +92,7 @@ BetterTabs.PaneController = class {
   /** Native Zotero button (XUL), matching the rest of the settings. */
   button(label, onCommand, { disabled = false, tooltip = null } = {}) {
     const b = this.doc.createXULElement("button");
+    b.classList.add("btabs-xbtn");
     b.setAttribute("label", label);
     if (tooltip) {
       b.setAttribute("tooltiptext", tooltip);

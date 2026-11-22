@@ -47,11 +47,7 @@ var BetterTabs = {
     tooltipAuthors: { def: "long", type: "enum", values: ["short", "long"] },
     // Library tab
     libMode: { def: "tab", type: "enum", values: ["tab", "square"] },
-    libWidthMode: { def: "range", type: "enum", values: ["range", "fixed", "fit"] },
-    libMinWidth: { def: 130, type: "int", min: 40, max: 600 },
-    libMaxWidth: { def: 220, type: "int", min: 40, max: 600 },
-    libPathMinWidth: { def: 170, type: "int", min: 40, max: 600 },
-    libPathMaxWidth: { def: 320, type: "int", min: 40, max: 600 },
+    libWidthMode: { def: "flexible", type: "enum", values: ["flexible", "fixed", "fit"] },
     libWidth: { def: 180, type: "int", min: 40, max: 600 },
     libPath: { def: false, type: "bool" },
     libHoverExpand: { def: true, type: "bool" },
@@ -79,9 +75,18 @@ var BetterTabs = {
     headExpandedSurface: { def: "border", type: "enum", values: ["none", "border", "fill"] },
     headExpandedMarker: { def: "none", type: "enum", values: ["none", "dot", "square", "edge"] },
     memberStyle: { def: "bar", type: "enum", values: ["none", "bar", "line", "border", "fill", "edge", "dot"] },
-    // Size of all markings (lines, borders, dots, edges, fills) in percent
-    markerStrength: { def: 75, type: "int", min: 50, max: 150 },
+    // Strength of the markings (lines, borders, dots, edges), shown as 10–100 %
+    markStrength: { def: 40, type: "int", min: 10, max: 100 },
+    // Opacity of fills (member tabs filled, group area)
+    fillStrength: { def: 30, type: "int", min: 5, max: 70 },
+    // Further ways to set groups apart: spacing, an area behind the group, tinted icons
+    groupSpacing: { def: true, type: "bool" },
+    groupArea: { def: false, type: "bool" },
+    tintIcon: { def: false, type: "bool" },
     animations: { def: true, type: "bool" },
+    // Accent color of Better Tabs' own highlights (dragging, marked tabs, name field)
+    accentMode: { def: "teal", type: "enum", values: ["teal", "zotero", "custom"] },
+    accentColor: { def: "#027b6f", type: "color" },
     groupCount: { def: true, type: "bool" },
     groupCountPosition: { def: "after", type: "enum", values: ["after", "badge"] },
     groupPalette: { def: "palTabs", type: "string", max: 30 },
@@ -111,7 +116,6 @@ var BetterTabs = {
     pinnedNameDelay: { def: 250, type: "int", min: 0, max: 2000 },
     hoverPreviewDelay: { def: 700, type: "int", min: 200, max: 3000 },
     collectionOpenLimit: { def: 20, type: "int", min: 2, max: 200 },
-    fillStrength: { def: 35, type: "int", min: 10, max: 100 },
     undoSteps: { def: 30, type: "int", min: 5, max: 200 },
     // Keyboard shortcuts: action → "accel+shift+E" or "" (none)
     shortcuts: { def: {}, type: "shortcuts" },
@@ -136,12 +140,12 @@ var BetterTabs = {
   PLUS_COLORS: ["#2bc4a9", "#ff85b8", "#6b7ff0", "#b4d334"],
 
   /**
-   * Group colors: nine slots in the order of Chrome's tab groups
-   * (gray, blue, red, yellow, green, pink, purple, teal, orange).
-   * The palettes of Better Annotations are mapped onto these slots by
-   * their position in the Zotero+ order (see design system).
+   * Group colors: eight slots in the order of Chrome's tab groups without
+   * gray (blue, red, yellow, green, pink, purple, teal, orange). The
+   * palettes of Better Annotations are mapped onto these slots by their
+   * position in the Zotero+ order (see design system).
    */
-  GROUP_SLOTS: [7, 3, 1, 0, 2, 9, 4, 8, 6],
+  GROUP_SLOTS: [3, 1, 0, 2, 9, 4, 8, 6],
 
   /** Palettes of Better Annotations in the Zotero+ order (12 colors each). */
   BA_PALETTES: [
@@ -154,12 +158,12 @@ var BetterTabs = {
     ["palEarth", ["#d4a62a", "#c0613f", "#7a9a52", "#4f8a96", "#8d74a8", "#a35c8a", "#d9935f", "#a39b86", "#5f9e8f", "#c98a8a", "#5e6b9e", "#a3ad5a"]],
   ],
 
-  /** Group palettes with nine colors each; “Better Tabs” is the default. */
+  /** Group palettes with eight colors each; “Better Tabs” is the default. */
   get PALETTES() {
-    const nine = colors => this.GROUP_SLOTS.map(i => colors[i]);
+    const pick = colors => this.GROUP_SLOTS.map(i => colors[i]);
     return [
-      { key: "palTabs", colors: nine(this.BA_PALETTES[0][1]) },
-      ...this.BA_PALETTES.slice(1).map(([key, colors]) => ({ key, colors: nine(colors) })),
+      { key: "palTabs", colors: pick(this.BA_PALETTES[0][1]) },
+      ...this.BA_PALETTES.slice(1).map(([key, colors]) => ({ key, colors: pick(colors) })),
     ];
   },
 
@@ -578,6 +582,17 @@ BetterTabs.Icons = {
       case "search":
         line("M7 2.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM10.3 10.3l3.7 3.7");
         break;
+      case "documentFilled": {
+        // Document in the color of its group (currentColor), with a lighter fold
+        const body = doc.createElementNS(NS, "path");
+        body.setAttribute("d", "M3 1.5a1 1 0 0 1 1-1h5.6L13 3.9V14.5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z");
+        body.setAttribute("style", "fill:currentColor");
+        const fold = doc.createElementNS(NS, "path");
+        fold.setAttribute("d", "M9.5 .5v3.4H13");
+        fold.setAttribute("style", "fill:none;stroke:#fff;stroke-opacity:.55;stroke-width:1");
+        svg.append(body, fold);
+        break;
+      }
     }
     return svg;
   },
@@ -694,6 +709,10 @@ BetterTabs.Store = {
         }
         return out;
       }
+      case "color": {
+        const c = this.SB.normalize(v);
+        return c || undefined;
+      }
       case "colors":
         return Array.isArray(v)
           ? v.map(c => this.SB.normalize(c)).filter(Boolean).filter((c, i, a) => a.indexOf(c) === i).slice(0, 12)
@@ -713,8 +732,8 @@ BetterTabs.Store = {
         s[k] = "square";
       }
     }
-    if (s.libWidthMode === "zotero") {
-      s.libWidthMode = "range";
+    if (s.libWidthMode === "zotero" || s.libWidthMode === "range") {
+      s.libWidthMode = "flexible";
     }
     for (const [key, rule] of Object.entries(SB.SCHEMA)) {
       const v = this.cleanValue(rule, s[key]);
@@ -725,7 +744,7 @@ BetterTabs.Store = {
     if (out.settings.language !== "auto" && !SB.LANGUAGES.some(([code]) => code === out.settings.language)) {
       out.settings.language = "auto";
     }
-    for (const [a, b] of [["tabMinWidth", "tabMaxWidth"], ["libMinWidth", "libMaxWidth"], ["libPathMinWidth", "libPathMaxWidth"]]) {
+    for (const [a, b] of [["tabMinWidth", "tabMaxWidth"]]) {
       if (out.settings[b] < out.settings[a]) {
         out.settings[b] = out.settings[a];
       }

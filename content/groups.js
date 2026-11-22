@@ -6,9 +6,12 @@
  * start. Zotero restores the tabs and their order after a restart; the
  * groups follow because their members are the same items.
  *
- *   { version: 1, groups: [{ id, name, color, collapsed, members: [key] }] }
+ *   { version: 2, groups: [{ id, name, color, collapsed, members: [key] }],
+ *     pins: [{ kind: "tab", key } | { kind: "group", id }] }
  *
- * color: index of a slot of the chosen palette (0–8), or "#rrggbb".
+ * color: index of a slot of the chosen palette (0–7), or "#rrggbb".
+ * Version 1 had nine slots with gray first; its slots move down by one.
+ * pins: pinned tabs and groups in the order of pinning (roadmap P1).
  *
  * Every change of the groups first stores a snapshot, so that it can be
  * undone (as many steps as set under Advanced).
@@ -17,7 +20,7 @@
 /* global Zotero, Services, BetterTabs */
 
 BetterTabs.Groups = {
-  data: { version: 1, groups: [] },
+  data: { version: 2, groups: [], pins: [] },
   path: null,
   undoStack: [],
   _listeners: new Set(),
@@ -29,7 +32,7 @@ BetterTabs.Groups = {
   },
 
   /** Order of the colors for new groups: blue, red, yellow, green, pink, purple, teal, orange, gray. */
-  NEW_COLOR_ORDER: [1, 2, 3, 4, 5, 6, 7, 8, 0],
+  NEW_COLOR_ORDER: [0, 1, 2, 3, 4, 5, 6, 7],
 
   async init() {
     const Store = this.SB.Store;
@@ -39,7 +42,8 @@ BetterTabs.Groups = {
   },
 
   sanitize(input) {
-    const out = { version: 1, groups: [] };
+    const out = { version: 2, groups: [], pins: [] };
+    const oldSlots = !input || input.version !== 2;
     const list = input && Array.isArray(input.groups) ? input.groups : [];
     const ids = new Set();
     for (const g of list) {
@@ -47,7 +51,11 @@ BetterTabs.Groups = {
         continue;
       }
       ids.add(g.id);
-      const color = Number.isInteger(g.color) && g.color >= 0 && g.color < 9 ? g.color : (this.SB.normalize(g.color) || 1);
+      let color = Number.isInteger(g.color) && g.color >= 0 && g.color < 9 ? g.color : (this.SB.normalize(g.color) || 0);
+      if (oldSlots && Number.isInteger(color)) {
+        color = Math.max(0, color - 1); // gray (slot 0 of version 1) becomes blue
+      }
+      color = Number.isInteger(color) ? Math.min(color, 7) : color;
       out.groups.push({
         id: g.id.slice(0, 60),
         name: typeof g.name === "string" ? g.name.slice(0, 200) : "",
@@ -56,7 +64,89 @@ BetterTabs.Groups = {
         members: Array.isArray(g.members) ? g.members.filter(k => typeof k === "string" && /^\d+\/\w+$/.test(k)) : [],
       });
     }
+    const seen = new Set();
+    for (const p of (input && Array.isArray(input.pins) ? input.pins : [])) {
+      if (p && p.kind === "tab" && typeof p.key === "string" && /^\d+\/\w+$/.test(p.key) && !seen.has("t" + p.key)) {
+        seen.add("t" + p.key);
+        out.pins.push({ kind: "tab", key: p.key });
+      }
+      else if (p && p.kind === "group" && ids.has(p.id) && !seen.has("g" + p.id)) {
+        seen.add("g" + p.id);
+        out.pins.push({ kind: "group", id: p.id });
+      }
+    }
     return out;
+  },
+
+  // --- Pinned tabs and groups (P1) ---------------------------------------------
+
+  isPinnedKey(key) {
+    return !!key && this.data.pins.some(p => p.kind === "tab" && p.key === key);
+  },
+
+  isPinnedGroup(id) {
+    return !!id && this.data.pins.some(p => p.kind === "group" && p.id === id);
+  },
+
+  /** Pin or unpin tabs (keys); a pinned tab leaves its group. New pins go to the end. */
+  setPinnedTabs(keys, pinned) {
+    keys = keys.filter(Boolean);
+    if (!keys.length || keys.every(k => this.isPinnedKey(k) === pinned)) {
+      return;
+    }
+    this.snapshot(pinned ? "undoPin" : "undoUnpin");
+    if (pinned) {
+      this._detach(keys);
+      for (const key of keys) {
+        if (!this.isPinnedKey(key)) {
+          this.data.pins.push({ kind: "tab", key });
+        }
+      }
+    }
+    else {
+      this.data.pins = this.data.pins.filter(p => !(p.kind === "tab" && keys.includes(p.key)));
+    }
+    this.save();
+    this.emit();
+  },
+
+  setPinnedGroup(id, pinned) {
+    if (!this.get(id) || this.isPinnedGroup(id) === pinned) {
+      return;
+    }
+    this.snapshot(pinned ? "undoPin" : "undoUnpin");
+    if (pinned) {
+      this.data.pins.push({ kind: "group", id });
+    }
+    else {
+      this.data.pins = this.data.pins.filter(p => !(p.kind === "group" && p.id === id));
+    }
+    this.save();
+    this.emit();
+  },
+
+  /** Move a pin to a new position in the order of the pins. */
+  movePin(pin, index) {
+    const same = p => p.kind === pin.kind && (p.kind === "tab" ? p.key === pin.key : p.id === pin.id);
+    const from = this.data.pins.findIndex(same);
+    if (from < 0) {
+      return;
+    }
+    const target = Math.max(0, Math.min(index, this.data.pins.length));
+    const to = target > from ? target - 1 : target;
+    if (to === from) {
+      return;
+    }
+    this.snapshot("undoMovePin");
+    const [p] = this.data.pins.splice(from, 1);
+    this.data.pins.splice(to, 0, p);
+    this.save();
+    this.emit();
+  },
+
+  /** Remove pins of tabs that are not open and of groups that are gone (no undo step). */
+  _prunePins(open) {
+    this.data.pins = this.data.pins.filter(p => (p.kind === "tab" ? open.has(p.key) : !!this.get(p.id)));
   },
 
   onChange(fn) {
@@ -191,6 +281,12 @@ BetterTabs.Groups = {
       g.members = g.members.filter(k => !keys.includes(k));
     }
     this.data.groups = this.data.groups.filter(g => g.members.length);
+    this.data.pins = this.data.pins.filter(p => p.kind !== "group" || !!this.get(p.id));
+  },
+
+  /** Tabs that join a group are no longer pinned on their own. */
+  _unpinKeys(keys) {
+    this.data.pins = this.data.pins.filter(p => !(p.kind === "tab" && keys.includes(p.key)));
   },
 
   _newName() {
@@ -204,7 +300,7 @@ BetterTabs.Groups = {
 
   _newColor() {
     const used = this.data.groups.map(g => g.color);
-    return this.NEW_COLOR_ORDER.find(c => !used.includes(c)) ?? this.NEW_COLOR_ORDER[this.data.groups.length % 9];
+    return this.NEW_COLOR_ORDER.find(c => !used.includes(c)) ?? this.NEW_COLOR_ORDER[this.data.groups.length % 8];
   },
 
   /** New group with these item keys; returns the group. */
@@ -215,6 +311,7 @@ BetterTabs.Groups = {
     }
     this.snapshot("undoCreate");
     this._detach(keys);
+    this._unpinKeys(keys);
     const group = {
       id: this.SB.uid("g"),
       name: name || this._newName(),
@@ -235,7 +332,12 @@ BetterTabs.Groups = {
       return;
     }
     this.snapshot("undoAdd");
+    const wasPinned = this.isPinnedGroup(groupID);
     this._detach(keys);
+    this._unpinKeys(keys);
+    if (wasPinned && !this.isPinnedGroup(groupID)) {
+      this.data.pins.push({ kind: "group", id: groupID });
+    }
     const target = this.get(groupID) || group;
     if (!this.data.groups.includes(target)) {
       this.data.groups.push(target);
@@ -334,6 +436,7 @@ BetterTabs.Groups = {
     }
     this.snapshot("undoUngroup");
     this.data.groups = this.data.groups.filter(g => g.id !== groupID);
+    this.data.pins = this.data.pins.filter(p => !(p.kind === "group" && p.id === groupID));
     this.save();
     this.emit();
   },
@@ -348,12 +451,13 @@ BetterTabs.Groups = {
       return;
     }
     const open = new Set(openKeys);
-    const before = JSON.stringify(this.data.groups);
+    const before = JSON.stringify([this.data.groups, this.data.pins]);
     for (const g of this.data.groups) {
       g.members = g.members.filter(k => open.has(k));
     }
     this.data.groups = this.data.groups.filter(g => g.members.length);
-    if (JSON.stringify(this.data.groups) !== before) {
+    this._prunePins(open);
+    if (JSON.stringify([this.data.groups, this.data.pins]) !== before) {
       this.save();
       this.emit();
     }
