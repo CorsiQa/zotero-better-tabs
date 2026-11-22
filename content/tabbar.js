@@ -586,6 +586,7 @@ BetterTabs.TabBar = class {
  */
 BetterTabs.TabBars = {
   bars: new Map(), // window → TabBar
+  restorers: new Map(), // window → { button, style }: button that turns the bar on again
 
   get SB() {
     return BetterTabs;
@@ -604,6 +605,24 @@ BetterTabs.TabBars = {
     for (const win of [...this.bars.keys()]) {
       this.remove(win);
     }
+    for (const win of [...this.restorers.keys()]) {
+      this.hideRestore(win);
+    }
+  },
+
+  /** A main window opened: our tab bar, or, while it is off, the button that turns it on. */
+  attach(win) {
+    if (this.SB.setting("customTabBar")) {
+      this.add(win);
+    }
+    else {
+      this.showRestore(win);
+    }
+  },
+
+  detach(win) {
+    this.remove(win);
+    this.hideRestore(win);
   },
 
   /**
@@ -667,15 +686,16 @@ BetterTabs.TabBars = {
     if (this.IGNORED.includes(key)) {
       return;
     }
-    if (key === "customTabBar" || key === null) {
-      if (this.SB.setting("customTabBar")) {
-        for (const win of this.windows()) {
+    if (key === "customTabBar" || key === "emergencyButton" || key === "language" || key === null) {
+      const on = this.SB.setting("customTabBar");
+      for (const win of this.windows()) {
+        this.hideRestore(win);
+        if (on) {
           this.add(win);
         }
-      }
-      else {
-        for (const win of [...this.bars.keys()]) {
+        else {
           this.remove(win);
+          this.showRestore(win);
         }
       }
     }
@@ -702,7 +722,66 @@ BetterTabs.TabBars = {
     }
     catch (e) {
       this.SB.logError(e);
+      for (const win of this.windows()) {
+        this.showRestore(win);
+      }
     }
-    this.SB.notify(this.SB.S(reasonKey || "tbSwitchedOff"));
+    this.SB.notify(this.SB.S(reasonKey || (this.SB.setting("emergencyButton") ? "tbSwitchedOff" : "tbSwitchedOffNoButton")));
+  },
+
+  /** Turn the tab bar of Better Tabs on again (button in Zotero's toolbar). */
+  async switchOn() {
+    try {
+      await this.SB.Store.setSetting("customTabBar", true);
+    }
+    catch (e) {
+      this.SB.logError(e);
+    }
+  },
+
+  /**
+   * While Zotero's own tab bar is active: a button with the power symbol in
+   * Zotero's toolbar next to “List all tabs” that turns the tab bar of
+   * Better Tabs on again. Shown together with the button in our tab bar
+   * (setting “emergencyButton”), so the switch works in both directions.
+   */
+  showRestore(win) {
+    if (!win || win.closed || this.restorers.has(win) || !this.SB.setting("emergencyButton")) {
+      return;
+    }
+    const doc = win.document;
+    const toolbar = doc.getElementById("zotero-tabs-toolbar");
+    if (!toolbar) {
+      return;
+    }
+    const HTML = "http://www.w3.org/1999/xhtml";
+    const style = doc.createElementNS(HTML, "style");
+    style.id = "btabs-restore-style";
+    style.textContent = `
+.btabs-restore { appearance: none; -moz-appearance: none; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px;
+  margin: 0 2px; padding: 0; border: 0; border-radius: 5px; background: transparent; color: var(--fill-secondary); -moz-window-dragging: no-drag; }
+.btabs-restore:hover { background-color: var(--fill-quinary); color: var(--accent-blue); }
+.btabs-restore:active { background-color: var(--fill-quarternary); }
+.btabs-restore:focus-visible { outline: var(--focus-border, 2px solid var(--accent-blue)); outline-offset: -2px; }`;
+    doc.documentElement.append(style);
+    const label = this.SB.S("tbRestoreTip");
+    const button = doc.createElementNS(HTML, "button");
+    button.className = "btabs-restore";
+    button.id = "btabs-restore";
+    button.setAttribute("title", label);
+    button.setAttribute("aria-label", label);
+    button.append(this.SB.Icons.make(doc, "power", 16));
+    button.addEventListener("click", () => this.switchOn());
+    toolbar.insertBefore(button, doc.getElementById("zotero-tb-tabs-menu") || toolbar.firstChild);
+    this.restorers.set(win, { button, style });
+  },
+
+  hideRestore(win) {
+    const r = this.restorers.get(win);
+    if (r) {
+      r.button.remove();
+      r.style.remove();
+      this.restorers.delete(win);
+    }
   },
 };

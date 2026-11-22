@@ -28,8 +28,10 @@ BetterTabs.STRINGS.de = {
   "planned": "Geplant",
   "plannedTip": "Funktion {id} der Roadmap. Du kannst sie schon einstellen; sie wirkt ab einer späteren Version.",
 
-  "tbPowerTip": "Zurück zur Tableiste von Zotero (wieder einschalten unter Einstellungen → Better Tabs → Erweitert)",
-  "tbSwitchedOff": "Die Tableiste von Zotero ist wieder aktiv. Die Tableiste von Better Tabs schaltest du unter Einstellungen → Better Tabs → Erweitert wieder ein.",
+  "tbPowerTip": "Zur Tableiste von Zotero wechseln",
+  "tbRestoreTip": "Zur Tableiste von Better Tabs wechseln",
+  "tbSwitchedOff": "Die Tableiste von Zotero ist aktiv, auch nach einem Neustart. Der Button mit dem Ein-/Aus-Symbol am rechten Rand der Tableiste wechselt zurück zur Tableiste von Better Tabs.",
+  "tbSwitchedOffNoButton": "Die Tableiste von Zotero ist aktiv, auch nach einem Neustart. Die Tableiste von Better Tabs schaltest du unter Einstellungen → Better Tabs → Erweitert wieder ein.",
   "tbErrorFallback": "Die Tableiste von Better Tabs hatte Fehler und wurde ausgeschaltet. Die Tableiste von Zotero ist wieder aktiv. Bitte schick mir die Debug-Ausgabe (Zeilen mit [BetterTabs]).",
 
   "tabTabs": "Tabs",
@@ -246,10 +248,10 @@ BetterTabs.STRINGS.de = {
 
   "advancedIntro": "Feineinstellungen, die du selten brauchst. Die Standardwerte passen für die meisten Fälle.",
   "secTabBar": "Tableiste von Better Tabs",
-  "infoTabBar": "Better Tabs zeichnet eine eigene Tableiste im Aussehen der Tableiste von Zotero. Wenn etwas nicht funktioniert, schaltet der Button mit dem Ein-/Aus-Symbol am Rand der Tableiste sofort zur Tableiste von Zotero zurück. Gruppen und angepinnte Tabs bleiben erhalten und kommen beim Wiedereinschalten zurück.",
+  "infoTabBar": "Better Tabs zeichnet eine eigene Tableiste im Aussehen der Tableiste von Zotero. Wenn etwas nicht funktioniert, wechselt der Button mit dem Ein-/Aus-Symbol am rechten Rand der Tableiste sofort zur Tableiste von Zotero, auch für die nächsten Starts. Solange die Tableiste von Zotero aktiv ist, wechselt derselbe Button neben „Alle Tabs auflisten“ zurück. Gruppen und angepinnte Tabs bleiben erhalten und kommen beim Wiedereinschalten zurück.",
   "cardTabBar": "Zwischen der Tableiste von Better Tabs und der von Zotero wechseln.",
   "optCustomTabBar": "Tableiste von Better Tabs verwenden",
-  "optEmergencyButton": "Button für die Tableiste von Zotero am Rand der Tableiste anzeigen",
+  "optEmergencyButton": "Button zum Wechseln zwischen den beiden Tableisten am rechten Rand anzeigen",
   "secTimes": "Zeiten",
   "cardTimes": "Verzögerungen in Millisekunden.",
   "optDragDwell": "Wartezeit vor dem Gruppieren beim Ziehen:",

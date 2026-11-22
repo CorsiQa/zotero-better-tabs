@@ -28,8 +28,10 @@ BetterTabs.STRINGS.en = {
   "planned": "Planned",
   "plannedTip": "Function {id} of the roadmap. You can set it now; it takes effect in a later version.",
 
-  "tbPowerTip": "Back to Zotero's tab bar (turn on again under Settings → Better Tabs → Advanced)",
-  "tbSwitchedOff": "Zotero's own tab bar is active again. Turn the tab bar of Better Tabs on again under Settings → Better Tabs → Advanced.",
+  "tbPowerTip": "Switch to Zotero's own tab bar",
+  "tbRestoreTip": "Switch to the tab bar of Better Tabs",
+  "tbSwitchedOff": "Zotero's own tab bar is active, also after a restart. The button with the power symbol at the right edge of the tab bar switches back to the tab bar of Better Tabs.",
+  "tbSwitchedOffNoButton": "Zotero's own tab bar is active, also after a restart. Turn the tab bar of Better Tabs on again under Settings → Better Tabs → Advanced.",
   "tbErrorFallback": "The tab bar of Better Tabs ran into errors and was switched off. Zotero's own tab bar is active again. Please send the debug output (lines with [BetterTabs]).",
 
   "tabTabs": "Tabs",
@@ -246,10 +248,10 @@ BetterTabs.STRINGS.en = {
 
   "advancedIntro": "Fine settings that you rarely need. The defaults fit most uses.",
   "secTabBar": "Tab Bar of Better Tabs",
-  "infoTabBar": "Better Tabs draws its own tab bar in the look of Zotero's. If something does not work, the button with the power symbol at the edge of the tab bar switches back to Zotero's tab bar at once. Groups and pinned tabs are kept and come back when you switch on again.",
+  "infoTabBar": "Better Tabs draws its own tab bar in the look of Zotero's. If something does not work, the button with the power symbol at the right edge of the tab bar switches to Zotero's tab bar at once, also for the next starts. While Zotero's tab bar is active, the same button next to “List all tabs” switches back. Groups and pinned tabs are kept and come back when you switch on again.",
   "cardTabBar": "Switch between the tab bar of Better Tabs and Zotero's.",
   "optCustomTabBar": "Use the tab bar of Better Tabs",
-  "optEmergencyButton": "Show the button for Zotero's tab bar at the edge of the tab bar",
+  "optEmergencyButton": "Show the button that switches between the two tab bars at the right edge",
   "secTimes": "Times",
   "cardTimes": "Delays in milliseconds.",
   "optDragDwell": "Wait before grouping while dragging:",

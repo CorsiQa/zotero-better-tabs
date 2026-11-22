@@ -316,11 +316,11 @@ var BetterTabs = {
 
   onMainWindowLoad(win) {
     this.log("main window loaded" + (win && win.Zotero_Tabs ? "" : " (no Zotero_Tabs)"));
-    this.TabBars.add(win);
+    this.TabBars.attach(win);
   },
 
   onMainWindowUnload(win) {
-    this.TabBars.remove(win);
+    this.TabBars.detach(win);
   },
 
   shutdown() {
