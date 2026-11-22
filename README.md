@@ -13,6 +13,7 @@ Better Tabs changes the basic settings of Zotero's tabs and adds functions that 
 - **A button with the number of open tabs** to select, group, sort and filter tabs and to reopen saved groups.
 - **Automatic grouping** by collection, tags, or profiles and labels of Better Annotations.
 - **A preview** of a document when you hover its tab.
+- **Keyboard shortcuts** for groups and the tab search, and export and import of the settings.
 
 ## Compatibility
 

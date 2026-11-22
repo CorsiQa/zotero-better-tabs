@@ -56,6 +56,32 @@ BetterTabs.Preview = class {
     this.colors = BetterTabs.palette(s.groupPalette).colors;
     const bar = this.mode === "popout" ? this.renderPopout(s) : this.renderBar(s);
     this.el.replaceChildren(bar);
+    this.bindTargets(bar);
+  }
+
+  /** Mark an element with the cards that change it ("tab:titleKey"). */
+  target(el, ...targets) {
+    el.dataset.targets = targets.join("|");
+    return el;
+  }
+
+  /** Hover: which cards change the element; click: go to the first one. */
+  bindTargets(root) {
+    const p = this.pane;
+    for (const el of root.querySelectorAll("[data-targets]")) {
+      const targets = el.dataset.targets.split("|");
+      el.classList.add("btabs-pv-target");
+      el.addEventListener("mouseenter", (e) => {
+        e.stopPropagation();
+        p.showPvTip(el, targets);
+      });
+      el.addEventListener("mouseleave", () => p.hidePvTip());
+      el.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const [tab, key] = targets[0].split(":");
+        p.goToCard(tab, key);
+      });
+    }
   }
 
   // --- Pieces ------------------------------------------------------------
@@ -84,14 +110,14 @@ BetterTabs.Preview = class {
     el.style.setProperty("--g-text", BetterTabs.textOn(c));
   }
 
-  tab(doc, { selected = false, member = null, pinned = false } = {}) {
+  tab(doc, { selected = false, member = null, pinned = false, first = false, last = false } = {}) {
     const p = this.pane;
     const icon = BetterTabs.Icons.make(p.doc, "document", 16);
     icon.setAttribute("class", "btabs-pv-icon");
     const text = this.label(doc);
     const el = p.h("div", {
       class: "btabs-pv-tab btabs-pv-doc" + (selected ? " btabs-pv-sel" : "") + (pinned ? " btabs-pv-pin" : ""),
-      title: text,
+      "aria-label": text,
     }, icon, p.h("span", { class: "btabs-pv-name" }, this.labelEl(doc)));
     if (!pinned) {
       const close = BetterTabs.Icons.make(p.doc, "close", 16);
@@ -105,7 +131,18 @@ BetterTabs.Preview = class {
       }
       else {
         el.classList.add("btabs-mb-" + this.s.memberStyle);
+        first && el.classList.add("btabs-mb-first");
+        last && el.classList.add("btabs-mb-last");
       }
+    }
+    if (pinned) {
+      this.target(el, "tabs:secPinned");
+    }
+    else if (member !== null) {
+      this.target(el, "groups:secHeadExpanded", "groups:secMarks", "tabs:secLabels", "tabs:secShape", "tabs:secTooltip");
+    }
+    else {
+      this.target(el, "tabs:secLabels", "tabs:secShape", "tabs:secTooltip");
     }
     return el;
   }
@@ -118,15 +155,19 @@ BetterTabs.Preview = class {
     const marker = collapsed ? s.headCollapsedMarker : s.headExpandedMarker;
     const el = p.h("div", {
       class: "btabs-pv-tab btabs-pv-head btabs-sf-" + surface + (pinned ? " btabs-pv-pin" : "")
-        + (pinned && s.pinnedGroupShape === "named" ? " btabs-pv-named" : ""),
-      title: name + " · " + p.S("pvTabs", { n: count }),
+        + (pinned && s.pinnedGroupShape === "named" ? " btabs-pv-named" : "")
+        + (marker === "edge" ? " btabs-mk-edge-on" : "")
+        + (!collapsed && !pinned && s.memberStyle === "line" ? " btabs-line-head" : ""),
     });
     this.colorVars(el, slot);
-    if (marker === "dot" || marker === "chip") {
+    if (marker === "dot" || marker === "square") {
       el.append(p.h("span", { class: "btabs-mk btabs-mk-" + marker }));
     }
-    else if (marker === "edge") {
-      el.append(p.h("span", { class: "btabs-mk-edge" }));
+    if (pinned) {
+      this.target(el, "tabs:secPinned", "groups:secGroupColors");
+    }
+    else {
+      this.target(el, collapsed ? "groups:secHeadCollapsed" : "groups:secHeadExpanded", "groups:secGroupColors", "groups:secGroupCount", "groups:secMarks");
     }
     if (pinned && s.pinnedGroupShape === "square" && marker === "none") {
       // A square without a marker shows the first letter of the name
@@ -148,12 +189,13 @@ BetterTabs.Preview = class {
   libraryTab(selected) {
     const p = this.pane;
     const s = this.s;
+    // As in Zotero, the tab shows the selected collection with its icon
     const icon = () => {
-      const el = BetterTabs.Icons.make(p.doc, "library", 16);
+      const el = BetterTabs.Icons.make(p.doc, "folder", 16);
       el.setAttribute("class", "btabs-pv-icon");
       return el;
     };
-    const path = s.libPath ? [p.S("pvLibrary"), p.S("pvCollection"), p.S("pvSubcollection")] : [p.S("pvLibrary")];
+    const path = s.libPath ? [p.S("pvLibrary"), p.S("pvCollection"), p.S("pvSubcollection")] : [p.S("pvSubcollection")];
     const text = () => {
       const span = p.h("span", { class: "btabs-pv-name" });
       path.forEach((part, i) => {
@@ -167,11 +209,17 @@ BetterTabs.Preview = class {
     const square = s.libMode === "square";
     const el = p.h("div", {
       class: "btabs-pv-tab btabs-pv-lib" + (selected ? " btabs-pv-sel" : "") + (square ? " btabs-pv-libsq" : " btabs-pv-lib-" + s.libWidthMode),
-      title: square && s.libHoverExpand ? null : path.join(" › "),
     }, icon(), square ? null : text());
     if (!square && s.libWidthMode === "fixed") {
       el.style.width = s.libWidth + "px";
     }
+    if (!square && s.libWidthMode === "range") {
+      const [a, b] = s.libPath ? [s.libPathMinWidth, s.libPathMaxWidth] : [s.libMinWidth, s.libMaxWidth];
+      el.style.minWidth = Math.min(a, b) + "px";
+      el.style.maxWidth = Math.max(a, b) + "px";
+      el.style.flex = "1 1 " + Math.max(a, b) + "px";
+    }
+    this.target(el, "tabs:secLibraryTab");
     if (square && s.libHoverExpand) {
       el.style.setProperty("--pv-delay", s.pinnedNameDelay + "ms");
       el.append(p.h("span", { class: "btabs-pv-libpop" }, icon(), text()));
@@ -180,25 +228,25 @@ BetterTabs.Preview = class {
   }
 
   sep() {
-    return this.pane.h("span", { class: "btabs-pv-sep", "aria-hidden": "true" });
+    return this.target(this.pane.h("span", { class: "btabs-pv-sep", "aria-hidden": "true" }), "tabs:secLayout");
   }
 
   overviewButton(n) {
     const p = this.pane;
     const chev = BetterTabs.Icons.make(p.doc, "chevron", 8);
-    return p.h("span", { class: "btabs-pv-btn", title: p.S("pvOverview") }, String(n), chev);
+    return this.target(p.h("span", { class: "btabs-pv-btn" }, String(n), chev), "organize:secOverview");
   }
 
   powerButton() {
     const p = this.pane;
-    return p.h("span", { class: "btabs-pv-btn btabs-pv-power", title: p.S("pvPower") }, BetterTabs.Icons.make(p.doc, "power", 14));
+    return this.target(p.h("span", { class: "btabs-pv-btn btabs-pv-power" }, BetterTabs.Icons.make(p.doc, "power", 14)), "advanced:secTabBar");
   }
 
   /** Classes and variables of the tab settings; the vertical list takes them over too. */
   scope(s) {
     return {
       class: "btabs-pv-scope btabs-pv-size-" + s.tabTextSize + (s.twoLines ? " btabs-pv-two" : "") + (s.showIcon ? "" : " btabs-pv-noicon"),
-      style: "--pv-min:" + s.tabMinWidth + "px;--pv-max:" + s.tabMaxWidth + "px;--pv-fill:" + s.fillStrength + "%",
+      style: "--pv-min:" + s.tabMinWidth + "px;--pv-max:" + s.tabMaxWidth + "px;" + BetterTabs.Marks.style(s),
     };
   }
 
@@ -234,8 +282,8 @@ BetterTabs.Preview = class {
     if (groups) {
       main.push(this.head(this.pane.S("pvGroupTheory"), 1, 3, true));
       main.push(this.head(this.pane.S("pvGroupReading"), 6, 2, false));
-      main.push(this.tab(D.kt, { member: 6, selected: true }));
-      main.push(this.tab(D.gr, { member: 6 }));
+      main.push(this.tab(D.kt, { member: 6, selected: true, first: true }));
+      main.push(this.tab(D.gr, { member: 6, last: true }));
     }
     else {
       main.push(this.tab(D.kt, { selected: true }), this.tab(D.gr), this.tab(D.ba));
@@ -286,6 +334,7 @@ BetterTabs.Preview = class {
       class: "btabs-pv-pop" + (s.popoutSize === "small" ? " btabs-pv-small" : "") + (s.popoutOverflow === "matrix" ? " btabs-pv-matrix" : ""),
       style: "--pv-pop-w:" + s.popoutWidth + "px",
     }, docs.map((d, i) => this.tab(d, { member: 1, selected: i === 1 })));
+    this.target(list, "vertical:secPopout");
     const bar = this.frame(s, this.libraryTab(false), s.separatorLibrary ? this.sep() : null, head, this.tab(D.kt), this.tab(D.gr));
     const sc = this.scope(s);
     const stage = p.h("div", { class: "btabs-pv-stage " + sc.class, style: sc.style }, bar, s.popoutEnabled ? list : null);

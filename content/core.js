@@ -40,11 +40,19 @@ var BetterTabs = {
     tabMaxWidth: { def: 200, type: "int", min: 40, max: 600 },
     showIcon: { def: true, type: "bool" },
     twoLines: { def: false, type: "bool" },
+    // Tooltip of a tab: Better Tabs' own (at once) or Zotero's; two lines of parts
     instantTooltip: { def: true, type: "bool" },
+    tooltipLine1: { def: ["title"], type: "list", values: ["author", "year", "title", "shortTitle", "publication", "citation"] },
+    tooltipLine2: { def: ["author", "year", "publication"], type: "list", values: ["author", "year", "title", "shortTitle", "publication", "citation"] },
+    tooltipAuthors: { def: "long", type: "enum", values: ["short", "long"] },
     // Library tab
     libMode: { def: "tab", type: "enum", values: ["tab", "square"] },
-    libWidthMode: { def: "zotero", type: "enum", values: ["zotero", "fixed", "fit"] },
-    libWidth: { def: 160, type: "int", min: 60, max: 400 },
+    libWidthMode: { def: "range", type: "enum", values: ["range", "fixed", "fit"] },
+    libMinWidth: { def: 130, type: "int", min: 40, max: 600 },
+    libMaxWidth: { def: 220, type: "int", min: 40, max: 600 },
+    libPathMinWidth: { def: 170, type: "int", min: 40, max: 600 },
+    libPathMaxWidth: { def: 320, type: "int", min: 40, max: 600 },
+    libWidth: { def: 180, type: "int", min: 40, max: 600 },
     libPath: { def: false, type: "bool" },
     libHoverExpand: { def: true, type: "bool" },
     // Layout
@@ -67,10 +75,13 @@ var BetterTabs = {
     dragToGroup: { def: true, type: "bool" },
     // Look of the group tab, collapsed and expanded, and of its member tabs
     headCollapsedSurface: { def: "border", type: "enum", values: ["none", "border", "fill"] },
-    headCollapsedMarker: { def: "none", type: "enum", values: ["none", "dot", "chip", "edge"] },
+    headCollapsedMarker: { def: "none", type: "enum", values: ["none", "dot", "square", "edge"] },
     headExpandedSurface: { def: "border", type: "enum", values: ["none", "border", "fill"] },
-    headExpandedMarker: { def: "none", type: "enum", values: ["none", "dot", "chip", "edge"] },
-    memberStyle: { def: "bar", type: "enum", values: ["none", "bar", "border", "fill", "edge", "dot"] },
+    headExpandedMarker: { def: "none", type: "enum", values: ["none", "dot", "square", "edge"] },
+    memberStyle: { def: "bar", type: "enum", values: ["none", "bar", "line", "border", "fill", "edge", "dot"] },
+    // Size of all markings (lines, borders, dots, edges, fills) in percent
+    markerStrength: { def: 75, type: "int", min: 50, max: 150 },
+    animations: { def: true, type: "bool" },
     groupCount: { def: true, type: "bool" },
     groupCountPosition: { def: "after", type: "enum", values: ["after", "badge"] },
     groupPalette: { def: "palTabs", type: "string", max: 30 },
@@ -88,6 +99,7 @@ var BetterTabs = {
     // Tab “Organize”
     overviewEnabled: { def: true, type: "bool" },
     overviewPosition: { def: "end", type: "enum", values: ["end", "start"] },
+    zoteroTabsMenu: { def: false, type: "bool" },
     savedGroupsEnabled: { def: true, type: "bool" },
     autoGroup: { def: "off", type: "enum", values: ["off", "collection", "subcollection", "tags", "baProfile", "baLabel"] },
     autoGroupTags: { def: [], type: "list" },
@@ -101,6 +113,8 @@ var BetterTabs = {
     collectionOpenLimit: { def: 20, type: "int", min: 2, max: 200 },
     fillStrength: { def: 35, type: "int", min: 10, max: 100 },
     undoSteps: { def: 30, type: "int", min: 5, max: 200 },
+    // Keyboard shortcuts: action → "accel+shift+E" or "" (none)
+    shortcuts: { def: {}, type: "shortcuts" },
 
     // Internal
     recentColors: { def: [], type: "colors" },
@@ -111,7 +125,8 @@ var BetterTabs = {
   get DEFAULT_SETTINGS() {
     const out = {};
     for (const [key, rule] of Object.entries(this.SCHEMA)) {
-      out[key] = Array.isArray(rule.def) ? rule.def.slice() : rule.def;
+      out[key] = Array.isArray(rule.def) ? rule.def.slice()
+        : rule.def && typeof rule.def === "object" ? Object.assign({}, rule.def) : rule.def;
     }
     return out;
   },
@@ -343,7 +358,7 @@ var BetterTabs = {
   },
 
   shutdown() {
-    for (const part of [this.Menus, this.TabBars, this.Groups, this.Conflicts, this.TabsAPI]) {
+    for (const part of [this.Menus, this.Shortcuts, this.TabBars, this.Groups, this.Conflicts, this.TabsAPI]) {
       try {
         part && part.shutdown && part.shutdown();
       }
@@ -556,6 +571,13 @@ BetterTabs.Icons = {
       case "library":
         line("M2.5 2.5v11M5.5 2.5v11M8.5 3l3.2 10.5M1.5 13.5h13");
         break;
+      case "folder":
+        // Zotero's collection icon
+        line("M1.5 4.5v8a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V6.5a1 1 0 0 0-1-1H7.6L6.1 3.5H2.5a1 1 0 0 0-1 1zM1.5 7.5h13");
+        break;
+      case "search":
+        line("M7 2.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM10.3 10.3l3.7 3.7");
+        break;
     }
     return svg;
   },
@@ -660,6 +682,18 @@ BetterTabs.Store = {
         }
         return list.filter((x, i, a) => a.indexOf(x) === i).slice(0, 200);
       }
+      case "shortcuts": {
+        if (!v || typeof v !== "object" || Array.isArray(v)) {
+          return undefined;
+        }
+        const out = {};
+        for (const [action, combo] of Object.entries(v)) {
+          if (this.SB.Shortcuts && this.SB.Shortcuts.ACTIONS[action] && typeof combo === "string") {
+            out[action] = this.SB.Shortcuts.normalize(combo);
+          }
+        }
+        return out;
+      }
       case "colors":
         return Array.isArray(v)
           ? v.map(c => this.SB.normalize(c)).filter(Boolean).filter((c, i, a) => a.indexOf(c) === i).slice(0, 12)
@@ -672,7 +706,16 @@ BetterTabs.Store = {
   sanitize(input) {
     const SB = this.SB;
     const out = { version: 1, settings: SB.DEFAULT_SETTINGS };
-    const s = input && typeof input === "object" && input.settings && typeof input.settings === "object" ? input.settings : {};
+    const s = Object.assign({}, input && typeof input === "object" && input.settings && typeof input.settings === "object" ? input.settings : {});
+    // Values renamed in 1.0.0-beta.1 during development
+    for (const k of ["headCollapsedMarker", "headExpandedMarker"]) {
+      if (s[k] === "chip") {
+        s[k] = "square";
+      }
+    }
+    if (s.libWidthMode === "zotero") {
+      s.libWidthMode = "range";
+    }
     for (const [key, rule] of Object.entries(SB.SCHEMA)) {
       const v = this.cleanValue(rule, s[key]);
       if (v !== undefined) {
@@ -682,8 +725,10 @@ BetterTabs.Store = {
     if (out.settings.language !== "auto" && !SB.LANGUAGES.some(([code]) => code === out.settings.language)) {
       out.settings.language = "auto";
     }
-    if (out.settings.tabMaxWidth < out.settings.tabMinWidth) {
-      out.settings.tabMaxWidth = out.settings.tabMinWidth;
+    for (const [a, b] of [["tabMinWidth", "tabMaxWidth"], ["libMinWidth", "libMaxWidth"], ["libPathMinWidth", "libPathMaxWidth"]]) {
+      if (out.settings[b] < out.settings[a]) {
+        out.settings[b] = out.settings[a];
+      }
     }
     return out;
   },
@@ -736,6 +781,44 @@ BetterTabs.Store = {
     this.data.settings = next;
     await this.persist();
     this.emit("settings", null);
+  },
+
+  /** Settings that stay on this computer and are not exported. */
+  LOCAL: ["uiTab", "conflictDismissed", "conflictWarned"],
+
+  /** Content of an export file (E1); the format has a version for later additions (saved groups). */
+  exportSettings() {
+    const settings = {};
+    for (const [key, value] of Object.entries(this.data.settings)) {
+      if (!this.LOCAL.includes(key)) {
+        settings[key] = value;
+      }
+    }
+    return {
+      format: "better-tabs-settings",
+      version: 1,
+      plugin: this.SB.version || null,
+      exported: new Date().toISOString(),
+      settings,
+    };
+  },
+
+  /** Take over the settings of an export file; unknown or broken values are dropped. Returns the number of settings. */
+  async importSettings(obj) {
+    if (!obj || typeof obj !== "object" || obj.format !== "better-tabs-settings" || !obj.settings || typeof obj.settings !== "object") {
+      throw new Error(this.SB.S("importNotSettings"));
+    }
+    const clean = this.sanitize({ settings: obj.settings }).settings;
+    let n = 0;
+    for (const key of Object.keys(obj.settings)) {
+      if (key in this.SB.SCHEMA && !this.LOCAL.includes(key)) {
+        this.data.settings[key] = clean[key];
+        n++;
+      }
+    }
+    await this.persist();
+    this.emit("settings", null);
+    return n;
   },
 };
 

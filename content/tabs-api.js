@@ -193,6 +193,39 @@ BetterTabs.TabsAPI = {
     };
   },
 
+  /**
+   * Zotero's “List All Tabs” (button and shortcut) calls
+   * Zotero_Tabs.showTabsMenu(visibility, button). Calls without Zotero's
+   * own button (the shortcut) go to fn while it returns true.
+   */
+  hookTabsMenu(win, fn) {
+    const tabs = win && win.Zotero_Tabs;
+    if (!tabs || typeof tabs.showTabsMenu !== "function") {
+      return () => {};
+    }
+    const original = tabs.showTabsMenu;
+    const wrapper = function (visibility, button) {
+      try {
+        if (button === undefined && fn(visibility)) {
+          return undefined;
+        }
+      }
+      catch (e) {
+        BetterTabs.logError(e);
+      }
+      return original.call(this, visibility, button);
+    };
+    tabs.showTabsMenu = wrapper;
+    return () => {
+      if (tabs.showTabsMenu === wrapper) {
+        tabs.showTabsMenu = original;
+      }
+      else {
+        fn = () => false;
+      }
+    };
+  },
+
   // --- Actions -----------------------------------------------------------
 
   select(win, id) {
@@ -206,6 +239,59 @@ BetterTabs.TabsAPI = {
   /** index as in Zotero: position before the tab that has this index now (1 … number of tabs). */
   move(win, id, index) {
     win.Zotero_Tabs.move(id, index);
+  },
+
+  /**
+   * Move several tabs together so that they stand, in their present order,
+   * before the tab that has the index “index” now (1 … number of tabs).
+   */
+  moveBlock(win, ids, index) {
+    const order = win.Zotero_Tabs._tabs.map(t => t.id);
+    const moving = order.filter(id => ids.includes(id));
+    if (!moving.length) {
+      return;
+    }
+    const before = order.slice(0, index).filter(id => !moving.includes(id)).length;
+    const rest = order.filter(id => !moving.includes(id));
+    const target = [...rest.slice(0, before), ...moving, ...rest.slice(before)];
+    for (let i = 1; i < target.length; i++) {
+      const now = win.Zotero_Tabs._tabs.findIndex(t => t.id === target[i]);
+      if (now !== i && now > 0) {
+        win.Zotero_Tabs.move(target[i], i);
+      }
+    }
+  },
+
+  /**
+   * New collection with the items of these tabs (parent items of
+   * attachments), in the library of the first item. Returns the number of
+   * items added.
+   */
+  async saveAsCollection(name, itemIDs) {
+    const items = [];
+    for (const id of itemIDs) {
+      const item = Zotero.Items.get(id);
+      if (!item) {
+        continue;
+      }
+      const top = item.parentItemID ? Zotero.Items.get(item.parentItemID) : item;
+      if (top && !items.includes(top)) {
+        items.push(top);
+      }
+    }
+    if (!items.length) {
+      return 0;
+    }
+    const libraryID = items[0].libraryID;
+    const ids = items.filter(i => i.libraryID === libraryID).map(i => i.id);
+    const collection = new Zotero.Collection();
+    collection.libraryID = libraryID;
+    collection.name = name;
+    await collection.saveTx();
+    await Zotero.DB.executeTransaction(async () => {
+      await collection.addItems(ids);
+    });
+    return ids.length;
   },
 
   /** Zotero's context menu of a tab (screen coordinates). */

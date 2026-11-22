@@ -77,6 +77,27 @@ Object.assign(BetterTabs.PaneController.prototype, {
       v => this.set(key, v, { rerender }));
   },
 
+  /** Parts as buttons, switched on in the order of the clicks; the number shows the position. */
+  partsChips(key, labelKey) {
+    const SB = this.SB;
+    const parts = SB.setting(key) || [];
+    return this.h("div", { class: "btabs-parts", role: "group", "aria-label": this.S(labelKey) },
+      SB.SCHEMA[key].values.map((p) => {
+        const pos = parts.indexOf(p);
+        return this.h("button", {
+          class: "btabs-part" + (pos >= 0 ? " btabs-part-on" : ""),
+          "aria-pressed": pos >= 0 ? "true" : "false",
+          on: {
+            click: () => {
+              const list = SB.setting(key) || [];
+              const next = list.includes(p) ? list.filter(x => x !== p) : [...list, p];
+              this.set(key, next, { rerender: true });
+            },
+          },
+        }, pos >= 0 ? this.h("span", { class: "btabs-part-n", text: String(pos + 1) }) : null, this.S("part_" + p));
+      }));
+  },
+
   // --- Tab “Tabs” ----------------------------------------------------------
 
   renderTabsPage(panel) {
@@ -87,22 +108,7 @@ Object.assign(BetterTabs.PaneController.prototype, {
     // Labels: parts are toggled in the order of the clicks; the number shows the position
     let labelRows = [];
     if (format === "parts") {
-      const parts = SB.setting("titleParts");
-      const chips = this.h("div", { class: "btabs-parts", role: "group", "aria-label": S("optTitleParts") },
-        SB.SCHEMA.titleParts.values.map((p) => {
-          const pos = parts.indexOf(p);
-          return this.h("button", {
-            class: "btabs-part" + (pos >= 0 ? " btabs-part-on" : ""),
-            "aria-pressed": pos >= 0 ? "true" : "false",
-            on: {
-              click: () => {
-                const list = SB.setting("titleParts");
-                const next = list.includes(p) ? list.filter(x => x !== p) : [...list, p];
-                this.set("titleParts", next, { rerender: true });
-              },
-            },
-          }, pos >= 0 ? this.h("span", { class: "btabs-part-n", text: String(pos + 1) }) : null, S("part_" + p));
-        }));
+      const chips = this.partsChips("titleParts", "optTitleParts");
       labelRows = [
         this.field(S("optTitleParts"), chips, S("infoTitleParts")),
         this.field(S("optTitleSeparator"), (() => {
@@ -127,8 +133,13 @@ Object.assign(BetterTabs.PaneController.prototype, {
       if (SB.setting("libWidthMode") === "fixed") {
         libRows.push(this.number("libWidth", "optLibWidth", 10));
       }
+      else if (SB.setting("libWidthMode") === "range") {
+        const pair = SB.setting("libPath") ? ["libPathMinWidth", "libPathMaxWidth"] : ["libMinWidth", "libMaxWidth"];
+        libRows.push(this.field(S(SB.setting("libPath") ? "optLibRangePath" : "optLibRange"),
+          this.rangePair(pair[0], pair[1], { sliderMin: 60, sliderMax: 400 }), S("infoLibRange")));
+      }
     }
-    libRows.push(this.h("div", { class: "btabs-checks" }, this.check("libPath", "optLibPath")), this.hint(S("hintLibPath")));
+    libRows.push(this.h("div", { class: "btabs-checks" }, this.check("libPath", "optLibPath", { rerender: true })), this.hint(S("hintLibPath")));
 
     panel.append(
       this.previewCard("bar"),
@@ -137,15 +148,23 @@ Object.assign(BetterTabs.PaneController.prototype, {
       this.field(S("optTitleFormat"), this.menu("titleFormat", SB.SCHEMA.titleFormat.values, "fmt_", { rerender: true })),
       ...labelRows),
       this.featureCard({ title: S("secShape"), info: S("infoShape"), desc: S("cardShape"),
-        keys: ["tabMinWidth", "tabMaxWidth", "tabTextSize", "showIcon", "twoLines", "instantTooltip"] },
-      this.field(S("optTabWidth"), this.rangePair("tabMinWidth", "tabMaxWidth"), S("infoTabWidth")),
+        keys: ["tabMinWidth", "tabMaxWidth", "tabTextSize", "showIcon", "twoLines"] },
+      this.field(S("optTabWidth"), this.rangePair("tabMinWidth", "tabMaxWidth", { sliderMin: 60, sliderMax: 300 }), S("infoTabWidth")),
       this.field(S("optTabTextSize"), this.seg("tabTextSize", SB.SCHEMA.tabTextSize.values, "textSize_")),
       this.h("div", { class: "btabs-checks" },
         this.check("showIcon", "optShowIcon"),
-        this.check("twoLines", "optTwoLines"),
-        this.check("instantTooltip", "optInstantTooltip"))),
+        this.check("twoLines", "optTwoLines"))),
+      this.featureCard({ title: S("secTooltip"), info: S("infoTooltip"), desc: S("cardTooltip"),
+        keys: ["instantTooltip", "tooltipLine1", "tooltipLine2", "tooltipAuthors"] },
+      this.field(S("optTooltipKind"), this.segments([
+        { value: "plugin", label: S("tipKind_plugin"), tooltip: S("tipKind_pluginTip") },
+        { value: "zotero", label: S("tipKind_zotero"), tooltip: S("tipKind_zoteroTip") },
+      ], SB.setting("instantTooltip") ? "plugin" : "zotero", v => this.set("instantTooltip", v === "plugin"), S("optTooltipKind"))),
+      this.field(S("optTooltipLine1"), this.partsChips("tooltipLine1", "optTooltipLine1")),
+      this.field(S("optTooltipLine2"), this.partsChips("tooltipLine2", "optTooltipLine2"), S("infoTooltipLine2")),
+      this.field(S("optTooltipAuthors"), this.seg("tooltipAuthors", SB.SCHEMA.tooltipAuthors.values, "citeLength_", { tooltips: true }))),
       this.featureCard({ title: S("secLibraryTab"), info: S("infoLibraryTab"), desc: S("cardLibraryTab"),
-        keys: ["libMode", "libWidthMode", "libWidth", "libPath", "libHoverExpand"] }, ...libRows),
+        keys: ["libMode", "libWidthMode", "libWidth", "libMinWidth", "libMaxWidth", "libPathMinWidth", "libPathMaxWidth", "libPath", "libHoverExpand"] }, ...libRows),
       this.featureCard({ title: S("secLayout"), desc: S("cardLayout"), keys: ["tabAlign", "separatorLibrary"] },
         this.field(S("optTabAlign"), this.seg("tabAlign", SB.SCHEMA.tabAlign.values, "align_")),
         this.h("div", { class: "btabs-checks" }, this.check("separatorLibrary", "optSeparatorLibrary"))),
@@ -197,6 +216,9 @@ Object.assign(BetterTabs.PaneController.prototype, {
         this.field(S("optSurface"), this.seg("headExpandedSurface", surfaces, "surface_")),
         this.field(S("optMarker"), this.seg("headExpandedMarker", markers, "marker_")),
         this.field(S("optMemberStyle"), this.menu("memberStyle", SB.SCHEMA.memberStyle.values, "member_"), S("infoMemberStyle"))),
+      this.featureCard({ title: S("secMarks"), info: S("infoMarks"), desc: S("cardMarks"), keys: ["markerStrength", "animations"] },
+        this.field(S("optMarkerStrength"), this.rangeSingle("markerStrength", { step: 5, unit: "%" }), S("infoMarkerStrength")),
+        this.h("div", { class: "btabs-checks" }, this.check("animations", "optAnimations"))),
       this.featureCard({ title: S("secGroupColors"), info: S("infoGroupColors"), desc: S("cardGroupColors"), keys: ["groupPalette"] },
         this.field(S("optPalette"), paletteBtn)),
       this.featureCard({ title: S("secGroupCount"), desc: S("cardGroupCount"), switchKey: "groupCount", keys: ["groupCountPosition"] },
@@ -281,9 +303,12 @@ Object.assign(BetterTabs.PaneController.prototype, {
       autoRows.push(this.h("div", { class: "btabs-notice", text: S("hintBANotActive") }));
     }
     panel.append(
-      this.featureCard({ title: S("secOverview"), info: S("infoOverview"), desc: S("cardOverview"), planned: "O1–O4", switchKey: "overviewEnabled",
-        keys: ["overviewPosition"] },
-        this.field(S("optOverviewPosition"), this.seg("overviewPosition", SB.SCHEMA.overviewPosition.values, "ovpos_"))),
+      this.featureCard({ title: S("secOverview"), info: S("infoOverview"), desc: S("cardOverview"), switchKey: "overviewEnabled",
+        keys: ["overviewPosition", "zoteroTabsMenu"] },
+        this.field(S("optOverviewPosition"), this.seg("overviewPosition", SB.SCHEMA.overviewPosition.values, "ovpos_")),
+        this.h("div", { class: "btabs-checks" }, this.check("zoteroTabsMenu", "optZoteroTabsMenu")),
+        this.hint(S("hintOverview")),
+        this.subsection(S("subOverviewLater"), this.hint(S("hintOverviewLater")))),
       this.featureCard({ title: S("secSavedGroups"), info: S("infoSavedGroups"), desc: S("cardSavedGroups"), planned: "S1", switchKey: "savedGroupsEnabled" }),
       this.featureCard({ title: S("secAutoGroup"), info: S("infoAutoGroupCard"), desc: S("cardAutoGroup"), planned: "A2–A4", keys: ["autoGroup", "autoGroupTags"] }, ...autoRows),
     );
@@ -307,9 +332,158 @@ Object.assign(BetterTabs.PaneController.prototype, {
         this.number("collectionOpenLimit", "optCollectionOpenLimit", 1),
         this.number("fillStrength", "optFillStrength", 5),
         this.number("undoSteps", "optUndoSteps", 5)),
+      this.featureCard({ title: S("secShortcuts"), info: S("infoShortcuts"), desc: S("cardShortcuts") }, this.shortcutRows()),
+      this.featureCard({ title: S("secBackup"), info: S("infoBackup"), desc: S("cardBackup") },
+        this.h("div", { class: "btabs-bar" },
+          this.button(S("btnExportSettings"), () => this.exportSettings()),
+          this.button(S("btnImportSettings"), () => this.importSettings()))),
       this.featureCard({ title: S("secReset"), desc: S("cardReset") },
         this.h("div", { class: "btabs-bar" }, this.button(S("btnReset"), () => this.onReset()))),
     );
+  },
+
+  // --- Shortcuts (K1) -------------------------------------------------------
+
+  /** One row per action: name, button with the shortcut (click to record), clear, warning. */
+  shortcutRows() {
+    const SB = this.SB;
+    const K = SB.Shortcuts;
+    const S = (k, a) => this.S(k, a);
+    const mainWin = Zotero.getMainWindow && Zotero.getMainWindow();
+    const rows = this.h("div", { class: "btabs-keys" });
+    for (const [action, def] of Object.entries(K.ACTIONS)) {
+      const combo = K.get(action);
+      const conflict = K.conflict(mainWin, action, combo);
+      const keyBtn = this.h("button", {
+        class: "btabs-key" + (combo ? "" : " btabs-key-empty") + (conflict ? " btabs-key-warn" : ""),
+        title: S("keyRecordTip"),
+        on: { click: () => this.recordShortcut(action, keyBtn) },
+      }, combo ? K.format(combo) : S("keyNone"));
+      const clear = this.h("button", {
+        class: "btabs-key-clear",
+        title: S("keyClear"),
+        "aria-label": S("keyClear"),
+        on: { click: () => this.own(() => K.set(action, "")).then(() => this.render()) },
+      }, "×");
+      clear.hidden = !combo;
+      const reset = this.h("button", {
+        class: "btabs-key-clear",
+        title: S("keyDefault", { key: def.def ? K.format(def.def) : S("keyNone") }),
+        "aria-label": S("keyDefault", { key: def.def ? K.format(def.def) : S("keyNone") }),
+        on: { click: () => this.own(() => K.set(action, def.def)).then(() => this.render()) },
+      }, "↺");
+      reset.hidden = combo === def.def;
+      rows.append(this.h("div", { class: "btabs-key-row" },
+        this.h("span", { class: "btabs-key-label", text: S(def.label) }),
+        this.h("span", { class: "btabs-key-ctl" }, keyBtn, clear, reset),
+        conflict ? this.h("div", { class: "btabs-key-note", text: S("keyConflict", { name: conflict }) }) : null));
+    }
+    rows.append(this.hint(S("hintShortcuts")));
+    return rows;
+  },
+
+  /** Wait for a key combination; Esc cancels, Backspace or Delete removes the shortcut. */
+  recordShortcut(action, btn) {
+    const K = this.SB.Shortcuts;
+    const S = (k, a) => this.S(k, a);
+    btn.textContent = S("keyPress");
+    btn.classList.add("btabs-key-rec");
+    const done = () => {
+      this.win.removeEventListener("keydown", onKey, true);
+      btn.removeEventListener("blur", onBlur);
+    };
+    const onBlur = () => {
+      done();
+      this.render();
+    };
+    const onKey = async (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.key === "Escape") {
+        onBlur();
+        return;
+      }
+      if ((e.key === "Backspace" || e.key === "Delete") && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        done();
+        await this.own(() => K.set(action, ""));
+        this.render();
+        return;
+      }
+      const combo = K.fromEvent(e);
+      if (!combo) {
+        return; // a modifier alone: keep waiting
+      }
+      if (!K.valid(combo)) {
+        btn.textContent = S("keyNeedsModifier");
+        return;
+      }
+      done();
+      await this.own(() => K.set(action, combo));
+      this.render();
+    };
+    this.win.addEventListener("keydown", onKey, true);
+    btn.addEventListener("blur", onBlur);
+    btn.focus();
+  },
+
+  // --- Export and import of the settings (E1) ---------------------------------
+
+  async pickFile(save, defaultName) {
+    let FilePicker = null;
+    try {
+      FilePicker = ChromeUtils.importESModule("chrome://zotero/content/modules/filePicker.mjs").FilePicker;
+    }
+    catch (e) {
+      this.SB.logError(e);
+    }
+    if (!FilePicker) {
+      return null;
+    }
+    const fp = new FilePicker();
+    fp.init(this.win, save ? this.S("btnExportSettings") : this.S("btnImportSettings"), save ? fp.modeSave : fp.modeOpen);
+    fp.appendFilter("JSON", "*.json");
+    if (save) {
+      fp.defaultString = defaultName;
+    }
+    const rv = await fp.show();
+    return rv === fp.returnOK || rv === fp.returnReplace ? fp.file : null;
+  },
+
+  async exportSettings() {
+    try {
+      const date = new Date().toISOString().slice(0, 10);
+      const path = await this.pickFile(true, "Better Tabs - " + this.S("exportFileName") + " " + date + ".json");
+      if (!path) {
+        return;
+      }
+      await Zotero.File.putContentsAsync(path, JSON.stringify(this.Store.exportSettings(), null, 2));
+      this.notice = this.S("exportDone");
+      this.render();
+    }
+    catch (e) {
+      this.SB.logError(e);
+      this.alert(this.S("saveError", { msg: e.message }));
+    }
+  },
+
+  async importSettings() {
+    try {
+      const path = await this.pickFile(false);
+      if (!path) {
+        return;
+      }
+      const obj = JSON.parse(await Zotero.File.getContentsAsync(path));
+      if (!this.confirm(this.S("btnImportSettings"), this.S("importConfirm"), this.S("btnImportShort"))) {
+        return;
+      }
+      const n = await this.own(() => this.Store.importSettings(obj));
+      this.notice = this.S("importDone", { n });
+      this.render();
+    }
+    catch (e) {
+      this.SB.logError(e);
+      this.alert(this.S("importError", { msg: e.message }));
+    }
   },
 
   async onReset() {

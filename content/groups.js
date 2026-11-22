@@ -273,6 +273,21 @@ BetterTabs.Groups = {
     }
   },
 
+  /** Move several keys into a group, or out of all groups (one undo step). */
+  placeMany(keys, groupID) {
+    keys = keys.filter(Boolean);
+    const moving = keys.filter(k => ((this.groupOfKey(k) || {}).id || null) !== (groupID || null));
+    if (!moving.length) {
+      return;
+    }
+    if (groupID) {
+      this.add(groupID, moving);
+    }
+    else {
+      this.remove(moving);
+    }
+  },
+
   setCollapsed(groupID, collapsed, { undo = false } = {}) {
     const g = this.get(groupID);
     if (!g || g.collapsed === collapsed) {
@@ -286,24 +301,28 @@ BetterTabs.Groups = {
     this.emit();
   },
 
-  rename(groupID, name) {
+  rename(groupID, name, { undo = true } = {}) {
     const g = this.get(groupID);
     name = String(name || "").trim().slice(0, 200);
     if (!g || !name || g.name === name) {
       return;
     }
-    this.snapshot("undoRename");
+    if (undo) {
+      this.snapshot("undoRename");
+    }
     g.name = name;
     this.save();
     this.emit();
   },
 
-  setColor(groupID, color) {
+  setColor(groupID, color, { undo = true } = {}) {
     const g = this.get(groupID);
     if (!g || g.color === color) {
       return;
     }
-    this.snapshot("undoColor");
+    if (undo) {
+      this.snapshot("undoColor");
+    }
     g.color = color;
     this.save();
     this.emit();

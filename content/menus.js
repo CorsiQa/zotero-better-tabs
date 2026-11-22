@@ -4,11 +4,11 @@
  *    "main/tab"): new group with this tab, add to group ▸, remove from
  *    group, undo. Labels come from the plugin's own translations and are set
  *    when the menu opens, so the language setting of the plugin applies.
- * 2. The context menu of a group tab, built here as a XUL menu in Zotero's
- *    style. The panel with the name field and the color bar follows in G2.
+ * The entries act on all marked tabs (Ctrl/Cmd+click) if the tab is one
+ * of them. The menu of a group tab is the panel in group-panel.js.
  */
 
-/* global Zotero, Services, BetterTabs */
+/* global BetterTabs */
 
 BetterTabs.Menus = {
   menuID: null,
@@ -18,6 +18,7 @@ BetterTabs.Menus = {
   },
 
   init() {
+    const SB = this.SB;
     const S = k => this.SB.S(k);
     const item = (labelKey, visible, command) => ({
       menuType: "menuitem",
@@ -43,12 +44,13 @@ BetterTabs.Menus = {
       target: "main/tab",
       menus: [
         { menuType: "separator", onShowing: (ev, ctx) => ctx.setVisible(!!this.tabOf(ctx)) },
-        item(tab => S(G.groupOfKey(tab.key) ? "menuMoveToNewGroup" : "menuNewGroup"), () => true, tab => this.newGroup(tab)),
+        item(tab => (tab.keys.length > 1 ? SB.S("menuNewGroupN", { n: tab.keys.length })
+          : S(G.groupOfKey(tab.key) ? "menuMoveToNewGroup" : "menuNewGroup")), () => true, tab => this.newGroup(tab)),
         {
           menuType: "submenu",
           onShowing: (ev, ctx) => {
             const tab = this.tabOf(ctx);
-            const others = tab ? G.data.groups.filter(g => !g.members.includes(tab.key)) : [];
+            const others = tab ? G.data.groups.filter(g => !tab.keys.every(k => g.members.includes(k))) : [];
             ctx.setVisible(others.length > 0);
             if (others.length) {
               ctx.menuElem.setAttribute("label", S("menuAddToGroup"));
@@ -57,7 +59,8 @@ BetterTabs.Menus = {
           },
           menus: [item("menuNewGroupDots", () => true, tab => this.newGroup(tab))],
         },
-        item("menuRemoveFromGroup", tab => !!G.groupOfKey(tab.key), tab => G.remove([tab.key])),
+        item("menuRemoveFromGroup", tab => tab.keys.some(k => G.groupOfKey(k)), tab => G.remove(tab.keys)),
+        item(tab => SB.S("menuCloseMarked", { n: tab.keys.length }), tab => tab.keys.length > 1, tab => this.closeMarked(tab)),
         item(() => G.undoLabel(), () => G.canUndo(), tab => G.undo(tab.win)),
       ],
     });
@@ -85,11 +88,26 @@ BetterTabs.Menus = {
       return null;
     }
     const key = SB.Groups.keyOf(tab.itemID);
-    return key ? Object.assign({ key, win }, tab) : null;
+    if (!key) {
+      return null;
+    }
+    const bar = SB.TabBars.bars.get(win);
+    return Object.assign({ key, win, bar, keys: bar.keysFor(tab.id) }, tab);
   },
 
+  /** New group with the tab (or the marked tabs); the name field opens at once. */
   newGroup(tab) {
-    this.SB.Groups.create([tab.key]);
+    const g = this.SB.Groups.create(tab.keys);
+    tab.bar.marked.clear();
+    if (g) {
+      tab.win.setTimeout(() => this.SB.GroupPanel.open(tab.bar, g.id), 50);
+    }
+  },
+
+  closeMarked(tab) {
+    const ids = tab.bar.markedIDs();
+    tab.bar.marked.clear();
+    this.SB.TabsAPI.close(tab.win, ids);
   },
 
   /** Entries for the groups at the top of the submenu “Add to Group”. */
@@ -108,7 +126,10 @@ BetterTabs.Menus = {
       mi.className = "btabs-dyn menuitem-iconic";
       mi.setAttribute("label", g.name);
       mi.setAttribute("image", this.dot(this.SB.Groups.colorOf(g)));
-      mi.addEventListener("command", () => this.SB.Groups.add(g.id, [tab.key]));
+      mi.addEventListener("command", () => {
+        this.SB.Groups.add(g.id, tab.keys);
+        tab.bar.marked.clear();
+      });
       popup.insertBefore(mi, first);
     }
     const sep = doc.createXULElement("menuseparator");
@@ -120,80 +141,5 @@ BetterTabs.Menus = {
   dot(color) {
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><circle cx="8" cy="8" r="5.5" fill="${color}" stroke="rgba(0,0,0,.25)"/></svg>`;
     return "data:image/svg+xml," + encodeURIComponent(svg);
-  },
-
-  // --- Context menu of a group tab ----------------------------------------------
-
-  openGroupMenu(bar, groupID, screenX, screenY) {
-    const SB = this.SB;
-    const G = SB.Groups;
-    const S = (k, a) => SB.S(k, a);
-    const group = G.get(groupID);
-    const doc = bar.doc;
-    if (!group) {
-      return;
-    }
-    const popup = doc.createXULElement("menupopup");
-    popup.id = "btabs-group-menu";
-    const add = (label, command, { image, disabled } = {}) => {
-      const mi = doc.createXULElement("menuitem");
-      mi.setAttribute("label", label);
-      if (image) {
-        mi.className = "menuitem-iconic";
-        mi.setAttribute("image", image);
-      }
-      if (disabled) {
-        mi.setAttribute("disabled", "true");
-      }
-      mi.addEventListener("command", command);
-      popup.append(mi);
-      return mi;
-    };
-    const sep = () => popup.append(doc.createXULElement("menuseparator"));
-
-    add(S(group.collapsed ? "menuExpand" : "menuCollapse"), () => bar.toggleGroup(groupID));
-    add(S("menuRename"), () => this.rename(bar.win, group));
-    // Colors of the palette; the color bar with “Customize…” follows in G2
-    const colorMenu = doc.createXULElement("menu");
-    colorMenu.setAttribute("label", S("menuColor"));
-    const colorPopup = doc.createXULElement("menupopup");
-    const pal = SB.palette(SB.setting("groupPalette"));
-    pal.colors.forEach((c, i) => {
-      const mi = doc.createXULElement("menuitem");
-      mi.className = "menuitem-iconic";
-      mi.setAttribute("label", SB.S("colorN", { n: i + 1 }));
-      mi.setAttribute("image", this.dot(c));
-      mi.setAttribute("type", "radio");
-      if (group.color === i) {
-        mi.setAttribute("checked", "true");
-      }
-      mi.addEventListener("command", () => G.setColor(groupID, i));
-      colorPopup.append(mi);
-    });
-    colorMenu.append(colorPopup);
-    popup.append(colorMenu);
-    sep();
-    add(S("menuUngroup"), () => G.ungroup(groupID));
-    add(S("menuCloseGroup"), () => bar.closeGroup(groupID));
-    if (G.canUndo()) {
-      sep();
-      add(G.undoLabel(), () => G.undo(bar.win));
-    }
-    const set = doc.getElementById("mainPopupSet") || doc.documentElement;
-    set.append(popup);
-    popup.addEventListener("popuphidden", (e) => {
-      if (e.target === popup) {
-        popup.remove();
-      }
-    });
-    popup.openPopupAtScreen(screenX, screenY, true);
-  },
-
-  rename(win, group) {
-    const value = { value: group.name };
-    const ok = Services.prompt.prompt(win, this.SB.S("renameTitle"), this.SB.S("renameText"), value, null, {});
-    if (ok) {
-      this.SB.Groups.rename(group.id, value.value);
-    }
   },
 };

@@ -216,6 +216,7 @@ BetterTabs.PaneController = class {
   featureCard({ title, info, desc, planned, switchKey, keys }, ...children) {
     const on = switchKey ? this.SB.setting(switchKey) === true : true;
     const card = this.card(title, info, desc, ...(on ? children : []));
+    card.dataset.title = title;
     const titleRow = card.querySelector(".btabs-card-title");
     titleRow.append(this.h("span", { class: "btabs-title-gap" }));
     // Reset of this card: shown while one of its settings differs from the default
@@ -320,12 +321,15 @@ BetterTabs.PaneController = class {
    * One slider with two handles for a range (e.g. smallest and largest
    * tab width), with a number field for each end.
    */
-  rangePair(minKey, maxKey, { step = 10, unit = "px" } = {}) {
+  rangePair(minKey, maxKey, { step = 10, unit = "px", sliderMin = null, sliderMax = null } = {}) {
     const SB = this.SB;
     const ruleMin = SB.SCHEMA[minKey];
     const ruleMax = SB.SCHEMA[maxKey];
-    const lo = Math.min(ruleMin.min, ruleMax.min);
-    const hi = Math.max(ruleMin.max, ruleMax.max);
+    // The number fields allow the whole range, the slider a sensible part of it
+    const fieldLo = Math.min(ruleMin.min, ruleMax.min);
+    const fieldHi = Math.max(ruleMin.max, ruleMax.max);
+    const lo = sliderMin ?? fieldLo;
+    const hi = sliderMax ?? fieldHi;
     let a = SB.setting(minKey);
     let b = SB.setting(maxKey);
     const range = (value, label) => this.h("input", {
@@ -344,17 +348,17 @@ BetterTabs.PaneController = class {
       timer = this.win.setTimeout(() => this.set(key, value), 60);
     };
     const paint = () => {
-      const p = v => ((v - lo) / (hi - lo)) * 100;
+      const p = v => ((Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo)) * 100;
       fillEl.style.insetInlineStart = p(a) + "%";
       fillEl.style.insetInlineEnd = (100 - p(b)) + "%";
     };
-    const stepMin = this.stepper(a, lo, hi, this.S("optTabMinWidth"), (v) => {
+    const stepMin = this.stepper(a, fieldLo, fieldHi, this.S("optTabMinWidth"), (v) => {
       a = Math.min(v, b);
       rMin.value = String(a);
       paint();
       this.set(minKey, a, { rerender: a !== v });
     }, ruleMin.def, step);
-    const stepMax = this.stepper(b, lo, hi, this.S("optTabMaxWidth"), (v) => {
+    const stepMax = this.stepper(b, fieldLo, fieldHi, this.S("optTabMaxWidth"), (v) => {
       b = Math.max(v, a);
       rMax.value = String(b);
       paint();
@@ -382,13 +386,52 @@ BetterTabs.PaneController = class {
     });
     // After dragging, the number fields get their state (− and + buttons) again
     for (const r of [rMin, rMax]) {
-      r.addEventListener("change", () => this.win.setTimeout(() => this.refreshStepper(stepMin, a, lo, hi) || this.refreshStepper(stepMax, b, lo, hi), 0));
+      r.addEventListener("change", () => this.win.setTimeout(() => this.refreshStepper(stepMin, a, fieldLo, fieldHi) || this.refreshStepper(stepMax, b, fieldLo, fieldHi), 0));
     }
     paint();
     return this.h("div", { class: "btabs-rangepair" },
       this.h("span", { class: "btabs-range-end" }, stepMin, this.h("span", { class: "btabs-range-unit", text: unit })),
       track,
       this.h("span", { class: "btabs-range-end" }, stepMax, this.h("span", { class: "btabs-range-unit", text: unit })));
+  }
+
+  /** One slider with a number field (e.g. strength of markings in percent). */
+  rangeSingle(key, { step = 1, unit = "" } = {}) {
+    const rule = this.SB.SCHEMA[key];
+    let value = this.SB.setting(key);
+    const input = this.h("input", {
+      type: "range", class: "btabs-range-input btabs-range-one", min: String(rule.min), max: String(rule.max), step: String(step),
+      value: String(value), "aria-label": key,
+    });
+    const fillEl = this.h("span", { class: "btabs-range-fill" });
+    const track = this.h("div", { class: "btabs-range" }, this.h("span", { class: "btabs-range-track" }), fillEl, input);
+    const paint = () => {
+      fillEl.style.insetInlineStart = "0%";
+      fillEl.style.insetInlineEnd = (100 - ((value - rule.min) / (rule.max - rule.min)) * 100) + "%";
+    };
+    let timer = null;
+    const stepEl = this.stepper(value, rule.min, rule.max, key, (v) => {
+      value = v;
+      input.value = String(v);
+      paint();
+      this.set(key, v);
+    }, rule.def, step);
+    input.addEventListener("input", () => {
+      value = Number(input.value);
+      const field = stepEl.querySelector(".btabs-step-val");
+      if (field) {
+        field.value = String(value);
+      }
+      paint();
+      if (timer) {
+        this.win.clearTimeout(timer);
+      }
+      timer = this.win.setTimeout(() => this.set(key, value), 60);
+    });
+    input.addEventListener("change", () => this.win.setTimeout(() => this.refreshStepper(stepEl, value, rule.min, rule.max), 0));
+    paint();
+    return this.h("div", { class: "btabs-rangepair btabs-rangesingle" }, track,
+      this.h("span", { class: "btabs-range-end" }, stepEl, unit ? this.h("span", { class: "btabs-range-unit", text: unit }) : null));
   }
 
   /** State of the − and + buttons of a number field after a change from outside. */
@@ -796,6 +839,46 @@ BetterTabs.PaneController = class {
     if (persist && this.Store.data.settings.uiTab !== id) {
       this.own(() => this.Store.setSetting("uiTab", id));
     }
+  }
+
+  /** Go to a card (from the preview): switch the settings tab, scroll there, flash the card. */
+  goToCard(tab, titleKey) {
+    this.hidePvTip();
+    if (this.tab !== tab) {
+      this.showTab(tab);
+    }
+    const title = this.S(titleKey);
+    const card = [...this.root.querySelectorAll(".btabs-card")].find(c => c.dataset.title === title);
+    if (!card) {
+      return;
+    }
+    card.scrollIntoView({ block: "center", behavior: "smooth" });
+    card.classList.remove("btabs-flash");
+    this.win.requestAnimationFrame(() => card.classList.add("btabs-flash"));
+    this.win.setTimeout(() => card.classList.remove("btabs-flash"), 1600);
+  }
+
+  /** Small note below an element of the preview: which cards change it. */
+  showPvTip(el, targets) {
+    this.hidePvTip();
+    const S = k => this.S(k);
+    const names = targets.map(t => S(t.split(":")[1]));
+    const tip = this.h("div", { class: "btabs-pvtip" },
+      this.h("div", { class: "btabs-pvtip-title", text: S("pvTipTitle") }),
+      this.h("div", { text: names.join(" · ") }),
+      this.h("div", { class: "btabs-pvtip-hint", text: S("pvTipClick") }));
+    this.root.append(tip);
+    const rootRect = this.root.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    const w = tip.offsetWidth;
+    tip.style.left = Math.max(0, Math.min(r.left - rootRect.left, rootRect.width - w)) + "px";
+    tip.style.top = (r.bottom - rootRect.top + 6) + "px";
+    this.pvTip = tip;
+  }
+
+  hidePvTip() {
+    this.pvTip?.remove();
+    this.pvTip = null;
   }
 
   openURL(url) {

@@ -86,10 +86,12 @@ BetterTabs.Titles = {
     return cut.length > 60 ? cut.slice(0, 60).replace(/\s+\S*$/, "") + "…" : cut;
   },
 
-  part(data, key) {
+  part(data, key, length = "short") {
     switch (key) {
       case "author":
-        return this.authors(data, "short");
+        return this.authors(data, length);
+      case "citation":
+        return this.citation(data, length);
       case "year":
         return data.year || "";
       case "title":
@@ -128,6 +130,13 @@ BetterTabs.Titles = {
       out.push({ text: p, sep: false });
     });
     return out;
+  },
+
+  /** One line of the tooltip: parts joined with the separator of the labels (T10). */
+  tooltipLine(data, parts, settings) {
+    const s = settings || {};
+    const sep = this.SEPARATORS[s.titleSeparator] || this.SEPARATORS.dot;
+    return (parts || []).map(k => this.part(data, k, s.tooltipAuthors || "long")).filter(Boolean).join(sep);
   },
 
   /** The label as plain text. */
