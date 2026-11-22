@@ -64,6 +64,19 @@ BetterTabs.Preview = class {
     return BetterTabs.Titles.format(doc, doc.title, this.s);
   }
 
+  /** Label as element: separators of the parts in bold, as in the tab bar. */
+  labelEl(doc) {
+    const span = this.pane.h("span");
+    const pieces = BetterTabs.Titles.pieces(doc, doc.title, this.s);
+    if (pieces) {
+      BetterTabs.Titles.fill(span, pieces);
+    }
+    else {
+      span.textContent = doc.title;
+    }
+    return span;
+  }
+
   /** Group color as CSS variables (--g and the text color on it). */
   colorVars(el, slot) {
     const c = this.colors[slot] || this.colors[0];
@@ -79,7 +92,7 @@ BetterTabs.Preview = class {
     const el = p.h("div", {
       class: "btabs-pv-tab btabs-pv-doc" + (selected ? " btabs-pv-sel" : "") + (pinned ? " btabs-pv-pin" : ""),
       title: text,
-    }, icon, p.h("span", { class: "btabs-pv-name" }, p.h("span", { text })));
+    }, icon, p.h("span", { class: "btabs-pv-name" }, this.labelEl(doc)));
     if (!pinned) {
       const close = BetterTabs.Icons.make(p.doc, "close", 16);
       close.setAttribute("class", "btabs-pv-close");
@@ -131,12 +144,39 @@ BetterTabs.Preview = class {
     return el;
   }
 
+  /** Library tab (T8): as in Zotero, fixed, fitting its label, or a square that expands on hover. */
   libraryTab(selected) {
     const p = this.pane;
-    const icon = BetterTabs.Icons.make(p.doc, "library", 16);
-    icon.setAttribute("class", "btabs-pv-icon");
-    return p.h("div", { class: "btabs-pv-tab btabs-pv-lib" + (selected ? " btabs-pv-sel" : ""), title: p.S("pvLibrary") }, icon,
-      p.h("span", { class: "btabs-pv-name", text: p.S("pvLibrary") }));
+    const s = this.s;
+    const icon = () => {
+      const el = BetterTabs.Icons.make(p.doc, "library", 16);
+      el.setAttribute("class", "btabs-pv-icon");
+      return el;
+    };
+    const path = s.libPath ? [p.S("pvLibrary"), p.S("pvCollection"), p.S("pvSubcollection")] : [p.S("pvLibrary")];
+    const text = () => {
+      const span = p.h("span", { class: "btabs-pv-name" });
+      path.forEach((part, i) => {
+        if (i) {
+          span.append(p.h("span", { class: "btabs-pv-pathsep", text: "›" }));
+        }
+        span.append(p.doc.createTextNode(part));
+      });
+      return span;
+    };
+    const square = s.libMode === "square";
+    const el = p.h("div", {
+      class: "btabs-pv-tab btabs-pv-lib" + (selected ? " btabs-pv-sel" : "") + (square ? " btabs-pv-libsq" : " btabs-pv-lib-" + s.libWidthMode),
+      title: square && s.libHoverExpand ? null : path.join(" › "),
+    }, icon(), square ? null : text());
+    if (!square && s.libWidthMode === "fixed") {
+      el.style.width = s.libWidth + "px";
+    }
+    if (square && s.libHoverExpand) {
+      el.style.setProperty("--pv-delay", s.pinnedNameDelay + "ms");
+      el.append(p.h("span", { class: "btabs-pv-libpop" }, icon(), text()));
+    }
+    return el;
   }
 
   sep() {
@@ -157,8 +197,7 @@ BetterTabs.Preview = class {
   /** Classes and variables of the tab settings; the vertical list takes them over too. */
   scope(s) {
     return {
-      class: "btabs-pv-scope" + (s.twoLines ? " btabs-pv-two" : "") + (s.showIcon ? "" : " btabs-pv-noicon")
-        + " btabs-pv-marquee-" + s.marquee,
+      class: "btabs-pv-scope btabs-pv-size-" + s.tabTextSize + (s.twoLines ? " btabs-pv-two" : "") + (s.showIcon ? "" : " btabs-pv-noicon"),
       style: "--pv-min:" + s.tabMinWidth + "px;--pv-max:" + s.tabMaxWidth + "px;--pv-fill:" + s.fillStrength + "%",
     };
   }

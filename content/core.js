@@ -33,13 +33,20 @@ var BetterTabs = {
     titleFormat: { def: "zotero", type: "enum", values: ["zotero", "parts", "citation"] },
     titleParts: { def: ["year", "title"], type: "list", values: ["author", "year", "title", "shortTitle", "publication"] },
     titleSeparator: { def: "dot", type: "enum", values: ["dot", "dash", "comma", "space"] },
-    citationForm: { def: "parenthetical", type: "enum", values: ["parenthetical", "narrative"] },
+    citationLength: { def: "short", type: "enum", values: ["short", "long"] },
     // Size and shape
-    tabMinWidth: { def: 100, type: "int", min: 40, max: 400 },
-    tabMaxWidth: { def: 200, type: "int", min: 60, max: 600 },
+    tabTextSize: { def: "normal", type: "enum", values: ["small", "normal", "large"] },
+    tabMinWidth: { def: 100, type: "int", min: 40, max: 600 },
+    tabMaxWidth: { def: 200, type: "int", min: 40, max: 600 },
     showIcon: { def: true, type: "bool" },
     twoLines: { def: false, type: "bool" },
-    marquee: { def: "off", type: "enum", values: ["off", "hover", "always"] },
+    instantTooltip: { def: true, type: "bool" },
+    // Library tab
+    libMode: { def: "tab", type: "enum", values: ["tab", "square"] },
+    libWidthMode: { def: "zotero", type: "enum", values: ["zotero", "fixed", "fit"] },
+    libWidth: { def: 160, type: "int", min: 60, max: 400 },
+    libPath: { def: false, type: "bool" },
+    libHoverExpand: { def: true, type: "bool" },
     // Layout
     tabAlign: { def: "start", type: "enum", values: ["start", "end"] },
     separatorLibrary: { def: false, type: "bool" },
@@ -247,7 +254,19 @@ var BetterTabs = {
     await this.readManifest();
     await this.Store.init();
     try {
+      await this.Groups.init();
+    }
+    catch (e) {
+      this.logError(e);
+    }
+    try {
       this.TabsAPI.init();
+    }
+    catch (e) {
+      this.logError(e);
+    }
+    try {
+      this.Menus.init();
     }
     catch (e) {
       this.logError(e);
@@ -324,7 +343,7 @@ var BetterTabs = {
   },
 
   shutdown() {
-    for (const part of [this.TabBars, this.Conflicts, this.TabsAPI]) {
+    for (const part of [this.Menus, this.TabBars, this.Groups, this.Conflicts, this.TabsAPI]) {
       try {
         part && part.shutdown && part.shutdown();
       }
@@ -693,6 +712,18 @@ BetterTabs.Store = {
     this.data.settings[key] = v === undefined ? rule.def : v;
     await this.persist();
     this.emit("settings", key);
+  },
+
+  /** Reset some settings to their defaults (a card or a tab of the settings). */
+  async resetKeys(keys) {
+    const defs = this.SB.DEFAULT_SETTINGS;
+    for (const key of keys) {
+      if (key in defs) {
+        this.data.settings[key] = defs[key];
+      }
+    }
+    await this.persist();
+    this.emit("settings", null);
   },
 
   /** Reset all settings except language, the open tab and internal lists. */

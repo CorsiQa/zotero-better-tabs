@@ -213,11 +213,21 @@ BetterTabs.PaneController = class {
    * the function has no effect yet, and an optional on/off switch. The
    * options are shown only while the switch is on.
    */
-  featureCard({ title, info, desc, planned, switchKey }, ...children) {
+  featureCard({ title, info, desc, planned, switchKey, keys }, ...children) {
     const on = switchKey ? this.SB.setting(switchKey) === true : true;
     const card = this.card(title, info, desc, ...(on ? children : []));
     const titleRow = card.querySelector(".btabs-card-title");
     titleRow.append(this.h("span", { class: "btabs-title-gap" }));
+    // Reset of this card: shown while one of its settings differs from the default
+    const cardKeys = [...new Set([...(keys || []), ...(switchKey ? [switchKey] : [])])];
+    if (cardKeys.length) {
+      for (const k of cardKeys) {
+        this._pageKeys && this._pageKeys.add(k);
+      }
+      const icon = this.resetIcon(title, cardKeys);
+      icon.hidden = this.isDefault(cardKeys);
+      titleRow.append(icon);
+    }
     if (planned) {
       titleRow.append(this.h("span", {
         class: "btabs-planned",
@@ -239,6 +249,156 @@ BetterTabs.PaneController = class {
       card.classList.toggle("btabs-card-off", !on);
     }
     return card;
+  }
+
+  /** Whether all settings of a list have their default values. */
+  isDefault(keys) {
+    const defs = this.SB.DEFAULT_SETTINGS;
+    return keys.every(k => JSON.stringify(this.SB.setting(k)) === JSON.stringify(defs[k]));
+  }
+
+  /** Small “↺” button in the head of a card: resets the settings of the card. */
+  resetIcon(title, keys) {
+    const label = this.S("btnResetCard", { title });
+    const NS = "http://www.w3.org/2000/svg";
+    const svg = this.doc.createElementNS(NS, "svg");
+    svg.setAttribute("width", "14");
+    svg.setAttribute("height", "14");
+    svg.setAttribute("viewBox", "0 0 16 16");
+    svg.setAttribute("aria-hidden", "true");
+    const path = this.doc.createElementNS(NS, "path");
+    path.setAttribute("d", "M3.5 8a4.5 4.5 0 1 0 1.3-3.2M3.5 2.5v2.8h2.8");
+    path.setAttribute("style", "fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round");
+    svg.append(path);
+    const btn = this.h("button", {
+      class: "btabs-card-reset",
+      title: label,
+      "aria-label": label,
+      on: {
+        click: async () => {
+          await this.own(() => this.Store.resetKeys(keys));
+          this.render();
+        },
+      },
+    }, svg);
+    btn.btabsKeys = keys;
+    return btn;
+  }
+
+  /** Show the reset buttons only where a setting differs from its default. */
+  refreshResets() {
+    if (!this.root) {
+      return;
+    }
+    for (const el of this.root.querySelectorAll(".btabs-card-reset")) {
+      el.hidden = this.isDefault(el.btabsKeys);
+    }
+    for (const el of this.root.querySelectorAll(".btabs-page-reset > button")) {
+      this.setDisabled(el, this.isDefault(el.btabsKeys));
+    }
+  }
+
+  /** Footer of a settings tab: resets all settings of this tab after a question. */
+  pageResetRow(tabTitle) {
+    const keys = [...(this._pageKeys || [])];
+    if (!keys.length) {
+      return null;
+    }
+    const button = this.button(this.S("btnResetTab"), async () => {
+      if (!this.confirm(this.S("btnResetTab"), this.S("resetTabConfirm", { tab: tabTitle }), this.S("btnResetShort"))) {
+        return;
+      }
+      await this.own(() => this.Store.resetKeys(keys));
+      this.render();
+    });
+    button.btabsKeys = keys;
+    this.setDisabled(button, this.isDefault(keys));
+    return this.h("div", { class: "btabs-page-reset" }, button);
+  }
+
+  /**
+   * One slider with two handles for a range (e.g. smallest and largest
+   * tab width), with a number field for each end.
+   */
+  rangePair(minKey, maxKey, { step = 10, unit = "px" } = {}) {
+    const SB = this.SB;
+    const ruleMin = SB.SCHEMA[minKey];
+    const ruleMax = SB.SCHEMA[maxKey];
+    const lo = Math.min(ruleMin.min, ruleMax.min);
+    const hi = Math.max(ruleMin.max, ruleMax.max);
+    let a = SB.setting(minKey);
+    let b = SB.setting(maxKey);
+    const range = (value, label) => this.h("input", {
+      type: "range", class: "btabs-range-input", min: String(lo), max: String(hi), step: String(step),
+      value: String(value), "aria-label": label,
+    });
+    const rMin = range(a, this.S("optTabMinWidth"));
+    const rMax = range(b, this.S("optTabMaxWidth"));
+    const fillEl = this.h("span", { class: "btabs-range-fill" });
+    const track = this.h("div", { class: "btabs-range" }, this.h("span", { class: "btabs-range-track" }), fillEl, rMin, rMax);
+    let timer = null;
+    const save = (key, value) => {
+      if (timer) {
+        this.win.clearTimeout(timer);
+      }
+      timer = this.win.setTimeout(() => this.set(key, value), 60);
+    };
+    const paint = () => {
+      const p = v => ((v - lo) / (hi - lo)) * 100;
+      fillEl.style.insetInlineStart = p(a) + "%";
+      fillEl.style.insetInlineEnd = (100 - p(b)) + "%";
+    };
+    const stepMin = this.stepper(a, lo, hi, this.S("optTabMinWidth"), (v) => {
+      a = Math.min(v, b);
+      rMin.value = String(a);
+      paint();
+      this.set(minKey, a, { rerender: a !== v });
+    }, ruleMin.def, step);
+    const stepMax = this.stepper(b, lo, hi, this.S("optTabMaxWidth"), (v) => {
+      b = Math.max(v, a);
+      rMax.value = String(b);
+      paint();
+      this.set(maxKey, b, { rerender: b !== v });
+    }, ruleMax.def, step);
+    const showValue = (stepperEl, v) => {
+      const input = stepperEl.querySelector(".btabs-step-val");
+      if (input) {
+        input.value = String(v);
+      }
+    };
+    rMin.addEventListener("input", () => {
+      a = Math.min(Number(rMin.value), b);
+      rMin.value = String(a);
+      showValue(stepMin, a);
+      paint();
+      save(minKey, a);
+    });
+    rMax.addEventListener("input", () => {
+      b = Math.max(Number(rMax.value), a);
+      rMax.value = String(b);
+      showValue(stepMax, b);
+      paint();
+      save(maxKey, b);
+    });
+    // After dragging, the number fields get their state (− and + buttons) again
+    for (const r of [rMin, rMax]) {
+      r.addEventListener("change", () => this.win.setTimeout(() => this.refreshStepper(stepMin, a, lo, hi) || this.refreshStepper(stepMax, b, lo, hi), 0));
+    }
+    paint();
+    return this.h("div", { class: "btabs-rangepair" },
+      this.h("span", { class: "btabs-range-end" }, stepMin, this.h("span", { class: "btabs-range-unit", text: unit })),
+      track,
+      this.h("span", { class: "btabs-range-end" }, stepMax, this.h("span", { class: "btabs-range-unit", text: unit })));
+  }
+
+  /** State of the − and + buttons of a number field after a change from outside. */
+  refreshStepper(el, value, min, max) {
+    const [dec, inc] = el.querySelectorAll(".btabs-step-btn");
+    if (dec && inc) {
+      dec.disabled = value <= min;
+      inc.disabled = value >= max;
+    }
+    return false;
   }
 
   /** Hide the body of a card that has nothing to show (e.g. a function that is off). */
@@ -407,6 +567,7 @@ BetterTabs.PaneController = class {
     }
     else {
       this.refreshPreviews();
+      this.refreshResets();
     }
   }
 

@@ -47,9 +47,14 @@ BetterTabs.Titles = {
     };
   },
 
-  /** Authors after APA 7: “A”, “A & B” (“A and B” in the narrative form), “A et al.”. */
-  authors(data, narrative) {
+  /**
+   * Authors after APA 7 in the narrative form. short: one author, two
+   * authors joined with “and”, “et al.” from three authors on. long: all
+   * authors, the last one joined with “and”.
+   */
+  authors(data, length) {
     const names = (data.creators || []).map(c => c.lastName || c.name).filter(Boolean);
+    const and = " " + this.SB.S("citeAnd") + " ";
     if (!names.length) {
       return "";
     }
@@ -57,15 +62,19 @@ BetterTabs.Titles = {
       return names[0];
     }
     if (names.length === 2) {
-      return names[0] + (narrative ? " " + this.SB.S("citeAnd") + " " : " & ") + names[1];
+      return names[0] + and + names[1];
+    }
+    if (length === "long") {
+      return names.slice(0, -1).join(", ") + "," + and + names[names.length - 1];
     }
     return names[0] + " " + this.SB.S("citeEtAl");
   },
 
-  citation(data, form) {
-    const a = this.authors(data, form === "narrative") || this.shortTitle(data);
+  /** In-text citation after APA 7, narrative form: “Kahneman and Tversky (1979)”. */
+  citation(data, length) {
+    const a = this.authors(data, length) || this.shortTitle(data);
     const y = data.year || this.SB.S("citeNoDate");
-    return form === "narrative" ? a + " (" + y + ")" : "(" + a + ", " + y + ")";
+    return a + " (" + y + ")";
   },
 
   shortTitle(data) {
@@ -80,7 +89,7 @@ BetterTabs.Titles = {
   part(data, key) {
     switch (key) {
       case "author":
-        return this.authors(data, false);
+        return this.authors(data, "short");
       case "year":
         return data.year || "";
       case "title":
@@ -94,20 +103,53 @@ BetterTabs.Titles = {
   },
 
   /**
-   * The label of a tab. zoteroTitle is the title Zotero shows (used for
-   * “As in Zotero” and as a fallback when the parts are empty).
+   * The label of a tab as pieces: [{ text, sep }], where sep marks a
+   * separator between parts (shown in bold). Returns null for “As in
+   * Zotero”; zoteroTitle is the fallback when the parts are empty.
    */
-  format(data, zoteroTitle, settings) {
+  pieces(data, zoteroTitle, settings) {
     const s = settings || {};
-    const fallback = zoteroTitle || (data && data.title) || "";
     if (!data || s.titleFormat === "zotero") {
-      return fallback;
+      return null;
     }
     if (s.titleFormat === "citation") {
-      return this.citation(data, s.citationForm);
+      return [{ text: this.citation(data, s.citationLength), sep: false }];
     }
     const sep = this.SEPARATORS[s.titleSeparator] || this.SEPARATORS.dot;
-    const text = (s.titleParts || []).map(k => this.part(data, k)).filter(Boolean).join(sep);
-    return text || fallback;
+    const parts = (s.titleParts || []).map(k => this.part(data, k)).filter(Boolean);
+    if (!parts.length) {
+      return null;
+    }
+    const out = [];
+    parts.forEach((p, i) => {
+      if (i) {
+        out.push({ text: sep, sep: true });
+      }
+      out.push({ text: p, sep: false });
+    });
+    return out;
+  },
+
+  /** The label as plain text. */
+  format(data, zoteroTitle, settings) {
+    const pieces = this.pieces(data, zoteroTitle, settings);
+    return pieces ? pieces.map(p => p.text).join("") : (zoteroTitle || (data && data.title) || "");
+  },
+
+  /** Write the pieces into el: separators in a bold span. */
+  fill(el, pieces) {
+    const doc = el.ownerDocument;
+    el.textContent = "";
+    for (const p of pieces) {
+      if (p.sep) {
+        const b = doc.createElementNS("http://www.w3.org/1999/xhtml", "span");
+        b.className = "btabs-sepchar";
+        b.textContent = p.text;
+        el.append(b);
+      }
+      else {
+        el.append(doc.createTextNode(p.text));
+      }
+    }
   },
 };

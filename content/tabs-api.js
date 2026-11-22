@@ -223,4 +223,74 @@ BetterTabs.TabsAPI = {
     }
     catch (e) {}
   },
+
+  /** Reopen the tabs closed last (Zotero's “Reopen Closed Tab”). */
+  undoClose(win) {
+    try {
+      win.Zotero_Tabs.undoClose();
+    }
+    catch (e) {
+      BetterTabs.logError(e);
+    }
+  },
+
+  // --- Library --------------------------------------------------------------
+
+  /**
+   * Names from the library to the selected collection, e.g.
+   * ["My Library", "Projects", "Theory"]; null if several rows are selected.
+   * Zotero 10: getCollectionTreeRows() (the singular getter throws with a
+   * multiple selection).
+   */
+  libraryPath(win) {
+    try {
+      const pane = win.ZoteroPane;
+      const rows = typeof pane.getCollectionTreeRows === "function" ? pane.getCollectionTreeRows() : [pane.getCollectionTreeRow()];
+      if (!rows || rows.length !== 1 || !rows[0]) {
+        return null;
+      }
+      const row = rows[0];
+      const libraryID = row.ref && row.ref.libraryID;
+      const libName = libraryID ? Zotero.Libraries.getName(libraryID) : null;
+      if (typeof row.isLibrary === "function" && row.isLibrary(true)) {
+        return [row.getName()];
+      }
+      if (typeof row.isCollection === "function" && row.isCollection()) {
+        const names = [];
+        let c = row.ref;
+        let guard = 0;
+        while (c && guard++ < 50) {
+          names.unshift(c.name);
+          c = c.parentID ? Zotero.Collections.get(c.parentID) : null;
+        }
+        return libName ? [libName, ...names] : names;
+      }
+      return libName ? [libName, row.getName()] : [row.getName()];
+    }
+    catch (e) {
+      return null;
+    }
+  },
+
+  // --- Menus (Zotero.MenuManager, Zotero 8 and later) ---------------------------
+
+  registerMenu(options) {
+    if (!this.features.menuManager) {
+      return null;
+    }
+    try {
+      return Zotero.MenuManager.registerMenu(options);
+    }
+    catch (e) {
+      BetterTabs.logError(e);
+      return null;
+    }
+  },
+
+  unregisterMenu(menuID) {
+    try {
+      Zotero.MenuManager.unregisterMenu(menuID);
+    }
+    catch (e) {}
+  },
 };
