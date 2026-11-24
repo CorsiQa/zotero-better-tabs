@@ -343,7 +343,7 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
       const f = BetterTabs.Icons.group(this.pane.doc, 16, s.groupIcon);
       f.setAttribute("class", "btabs-pin-folder");
       pop.append(f, this.h("span", "btabs-libpop-text", group.name));
-      s.pinUnfoldCount && pop.append(this.h("span", "btabs-count", "· " + count));
+      s.pinUnfoldCount && !(s.groupCount && s.groupCountPosition === "badge") && pop.append(this.h("span", "btabs-count", "· " + count));
       el.append(pop);
       if (s.groupCount && s.groupCountPosition === "badge") {
         el.append(this.h("span", "btabs-badge", String(count)));

@@ -70,6 +70,11 @@ Changes for the next release are collected here. The section is renamed to the v
 - Preview on hover: the whole page also has a width of its own.
 - Choice between Better Tabs' button with the open tabs and Zotero's “List All Tabs”.
 - Outline of the pinned group that holds the selected tab, as an option (off by default).
+- “Remove Sorting” in the sort menu returns to the order before the first sorting.
+- Sorting and filtering by reading time and by ranking are switched on in the card “Button with open tabs” (off by default).
+- Tags and rankings in the filter menu take one line each until opened; tags open with a search field and the eight most frequent tags.
+- A bin after the last place deletes the custom palette; the default palette is chosen again.
+- Width of the vertical list: “Fit” (the longest tab with its close button, up to 480 px, default) or “Fixed”; dragging the right edge of the list sets a fixed width.
 ### Changed
 - **Settings page reorganized:** the tabs are now Tabs, Groups, Pop-ups, General and About. Library tab and button with open tabs moved to Tabs; the new tab Pop-ups gathers the tooltip, the preview on hover, the vertical tabs and unfolding pinned tabs on hover (now a card of its own). Advanced is now General and holds only settings that belong to no single function. Every setting has one place: delays, durations, limits and widths moved from Advanced into the card of their function, at its end in a block “Advanced” with fine values and rare variants. All separators and the alignment of pinned tabs are under Layout; the card Behavior under Groups is now called Groups; the number of undo steps has its own card Undo.
 - Every setting has a level (basic or advanced) in the schema; a later version hides advanced settings until “Show advanced settings” is turned on. `scripts/options-table.mjs` prints all settings with default and level for the roadmap.
@@ -104,6 +109,10 @@ Changes for the next release are collected here. The section is renamed to the v
 - Tooltip and preview appear together in their final size when “Show the preview together with the tooltip” is on.
 - The selected tab of a group with “Filled (continuous)” or “Joined tabs” is tinted in the group color instead of white. The styles marked “(test)” are regular styles now.
 - Automatic grouping by most shared tags (A5) is dropped.
+- Own menus match Zotero's context menus on Windows 11 more closely: gray background, 21 px rows, a thin check mark, lighter separators.
+- The explanation of the sort menu is a tooltip of the sort button and the directions.
+- Library tab “Flexible” shows as much of its label as fits without making the document tabs scroll; “Fit” always shows the whole label.
+- The count badge is larger (it grows inwards and downwards), becomes a pill for two digits and stays above an unfolding pinned group.
 ### Fixed
 - The group menu now closes when you click elsewhere after clicking into the name field, also in the reader.
 - Settings preview: hovering a pinned group unfolds it again; more space before the library tab.
@@ -116,3 +125,7 @@ Changes for the next release are collected here. The section is renamed to the v
 - Collapsing a group could expand another one when the next tab belonged to a collapsed group.
 - The search field of the tab list showed no focus ring on Windows (Zotero's focus color is white there); it now uses the accent color.
 - Dragging the edge of the tab list or of the library tab no longer flickers, and the list stays open afterwards.
+- The group menu and the list of open tabs did not close on a click into the tab bar or the menu bar; they now close on any action outside.
+- A click into the list of open tabs left the focus in its search field.
+- An unfolded pinned group showed its number twice when the count was set to the badge.
+- Rankings of FT50 were missing in the filter.

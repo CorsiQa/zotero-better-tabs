@@ -21,6 +21,15 @@ BetterTabs.Popout = class {
     this.closeTimer = null;
   }
 
+  /** Limits of the width “Fitting”. */
+  static get FIT_MIN() {
+    return 180;
+  }
+
+  static get FIT_MAX() {
+    return 480;
+  }
+
   static get CSS() {
     return `
 .btabs-pop { position: fixed; z-index: 2147483644; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px; padding: 4px;
@@ -45,6 +54,8 @@ BetterTabs.Popout = class {
   align-items: center; justify-content: center; color: var(--fill-secondary); }
 .btabs-pop-row:hover .btabs-pop-close { display: flex; }
 .btabs-pop-close:hover { background: var(--fill-quarternary, rgba(0,0,0,.15)); color: var(--fill-primary); }
+/* Right edge: drag to set a fixed width */
+.btabs-pop-grip { position: fixed; z-index: 2147483645; width: 7px; cursor: ew-resize; -moz-window-dragging: no-drag; }
 .btabs-pop-line { position: absolute; left: 6px; right: 6px; height: 1.5px; margin-top: -1px; border-radius: 1px; background: var(--btabs-accent); pointer-events: none; }
 `;
   }
@@ -84,7 +95,7 @@ BetterTabs.Popout = class {
 
   leave() {
     this.clearTimer();
-    if (this.el && !this.bar.drag) {
+    if (this.el && !this.bar.drag && !this.resizing) {
       this.cancelClose();
       this.closeTimer = this.bar.win.setTimeout(() => this.close(), 250);
     }
@@ -160,7 +171,8 @@ BetterTabs.Popout = class {
     }
     el.replaceChildren();
     el.style.setProperty("--g", color);
-    el.style.width = SB.setting("popoutWidth") + "px";
+    const fit = SB.setting("popoutWidthMode") === "fit";
+    el.style.width = fit ? "max-content" : SB.setting("popoutWidth") + "px";
     const head = bar.h("div", "btabs-pop-head");
     const dot = bar.h("span", "btabs-ovp-dot");
     const name = bar.h("span");
@@ -235,6 +247,12 @@ BetterTabs.Popout = class {
     this.line = bar.h("div", "btabs-pop-line");
     this.line.hidden = true;
     el.append(this.line);
+    // “Fitting”: as wide as the longest row with its label and the close button, at most FIT_MAX
+    let width = SB.setting("popoutWidth");
+    if (fit) {
+      width = Math.round(Math.min(this.constructor.FIT_MAX, Math.max(this.constructor.FIT_MIN, el.getBoundingClientRect().width + 1)));
+      el.style.width = width + "px";
+    }
     // Many tabs: columns side by side (V2), or scrolling
     const rowH = SB.setting("popoutSize") === "small" ? 24 : 30;
     const maxRows = Math.max(4, Math.floor((Math.min(bar.win.innerHeight * 0.6, 520) - 40) / rowH));
@@ -243,9 +261,61 @@ BetterTabs.Popout = class {
     if (matrix) {
       el.style.setProperty("--rows", String(maxRows + 1));
       el.style.width = "auto";
-      el.style.gridAutoColumns = SB.setting("popoutWidth") - 8 + "px";
+      el.style.gridAutoColumns = width - 8 + "px";
     }
+    this.grip = this.bar.h("div", "btabs-pop-grip");
+    this.grip.addEventListener("mousedown", e => this.startResize(e));
+    el.append(this.grip);
     this.position();
+  }
+
+  /** Drag the right edge of the list: a fixed width (setting “Fixed”), kept for the next lists. */
+  startResize(e) {
+    if (e.button !== 0 || !this.el) {
+      return;
+    }
+    e.preventDefault();
+    e.stopPropagation();
+    const SB = this.SB;
+    const el = this.el;
+    const rule = SB.SCHEMA.popoutWidth;
+    const startW = el.getBoundingClientRect().width;
+    let w = startW;
+    this.resizing = true;
+    this.cancelClose();
+    SB.dragEdge(e, this.bar.bar, {
+      onMove: (dx) => {
+        w = Math.round(Math.max(rule.min, Math.min(rule.max, startW + dx)));
+        if (el.classList.contains("btabs-pop-matrix")) {
+          el.style.gridAutoColumns = w - 8 + "px";
+        }
+        else {
+          el.style.width = w + "px";
+        }
+        this.placeGrip();
+      },
+      onEnd: (moved) => {
+        this.resizing = false;
+        if (moved && Math.abs(w - startW) >= 1) {
+          SB.Store.setSettings({ popoutWidthMode: "fixed", popoutWidth: w });
+        }
+        // The pointer may have left the list while dragging
+        if (this.el && !this.el.matches(":hover") && !(this.anchor && this.anchor.matches(":hover"))) {
+          this.leave();
+        }
+      },
+    });
+  }
+
+  /** The grip follows the right edge of the list (it is fixed, so it does not scroll with the rows). */
+  placeGrip() {
+    if (!this.grip || !this.el) {
+      return;
+    }
+    const r = this.el.getBoundingClientRect();
+    this.grip.style.left = (r.right - 4) + "px";
+    this.grip.style.top = r.top + "px";
+    this.grip.style.height = r.height + "px";
   }
 
   position() {
@@ -257,6 +327,7 @@ BetterTabs.Popout = class {
     const left = Math.max(4, Math.min(r.left, this.bar.win.innerWidth - w - 4));
     this.el.style.left = left + "px";
     this.el.style.top = (r.bottom + 4) + "px";
+    this.placeGrip();
   }
 
   /** After a change of the tabs: draw the list again (or close it). */

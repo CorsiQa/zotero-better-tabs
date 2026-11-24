@@ -201,7 +201,8 @@ BetterTabs.Integrations.Rankings = {
     let m;
     while ((m = re.exec(text))) {
       const db = this.NAMES[m[1].toUpperCase()];
-      const rank = m[2].trim().replace(/^"(.*)"$/, "$1");
+      // FT50 has no rank of its own (the plugin writes a space): being listed is the rank
+      const rank = m[2].trim().replace(/^"(.*)"$/, "$1") || (db === "FT50" ? "FT50" : "");
       if (!db || !rank) {
         continue;
       }

@@ -308,6 +308,8 @@ BetterTabs.TabBar = class {
     return `
 #tab-bar-container.btabs-active > :not(.btabs-bar) { display: none !important; }
 #tab-bar-container.btabs-active { min-height: ${tabH + 8}px; }
+/* While a panel of the plugin is open the window frame takes no clicks, so a click on the tab bar or title bar closes it */
+:root.btabs-nodrag, :root.btabs-nodrag * { -moz-window-dragging: no-drag !important; }
 ${hideZoteroMenu ? "#zotero-tb-tabs-menu { display: none !important; }" : ""}
 ${this.accentCSS()}
 .btabs-bar { display: flex; flex-grow: 1; min-width: 0; --btabs-h: ${tabH}px; }
@@ -355,9 +357,11 @@ ${size.icon !== 1 ? `.btabs-bar .tab-icon, .btabs-bar .btabs-pin-icon { zoom: ${
 .btabs-pins-end .btabs-pins > .btabs-sep { order: -1; margin-inline: 0 2px; }
 /* T8: library tab – flexible (follows its label within limits), fixed width, fitting the label, or a square */
 .btabs-bar .tab.btabs-lib { position: relative; flex: none; }
-.btabs-bar[data-lib-width="flexible"] .tab.btabs-lib { width: max-content; min-width: ${libMin}px; max-width: ${libMax}px; }
+/* Flexible: as wide as its label, but only as far as the document tabs still fit without scrolling (--btabs-lib-room,
+   measured after each layout); fitting: always the whole label */
+.btabs-bar[data-lib-width="flexible"] .tab.btabs-lib { width: max-content; min-width: ${libMin}px; max-width: var(--btabs-lib-room, ${libMax}px); }
 .btabs-bar[data-lib-width="fixed"] .tab.btabs-lib { width: ${s("libWidth")}px; min-width: 0; max-width: none; }
-.btabs-bar[data-lib-width="fit"] .tab.btabs-lib { width: max-content; min-width: 0; max-width: 420px; }
+.btabs-bar[data-lib-width="fit"] .tab.btabs-lib { width: max-content; min-width: 0; max-width: none; }
 .btabs-bar[data-lib-width="flexible"] .btabs-lib .tab-name, .btabs-bar[data-lib-width="fit"] .btabs-lib .tab-name { flex: 0 1 auto; }
 .btabs-bar .btabs-lib .btabs-pathsep { opacity: .55; padding: 0 .3em; }
 .btabs-lib-square .tab.btabs-lib { width: var(--btabs-h) !important; min-width: 0 !important; max-width: none !important;
@@ -425,11 +429,17 @@ ${size.icon !== 1 ? `.btabs-bar .tab-icon, .btabs-bar .btabs-pin-icon { zoom: ${
 .btabs-head:hover { background-color: var(--fill-quinary); }
 .btabs-head .btabs-head-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .btabs-count { flex: none; font-weight: 400; color: var(--fill-secondary); font-variant-numeric: tabular-nums; }
-/* Count as a small badge: scales with the text size */
-.btabs-badge { position: absolute; top: -.3em; inset-inline-end: -.3em; display: flex; align-items: center; justify-content: center;
-  min-width: 1.05em; height: 1.05em; padding: 0 .22em; box-sizing: border-box; border-radius: .6em;
-  font-size: .72em; line-height: 1; font-weight: 600; font-variant-numeric: tabular-nums;
+/* Count as a small badge: scales with the text size. Its top and outer edge stay where they were; it grew to the
+   inside and downwards so that the digits keep clear of its edge. Two digits make it longer in the middle (a pill). */
+.btabs-badge { position: absolute; top: -.3em; inset-inline-end: -.3em; z-index: 6; display: flex; align-items: center; justify-content: center;
+  min-width: 1.5em; height: 1.5em; padding: 0 .38em; box-sizing: border-box; border-radius: .75em;
+  font-size: .72em; line-height: 1; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap;
   background: var(--g); color: color-mix(in srgb, var(--g-text) 72%, var(--g)); box-shadow: 0 0 0 1.5px var(--material-tabbar); }
+/* A pinned group that unfolds over the other tabs: the badge moves with its right edge */
+.btabs-pin-expand:not(.btabs-pin-push) .btabs-pin-square > .btabs-badge {
+  transition: transform calc(var(--btabs-anim, 240ms) * .6) ease-out 0s; }
+.btabs-pin-expand:not(.btabs-pin-push):not(.btabs-pins-end) .btabs-pin-square:hover > .btabs-badge {
+  transform: translateX(calc(var(--btabs-unfold, var(--btabs-h)) - var(--btabs-h))); transition-delay: ${nameDelay}ms; }
 .btabs-st-fill .btabs-badge { background: var(--material-tabbar); color: var(--fill-secondary); box-shadow: 0 0 0 1px var(--g); }
 ${this.SB.Marks.css(".btabs-bar", ".tab", ".btabs-head")}
 /* Groups set apart: closer tabs inside a group, more space around it */
@@ -1024,12 +1034,13 @@ ${BetterTabs.PreviewPicker.CSS}
     if (order.every((id, i) => id === before[i])) {
       return false;
     }
-    this.lastOrder = before;
+    // The order before the first sorting: “Remove sorting” goes back to it
+    this.lastOrder = this.lastOrder || before;
     this.batch(() => this.API.setOrder(this.win, order));
     return true;
   }
 
-  /** Undo the last sorting (tabs opened since then stay at the end). */
+  /** Back to the order before the first sorting (tabs opened since then stay at the end). */
   undoSort() {
     if (!this.lastOrder) {
       return;
@@ -1206,7 +1217,8 @@ ${BetterTabs.PreviewPicker.CSS}
       const popText = this.h("span", "btabs-libpop-text");
       popText.textContent = group.name;
       pop.append(popIcon, popText);
-      if (s("pinUnfoldCount")) {
+      // The number appears once: not in the unfolded name while the badge shows it
+      if (s("pinUnfoldCount") && !(s("groupCount") && s("groupCountPosition") === "badge")) {
         const popCount = this.h("span", "btabs-count");
         popCount.textContent = "· " + count;
         pop.append(popCount);
@@ -1577,6 +1589,7 @@ ${BetterTabs.PreviewPicker.CSS}
     if (!this.strip || !this.strip.isConnected) {
       return;
     }
+    this.measureLibRoom();
     for (const name of this.bar.querySelectorAll(".tab-name")) {
       name.classList.toggle("overflowing", name.scrollWidth > name.clientWidth + 1);
     }
@@ -1585,6 +1598,48 @@ ${BetterTabs.PreviewPicker.CSS}
     BetterTabs.TabBar.measureUnfold(this.pinZone, k => this.setting(k));
     BetterTabs.TabBar.measureUnfold(this.fixed, k => this.setting(k));
     this.prefetchPreviews();
+  }
+
+  /**
+   * T8 “Flexible”: room for the library tab. The library tab and the strip
+   * share the width of the bar; the strip needs the minimum widths of its
+   * tabs (plus group tabs, gaps and margins as they are). Whatever is left
+   * may go to the library tab, so its label grows as long as no document
+   * tab has to scroll.
+   */
+  measureLibRoom() {
+    const lib = this.fixed.querySelector(".tab.btabs-lib");
+    if (!lib || this.bar.dataset.libWidth !== "flexible" || this.bar.classList.contains("btabs-lib-square")) {
+      this.bar.style.removeProperty("--btabs-lib-room");
+      return;
+    }
+    const cs = el => this.win.getComputedStyle(el);
+    let need = 0;
+    let n = 0;
+    for (const el of this.strip.children) {
+      const st = cs(el);
+      if (st.display === "none" || st.position === "absolute") {
+        continue;
+      }
+      const shrink = el.classList.contains("tab") && parseFloat(st.flexShrink) > 0;
+      const min = parseFloat(st.minWidth);
+      need += (shrink && Number.isFinite(min) ? min : el.getBoundingClientRect().width)
+        + (parseFloat(st.marginLeft) || 0) + (parseFloat(st.marginRight) || 0);
+      n++;
+    }
+    const gap = parseFloat(cs(this.strip).columnGap) || 0;
+    need += Math.max(0, n - 1) * gap;
+    // Arrows only show while the strip scrolls; their place belongs to the room then
+    let arrows = 0;
+    if (this.inner.classList.contains("scrollable")) {
+      arrows = this.startArrow.getBoundingClientRect().width + this.endArrow.getBoundingClientRect().width;
+    }
+    const total = lib.getBoundingClientRect().width + this.wrap.clientWidth + arrows;
+    const room = Math.max(0, Math.floor(total - need - 2));
+    const now = parseFloat(this.bar.style.getPropertyValue("--btabs-lib-room")) || -1;
+    if (Math.abs(now - room) >= 1) {
+      this.bar.style.setProperty("--btabs-lib-room", room + "px");
+    }
   }
 
   /** H1: make the previews of the open PDF tabs ahead of time (once per tab). */
@@ -3006,7 +3061,8 @@ BetterTabs.TabBars = {
   // Settings that are read when they are needed: no new drawing (an open list stays open)
   IGNORED: ["uiTab", "recentColors", "conflictDismissed", "conflictWarned", "undoSteps", "shortcuts", "dragDwell",
     "popoutDelay", "hoverPreviewDelay", "tooltipDelay", "previewWithTooltip", "hoverPreviewSize", "hoverPreviewWidth",
-    "hoverPreviewHeight", "hoverPreviewPageWidth", "collectionOpenLimit", "collectionSubcollections", "autoGroupTags"],
+    "hoverPreviewHeight", "hoverPreviewPageWidth", "collectionOpenLimit", "collectionSubcollections", "autoGroupTags",
+    "popoutWidth", "popoutWidthMode", "sortReading", "sortRanking"],
 
   onSettings(key) {
     // The width of the list of open tabs: an open list takes it at once and stays open

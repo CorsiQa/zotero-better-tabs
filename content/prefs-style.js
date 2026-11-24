@@ -42,6 +42,12 @@ BetterTabs.PREFS_CSS = `
 /* Custom palette: eight places in a row */
 #btabs-root .btabs-cpal { gap: 6px; }
 #btabs-root .btabs-cpal .btabs-sw { width: 20px; height: 20px; border-radius: 5px; }
+/* Delete the custom palette: like the close button of the design system (20 px, muted, tinted on hover) */
+#btabs-root .btabs-cpal-del { appearance: none; -moz-appearance: none; display: flex; align-items: center; justify-content: center;
+  width: 20px; height: 20px; margin: 0 0 0 4px; padding: 0; border: 0; border-radius: 5px; background: transparent; color: var(--fill-secondary, #666); }
+#btabs-root .btabs-cpal-del:hover:not(:disabled) { background: color-mix(in srgb, var(--fill-secondary, #666) 16%, transparent); color: var(--fill-primary, #000); }
+#btabs-root .btabs-cpal-del:focus-visible { outline: 2px solid var(--color-accent, var(--accent-blue, #4072e5)); outline-offset: -1px; }
+#btabs-root .btabs-cpal-del:disabled { opacity: .4; }
 #btabs-root .btabs-pop-hint { margin: 6px 6px 2px; }
 #btabs-root .btabs-segs { display: inline-flex; border: 1px solid var(--btabs-border); border-radius: 6px; overflow: hidden; }
 #btabs-root .btabs-seg { -moz-appearance: none; appearance: none; border: none; margin: 0; min-width: 0; padding: 2px 8px; font: inherit; font-size: 12.5px; line-height: 16px;

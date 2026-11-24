@@ -74,6 +74,9 @@ var BetterTabs = {
     overviewPosition: { def: "end", type: "enum", values: ["end", "start"] },
     // Width of the list of open tabs; also changed by dragging its edge
     overviewWidth: { def: 380, type: "int", min: 300, max: 720, advanced: true },
+    // O5: sorting and filtering by data of other plugins, only when switched on
+    sortReading: { def: false, type: "bool" },
+    sortRanking: { def: false, type: "bool" },
     // Card “Windows” (planned)
     windowTearOff: { def: false, type: "bool" },
     windowTabBar: { def: false, type: "bool" },
@@ -137,6 +140,8 @@ var BetterTabs = {
     popoutEnabled: { def: true, type: "bool" },
     popoutSize: { def: "normal", type: "enum", values: ["normal", "small"] },
     popoutDelay: { def: 400, type: "int", min: 0, max: 500, advanced: true },
+    // Width of the vertical list: fixed (also set by dragging its right edge) or fitting the longest tab (up to 480 px)
+    popoutWidthMode: { def: "fit", type: "enum", values: ["fit", "fixed"], advanced: true },
     popoutWidth: { def: 280, type: "int", min: 160, max: 600, advanced: true },
     popoutOverflow: { def: "scroll", type: "enum", values: ["scroll", "matrix"], advanced: true },
     popoutTooltip: { def: true, type: "bool", advanced: true },
@@ -431,6 +436,69 @@ var BetterTabs = {
   },
 
   /**
+   * Closing an open panel (group menu, list of open tabs) on any action
+   * outside of it. A mousedown in the document is not enough on Windows:
+   * the free parts of the tab bar and the title bar belong to the window
+   * frame there (“window dragging”) and send no mouse events, and opening a
+   * menu of the menu bar does not reach the document either. So while a
+   * panel is open the window is not draggable (as with Zotero's own menus),
+   * a popup that opens elsewhere closes the panel, and so does the focus
+   * moving into another document (reader, item pane) or another window.
+   * inside(target) says whether an element belongs to the panel; returns the
+   * function that ends the watching.
+   */
+  watchOutside(win, { inside, close, focusRoot = null }) {
+    const doc = win.document;
+    const root = doc.documentElement;
+    // A click inside that opens a system dialog (color picker “System…”) blurs the window: not a reason to close
+    let lastInside = 0;
+    const recent = () => Date.now() - lastInside < 400;
+    const onDown = (e) => {
+      if (!inside(e.target)) {
+        close();
+      }
+      else {
+        lastInside = Date.now();
+      }
+    };
+    const onBlur = () => {
+      if (!recent()) {
+        close();
+      }
+    };
+    const onPopup = (e) => {
+      const t = e.target;
+      // Popups of the plugin itself and submenus inside the panel do not count
+      if (t && !inside(t) && !(t.closest && t.closest("[id^='btabs-']"))) {
+        close();
+      }
+    };
+    const onFocus = () => {
+      win.setTimeout(() => {
+        if (recent()) {
+          return;
+        }
+        const a = doc.activeElement;
+        if (!doc.hasFocus() || (a && a !== doc.body && a !== root && !inside(a))) {
+          close();
+        }
+      }, 0);
+    };
+    root.classList.add("btabs-nodrag");
+    doc.addEventListener("mousedown", onDown, true);
+    doc.addEventListener("popupshowing", onPopup, true);
+    focusRoot && focusRoot.addEventListener("focusout", onFocus);
+    win.addEventListener("blur", onBlur);
+    return () => {
+      root.classList.remove("btabs-nodrag");
+      doc.removeEventListener("mousedown", onDown, true);
+      doc.removeEventListener("popupshowing", onPopup, true);
+      focusRoot && focusRoot.removeEventListener("focusout", onFocus);
+      win.removeEventListener("blur", onBlur);
+    };
+  },
+
+  /**
    * Drag an edge to change a width. A transparent layer covers the window
    * while dragging: it keeps the cursor, stops hover effects (tooltips,
    * previews, unfolding) under the pointer and keeps the title bar of the
@@ -697,6 +765,10 @@ BetterTabs.Icons = {
         break;
       case "gGrid":
         line("M3 2.5h3a.5.5 0 0 1 .5.5v3a.5.5 0 0 1-.5.5H3a.5.5 0 0 1-.5-.5V3a.5.5 0 0 1 .5-.5zM10 2.5h3a.5.5 0 0 1 .5.5v3a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5V3a.5.5 0 0 1 .5-.5zM3 9.5h3a.5.5 0 0 1 .5.5v3a.5.5 0 0 1-.5.5H3a.5.5 0 0 1-.5-.5v-3a.5.5 0 0 1 .5-.5zM10 9.5h3a.5.5 0 0 1 .5.5v3a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-3a.5.5 0 0 1 .5-.5z");
+        break;
+      case "trash":
+        // Bin with lid: deleting a list (custom palette)
+        line("M2.5 4.5h11M6 4.5V3a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1.5M4 4.5l.7 8.6a1 1 0 0 0 1 .9h4.6a1 1 0 0 0 1-.9l.7-8.6M6.75 7v4.5M9.25 7v4.5");
         break;
       case "search":
         line("M7 2.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM10.3 10.3l3.7 3.7");

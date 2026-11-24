@@ -28,6 +28,7 @@ BetterTabs.Overview = class {
 /* Flat like a tab that is not selected; raised like the selected tab on hover and while its list is open */
 .btabs-ov:hover, .btabs-ov.btabs-open { background: var(--material-button); box-shadow: 0 0 0 .5px rgba(0,0,0,.05), 0 .5px 2.5px rgba(0,0,0,.3); }
 .btabs-ov:active { background: var(--fill-quinary); box-shadow: none; }
+.btabs-ovp:focus { outline: none; }
 .btabs-ov:focus-visible { outline: var(--focus-border, 2px solid var(--accent-blue)); outline-offset: 1px; }
 .btabs-ov .btabs-ov-count { display: block; min-width: 1ch; text-align: center; }
 /* A filter hides tabs: a dot on the button */
@@ -72,6 +73,13 @@ BetterTabs.Overview = class {
 .btabs-mi .btabs-ovp-dot { flex: none; }
 .btabs-ovp-mhint { padding: 4px 9px 2px 33px; font-size: 11px; color: var(--fill-secondary, GrayText); white-space: normal; }
 .btabs-ovp-mhint.btabs-ovp-mnote { padding-top: 0; margin-top: -2px; }
+/* Tags and rankings: one line until opened, then indented below it */
+.btabs-mi-expander .btabs-mi-chev { flex: none; margin-inline-start: 6px; color: var(--fill-secondary, GrayText); transform: rotate(-90deg); transition: transform .12s ease-out; }
+.btabs-mi-expander[aria-expanded="true"] .btabs-mi-chev { transform: none; }
+.btabs-ovp-msub { padding-inline-start: 12px; }
+.btabs-ovp-msearch { box-sizing: border-box; width: calc(100% - 18px); margin: 2px 9px 4px; padding: 2px 6px; height: 22px; font: inherit;
+  border: 1px solid var(--fill-quarternary, rgba(0,0,0,.2)); border-radius: 4px; background: var(--material-background, #fff); color: inherit; outline: none; }
+.btabs-ovp-msearch:focus { box-shadow: 0 0 0 1px var(--color-accent, var(--accent-blue, #4072e5)); border-color: var(--color-accent, var(--accent-blue, #4072e5)); }
 .btabs-ovp-row.btabs-filtered-out, .btabs-ovp-group.btabs-filtered-out { opacity: .45; }
 .btabs-ovp-savedhead { display: flex; align-items: center; gap: 6px; min-height: 22px; padding: 2px 8px; border-radius: 5px; font-weight: 600; cursor: default;
   color: var(--fill-secondary, GrayText); }
@@ -184,6 +192,7 @@ BetterTabs.Overview = class {
     // O3, O4: sort and filter beside the search field
     const top = h("div", "btabs-ovp-top");
     this.sortBtn = this.toolButton("sort", SB.S("ovSort"), e => this.toggleMenu("sort", e.currentTarget));
+    this.sortBtn.title = SB.S("ovSortTip");
     this.filterBtn = this.toolButton("filter", SB.S("ovFilter"), e => this.toggleMenu("filter", e.currentTarget));
     top.append(box, this.sortBtn, this.filterBtn);
     this.list = h("div", "btabs-ovp-list");
@@ -214,19 +223,33 @@ BetterTabs.Overview = class {
     this.position();
     this.search.focus();
 
+    // Inside: a click outside a menu of the list closes the menu; a click on the free part of the
+    // list takes the focus from the search field (the list keeps the keyboard)
     const onDown = (e) => {
-      if (!panel.contains(e.target) && !(this.btn && this.btn.contains(e.target))) {
-        this.close();
+      if (!panel.contains(e.target)) {
+        return;
       }
-      else if (this.menu && !this.menu.el.contains(e.target) && !this.menu.anchor.contains(e.target)) {
+      if (this.menu && !this.menu.el.contains(e.target) && !this.menu.anchor.contains(e.target)) {
         this.closeMenu();
+      }
+      const field = e.target.closest && e.target.closest("input, textarea");
+      if (!field && bar.doc.activeElement === this.search) {
+        this.search.blur();
+        panel.focus({ preventScroll: true });
       }
     };
     const onResize = () => this.close();
-    bar.doc.addEventListener("mousedown", onDown, true);
+    panel.setAttribute("tabindex", "-1");
+    panel.addEventListener("mousedown", onDown, true);
     bar.win.addEventListener("resize", onResize);
+    // Outside: any click, also on the tab bar and the menu bar, another document or window (SB.watchOutside)
+    const stopWatch = this.SB.watchOutside(bar.win, {
+      inside: t => panel.contains(t) || !!(this.btn && this.btn.contains(t)),
+      close: () => this.close(),
+      focusRoot: panel,
+    });
     this.cleanup = () => {
-      bar.doc.removeEventListener("mousedown", onDown, true);
+      stopWatch();
       bar.win.removeEventListener("resize", onResize);
     };
   }
@@ -591,61 +614,57 @@ BetterTabs.Overview = class {
     parent.append(el);
   }
 
-  /** Sorting changes the order of the tabs; groups keep their places. */
+  /**
+   * Sorting changes the order of the tabs; groups keep their places. Reading
+   * time and ranking appear when they are switched on in the settings
+   * (sortReading, sortRanking); without their plugin they are grayed out.
+   */
   fillSortMenu(el) {
-    const S = (k, a) => this.SB.S(k, a);
+    const SB = this.SB;
+    const S = (k, a) => SB.S(k, a);
     const bar = this.bar;
     this.sortDir = this.sortDir || "asc";
     this.menuHead(el, S("ovSortBy"));
-    const I = this.SB.Integrations;
-    const item = (by, label, { disabled = false, title = null } = {}) => {
+    const I = SB.Integrations;
+    const item = (by, label, { disabled = false, note = null } = {}) => {
       const b = this.menuItem(el, label, {
         checked: !!(this.sortedBy && this.sortedBy.by === by),
         radio: true,
         disabled,
         onClick: () => {
           const changed = bar.sortTabs(by, this.sortDir);
-          this.sortedBy = changed ? { by, dir: this.sortDir } : this.sortedBy;
+          this.sortedBy = changed || bar.lastOrder ? { by, dir: this.sortDir } : this.sortedBy;
           this.closeMenu();
         },
       });
       // Grayed out: the reason stands below the entry
-      if (title) {
-        const note = this.bar.h("div", "btabs-ovp-mhint btabs-ovp-mnote");
-        note.textContent = title;
-        el.append(note);
+      if (note) {
+        const hint = this.bar.h("div", "btabs-ovp-mhint btabs-ovp-mnote");
+        hint.textContent = note;
+        el.append(hint);
       }
       return b;
     };
     for (const by of ["title", "author", "year", "recent", "opened", "annotations"]) {
       item(by, S("sort_" + by));
     }
-    // O5: reading time from Ethereal Style; grayed out with a note without it
-    const es = I.Ethereal.state();
-    item("reading", S("sort_reading"), { disabled: es !== "ok", title: es === "ok" ? null : S(es === "off" ? "needEtherealOff" : "needEthereal") });
+    if (SB.setting("sortReading")) {
+      const es = I.Ethereal.state();
+      item("reading", S("sort_reading"), { disabled: es !== "ok", note: es === "ok" ? null : S(es === "off" ? "needEtherealOff" : "needEthereal") });
+    }
     // Rankings of Publication Rankings: one entry per database that ranks an open tab
-    if (I.Rankings.available()) {
-      const dbs = [];
-      for (const t of bar.API.tabsForBar(bar.win)) {
-        if (!t.library) {
-          for (const r of bar.facets(t).rankings) {
-            dbs.includes(r.db) || dbs.push(r.db);
-          }
-        }
-      }
+    if (SB.setting("sortRanking")) {
+      const dbs = I.Rankings.available() ? this.rankingDBs() : [];
       if (dbs.length) {
         dbs.forEach(db => item("ranking:" + db, S("sort_rankingOf", { db })));
       }
       else {
-        item("ranking:", S("sort_ranking"), { disabled: true, title: S("noRankings") });
+        item("ranking:", S("sort_ranking"), { disabled: true, note: S(I.Rankings.available() ? "noRankings" : "needRankings") });
       }
-    }
-    else {
-      item("ranking:", S("sort_ranking"), { disabled: true, title: S("needRankings") });
     }
     el.append(this.bar.h("div", "btabs-msep"));
     for (const dir of ["asc", "desc"]) {
-      this.menuItem(el, S("sortDir_" + dir), {
+      const b = this.menuItem(el, S("sortDir_" + dir), {
         checked: this.sortDir === dir,
         radio: true,
         onClick: () => {
@@ -658,10 +677,32 @@ BetterTabs.Overview = class {
           this.renderList();
         },
       });
+      b.title = S("sortDirTip");
     }
-    const hint = this.bar.h("div", "btabs-ovp-mhint");
-    hint.textContent = S("ovSortHint");
-    el.append(hint);
+    el.append(this.bar.h("div", "btabs-msep"));
+    // Back to the order before sorting
+    this.menuItem(el, S("ovUndoSortMenu"), {
+      disabled: !bar.lastOrder,
+      onClick: () => {
+        bar.undoSort();
+        this.sortedBy = null;
+        this.closeMenu();
+      },
+    });
+  }
+
+  /** Ranking databases that rank at least one open tab, in the order of the column. */
+  rankingDBs() {
+    const bar = this.bar;
+    const dbs = [];
+    for (const t of bar.API.tabsForBar(bar.win)) {
+      if (!t.library) {
+        for (const r of bar.facets(t).rankings) {
+          dbs.includes(r.db) || dbs.push(r.db);
+        }
+      }
+    }
+    return dbs;
   }
 
   /** Filters hide tabs in the tab bar: type, group, collection, tag and the search text. */
@@ -685,6 +726,18 @@ BetterTabs.Overview = class {
       next.has(v) ? next.delete(v) : next.add(v);
       return next;
     };
+    const entry = (box, key, v, n, labelOf, colorOf) => {
+      this.menuItem(box, labelOf(v), {
+        checked: f[key].has(v),
+        swatch: colorOf ? colorOf(v) : null,
+        count: n,
+        onClick: () => {
+          bar.setFilter({ [key]: toggle(f[key], v) });
+          this.fillMenu();
+          this.renderList();
+        },
+      });
+    };
     const section = (title, entries, key, labelOf, colorOf) => {
       if (!entries.length) {
         return;
@@ -692,16 +745,78 @@ BetterTabs.Overview = class {
       this.menuHead(el, title);
       const box = this.bar.h("div", "btabs-ovp-msection");
       for (const [v, n] of entries) {
-        this.menuItem(box, labelOf(v), {
-          checked: f[key].has(v),
-          swatch: colorOf ? colorOf(v) : null,
-          count: n,
-          onClick: () => {
-            bar.setFilter({ [key]: toggle(f[key], v) });
-            this.fillMenu();
-            this.renderList();
-          },
+        entry(box, key, v, n, labelOf, colorOf);
+      }
+      el.append(box);
+    };
+    /*
+     * Long lists (tags, rankings) take one line until they are opened: a row
+     * with a chevron and the number of chosen values. Tags open with a search
+     * field and the most frequent tags; chosen tags always stay visible.
+     */
+    this.expanded = this.expanded || new Set();
+    const expandable = (title, entries, key, labelOf, { search = false, top = 0 } = {}) => {
+      if (!entries.length) {
+        return;
+      }
+      const open = this.expanded.has(key);
+      const row = this.menuItem(el, title, {
+        count: f[key].size ? S("filterChosen", { n: f[key].size }) : String(entries.length),
+        onClick: () => {
+          open ? this.expanded.delete(key) : this.expanded.add(key);
+          this.fillMenu();
+        },
+      });
+      row.classList.add("btabs-mi-expander");
+      row.setAttribute("aria-expanded", open ? "true" : "false");
+      const chev = SB.Icons.make(bar.doc, "chevron", 8);
+      chev.classList.add("btabs-mi-chev");
+      row.append(chev);
+      if (!open) {
+        return;
+      }
+      const box = this.bar.h("div", "btabs-ovp-msection btabs-ovp-msub");
+      let list = entries;
+      if (search) {
+        const field = bar.h("input", "btabs-ovp-msearch");
+        field.type = "search";
+        field.placeholder = S("filterSearchTags");
+        field.value = this.tagQuery || "";
+        field.setAttribute("no-native", "true");
+        field.addEventListener("input", () => {
+          this.tagQuery = field.value;
+          const pos = field.selectionStart;
+          this.fillMenu();
+          const again = this.menu && this.menu.el.querySelector(".btabs-ovp-msearch");
+          if (again) {
+            again.focus();
+            again.setSelectionRange(pos, pos);
+          }
         });
+        field.addEventListener("keydown", e => e.stopPropagation());
+        box.append(field);
+        const q = (this.tagQuery || "").trim().toLowerCase();
+        list = q ? entries.filter(([v]) => String(labelOf(v)).toLowerCase().includes(q)) : entries;
+      }
+      const shown = top && list.length > top ? list.slice(0, top) : list;
+      // Chosen values that are not among the first ones stay visible
+      for (const x of list) {
+        if (f[key].has(x[0]) && !shown.includes(x)) {
+          shown.push(x);
+        }
+      }
+      for (const [v, n] of shown) {
+        entry(box, key, v, n, labelOf);
+      }
+      if (shown.length < list.length) {
+        const more = this.bar.h("div", "btabs-ovp-mhint");
+        more.textContent = S("filterMoreTags", { n: list.length - shown.length });
+        box.append(more);
+      }
+      if (search && !list.length) {
+        const none = this.bar.h("div", "btabs-ovp-mhint");
+        none.textContent = S("filterNoTags");
+        box.append(none);
       }
       el.append(box);
     };
@@ -716,28 +831,33 @@ BetterTabs.Overview = class {
       .map(([id, n]) => [id, n, Zotero.Collections.get(id)]).filter(x => x[2])
       .sort((a, b) => b[1] - a[1] || a[2].name.localeCompare(b[2].name)).slice(0, 30).map(([id, n]) => [id, n]);
     section(S("filterCollection"), collections, "collections", id => Zotero.Collections.get(id).name);
-    const tags = count(null, t => bar.facets(t).tags).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 30);
-    section(S("filterTag"), tags, "tags", v => v);
-    // O5: annotations, reading time (Ethereal Style), rankings (Publication Rankings)
+    // O5: annotations, reading time (Ethereal Style, when switched on)
     const I = SB.Integrations;
     section(S("filterAnnotations"), count(["none", "some", "many"], t => I.annotationBucket(bar.facets(t).annotations)), "annotations",
       v => S("annots_" + v));
-    if (I.Ethereal.available()) {
+    if (SB.setting("sortReading") && I.Ethereal.available()) {
       section(S("filterReading"), count(["none", "short", "medium", "long"], t => I.Ethereal.bucket(bar.facets(t).reading)), "reading",
         v => S("reading_" + v));
     }
-    if (I.Rankings.available()) {
-      const ranks = count(null, t => {
+    // Kind of document: the five most common item types in research (book and book section together)
+    section(S("filterType"), count(bar.constructor.FILTER_TYPES.map(x => x[0]), t => bar.facets(t).kind), "types",
+      v => bar.constructor.kindLabel(v));
+    // Last, as one line each until opened: tags (with a search) and rankings (when switched on)
+    const tags = count(null, t => bar.facets(t).tags).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+    let ranks = [];
+    if (SB.setting("sortRanking") && I.Rankings.available()) {
+      ranks = count(null, t => {
         const list = bar.facets(t).rankings;
         return list.length ? list.map(r => r.db + ":" + r.cls) : [""];
       });
       ranks.sort((a, b) => (a[0] === "") - (b[0] === "") || a[0].split(":")[0].localeCompare(b[0].split(":")[0])
         || I.Rankings.classIndex(a[0].split(":")[1]) - I.Rankings.classIndex(b[0].split(":")[1]));
-      section(S("filterRanking"), ranks, "rankings", v => (v ? v.replace(":", " ") : S("filterNoRanking")));
     }
-    // Kind of document: the five most common item types in research (book and book section together)
-    section(S("filterType"), count(bar.constructor.FILTER_TYPES.map(x => x[0]), t => bar.facets(t).kind), "types",
-      v => bar.constructor.kindLabel(v));
+    if (tags.length || ranks.length) {
+      el.append(this.bar.h("div", "btabs-msep"));
+    }
+    expandable(S("filterTag"), tags, "tags", v => v, { search: true, top: 8 });
+    expandable(S("filterRanking"), ranks, "rankings", v => (v ? v.replace(":", " ") : S("filterNoRanking")));
     el.append(this.bar.h("div", "btabs-msep"));
     this.menuItem(el, S("filterText"), {
       checked: this.textFilter,

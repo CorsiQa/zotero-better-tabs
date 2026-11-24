@@ -363,12 +363,7 @@ ${BetterTabs.Swatches.css("")}
       input.select();
     }
 
-    // Close: click outside, Esc in the panel, window resized
-    const onDown = (e) => {
-      if (!el.contains(e.target) && e.target !== input) {
-        this.close(true);
-      }
-    };
+    // Close: any action outside (SB.watchOutside: click, tab bar and menu bar, other documents), Esc, window resized
     const onKey = (e) => {
       if (e.key === "Escape" && el.contains(e.target)) {
         e.preventDefault();
@@ -377,37 +372,25 @@ ${BetterTabs.Swatches.css("")}
       }
     };
     const onResize = () => this.close(true);
-    // A click into another document (reader, item pane) reaches no listener here: the name
-    // field loses the focus instead. Close then, unless the click was inside the panel.
-    let inPanel = false;
-    el.addEventListener("mousedown", () => {
-      inPanel = true;
-      bar.win.setTimeout(() => {
-        inPanel = false;
-      }, 400);
-    }, true);
+    const stopWatch = SB.watchOutside(bar.win, {
+      inside: t => el.contains(t) || t === input || (cur.head && cur.head.contains(t)),
+      close: () => this.current === cur && this.close(true),
+    });
+    // The name field: leaving it for another document (reader, item pane) closes the panel
     input.addEventListener("blur", () => {
       bar.win.setTimeout(() => {
         const active = doc.activeElement;
-        if (this.current === cur && !inPanel && active !== input && !el.contains(active)) {
+        if (this.current === cur && active !== input && !el.contains(active) && !el.matches(":hover")) {
           this.close(true);
         }
       }, 0);
     });
-    const onWinBlur = () => {
-      if (this.current === cur && !inPanel) {
-        this.close(true);
-      }
-    };
-    bar.win.addEventListener("blur", onWinBlur);
-    doc.addEventListener("mousedown", onDown, true);
     doc.addEventListener("keydown", onKey, true);
     bar.win.addEventListener("resize", onResize);
     cur.cleanup = () => {
-      doc.removeEventListener("mousedown", onDown, true);
+      stopWatch();
       doc.removeEventListener("keydown", onKey, true);
       bar.win.removeEventListener("resize", onResize);
-      bar.win.removeEventListener("blur", onWinBlur);
     };
   },
 

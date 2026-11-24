@@ -214,14 +214,41 @@ Object.assign(BetterTabs.PaneController.prototype, {
     const SB = this.SB;
     const on = SB.setting("overviewEnabled");
     return this.featureCard({ title: S("secOverview"), info: S("infoOverview"), desc: S("cardOverview"),
-      keys: ["overviewEnabled", "overviewPosition", "overviewWidth"] },
+      keys: ["overviewEnabled", "overviewPosition", "overviewWidth", "sortReading", "sortRanking"] },
     this.field(S("optOverviewButton"), this.segments([
       { value: "plugin", label: S("ovBtn_plugin"), tooltip: S("ovBtn_pluginTip") },
       { value: "zotero", label: S("ovBtn_zotero"), tooltip: S("ovBtn_zoteroTip") },
     ], on ? "plugin" : "zotero", v => this.set("overviewEnabled", v === "plugin", { rerender: true }), S("optOverviewButton"))),
     on ? this.field(S("optOverviewPosition"), this.seg("overviewPosition", SB.SCHEMA.overviewPosition.values, "ovpos_")) : null,
     on ? this.subsection(S("subOverviewList"), this.hint(S("hintOverview")),
+      this.h("div", { class: "btabs-checks" }, ...this.sourceChecks()),
       this.advanced(this.field(S("optOverviewWidth"), this.rangeSingle("overviewWidth", { step: 10, unit: "px" }), S("infoOverviewWidth")))) : null);
+  },
+
+  /**
+   * O5: sorting and filtering by reading time (Ethereal Style) and ranking
+   * (Publication Rankings) appear in the menus of the list only when switched
+   * on here. Without the plugin the box is grayed out with a note.
+   */
+  sourceChecks() {
+    const S = (k, a) => this.S(k, a);
+    const I = this.SB.Integrations;
+    const es = I.Ethereal.state();
+    const rows = [];
+    const add = (key, label, info, ok, note) => {
+      const cb = this.check(key, label, { info: S(info) });
+      if (!ok) {
+        const box = cb.localName === "checkbox" ? cb : cb.querySelector("checkbox");
+        box && box.setAttribute("disabled", "true");
+      }
+      rows.push(cb);
+      if (!ok) {
+        rows.push(this.hint(S(note)));
+      }
+    };
+    add("sortReading", "optSortReading", "infoSortReading", es === "ok", es === "off" ? "needEtherealOff" : "needEthereal");
+    add("sortRanking", "optSortRanking", "infoSortRanking", I.Rankings.available(), "needRankings");
+    return rows;
   },
 
   /**
@@ -416,6 +443,8 @@ Object.assign(BetterTabs.PaneController.prototype, {
     const h = (tag, cls) => this.h(tag, cls ? { class: cls } : {});
     const box = this.h("div", { class: "btabs-accent-picker btabs-cpal-picker" });
     const row = this.h("div", { class: "btabs-sws btabs-cpal" });
+    // An empty custom palette is no palette: the default palette is chosen again
+    const wipe = () => this.own(() => SB.Store.setSettings({ customPalette: [], groupPalette: SB.SCHEMA.groupPalette.def }));
     const open = (index) => {
       if (this._cpalIndex === index && box.firstChild) {
         box.replaceChildren();
@@ -455,7 +484,7 @@ Object.assign(BetterTabs.PaneController.prototype, {
           this.win.clearTimeout(this._cpalTimer);
           const list = (SB.setting("customPalette") || []).slice(0, 8);
           list.splice(index, 1);
-          await this.set("customPalette", list);
+          await (list.length ? this.set("customPalette", list) : wipe());
           this._cpalIndex = null;
           this.render();
         },
@@ -470,6 +499,22 @@ Object.assign(BetterTabs.PaneController.prototype, {
         row.append(SB.Swatches.custom(h, this.doc, S("cpalAdd"), () => open(i)));
       }
     }
+    // Delete all own colors: a button after the last place
+    const del = this.h("button", {
+      class: "btabs-iconbtn btabs-cpal-del",
+      title: S("cpalClear"),
+      "aria-label": S("cpalClear"),
+      on: {
+        click: async () => {
+          this.win.clearTimeout(this._cpalTimer);
+          this._cpalIndex = null;
+          await wipe();
+          this.render();
+        },
+      },
+    }, SB.Icons.make(this.doc, "trash", 14));
+    del.disabled = !colors.length;
+    row.append(del);
     return [this.field(S("optCustomPalette"), row, S("infoCustomPalette")), box];
   },
 
@@ -597,11 +642,13 @@ Object.assign(BetterTabs.PaneController.prototype, {
         keys: ["hoverPreviewSize", "hoverPreviewWidth", "hoverPreviewHeight", "hoverPreviewPageWidth", "hoverPreviewDelay"] },
       ...this.hoverPreviewRows()),
       this.featureCard({ title: S("secPopout"), info: S("infoPopout"), desc: S("cardPopout"), switchKey: "popoutEnabled",
-        keys: ["popoutDelay", "popoutSize", "popoutWidth", "popoutOverflow", "popoutTooltip"] },
+        keys: ["popoutDelay", "popoutSize", "popoutWidthMode", "popoutWidth", "popoutOverflow", "popoutTooltip"] },
         this.field(S("optPopoutSize"), this.seg("popoutSize", SB.SCHEMA.popoutSize.values, "size_")),
         this.advanced(
           this.field(S("optPopoutDelay"), this.rangeSingle("popoutDelay", { step: 50 })),
-          this.field(S("optPopoutWidth"), this.rangeSingle("popoutWidth", { step: 10, unit: "px" })),
+          this.field(S("optPopoutWidthMode"), this.seg("popoutWidthMode", SB.SCHEMA.popoutWidthMode.values, "popWidth_", { rerender: true, tooltips: true }),
+            S("infoPopoutWidthMode")),
+          SB.setting("popoutWidthMode") === "fixed" ? this.field(S("optPopoutWidth"), this.rangeSingle("popoutWidth", { step: 10, unit: "px" })) : null,
           this.field(S("optPopoutOverflow"), this.seg("popoutOverflow", SB.SCHEMA.popoutOverflow.values, "overflow_"), S("infoPopoutOverflow")),
           this.h("div", { class: "btabs-checks" }, this.check("popoutTooltip", "optPopoutTooltip")))),
       this.featureCard({ title: S("secUnfold"), info: S("infoPinHoverExpand"), desc: S("cardUnfold"), switchKey: "pinHoverExpand",
