@@ -40,7 +40,7 @@ Gliederung (vereinbart am 24.11.2026, elfte Iteration; als Muster für alle Plug
 
 Änderung vom 24.11.2026 (zehnte Iteration, auf Wunsch): Unter „Gruppen“ trennen die Karten „Verhalten“ und „Darstellung“; „Farben“ und „Anzahl der Tabs“ sind Unterabschnitte von „Darstellung“, dazu der neue Unterabschnitt „Symbol“. Zeiten unter „Erweitert“ und unter „Vertikale Tabs“ haben Schieberegler. Die Karte „Button mit offenen Tabs“ wählt zwischen dem Button von Better Tabs und Zoteros Button. Ab dieser Version speichert settings.json nur Werte, die vom Standard abweichen; geänderte Standardwerte erreichen damit alle, die den Wert nicht selbst geändert haben.
 
-Änderung vom 24.11.2026 (elfte Iteration, abgestimmt): neue Gliederung (siehe oben). Der Reiter „Schaltflächen“ entfällt; Bibliotheks-Tab und Button mit offenen Tabs stehen unter „Tabs“. Der neue Reiter „Einblendungen“ fasst Tooltip, Vorschau beim Hovern, Vertikale Tabs und das Aufklappen angepinnter Tabs (bisher Teil der Karte „Angepinnte Tabs“) zusammen. „Erweitert“ heißt „Allgemein“; die Karten „Zeiten und Animation“ und „Grenzen“ entfallen, ihre Werte stehen im Bereich „Erweitert“ ihrer Karte, die Schritte für Rückgängig in der neuen Karte „Rückgängig“. Die Karte „Verhalten“ unter „Gruppen“ heißt „Gruppen“. Die Trennlinien und die Ausrichtung angepinnter Tabs stehen unter „Anordnung“. Die Ebenen in der Tabelle „Optionen“ sind ein Vorschlag und werden mit den Standardwerten abgestimmt.
+Änderung vom 24.11.2026 (elfte Iteration, abgestimmt): neue Gliederung (siehe oben). Der Reiter „Schaltflächen“ entfällt; Bibliotheks-Tab und Button mit offenen Tabs stehen unter „Tabs“. Der neue Reiter „Einblendungen“ fasst Tooltip, Vorschau beim Hovern, Vertikale Tabs und das Aufklappen angepinnter Tabs (bisher Teil der Karte „Angepinnte Tabs“) zusammen. „Erweitert“ heißt „Allgemein“; die Karten „Zeiten und Animation“ und „Grenzen“ entfallen, ihre Werte stehen im Bereich „Erweitert“ ihrer Karte, die Schritte für Rückgängig in der neuen Karte „Rückgängig“. Die Karte „Verhalten“ unter „Gruppen“ heißt „Gruppen“. Die Trennlinien und die Ausrichtung angepinnter Tabs stehen unter „Anordnung“. Die Ebenen in der Tabelle „Optionen“ sind ein Vorschlag und werden mit den Standardwerten abgestimmt (Reiter „Tabs“ am 24.11.: Beschriftung bleibt „Wie in Zotero“; die Linie zwischen angepinnten und übrigen Tabs ist Basis).
 
 Die Vorschau (WYSIWYG) zeigt alle visuellen Einstellungen sofort und bewegt sich wie die Tableiste: Ein Klick auf einen Gruppen-Tab klappt die Gruppe mit derselben Animation ein und aus, angepinnte Tabs und Gruppen klappen beim Hovern auf. Jede neue visuelle Funktion erweitert sie.
 
@@ -64,7 +64,7 @@ Alle Einstellungen in der Reihenfolge der Einstellungsseite. Die Tabelle erzeugt
 | Tabs | Anordnung | Position | pinAlign | Links | Erweitert |
 | Tabs | Anordnung | Linie zwischen dem Bibliotheks-Tab und den Dokument-Tabs | separatorLibrary | aus | Erweitert |
 | Tabs | Anordnung | Linie zwischen dem Bibliotheks-Tab und den angepinnten Tabs | separatorLibPinned | aus | Erweitert |
-| Tabs | Anordnung | Linie zwischen angepinnten und übrigen Tabs | separatorPinned | an | Erweitert |
+| Tabs | Anordnung | Linie zwischen angepinnten und übrigen Tabs | separatorPinned | an | Basis |
 | Tabs | Angepinnte Tabs | Schalter der Karte | pinEnabled | an | Basis |
 | Tabs | Angepinnte Tabs | Angepinnte Gruppen | pinnedGroupShape | Quadrat | Basis |
 | Tabs | Angepinnte Tabs | Im Quadrat | pinGroupIcon | Gruppensymbol | Erweitert |

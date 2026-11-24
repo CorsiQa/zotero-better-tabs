@@ -148,8 +148,7 @@ Object.assign(BetterTabs.PaneController.prototype, {
     }
     layoutAdv.push(this.h("div", { class: "btabs-checks" },
       this.check("separatorLibrary", "optSeparatorLibrary"),
-      pinOn ? this.check("separatorLibPinned", "optSeparatorLibPinned") : null,
-      pinOn ? this.check("separatorPinned", "optSeparatorPinned") : null));
+      pinOn ? this.check("separatorLibPinned", "optSeparatorLibPinned") : null));
 
     // Pinned tabs (P1, P2); unfolding on hover is under “Pop-ups”
     const pinAdv = [];
@@ -188,6 +187,8 @@ Object.assign(BetterTabs.PaneController.prototype, {
       this.featureCard({ title: S("secLayout"), desc: S("cardLayout"),
         keys: ["tabAlign", "pinAlign", "separatorLibrary", "separatorLibPinned", "separatorPinned"] },
       this.field(S("optTabAlign"), this.seg("tabAlign", SB.SCHEMA.tabAlign.values, "align_")),
+      // The line after the pinned tabs is on by default and visible, so it is a basic setting
+      pinOn ? this.h("div", { class: "btabs-checks" }, this.check("separatorPinned", "optSeparatorPinned")) : null,
       this.advanced(layoutAdv)),
       this.featureCard({ title: S("secPinned"), info: S("infoPinned"), desc: S("cardPinned"), switchKey: "pinEnabled",
         keys: ["pinnedGroupShape", "pinGroupIcon", "pinActiveMark"] },

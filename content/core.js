@@ -53,7 +53,8 @@ var BetterTabs = {
     separatorLibrary: { def: false, type: "bool", advanced: true },
     // Line between the library tab and the pinned tabs (only while there are pinned tabs at the start)
     separatorLibPinned: { def: false, type: "bool", advanced: true },
-    separatorPinned: { def: true, type: "bool", advanced: true },
+    // Basic: on by default and visible in the tab bar
+    separatorPinned: { def: true, type: "bool" },
     // Card “Pinned Tabs”
     pinEnabled: { def: true, type: "bool" },
     pinnedGroupShape: { def: "square", type: "enum", values: ["square", "named"] },
