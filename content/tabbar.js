@@ -252,9 +252,13 @@ BetterTabs.TabBar = class {
     bar.classList.toggle("btabs-lib-expand", s("libMode") === "square" && !!s("libHoverExpand"));
     bar.classList.toggle("btabs-spacing", !!s("groupSpacing") && !!s("groupsEnabled"));
     bar.classList.toggle("btabs-pins-end", s("pinAlign") === "end");
+    bar.classList.toggle("btabs-pin-expand", !!s("pinHoverExpand"));
     bar.dataset.libWidth = s("libWidthMode");
     bar.dataset.size = s("tabTextSize");
-    bar.style.cssText = this.SB.Marks.style({ markStrength: s("markStrength"), fillStrength: s("fillStrength") });
+    const marks = { markSize: s("markSize"), markOpacity: s("markOpacity") };
+    bar.style.cssText = this.SB.Marks.style(marks);
+    bar.classList.toggle("btabs-strongfill", this.SB.Marks.values(marks).strongFill);
+    bar.style.setProperty("--btabs-anim", s("animationDuration") + "ms");
     // Pinned zone before or after the strip
     if (s("pinAlign") === "end") {
       this.inner.insertBefore(this.pinZone, this.tools);
@@ -294,9 +298,12 @@ ${this.accentCSS()}
 .btabs-pins:empty { display: none; }
 .btabs-pins-end .btabs-pins { padding-inline: 4px 2px; }
 .btabs-wrap { position: relative; flex-grow: 1; min-width: 0; }
-.btabs-strip { display: flex; align-items: center; position: absolute; inset: 0; overflow: hidden; padding: 4px 1px;
+.btabs-strip { display: flex; align-items: center; position: absolute; inset: 0; overflow: hidden; padding: 4px 4px;
   column-gap: 4px; -moz-window-dragging: drag; scroll-padding: 2px; }
 .btabs-bar .tab, .btabs-bar .btabs-head { height: var(--btabs-h); }
+/* Zotero hides the close button of the first tab (its library tab); in the strip every tab can be closed */
+.btabs-bar .btabs-strip > .tab:first-child { padding-inline: 6px 22px; }
+.btabs-bar .btabs-strip > .tab:first-child .tab-close { display: block; }
 ${size.font ? `.btabs-bar .tab, .btabs-bar .btabs-head, .btabs-ov { font-size: ${size.font}; }` : ""}
 ${size.icon !== 1 ? `.btabs-bar .tab-icon, .btabs-bar .btabs-pin-icon { zoom: ${size.icon}; }` : ""}
 .btabs-strip > .tab { min-width: ${min}px; max-width: ${max}px; flex: 1 1 ${max}px; }
@@ -335,12 +342,20 @@ ${size.icon !== 1 ? `.btabs-bar .tab-icon, .btabs-bar .btabs-pin-icon { zoom: ${
   padding: 0 !important; justify-content: center; }
 .btabs-lib-square .tab.btabs-lib .tab-name { display: none; }
 .btabs-libpop { display: none; }
-.btabs-lib-expand .tab.btabs-lib .btabs-libpop, .btabs-pin .btabs-libpop { display: flex; align-items: center; gap: 4px; position: absolute; inset-inline-start: 0; top: 0; height: 100%;
+.btabs-lib-expand .tab.btabs-lib .btabs-libpop, .btabs-pin-expand .btabs-pinpop { display: flex; align-items: center; gap: 4px; position: absolute; inset-inline-start: 0; top: 0; height: 100%;
   box-sizing: border-box; padding: 0 10px 0 6px; width: max-content; max-width: 420px; border-radius: 5px; white-space: nowrap; overflow: hidden;
   background: var(--material-button); box-shadow: 0 0 0 .5px rgba(0,0,0,.05), 0 .5px 2.5px rgba(0,0,0,.3); z-index: 5; pointer-events: none;
-  opacity: 0; transform: scaleX(.85); transform-origin: left center; transition: opacity .12s ease-out 0s, transform .12s ease-out 0s; color: var(--fill-primary); font-weight: 600; }
-.btabs-pins-end .btabs-pin .btabs-libpop { inset-inline: auto 0; transform-origin: right center; }
-.btabs-lib-expand .tab.btabs-lib:hover .btabs-libpop, .btabs-pin-group.btabs-pin-square:hover .btabs-libpop { opacity: 1; transform: none; transition-delay: ${nameDelay}ms; }
+  opacity: 0; transform: scaleX(.85); transform-origin: left center; transition: opacity calc(var(--btabs-anim, 240ms) * .6) ease-out 0s, transform calc(var(--btabs-anim, 240ms) * .6) ease-out 0s;
+  color: var(--fill-primary); font-weight: 600; }
+.btabs-pins-end .btabs-pins .btabs-pinpop { inset-inline: auto 0; transform-origin: right center; }
+.btabs-lib-expand .tab.btabs-lib:hover .btabs-libpop, .btabs-pin-expand .btabs-pin:hover > .btabs-pinpop,
+.btabs-pin-expand .btabs-pin-square:hover > .btabs-pinpop { opacity: 1; transform: none; transition-delay: ${nameDelay}ms; }
+/* A pinned tab unfolds to the size of a normal tab */
+.btabs-pinpop { padding: 0 10px 0 6px !important; font-weight: 400 !important; }
+.btabs-pin .btabs-pinpop { min-width: ${min}px; max-width: ${max}px !important; gap: 4px; }
+.btabs-pin.selected .btabs-pinpop { box-shadow: 0 0 0 .5px rgba(0,0,0,.05), 0 .5px 2.5px rgba(0,0,0,.3); }
+.btabs-pin-group .btabs-pinpop { font-weight: 600 !important; gap: 5px; }
+.btabs-pin-group .btabs-pinpop .btabs-count { font-weight: 400; }
 .btabs-libpop .btabs-libpop-text { overflow: hidden; text-overflow: ellipsis; }
 /* P1, P2: pinned tabs (squares) and pinned groups (squares with the initial, or with the name) */
 .btabs-bar .tab.btabs-pin { position: relative; flex: none; width: var(--btabs-h); min-width: 0; max-width: none; padding: 0; justify-content: center; }
@@ -348,7 +363,14 @@ ${size.icon !== 1 ? `.btabs-bar .tab-icon, .btabs-bar .btabs-pin-icon { zoom: ${
 .btabs-bar .tab.btabs-pin .tab-icon { margin: 0; }
 .btabs-pin-group.btabs-pin-square { width: var(--btabs-h); padding: 0 !important; justify-content: center; gap: 0; }
 .btabs-pin-group .btabs-pin-initial { font-weight: 700; }
-.btabs-pin-group.btabs-pin-square .btabs-mk, .btabs-pin-group.btabs-pin-square .btabs-count { display: none; }
+.btabs-pin-group.btabs-pin-square > .btabs-count { display: none; }
+.btabs-bar .btabs-pin-folder { flex: none; width: 16px; height: 16px; color: var(--fill-secondary); }
+.btabs-pin-square.btabs-sq-tint > .btabs-pin-folder, .btabs-pin-square.btabs-sq-tint > .btabs-pin-initial { color: var(--gc); }
+.btabs-pin-square.btabs-on-fill > .btabs-pin-folder { color: var(--g-text); }
+.btabs-pinpop .btabs-pin-folder { color: var(--g); }
+/* Pinned tab without document icon: a darker gray square */
+.btabs-bar .tab-icon.btabs-pin-ph { display: block; flex: 0 0 10px; width: 10px; height: 10px; border-radius: 3px; margin: 0 auto;
+  background: var(--fill-tertiary, rgba(0,0,0,.4)); }
 .btabs-pin-group.btabs-pin-active { outline: 1.5px solid color-mix(in srgb, var(--g) 60%, transparent); outline-offset: 1px; }
 .btabs-bar .tab.btabs-pin-member { flex: 0 1 ${max}px; }
 /* G1, D1: group tab and its members; --g is the group color, --g-text the text on a fill */
@@ -356,31 +378,26 @@ ${size.icon !== 1 ? `.btabs-bar .tab-icon, .btabs-bar .btabs-pin-icon { zoom: ${
   padding: 0 8px; border-radius: 5px; line-height: 16px; color: var(--fill-primary); font-weight: 600; cursor: default;
   -moz-window-dragging: no-drag; transition: background-color .1s ease-out; }
 .btabs-head:hover { background-color: var(--fill-quinary); }
-.btabs-head.btabs-sf-fill:hover { background: color-mix(in srgb, var(--g) 88%, var(--g-text)); }
 .btabs-head .btabs-head-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .btabs-count { flex: none; font-weight: 400; color: var(--fill-secondary); font-variant-numeric: tabular-nums; }
-.btabs-sf-fill .btabs-count { color: inherit; opacity: .85; }
 /* Count as a small badge: scales with the text size */
 .btabs-badge { position: absolute; top: -.3em; inset-inline-end: -.3em; display: flex; align-items: center; justify-content: center;
   min-width: 1.05em; height: 1.05em; padding: 0 .22em; box-sizing: border-box; border-radius: .6em;
   font-size: .72em; line-height: 1; font-weight: 600; font-variant-numeric: tabular-nums;
   background: var(--g); color: color-mix(in srgb, var(--g-text) 72%, var(--g)); box-shadow: 0 0 0 1.5px var(--material-tabbar); }
-.btabs-sf-fill .btabs-badge { background: var(--material-tabbar); color: var(--fill-secondary); box-shadow: 0 0 0 1px var(--g); }
+.btabs-st-fill .btabs-badge { background: var(--material-tabbar); color: var(--fill-secondary); box-shadow: 0 0 0 1px var(--g); }
 ${this.SB.Marks.css(".btabs-bar", ".tab", ".btabs-head")}
 /* Groups set apart: closer tabs inside a group, more space around it */
 .btabs-spacing .btabs-strip > .btabs-head:not(.btabs-first-doc) { margin-inline-start: 6px; }
 .btabs-spacing .btabs-strip > .tab.btabs-mb-in { margin-inline-start: -2px; }
 .btabs-spacing .btabs-strip > .tab.btabs-mb-last, .btabs-spacing .btabs-strip > .btabs-head.btabs-collapsed { margin-inline-end: 6px; }
-.btabs-spacing .btabs-strip > .tab.btabs-mb-line.btabs-mb-in::after { left: -2px; }
-/* Area behind a group */
-.btabs-area { position: absolute; top: 2px; bottom: 2px; border-radius: 7px; pointer-events: none;
-  background: color-mix(in srgb, var(--g) var(--mk-area), transparent); }
-/* Icon tinted in the group color */
-.btabs-bar .btabs-tint-icon { flex: none; width: 16px; height: 16px; color: var(--g); }
+/* Joined tabs: no gaps inside the group */
+.btabs-strip > .tab.btabs-st-joined, .btabs-spacing .btabs-strip > .tab.btabs-st-joined.btabs-mb-in { margin-inline-start: -4px; }
 /* Group name being edited: the tab itself shows the outline, the field has no frame */
-.btabs-head.btabs-editing { box-shadow: var(--sh-border, 0 0 #0000), 0 0 0 1.5px var(--btabs-accent) !important; }
+.btabs-head.btabs-editing { box-shadow: var(--sh-a, 0 0 #0000), 0 0 0 1.5px var(--btabs-accent) !important; }
 /* Collapsing and expanding */
 .btabs-bar .tab.btabs-anim { overflow: hidden; }
+.btabs-bar .tab.btabs-anim > :not(.btabs-edge) { flex-shrink: 0; }
 .btabs-bar .tab.btabs-anim .tab-close { display: none; }
 /* G3: where a dragged tab lands – a fine line with a wedge, the outline of the group, a glow with “+” */
 .btabs-drop { position: absolute; top: 3px; bottom: 5px; width: 9px; margin-inline-start: -4.5px; pointer-events: none; z-index: 6;
@@ -743,11 +760,14 @@ ${BetterTabs.Popout.CSS}
     }
     const group = this.G.get(g.id) || g;
     const color = this.G.colorOf(group);
-    const surface = s("headCollapsedSurface");
-    const marker = s("headCollapsedMarker");
-    el.className = "btabs-head btabs-pin-group btabs-collapsed btabs-sf-" + (shape === "square" && surface === "none" ? "border" : surface)
-      + (shape === "square" ? " btabs-pin-square" : "") + (active ? " btabs-pin-active" : "")
-      + (marker === "edge" && shape !== "square" ? " btabs-mk-edge-on" : "");
+    const square = shape === "square";
+    const iconKind = s("pinGroupIcon");
+    let style = this.SB.Marks.headStyle(s, true);
+    // An empty square with a dot or square marker would show no color at all: then a border
+    if (square && iconKind === "none" && ["dot", "square", "icon", "tintText", "none"].includes(style)) {
+      style = "border";
+    }
+    el.className = "btabs-head btabs-pin-group btabs-collapsed" + (square ? " btabs-pin-square" : "") + (active ? " btabs-pin-active" : "");
     el.style.setProperty("--g", color);
     el.style.setProperty("--g-text", this.SB.textOn(color));
     const label = group.name + " · " + this.SB.S("pvTabs", { n: count });
@@ -760,33 +780,43 @@ ${BetterTabs.Popout.CSS}
     if (editing) {
       el.classList.remove("btabs-pin-square");
       el.append(editing);
+      this.decorateHead(el, group, style);
       return el;
     }
-    if (shape === "square") {
-      const initial = this.h("span", "btabs-pin-initial");
-      initial.textContent = (group.name.trim()[0] || "?").toUpperCase();
-      const pop = this.h("div", "btabs-libpop");
+    if (square) {
+      if (iconKind === "folder") {
+        const folder = this.SB.Icons.make(this.doc, "folder", 16);
+        folder.setAttribute("class", "btabs-pin-folder");
+        el.append(folder);
+      }
+      else if (iconKind === "initial") {
+        const initial = this.h("span", "btabs-pin-initial");
+        initial.textContent = (group.name.trim()[0] || "?").toUpperCase();
+        el.append(initial);
+      }
+      // Unfolds to the full group tab while the pointer rests on it
+      const pop = this.h("div", "btabs-libpop btabs-pinpop");
+      const popIcon = this.SB.Icons.make(this.doc, "folder", 16);
+      popIcon.setAttribute("class", "btabs-pin-folder");
       const popText = this.h("span", "btabs-libpop-text");
-      popText.textContent = group.name + " · " + count;
-      pop.append(popText);
-      el.append(initial, pop);
+      popText.textContent = group.name;
+      const popCount = this.h("span", "btabs-count");
+      popCount.textContent = "· " + count;
+      pop.append(popIcon, popText, popCount);
+      el.append(pop);
       if (s("groupCount") && s("groupCountPosition") === "badge") {
         const badge = this.h("span", "btabs-badge");
         badge.textContent = String(count);
         el.append(badge);
       }
+      this.decorateHead(el, group, style, { pinnedSquare: true });
       return el;
-    }
-    if (marker === "edge") {
-      el.append(this.h("span", "btabs-edge"));
-    }
-    else if (marker === "dot" || marker === "square") {
-      el.append(this.h("span", "btabs-mk btabs-mk-" + marker));
     }
     const name = this.h("span", "btabs-head-name");
     name.textContent = group.name;
     el.append(name);
     this.appendCount(el, count);
+    this.decorateHead(el, group, style);
     return el;
   }
 
@@ -800,7 +830,7 @@ ${BetterTabs.Popout.CSS}
   labelSettings() {
     const out = {};
     for (const k of ["titleFormat", "titleParts", "titleSeparator", "citationLength", "libPath", "libMode", "libHoverExpand",
-      "instantTooltip", "tooltipLine1", "tooltipLine2", "tooltipAuthors", "tintIcon"]) {
+      "instantTooltip", "tooltipLine1", "tooltipLine2", "tooltipAuthors", "memberStyle", "showIcon", "pinHoverExpand"]) {
       out[k] = this.setting(k);
     }
     return out;
@@ -858,7 +888,7 @@ ${BetterTabs.Popout.CSS}
   signature(t, settings) {
     const g = this.groupOfTab.get(t.id);
     return JSON.stringify([t.title, t.icon, t.isItemType, t.audioStatus, t.library, settings,
-      t.library ? this.libPath : this.labelPieces(t, settings), settings.tintIcon && g ? g.id : null]);
+      t.library ? this.libPath : this.labelPieces(t, settings), settings.memberStyle === "icon" && g ? g.id : null]);
   }
 
   buildTab(t, settings, fixed, { pinned = false } = {}) {
@@ -867,10 +897,14 @@ ${BetterTabs.Popout.CSS}
     tab.btabsKey = fixed ? null : this.signature(t, settings);
     const g = this.groupOfTab.get(t.id);
     let icon;
-    if (settings.tintIcon && g && !t.library) {
+    if (settings.memberStyle === "icon" && g && !t.library && !pinned) {
       // Document icon in the color of the group
       icon = this.SB.Icons.make(this.doc, "documentFilled", 16);
       icon.setAttribute("class", "tab-icon btabs-tint-icon");
+    }
+    else if (pinned && !settings.showIcon) {
+      // Without document icons a pinned tab shows a small gray square instead
+      icon = this.h("span", "tab-icon btabs-pin-ph");
     }
     else {
       icon = t.isItemType ? this.cssIcon("item-type", "tab-icon") : this.cssIcon(t.icon || "library", "tab-icon");
@@ -933,6 +967,14 @@ ${BetterTabs.Popout.CSS}
     name.append(text);
     tab.append(name);
     tab.setAttribute("aria-label", plain || "");
+    if (pinned) {
+      // Unfolds to the size of a normal tab while the pointer rests on it (P1)
+      const pop = this.h("div", "btabs-libpop btabs-pinpop");
+      const popText = this.h("span", "btabs-libpop-text");
+      popText.textContent = plain || t.title;
+      pop.append(icon.cloneNode(true), popText);
+      tab.append(pop);
+    }
     if (!settings.instantTooltip && !squareExpands) {
       // Zotero's tooltip with the same two lines
       (pinned ? tab : name).setAttribute("title", this.tipLines(t, settings).filter(Boolean).join("\n"));
@@ -1022,34 +1064,25 @@ ${BetterTabs.Popout.CSS}
       this.heads.set(g.id, head);
     }
     const group = this.G.get(g.id) || g;
-    const surface = group.collapsed ? s("headCollapsedSurface") : s("headExpandedSurface");
-    const marker = group.collapsed ? s("headCollapsedMarker") : s("headExpandedMarker");
     const color = this.G.colorOf(group);
     const editing = this.editing && this.editing.groupID === g.id ? this.editing.input : null;
-    head.className = "btabs-head btabs-sf-" + surface + (group.collapsed ? " btabs-collapsed" : "")
-      + (marker === "edge" ? " btabs-mk-edge-on" : "")
-      + (!group.collapsed && s("memberStyle") === "line" ? " btabs-line-head" : "")
-      + (editing ? " btabs-editing" : "");
+    head.className = "btabs-head" + (group.collapsed ? " btabs-collapsed" : "") + (editing ? " btabs-editing" : "");
     head.style.setProperty("--g", color);
     head.style.setProperty("--g-text", this.SB.textOn(color));
     head.setAttribute("aria-expanded", group.collapsed ? "false" : "true");
     const label = group.name + " · " + this.SB.S("pvTabs", { n: count });
     head.setAttribute("aria-label", label);
+    const style = this.SB.Marks.headStyle(s, group.collapsed);
     if (editing && head.contains(editing)) {
-      // Keep the name field (and its focus); only the count changes
+      // Keep the name field (and its focus); only the count and the look change
       const c = head.querySelector(".btabs-count, .btabs-badge");
       if (c) {
         c.textContent = c.classList.contains("btabs-badge") ? String(count) : "· " + count;
       }
+      this.decorateHead(head, group, style);
       return head;
     }
     head.replaceChildren();
-    if (marker === "edge") {
-      head.append(this.h("span", "btabs-edge"));
-    }
-    else if (marker === "dot" || marker === "square") {
-      head.append(this.h("span", "btabs-mk btabs-mk-" + marker));
-    }
     if (editing) {
       head.append(editing);
     }
@@ -1059,7 +1092,30 @@ ${BetterTabs.Popout.CSS}
       head.append(name);
     }
     this.appendCount(head, count);
+    this.decorateHead(head, group, style);
     return head;
+  }
+
+  /** Style of a group tab (D1), plus what the style of its member tabs asks of it. */
+  decorateHead(head, group, style, { pinnedSquare = false } = {}) {
+    const Marks = this.SB.Marks;
+    const strong = this.bar.classList.contains("btabs-strongfill");
+    head.querySelector(":scope > .btabs-head-icon")?.remove();
+    // In a pinned square there is no room for a dot or a square: the icon (or initial) takes the color instead
+    const squareTint = pinnedSquare && (style === "dot" || style === "square" || style === "icon" || style === "tintText");
+    Marks.decorate(head, squareTint ? null : style, (tag, cls) => this.h(tag, cls), { head: true, strongFill: strong });
+    head.classList.toggle("btabs-sq-tint", squareTint);
+    if (style === "icon" && !pinnedSquare) {
+      const icon = this.SB.Icons.make(this.doc, "folder", 16);
+      icon.setAttribute("class", "btabs-head-icon");
+      head.insertBefore(icon, head.querySelector(":scope > .btabs-head-name, :scope > .btabs-head-input") || head.firstChild);
+    }
+    const memberStyle = this.setting("memberStyle");
+    const expanded = !group.collapsed && !pinnedSquare;
+    head.classList.toggle("btabs-joined-head", expanded && memberStyle === "joined");
+    if (expanded && memberStyle === "fill" && strong && style !== "fill" && style !== "lightFill") {
+      head.classList.add("btabs-on-fill");
+    }
   }
 
   styleMember(node, g, { first, last, inner, style }) {
@@ -1068,13 +1124,17 @@ ${BetterTabs.Popout.CSS}
         node.classList.remove(c);
       }
     }
-    node.querySelector(":scope > .btabs-mk-dot")?.remove();
-    node.querySelector(":scope > .btabs-edge")?.remove();
+    const Marks = this.SB.Marks;
     if (!g) {
+      Marks.decorate(node, null, (tag, cls) => this.h(tag, cls));
       node.style.removeProperty("--g");
+      node.style.removeProperty("--g-text");
       return;
     }
-    node.style.setProperty("--g", this.G.colorOf(g));
+    const color = this.G.colorOf(g);
+    node.style.setProperty("--g", color);
+    node.style.setProperty("--g-text", this.SB.textOn(color));
+    node.classList.add("btabs-mb");
     if (first) {
       node.classList.add("btabs-mb-first");
     }
@@ -1084,14 +1144,11 @@ ${BetterTabs.Popout.CSS}
     if (inner) {
       node.classList.add("btabs-mb-in");
     }
-    if (style === "dot") {
-      node.insertBefore(this.h("span", "btabs-mk btabs-mk-dot"), node.firstChild);
-    }
-    else if (style === "edge") {
-      node.insertBefore(this.h("span", "btabs-edge"), node.firstChild);
-    }
-    else if (style !== "none") {
-      node.classList.add("btabs-mb-" + style);
+    // Styles across the whole group are drawn by updateSpans(); “icon” is part of the tab itself
+    const own = Marks.SPAN_STYLES.includes(style) || style === "icon" ? null : style;
+    Marks.decorate(node, own, (tag, cls) => this.h(tag, cls));
+    if (style === "fill" && this.bar.classList.contains("btabs-strongfill") && !node.classList.contains("selected")) {
+      node.classList.add("btabs-on-fill");
     }
   }
 
@@ -1107,35 +1164,43 @@ ${BetterTabs.Popout.CSS}
     this.updateAreas();
   }
 
-  /** Areas behind the groups (in the strip, so that they scroll with it). */
+  /**
+   * Styles of member tabs across the whole group (continuous line, continuous
+   * border, fill, area): one element per group in the strip, so that it
+   * scrolls with the tabs.
+   */
   updateAreas() {
-    const on = this.setting("groupArea") && this.setting("groupsEnabled");
+    const style = this.setting("memberStyle");
+    const on = this.setting("groupsEnabled") && this.SB.Marks.SPAN_STYLES.includes(style);
     const seen = new Set();
     if (on) {
       const stripRect = this.strip.getBoundingClientRect();
       const sl = this.strip.scrollLeft;
+      const rel = r => ({ left: r.left - stripRect.left + sl, right: r.right - stripRect.left + sl, top: r.top - stripRect.top, bottom: r.bottom - stripRect.top });
       for (const [id, head] of this.heads) {
-        if (!head.isConnected || head.hidden) {
+        const g = this.G.get(id);
+        if (!head.isConnected || head.hidden || !g || g.collapsed) {
           continue;
         }
-        let left = head.getBoundingClientRect().left;
-        let right = head.getBoundingClientRect().right;
-        for (const n of this.memberNodes(id)) {
-          const r = n.getBoundingClientRect();
-          left = Math.min(left, r.left);
-          right = Math.max(right, r.right);
+        const members = this.memberNodes(id);
+        if (!members.length) {
+          continue;
         }
+        const box = this.SB.Marks.spanBox(style, rel(head.getBoundingClientRect()), members.map(n => rel(n.getBoundingClientRect())));
         let area = this.areas.get(id);
         if (!area) {
-          area = this.h("div", "btabs-area");
+          area = this.h("div", "btabs-area btabs-span");
           this.areas.set(id, area);
         }
+        area.className = "btabs-area btabs-span btabs-span-" + style;
         if (area.parentNode !== this.strip) {
           this.strip.insertBefore(area, this.strip.firstChild);
         }
         area.style.setProperty("--g", head.style.getPropertyValue("--g"));
-        area.style.left = (left - stripRect.left + sl - 3) + "px";
-        area.style.width = (right - left + 6) + "px";
+        area.style.left = box.left + "px";
+        area.style.width = box.width + "px";
+        area.style.top = box.top + "px";
+        area.style.height = box.height + "px";
         seen.add(id);
       }
     }
@@ -1269,9 +1334,25 @@ ${BetterTabs.Popout.CSS}
     }
   }
 
+  /** Duration of one tab and the delay between tabs (setting “Duration of animations”). */
+  animTiming(n) {
+    const duration = this.setting("animationDuration");
+    const stagger = n > 1 ? Math.min(duration * .25, duration * 1.2 / n) : 0;
+    return { duration, stagger };
+  }
+
+  /** The group tab briefly grows a little, so that the eye follows it. */
+  pulseHead(groupID, duration) {
+    const head = this.heads.get(groupID);
+    if (head && head.animate) {
+      head.animate([{ transform: "none" }, { transform: "scale(1.06)" }, { transform: "none" }],
+        { duration: Math.max(120, duration * .8), easing: "ease-in-out" });
+    }
+  }
+
   /** Keep the group areas in step while tabs move. */
   followAreas() {
-    if (!this.setting("groupArea") || this._areaLoop) {
+    if (!this.SB.Marks.SPAN_STYLES.includes(this.setting("memberStyle")) || this._areaLoop) {
       return;
     }
     const step = () => {
@@ -1289,14 +1370,18 @@ ${BetterTabs.Popout.CSS}
       return;
     }
     this.animating.add(groupID);
-    const anims = nodes.map((n) => {
+    // The tabs fold into the group tab one after another, the last one first
+    const { duration, stagger } = this.animTiming(nodes.length);
+    const anims = nodes.map((n, i) => {
       const w = n.getBoundingClientRect().width;
       n.classList.add("btabs-anim");
       return n.animate([
-        { minWidth: w + "px", maxWidth: w + "px", flexBasis: w + "px", opacity: 1, marginInlineEnd: "0px" },
-        { minWidth: "0px", maxWidth: "0px", flexBasis: "0px", opacity: 0, marginInlineEnd: "-4px", paddingInline: "0px" },
-      ], { duration: 170, easing: "ease-in", fill: "forwards" });
+        { minWidth: w + "px", maxWidth: w + "px", flexBasis: w + "px", opacity: 1, marginInlineEnd: "0px", transform: "none" },
+        { opacity: .6, transform: "scale(.92)", offset: .45 },
+        { minWidth: "0px", maxWidth: "0px", flexBasis: "0px", opacity: 0, marginInlineEnd: "-4px", paddingInline: "0px", transform: "scale(.7)" },
+      ], { duration, delay: (nodes.length - 1 - i) * stagger, easing: "cubic-bezier(.4, 0, .6, 1)", fill: "forwards" });
     });
+    this.pulseHead(groupID, duration);
     this.followAreas();
     Promise.all(anims.map(a => a.finished.catch(() => {}))).then(() => {
       this.animating.delete(groupID);
@@ -1327,14 +1412,18 @@ ${BetterTabs.Popout.CSS}
       return;
     }
     this.animating.add(groupID);
-    const anims = nodes.map((n) => {
+    // The tabs unfold from the group tab one after another, like the library tab on hover
+    const { duration, stagger } = this.animTiming(nodes.length);
+    const anims = nodes.map((n, i) => {
       const w = n.getBoundingClientRect().width;
       n.classList.add("btabs-anim");
       return n.animate([
-        { minWidth: "0px", maxWidth: "0px", flexBasis: "0px", opacity: 0, marginInlineEnd: "-4px", paddingInline: "0px" },
-        { minWidth: w + "px", maxWidth: w + "px", flexBasis: w + "px", opacity: 1, marginInlineEnd: "0px" },
-      ], { duration: 190, easing: "ease-out" });
+        { minWidth: "0px", maxWidth: "0px", flexBasis: "0px", opacity: 0, marginInlineEnd: "-4px", paddingInline: "0px", transform: "scale(.7)" },
+        { opacity: .7, transform: "scale(.94)", offset: .6 },
+        { minWidth: w + "px", maxWidth: w + "px", flexBasis: w + "px", opacity: 1, marginInlineEnd: "0px", transform: "none" },
+      ], { duration, delay: i * stagger, easing: "cubic-bezier(.2, .8, .2, 1)", fill: "backwards" });
     });
+    this.pulseHead(groupID, duration);
     this.followAreas();
     Promise.all(anims.map(a => a.finished.catch(() => {}))).then(() => {
       this.animating.delete(groupID);

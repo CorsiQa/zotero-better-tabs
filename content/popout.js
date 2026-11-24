@@ -40,6 +40,7 @@ BetterTabs.Popout = class {
 .btabs-pop-row::before { content: ""; position: absolute; left: 2px; top: 6px; bottom: 6px; width: 2px; border-radius: 1px; background: var(--g); }
 .btabs-pop-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .btabs-pop-row .tab-icon, .btabs-pop-row .btabs-tint-icon { flex: none; }
+.btabs-pop .btabs-tint-icon { width: 16px; height: 16px; color: var(--g); }
 .btabs-pop-close { position: absolute; inset-inline-end: 5px; top: 50%; margin-top: -8px; width: 16px; height: 16px; border-radius: 3px; display: none;
   align-items: center; justify-content: center; color: var(--fill-secondary); }
 .btabs-pop-row:hover .btabs-pop-close { display: flex; }
@@ -63,9 +64,9 @@ BetterTabs.Popout = class {
     }
     this.clearTimer();
     let delay = this.SB.setting("popoutDelay");
-    if (pinned && this.SB.setting("pinnedTwoStage") && this.SB.setting("pinnedGroupShape") === "square") {
-      // First the name (after pinnedNameDelay, drawn by CSS), then the list
-      delay = Math.max(delay, this.SB.setting("pinnedNameDelay") + 350);
+    if (pinned && this.SB.setting("pinHoverExpand")) {
+      // A pinned group unfolds to its full size (CSS, after pinnedNameDelay) and shows its tabs at the same time
+      delay = this.SB.setting("pinnedNameDelay") + 60;
     }
     this.timer = this.bar.win.setTimeout(() => this.show(groupID, anchor), delay);
   }
@@ -163,7 +164,7 @@ BetterTabs.Popout = class {
       row.setAttribute("draggable", "true");
       row.dataset.id = t.id;
       let icon;
-      if (settings.tintIcon) {
+      if (settings.memberStyle === "icon") {
         icon = SB.Icons.make(bar.doc, "documentFilled", 16);
         icon.setAttribute("class", "btabs-tint-icon");
       }

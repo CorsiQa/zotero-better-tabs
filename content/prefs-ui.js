@@ -668,7 +668,7 @@ BetterTabs.PaneController = class {
 
   /** The tabs of the settings page, in this order (agreed structure, see ROADMAP.md). */
   get TABS() {
-    return [["tabs", "tabTabs"], ["groups", "tabGroups"], ["vertical", "tabVertical"], ["organize", "tabOrganize"],
+    return [["tabs", "tabTabs"], ["groups", "tabGroups"], ["organize", "tabOrganize"],
       ["advanced", "tabAdvanced"], ["about", "tabAbout"]];
   }
 
@@ -855,8 +855,13 @@ BetterTabs.PaneController = class {
     }
     card.scrollIntoView({ block: "center", behavior: "smooth" });
     card.classList.remove("btabs-flash");
-    this.win.requestAnimationFrame(() => card.classList.add("btabs-flash"));
-    this.win.setTimeout(() => card.classList.remove("btabs-flash"), 1600);
+    // Light up once the card has arrived (after the smooth scrolling)
+    this.win.clearTimeout(this._flashTimer);
+    this.win.clearTimeout(this._flashEnd);
+    this._flashTimer = this.win.setTimeout(() => {
+      card.classList.add("btabs-flash");
+      this._flashEnd = this.win.setTimeout(() => card.classList.remove("btabs-flash"), 2000);
+    }, 380);
   }
 
   /** Small note below an element of the preview: which cards change it. */
@@ -1066,7 +1071,8 @@ BetterTabs.PaneController = class {
 
   injectStyle() {
     const style = this.h("style", {});
-    style.textContent = BetterTabs.PREFS_CSS + "\n" + BetterTabs.Design.cssVariables("#btabs-root");
+    // The color picker and the swatches of the group panel are used here too (accent color)
+    style.textContent = BetterTabs.PREFS_CSS + "\n" + BetterTabs.GroupPanel.CSS + "\n" + BetterTabs.Design.cssVariables("#btabs-root");
     this.root.append(style);
   }
 };

@@ -57,8 +57,10 @@ var BetterTabs = {
     // Pinned tabs
     pinEnabled: { def: true, type: "bool" },
     pinnedGroupShape: { def: "square", type: "enum", values: ["square", "named"] },
+    pinGroupIcon: { def: "folder", type: "enum", values: ["folder", "initial", "none"] },
+    pinHoverExpand: { def: true, type: "bool" },
     pinAlign: { def: "start", type: "enum", values: ["start", "end"] },
-    separatorPinned: { def: false, type: "bool" },
+    separatorPinned: { def: true, type: "bool" },
     // Preview on hover
     hoverPreview: { def: false, type: "bool" },
     hoverPreviewSize: { def: "medium", type: "enum", values: ["small", "medium", "large"] },
@@ -69,22 +71,18 @@ var BetterTabs = {
     // Tab “Groups”
     groupsEnabled: { def: true, type: "bool" },
     dragToGroup: { def: true, type: "bool" },
-    // Look of the group tab, collapsed and expanded, and of its member tabs
-    headCollapsedSurface: { def: "border", type: "enum", values: ["none", "border", "fill"] },
-    headCollapsedMarker: { def: "none", type: "enum", values: ["none", "dot", "square", "edge"] },
-    headExpandedSurface: { def: "border", type: "enum", values: ["none", "border", "fill"] },
-    headExpandedMarker: { def: "none", type: "enum", values: ["none", "dot", "square", "edge"] },
-    memberStyle: { def: "bar", type: "enum", values: ["none", "bar", "line", "border", "fill", "edge", "dot"] },
-    // Strength of the markings (lines, borders, dots, edges), shown as 10–100 %
-    markStrength: { def: 40, type: "int", min: 10, max: 100 },
-    // Opacity of fills (member tabs filled, group area)
-    fillStrength: { def: 30, type: "int", min: 5, max: 70 },
-    // Further ways to set groups apart: spacing, an area behind the group, tinted icons
+    // Look of the group tab (one style; optionally another one while collapsed) and of its member tabs
+    headStyle: { def: "border", type: "enum", values: ["none", "dot", "square", "barLeft", "barBottom", "border", "lightFill", "fill", "glow", "icon", "tintText"] },
+    headCollapsedDiffers: { def: false, type: "bool" },
+    headStyleCollapsed: { def: "fill", type: "enum", values: ["none", "dot", "square", "barLeft", "barBottom", "border", "lightFill", "fill", "glow", "icon", "tintText"] },
+    memberStyle: { def: "barBottom", type: "enum", values: ["none", "dot", "square", "barLeft", "barBottom", "line", "border", "borderGroup",
+      "lightFill", "fill", "area", "glow", "icon", "tintText", "selected", "joined"] },
+    // Strength of all markings (1–10: width of bars and borders, size of dots, glow) and their opacity (10–100 %)
+    markSize: { def: 3, type: "int", min: 1, max: 10 },
+    markOpacity: { def: 100, type: "int", min: 10, max: 100 },
     groupSpacing: { def: true, type: "bool" },
-    groupArea: { def: false, type: "bool" },
-    tintIcon: { def: false, type: "bool" },
     animations: { def: true, type: "bool" },
-    // Accent color of Better Tabs' own highlights (dragging, marked tabs, name field)
+    // Accent color of Better Tabs' own highlights (dragging, marked tabs)
     accentMode: { def: "teal", type: "enum", values: ["teal", "zotero", "custom"] },
     accentColor: { def: "#027b6f", type: "color" },
     groupCount: { def: true, type: "bool" },
@@ -99,7 +97,6 @@ var BetterTabs = {
     popoutSize: { def: "normal", type: "enum", values: ["normal", "small"] },
     popoutWidth: { def: 280, type: "int", min: 160, max: 600 },
     popoutOverflow: { def: "scroll", type: "enum", values: ["scroll", "matrix"] },
-    pinnedTwoStage: { def: true, type: "bool" },
 
     // Tab “Organize”
     overviewEnabled: { def: true, type: "bool" },
@@ -114,6 +111,8 @@ var BetterTabs = {
     emergencyButton: { def: true, type: "bool" },
     dragDwell: { def: 300, type: "int", min: 100, max: 1500 },
     pinnedNameDelay: { def: 250, type: "int", min: 0, max: 2000 },
+    // Duration of animations (collapsing and expanding groups, unfolding pinned tabs)
+    animationDuration: { def: 240, type: "int", min: 60, max: 800 },
     hoverPreviewDelay: { def: 700, type: "int", min: 200, max: 3000 },
     collectionOpenLimit: { def: 20, type: "int", min: 2, max: 200 },
     undoSteps: { def: 30, type: "int", min: 5, max: 200 },
@@ -721,10 +720,49 @@ BetterTabs.Store = {
     return undefined;
   },
 
+  /**
+   * Version 1 → 2 (fifth iteration): the group tab had a surface and a marker for
+   * each state, the member tabs could add an area and a tinted icon. Now there
+   * is one style for the group tab (optionally another while collapsed) and one
+   * for the member tabs; pinned tabs stand behind a line by default.
+   */
+  migrateMarks(s) {
+    const head = (surface, marker) => {
+      if (surface === "border" || surface === "fill") {
+        return surface;
+      }
+      return { dot: "dot", square: "square", chip: "square", edge: "barLeft" }[marker] || (surface === "none" ? "none" : undefined);
+    };
+    if (s.headExpandedSurface !== undefined || s.headExpandedMarker !== undefined) {
+      const exp = head(s.headExpandedSurface, s.headExpandedMarker);
+      const col = head(s.headCollapsedSurface, s.headCollapsedMarker);
+      if (exp) {
+        s.headStyle = exp;
+      }
+      if (col && col !== exp) {
+        s.headCollapsedDiffers = true;
+        s.headStyleCollapsed = col;
+      }
+    }
+    const member = { bar: "barBottom", edge: "barLeft", fill: "lightFill" }[s.memberStyle];
+    if (member) {
+      s.memberStyle = member;
+    }
+    if (s.groupArea && (s.memberStyle === "none" || s.memberStyle === undefined)) {
+      s.memberStyle = "area";
+    }
+    else if (s.tintIcon && (s.memberStyle === "none" || s.memberStyle === undefined)) {
+      s.memberStyle = "icon";
+    }
+    if (s.separatorPinned === false) {
+      delete s.separatorPinned;
+    }
+  },
+
   /** Turn unknown or broken content into a valid data object. */
   sanitize(input) {
     const SB = this.SB;
-    const out = { version: 1, settings: SB.DEFAULT_SETTINGS };
+    const out = { version: 2, settings: SB.DEFAULT_SETTINGS };
     const s = Object.assign({}, input && typeof input === "object" && input.settings && typeof input.settings === "object" ? input.settings : {});
     // Values renamed in 1.0.0-beta.1 during development
     for (const k of ["headCollapsedMarker", "headExpandedMarker"]) {
@@ -734,6 +772,10 @@ BetterTabs.Store = {
     }
     if (s.libWidthMode === "zotero" || s.libWidthMode === "range") {
       s.libWidthMode = "flexible";
+    }
+    // Data from before the fifth iteration still has the old keys of the markings
+    if (["headExpandedSurface", "headExpandedMarker", "markStrength", "fillStrength", "groupArea", "tintIcon"].some(k => k in s)) {
+      this.migrateMarks(s);
     }
     for (const [key, rule] of Object.entries(SB.SCHEMA)) {
       const v = this.cleanValue(rule, s[key]);

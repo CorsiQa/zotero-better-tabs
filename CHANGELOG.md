@@ -33,21 +33,35 @@ Changes for the next release are collected here. The section is renamed to the v
 - **Keyboard shortcuts** under Advanced: all actions are listed, shortcuts can be recorded, removed and reset, and shortcuts already used by Zotero or Better Tabs are pointed out. Defaults: search tabs Ctrl/Cmd+Shift+E, collapse/expand the group Ctrl/Cmd+Shift+U.
 - **Export and import of the settings** under Advanced.
 - **Tooltip settings:** Better Tabs' tooltip or Zotero's, each with two lines of freely chosen parts and short or long author lists.
-- **Markings:** one slider for the strength of all markings (shown as 10–100 %), a slider for the opacity of the light fill and the group area, a continuous line under a whole group, a square marker, and a left edge over the full height. Collapsing and expanding is animated (can be turned off).
 - **Preview in the settings:** hovering over an element shows which cards change it; a click goes there.
 - **Encapsulation of Zotero's tab interfaces** (`content/tabs-api.js`) with detection of the functions of Zotero 10 and 11.
 - **Pinning:** tabs and whole groups can be pinned from the context menu, the group panel, a shortcut or by dragging them into the pinned area; dragging them out unpins them. Pinned items are rounded squares in the order of pinning and can be reordered by dragging. A pinned group shows its initial and its name on hover, or its name; a click opens its tabs as a list. Pinned items stay at the start (or the end) of the tab bar, optionally behind a line, and Zotero's own tab order follows them.
-- **Vertical list of a group:** hovering over a collapsed group opens its tabs as a vertical list below it (delay, width and size can be set; many tabs scroll or form columns). Tabs in the list can be selected, closed, opened in Zotero's context menu and dragged within the list, into the tab bar or into other groups. Pinned groups first show their name, then the list.
+- **Vertical list of a group:** hovering over a collapsed group opens its tabs as a vertical list below it (delay, width and size can be set; many tabs scroll or form columns). Tabs in the list can be selected, closed, opened in Zotero's context menu and dragged within the list, into the tab bar or into other groups.
 - **Accent color** for highlights outside groups (marked tabs, drop line, drop target): Tab Teal by default, Zotero blue or a custom color.
-- **Group membership and separation:** space between groups (default on), a light area behind a whole group, and a document icon in the group color.
+- **Groups set apart:** space between groups (default on).
 - **Shortcuts:** one shortcut collapses or expands all groups (Ctrl/Cmd+Shift+J); new action “Pin/unpin tab”.
+- **Group markings rebuilt:** one choice for the group tab and one for the tabs of a group, instead of surface and marker. New styles: bar below inside the tab, continuous border, continuous fill, outer glow, folder icon in the group color, and three styles to try out (text in the group color, selected tab in the group color, joined tabs). The collapsed group tab looks like the expanded one unless a different look is switched on.
+- **Strength and opacity:** strength from 1 to 10 (bars and borders always equally thick, 0.5 px per step), opacity from 10 to 100 % for all markings.
+- **Pinned tabs:** unfold to their normal size on hover (with the tooltip); pinned groups unfold to their group tab and show their tabs at the same time. Pinned group squares show a folder icon (default), the initial or nothing. Without document icons, pinned tabs show a gray square.
+- **Duration of animations** under Advanced; collapsing and expanding groups is animated more clearly.
+- The accent color can be chosen with the plugin's color picker.
 
 ### Changed
 - Eight group colors instead of nine: gray is gone because a gray group is hard to tell from an ungrouped tab. Existing gray groups become blue.
-- Lines of group markers sit below the tabs, so they no longer cover the outline of a marked tab; the left edge is thinner and rounded only on the left. Marked tabs have a 1.5 px outline at their outer edge.
+- Marked tabs have a 1.5 px outline at their outer edge.
 - The drop line is thinner and joins its wedge; the outline of a target group is finer; indicators are drawn at most once per frame.
 - Button with the open tabs: flat like the power button, number centered in regular weight, “xD” above 50 tabs; its list and search field look like Zotero's.
 - Group panel: menu items and colors as in Zotero's menus; the name is edited directly in the group tab without a text field look. Badge with the number of tabs centered, smaller, in muted text, scaling with the text size.
 - Icon size follows the text size.
 - Settings: compacter card heads and rows, reset icon without layout shift, explanations moved into info tooltips, shortcut rows with one button and ×, the preview uses Zotero's icons and is no longer true to size.
-- The marker setting “Chip” is now called “Square”.
+- Settings: cards ordered by relevance; the page “Vertical Tabs” is merged into “Groups”; accent color and animation duration moved to “Advanced”. The preview is built from the real tab bar and looks exactly like it, including its gray background; it shows the vertical list when you hover the collapsed group. A click in the preview lets the target card light up.
+- Pinned tabs are set apart by a line by default.
+- Group menu: opaque like Zotero's context menus, palette chosen from a list that shows the colors, gray button with “+” for a custom color. The palette menu in the settings has no explanatory text any more.
+- The search field of the tab list and the name field of a group tab no longer look like a text field laid over the element.
+- The button with the open tabs looks like a tab again (raised, white), with the number centered.
+- Group markings never change the size of a tab; dots and squares keep their shape.
+
+### Fixed
+- The only remaining tab in the tab bar could not be closed (no close button).
+- The area behind the leftmost group was cut off on the left.
+- In the settings preview, hovering the library tab laid its text over the other tabs.

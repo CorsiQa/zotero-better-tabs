@@ -21,27 +21,29 @@ BetterTabs.Overview = class {
 
   static get CSS() {
     return `
-.btabs-ov { appearance: none; -moz-appearance: none; flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 3px;
-  box-sizing: border-box; height: 28px; min-width: 28px; margin: 0; padding: 0 6px; border: 0; border-radius: 5px; font: inherit; font-weight: 400;
-  line-height: 1; font-variant-numeric: tabular-nums; color: var(--fill-secondary); background: transparent; -moz-window-dragging: no-drag; }
-.btabs-ov:hover { background-color: var(--fill-quinary); }
-.btabs-ov:active, .btabs-ov.btabs-open { background-color: var(--fill-quarternary); }
-.btabs-ov:focus-visible { outline: var(--focus-border, 2px solid var(--accent-blue)); outline-offset: -2px; }
+.btabs-ov { appearance: none; -moz-appearance: none; flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  box-sizing: border-box; height: calc(var(--btabs-h) - 4px); min-width: 34px; margin: 0 2px; padding: 0 7px; border: 0; border-radius: 5px;
+  font: inherit; font-weight: 400; line-height: 1; font-variant-numeric: tabular-nums; color: var(--fill-secondary);
+  background: var(--material-button); box-shadow: 0 0 0 .5px rgba(0,0,0,.05), 0 .5px 2.5px rgba(0,0,0,.3); -moz-window-dragging: no-drag; }
+.btabs-ov:hover { background: color-mix(in srgb, var(--material-button) 92%, var(--fill-primary)); }
+.btabs-ov:active, .btabs-ov.btabs-open { background: var(--fill-quinary); box-shadow: none; }
+.btabs-ov:focus-visible { outline: var(--focus-border, 2px solid var(--accent-blue)); outline-offset: 1px; }
 .btabs-ov .btabs-ov-count { display: block; min-width: 1ch; text-align: center; }
 .btabs-ov svg { display: block; flex: none; }
-.btabs-ov-start { margin-inline-end: 4px; }
+.btabs-ov-start { margin-inline-end: 6px; }
 /* The list, in the style of Zotero's “List All Tabs” */
 .btabs-ovp { position: fixed; z-index: 2147483645; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; width: 350px; padding: 8px;
   max-height: min(70vh, 600px); border-radius: 8px; overflow: hidden; font: menu; color: var(--fill-primary, MenuText);
   background-color: Canvas; background-image: linear-gradient(var(--material-sidepane, Canvas), var(--material-sidepane, Canvas));
   border: var(--material-border-quarternary, 1px solid rgba(127,127,127,.35)); box-shadow: 0 8px 24px rgba(0,0,0,.24); -moz-window-dragging: no-drag; }
-.btabs-ovp-search { flex: none; display: flex; align-items: center; gap: 5px; box-sizing: border-box; height: 24px; margin: 0; padding: 0 5px;
-  border-radius: 5px; border: var(--material-border-quarternary, 1px solid rgba(127,127,127,.35)); background: var(--material-background, Field); color: var(--fill-primary, FieldText); }
-.btabs-ovp-search:focus-within { outline: 2px solid var(--color-accent, var(--accent-blue, #4072e5)); outline-offset: -1px; border-color: transparent; }
-.btabs-ovp-search svg { flex: none; color: var(--fill-secondary, GrayText); }
-.btabs-ovp-search input { all: unset; flex: 1; min-width: 0; height: 100%; font: inherit; color: inherit; }
-.btabs-ovp-search input::placeholder { color: var(--fill-secondary, GrayText); opacity: 1; }
-.btabs-ovp-hits { flex: none; color: var(--fill-secondary, GrayText); font-size: .9em; font-variant-numeric: tabular-nums; }
+/* Search field: exactly Zotero's filter field of “List All Tabs”; on Windows Zotero's own input style applies */
+.btabs-ovp-search { flex: none; position: relative; display: flex; }
+#btabs-ov-filter { flex: 1; min-width: 0; margin: 0; border-radius: 5px; border: 1px solid transparent; padding: 2px; padding-inline-start: 5px !important;
+  padding-inline-end: 4em !important; font: inherit; }
+@media not (-moz-platform: windows) {
+  #btabs-ov-filter:focus-visible { outline: none; box-shadow: 0 0 0 var(--width-focus-border, 2px) var(--color-focus-border, var(--accent-blue, #4072e5)); }
+}
+.btabs-ovp-hits { position: absolute; inset-inline-end: 8px; top: 50%; transform: translateY(-50%); pointer-events: none; flex: none; color: var(--fill-secondary, GrayText); font-size: .9em; font-variant-numeric: tabular-nums; }
 .btabs-ovp-list { flex: 1; overflow-y: auto; scrollbar-width: thin; }
 .btabs-ovp-row { position: relative; display: flex; align-items: center; gap: 6px; min-height: 22px; padding: 2px 24px 2px 8px; border-radius: 5px; cursor: default; }
 .btabs-ovp-row:hover, .btabs-ovp-row.btabs-active { background: var(--fill-quinary, rgba(0,0,0,.07)); }
@@ -126,14 +128,14 @@ BetterTabs.Overview = class {
     const panel = h("div", "btabs-ovp");
     panel.setAttribute("role", "dialog");
     panel.setAttribute("aria-label", SB.S("ovTip"));
-    const box = h("label", "btabs-ovp-search");
+    const box = h("div", "btabs-ovp-search");
     this.search = h("input");
-    this.search.type = "text";
+    this.search.id = "btabs-ov-filter";
     this.search.placeholder = SB.S("ovSearch");
     this.search.value = "";
     this.query = "";
     this.hits = h("span", "btabs-ovp-hits");
-    box.append(SB.Icons.make(bar.doc, "search", 14), this.search, this.hits);
+    box.append(this.search, this.hits);
     this.list = h("div", "btabs-ovp-list");
     this.list.setAttribute("role", "listbox");
     this.list.setAttribute("aria-multiselectable", "true");

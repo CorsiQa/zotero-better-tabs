@@ -48,6 +48,7 @@ BetterTabs.ColorPicker = class {
     preview.append(oldPrev, this.newPrev);
     this.hexIn = h("input", "btabs-cp-hex");
     this.hexIn.type = "text";
+    this.hexIn.setAttribute("no-native", "true"); // without Zotero's input style on Windows
     this.hexIn.value = this.initial;
     this.hexIn.spellcheck = false;
     this.hexIn.maxLength = 7;
@@ -182,7 +183,7 @@ BetterTabs.Swatches = {
     return b;
   },
 
-  /** The button for a custom color: the gradient of the design system with a drawn “+”. */
+  /** The button for a custom color: a gray square with a drawn “+”. */
   custom(h, doc, label, onPick) {
     const b = h("button", "btabs-sw btabs-sw-custom");
     b.title = label;
@@ -216,8 +217,6 @@ BetterTabs.Swatches = {
 
   /** CSS for the swatches; scope: selector the rules start with ("" in the main window). */
   css(scope) {
-    const D = BetterTabs.Design;
-    const stops = D ? D.HEADER_STOPS.map(([name]) => D.color(name)) : ["#2BC4A9", "#2EA8E5", "#6B7FF0"];
     const s = scope ? scope + " " : "";
     return `
 ${s}.btabs-sw { appearance: none; -moz-appearance: none; box-sizing: border-box; flex: none; display: inline-flex; align-items: center; justify-content: center;
@@ -226,8 +225,8 @@ ${s}.btabs-sw { appearance: none; -moz-appearance: none; box-sizing: border-box;
 ${s}.btabs-sw:hover { box-shadow: inset 0 0 0 1px rgba(0,0,0,.4); }
 ${s}.btabs-sw:focus-visible { outline: 2px solid var(--color-focus-border, var(--accent-blue, #4072e5)); outline-offset: 1px; }
 ${s}.btabs-sw > svg { display: block; }
-${s}.btabs-sw-custom { background: linear-gradient(135deg, ${stops.join(", ")}); color: #fff; }
-${s}.btabs-sw-custom > svg { filter: drop-shadow(0 0 1px rgba(0,0,0,.45)); }
+${s}.btabs-sw-custom { background: var(--fill-quarternary, rgba(0,0,0,.12)); color: var(--fill-primary, #333); box-shadow: none; }
+${s}.btabs-sw-custom:hover { background: var(--fill-tertiary, rgba(0,0,0,.25)); box-shadow: none; }
 ${s}.btabs-sws { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 `;
   },
@@ -250,18 +249,23 @@ BetterTabs.GroupPanel = {
   font: inherit; font-weight: 600; color: inherit; background: transparent; outline: none; box-shadow: none; -moz-appearance: none; appearance: none;
   -moz-window-dragging: no-drag; caret-color: currentColor; }
 .btabs-head .btabs-head-input::selection { background: color-mix(in srgb, var(--btabs-accent) 30%, transparent); color: inherit; }
+/* The panel looks like Zotero's context menus (opaque, rounded, Windows 11 metrics) */
 .btabs-gpanel { position: fixed; z-index: 2147483646; box-sizing: border-box; min-width: 200px; max-width: 300px; padding: 4px 0;
-  border-radius: 8px; font: menu; color: MenuText; background: Menu; border: 1px solid color-mix(in srgb, MenuText 14%, transparent);
-  box-shadow: 0 4px 14px rgba(0,0,0,.18); -moz-window-dragging: no-drag; }
+  border-radius: 8px; font: menu; color: var(--fill-primary, #1a1a1a); background: #f9f9f9; border: 1px solid rgba(0,0,0,.1);
+  box-shadow: 0 6px 16px rgba(0,0,0,.16), 0 1px 3px rgba(0,0,0,.08); -moz-window-dragging: no-drag; }
+@media (prefers-color-scheme: dark) {
+  .btabs-gpanel { background: #2c2c2c; border-color: rgba(255,255,255,.1); color: var(--fill-primary, #f0f0f0); }
+}
 .btabs-gp-colors { padding: 6px 12px 7px; }
-.btabs-gp-sep { height: 1px; margin: 4px 8px; background: color-mix(in srgb, MenuText 14%, transparent); }
+.btabs-gp-sep { height: 1px; margin: 4px 0; background: var(--color-border50, rgba(0,0,0,.1)); }
 .btabs-gp-item { appearance: none; -moz-appearance: none; display: flex; align-items: center; gap: 8px; width: calc(100% - 8px); box-sizing: border-box;
-  min-height: 24px; margin: 0 4px; padding: 3px 10px 3px 12px; border: 0; border-radius: 4px; background: transparent; color: inherit; font: inherit;
+  min-height: 24px; margin: 0 4px; padding: 4px 9px; border: 0; border-radius: 4px; background: transparent; color: inherit; font: inherit;
   text-align: start; white-space: nowrap; cursor: default; }
-.btabs-gp-item:hover, .btabs-gp-item:focus-visible { background: color-mix(in srgb, MenuText 10%, transparent); outline: none; }
+.btabs-gp-item:hover, .btabs-gp-item:focus-visible { background: var(--fill-quinary, rgba(0,0,0,.06)); outline: none; }
+.btabs-gp-item:active { background: var(--fill-quarternary, rgba(0,0,0,.1)); }
 .btabs-gp-item:disabled { opacity: .45; }
 .btabs-gp-label { flex: 1; overflow: hidden; text-overflow: ellipsis; }
-.btabs-gp-key { margin-inline-start: 24px; opacity: .6; }
+.btabs-gp-key { margin-inline-start: 24px; color: var(--fill-secondary); font-size: 11px; }
 ${BetterTabs.Swatches.css("")}
 .btabs-cp { display: flex; flex-direction: column; gap: 7px; padding: 2px 12px 8px; }
 .btabs-cp-sv { position: relative; height: 112px; border-radius: 5px; cursor: crosshair; touch-action: none;
@@ -274,18 +278,34 @@ ${BetterTabs.Swatches.css("")}
 .btabs-cp-row { display: flex; align-items: center; gap: 5px; }
 .btabs-cp-preview { display: flex; flex: none; width: 30px; height: 20px; border-radius: 4px; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
 .btabs-cp-preview > span { flex: 1; }
-.btabs-cp-hex { width: 7ch; flex: 1 1 7ch; min-width: 0; margin: 0; padding: 1px 5px; font: 11.5px ui-monospace, Menlo, Consolas, monospace; color: FieldText;
-  border-radius: 4px; border: 1px solid color-mix(in srgb, MenuText 22%, transparent); background: Field; outline: none; box-shadow: none; }
+.btabs-cp-hex { width: 7ch; flex: 1 1 7ch; min-width: 0; height: 22px; box-sizing: border-box; margin: 0; padding: 1px 5px; font: 11.5px ui-monospace, Menlo, Consolas, monospace;
+  color: var(--fill-primary, #1a1a1a); border-radius: 4px; border: 1px solid var(--fill-quarternary, rgba(0,0,0,.18)); background: var(--material-button, #fff); outline: none; box-shadow: none; }
 .btabs-cp-hex:focus { border-color: var(--btabs-accent); }
-.btabs-cp-btn { appearance: none; -moz-appearance: none; flex: none; margin: 0; padding: 1px 8px; min-height: 20px; font: inherit; color: inherit; border-radius: 4px;
-  border: 1px solid color-mix(in srgb, MenuText 22%, transparent); background: color-mix(in srgb, MenuText 4%, Menu); }
-.btabs-cp-btn:hover { background: color-mix(in srgb, MenuText 10%, Menu); }
+.btabs-cp-btn { appearance: none; -moz-appearance: none; flex: none; margin: 0; padding: 1px 8px; min-height: 22px; font: inherit; color: inherit; border-radius: 4px;
+  border: 1px solid var(--fill-quarternary, rgba(0,0,0,.18)); background: var(--material-button, #fff); }
+.btabs-cp-btn:hover { background: color-mix(in srgb, var(--material-button, #fff) 90%, var(--fill-primary, #000)); }
 .btabs-cp-done { background: var(--accent-blue, #4072e5); border-color: transparent; color: #fff; }
 .btabs-cp-done:hover { background: color-mix(in srgb, var(--accent-blue, #4072e5) 88%, #000); }
 .btabs-cp-native { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
-.btabs-cp-label { color: color-mix(in srgb, MenuText 65%, transparent); font-size: .92em; }
-.btabs-cp-select { flex: 1; min-width: 0; margin: 0; padding: 1px 4px; font: inherit; color: FieldText; border-radius: 4px;
-  border: 1px solid color-mix(in srgb, MenuText 22%, transparent); background: Field; }
+.btabs-cp-label { color: var(--fill-secondary, #666); font-size: .92em; }
+/* Choice of the palette: a dropdown that shows the colors of each palette */
+.btabs-cp-pal { appearance: none; -moz-appearance: none; display: flex; align-items: center; gap: 8px; width: 100%; box-sizing: border-box; height: 24px; margin: 0;
+  padding: 0 6px 0 8px; font: inherit; color: inherit; text-align: start; border-radius: 4px; border: 1px solid var(--fill-quarternary, rgba(0,0,0,.18));
+  background: var(--material-button, #fff); cursor: default; }
+.btabs-cp-pal:hover { background: color-mix(in srgb, var(--material-button, #fff) 94%, var(--fill-primary, #000)); }
+.btabs-cp-pal:focus-visible { outline: 2px solid var(--color-focus-border, var(--accent-blue, #4072e5)); outline-offset: -1px; }
+.btabs-cp-pal-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.btabs-cp-pal > svg { flex: none; color: var(--fill-secondary, #666); transition: transform .12s ease-out; }
+.btabs-cp-pal[aria-expanded="true"] > svg { transform: rotate(180deg); }
+.btabs-cp-mini { display: flex; gap: 2px; flex: none; }
+.btabs-cp-mini > span { width: 10px; height: 10px; border-radius: 3px; background: var(--c); box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
+.btabs-cp-pals { display: flex; flex-direction: column; padding: 3px; border-radius: 6px; border: 1px solid var(--fill-quarternary, rgba(0,0,0,.14));
+  background: var(--material-button, #fff); }
+.btabs-cp-palrow { appearance: none; -moz-appearance: none; display: flex; align-items: center; gap: 8px; margin: 0; padding: 3px 6px; border: 0; border-radius: 4px;
+  font: inherit; color: inherit; text-align: start; background: transparent; cursor: default; }
+.btabs-cp-palrow:hover, .btabs-cp-palrow:focus-visible { background: var(--fill-quinary, rgba(0,0,0,.06)); outline: none; }
+.btabs-cp-palrow.btabs-current { font-weight: 600; }
+.btabs-cp-palrow .btabs-cp-pal-check { flex: none; width: 10px; color: var(--color-accent, var(--accent-blue, #4072e5)); }
 `;
   },
 
@@ -304,6 +324,7 @@ ${BetterTabs.Swatches.css("")}
     const h = (tag, cls) => bar.h(tag, cls);
     const input = h("input", "btabs-head-input");
     input.type = "text";
+    input.setAttribute("no-native", "true"); // plain text in the tab, without Zotero's input style
     input.value = group.name;
     input.spellcheck = false;
     input.setAttribute("aria-label", SB.S("renameText"));
@@ -457,23 +478,53 @@ ${BetterTabs.Swatches.css("")}
     const bar = cur.bar;
     const h = (tag, cls) => bar.h(tag, cls);
     const box = h("div", "btabs-cp");
-    const palRow = h("div", "btabs-cp-row");
     const label = h("span", "btabs-cp-label");
     label.textContent = S("gpPalette");
-    const select = h("select", "btabs-cp-select");
-    for (const p of SB.PALETTES) {
-      const o = h("option");
-      o.value = p.key;
-      o.textContent = S(p.key);
-      o.selected = p.key === SB.setting("groupPalette");
-      select.append(o);
-    }
-    select.addEventListener("change", async () => {
-      await SB.Store.setSetting("groupPalette", select.value);
-      this.refresh(true);
+    const cur0 = SB.palette(SB.setting("groupPalette"));
+    const mini = (colors) => {
+      const m = h("span", "btabs-cp-mini");
+      for (const c of colors) {
+        const d = h("span");
+        d.style.setProperty("--c", c);
+        m.append(d);
+      }
+      return m;
+    };
+    const pick = h("button", "btabs-cp-pal");
+    pick.setAttribute("aria-haspopup", "listbox");
+    pick.setAttribute("aria-expanded", cur.palettesOpen ? "true" : "false");
+    const name = h("span", "btabs-cp-pal-name");
+    name.textContent = S(cur0.key);
+    pick.append(name, mini(cur0.colors), SB.Icons.make(bar.doc, "chevron", 8));
+    pick.addEventListener("click", () => {
+      cur.palettesOpen = !cur.palettesOpen;
+      this.fill(cur);
+      this.position(cur);
     });
-    palRow.append(label, select);
-    box.append(palRow);
+    box.append(label, pick);
+    if (cur.palettesOpen) {
+      const list = h("div", "btabs-cp-pals");
+      list.setAttribute("role", "listbox");
+      for (const p of SB.PALETTES) {
+        const row = h("button", "btabs-cp-palrow" + (p.key === cur0.key ? " btabs-current" : ""));
+        row.setAttribute("role", "option");
+        row.setAttribute("aria-selected", p.key === cur0.key ? "true" : "false");
+        const check = h("span", "btabs-cp-pal-check");
+        if (p.key === cur0.key) {
+          check.append(SB.Swatches.check(bar.doc));
+        }
+        const n = h("span", "btabs-cp-pal-name");
+        n.textContent = S(p.key);
+        row.append(check, n, mini(SB.palette(p.key).colors));
+        row.addEventListener("click", async () => {
+          cur.palettesOpen = false;
+          await SB.Store.setSetting("groupPalette", p.key);
+          this.refresh(true);
+        });
+        list.append(row);
+      }
+      box.append(list);
+    }
     const recent = SB.setting("recentColors") || [];
     if (recent.length) {
       const label2 = h("span", "btabs-cp-label");

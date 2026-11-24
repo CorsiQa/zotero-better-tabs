@@ -1,24 +1,22 @@
 /* Better Tabs – live preview of the tab bar in the settings (WYSIWYG)
  *
- * Draws a small tab bar with sample documents, pinned tabs and groups in
- * Zotero's tab shape (28 px high, radius 5 px) and follows every visual
- * setting right away: labels, sizes, icons, lines, alignment, separators,
- * group styles collapsed and expanded, member tabs, counts, pinned groups
- * and the vertical list. It does not touch Zotero's real tab bar.
+ * The preview is built from the same elements and the same CSS as the real
+ * tab bar (content/tabbar.js, content/marks.js): same classes, same rules,
+ * Zotero's tab shape and the gray background of Zotero's tab bar. Only the
+ * rules that Zotero itself gives its tabs in the main window are repeated
+ * here (ZOTERO_CSS), in a CSS layer below the rules of Better Tabs, as in
+ * the main window. It shows sample documents, pinned tabs, a collapsed and
+ * an expanded group; hovering the collapsed group opens its vertical list.
+ * It does not touch Zotero's real tab bar.
  */
 
 /* global BetterTabs */
 
 BetterTabs.Preview = class {
-  /**
-   * pane: the PaneController; mode: "bar" (tab bar) or "popout"
-   * (a collapsed group with its vertical list).
-   */
-  constructor(pane, mode = "bar") {
+  /** pane: the PaneController. */
+  constructor(pane) {
     this.pane = pane;
-    this.mode = mode;
     this.el = pane.h("div", { class: "btabs-pv-wrap" });
-    this.legend = pane.h("div", { class: "btabs-pv-legend" });
     this.update();
   }
 
@@ -41,6 +39,74 @@ BetterTabs.Preview = class {
     };
   }
 
+  /**
+   * What Zotero gives its tab bar and tabs in the main window
+   * (scss/components/_tabBar.scss), for the settings window.
+   */
+  static ZOTERO_CSS(scope) {
+    return `@layer btabs-zotero {
+${scope} { display: flex; position: relative; box-sizing: border-box; background: var(--material-tabbar, #f2f2f2); border-radius: 6px;
+  border: 1px solid var(--btabs-line, rgba(0,0,0,.1)); color: var(--fill-primary, #1a1a1a); font: message-box; -moz-window-dragging: no-drag; }
+${scope} > .btabs-bar { flex-grow: 1; min-width: 0; }
+${scope} .tab-bar-inner-container { display: flex; }
+${scope} .tab { box-sizing: border-box; max-width: 200px; flex: 1 1 200px; position: relative; color: var(--fill-primary); text-align: center; min-width: 100px;
+  height: 28px; line-height: 16px; padding-inline-end: 22px; padding-inline-start: 6px; display: flex; align-items: center; border-radius: 5px;
+  transition: background-color .1s ease-out; cursor: default; }
+${scope} .tab.selected { background: var(--material-button, #fff); box-shadow: 0 0 0 .5px rgba(0,0,0,.05), 0 .5px 2.5px 0 rgba(0,0,0,.3); }
+${scope} .tab:not(.selected):hover { background-color: var(--fill-quinary, rgba(0,0,0,.05)); }
+${scope} .tab:first-child { padding: 6px; }
+${scope} .tab:first-child .tab-close { display: none; }
+${scope} .tab .tab-name { flex: 1 1 100%; line-height: 1.38461538em; margin-inline-start: 4px; overflow: hidden; text-align: start; white-space: nowrap; }
+${scope} .tab .tab-name.overflowing { mask-image: linear-gradient(to left, transparent 0px, var(--fill-primary, #000) 20px); }
+${scope} .tab .tab-icon { flex: 0 0 16px; height: 16px; }
+${scope} .tab .tab-close { position: absolute; inset-inline-end: 6px; width: 16px; height: 16px; text-align: center; line-height: 16px; border-radius: 3px;
+  transition: background-color .1s ease-out; }
+${scope} .tab .tab-close:hover { background-color: var(--fill-quinary, rgba(0,0,0,.05)); }
+${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16px; fill: var(--fill-secondary, #666); -moz-context-properties: fill, fill-opacity;
+  background: url("chrome://zotero/skin/16/universal/x-8.svg") center no-repeat; }
+}`;
+  }
+
+  /** The rules of the real tab bar for the current settings (as in the main window). */
+  static barCSS() {
+    const fake = Object.create(BetterTabs.TabBar.prototype);
+    fake.SB = BetterTabs;
+    return fake.css();
+  }
+
+  /** One stylesheet per settings window, renewed with every change. */
+  applyStyle() {
+    const doc = this.pane.doc;
+    let style = doc.getElementById("btabs-pv-barstyle");
+    if (!style) {
+      style = doc.createElementNS("http://www.w3.org/1999/xhtml", "style");
+      style.id = "btabs-pv-barstyle";
+      doc.documentElement.append(style);
+    }
+    let css;
+    try {
+      css = BetterTabs.Preview.barCSS();
+    }
+    catch (e) {
+      BetterTabs.logError(e);
+      css = "";
+    }
+    const text = BetterTabs.Preview.ZOTERO_CSS("#btabs-root .btabs-pvframe") + "\n" + css + `
+/* Zotero's icons in the preview (the real bar uses Zotero's CSS icons) */
+.btabs-pvframe .btabs-pv-zicon { display: block; width: 16px; height: 16px; background: center / 16px 16px no-repeat; -moz-context-properties: fill, fill-opacity; fill: var(--fill-secondary); }
+.btabs-pvframe .btabs-pv-z-pdf { background-image: url("chrome://zotero/skin/item-type/16/light/attachment-pdf.svg"); }
+.btabs-pvframe .btabs-pv-z-collection { background-image: url("chrome://zotero/skin/collection-tree/16/light/collection.svg"); }
+@media (prefers-color-scheme: dark) {
+  .btabs-pvframe .btabs-pv-z-pdf { background-image: url("chrome://zotero/skin/item-type/16/dark/attachment-pdf.svg"); }
+  .btabs-pvframe .btabs-pv-z-collection { background-image: url("chrome://zotero/skin/collection-tree/16/dark/collection.svg"); }
+}
+.btabs-pvframe .btabs-pop { position: absolute; }
+`;
+    if (style.textContent !== text) {
+      style.textContent = text;
+    }
+  }
+
   settings() {
     const SB = BetterTabs;
     const out = {};
@@ -50,13 +116,26 @@ BetterTabs.Preview = class {
     return out;
   }
 
+  /** A stand-in for the tab bar, so that the preview can use its drawing methods. */
+  fakeBar(barEl) {
+    const fake = Object.create(BetterTabs.TabBar.prototype);
+    fake.SB = BetterTabs;
+    fake.G = BetterTabs.Groups;
+    fake.doc = this.pane.doc;
+    fake.bar = barEl;
+    return fake;
+  }
+
   update() {
     const s = this.settings();
     this.s = s;
     this.colors = BetterTabs.palette(s.groupPalette).colors;
-    const bar = this.mode === "popout" ? this.renderPopout(s) : this.renderBar(s);
-    this.el.replaceChildren(bar);
-    this.bindTargets(bar);
+    this.applyStyle();
+    this.closePop();
+    const frame = this.renderBar(s);
+    this.el.replaceChildren(frame);
+    this.bindTargets(frame);
+    this.pane.win.requestAnimationFrame(() => this.afterLayout());
   }
 
   /** Mark an element with the cards that change it ("tab:titleKey"). */
@@ -86,81 +165,68 @@ BetterTabs.Preview = class {
 
   // --- Pieces ------------------------------------------------------------
 
-  label(doc) {
-    return BetterTabs.Titles.format(doc, doc.title, this.s);
-  }
-
-  /** Label as element: separators of the parts in bold, as in the tab bar. */
-  labelEl(doc) {
-    const span = this.pane.h("span");
-    const pieces = BetterTabs.Titles.pieces(doc, doc.title, this.s);
-    if (pieces) {
-      BetterTabs.Titles.fill(span, pieces);
+  h(tag, cls, text) {
+    const el = this.pane.h(tag, cls ? { class: cls } : {});
+    if (text !== undefined) {
+      el.textContent = text;
     }
-    else {
-      span.textContent = doc.title;
-    }
-    return span;
+    return el;
   }
 
-  /** Group color as CSS variables (--g and the text color on it). */
-  colorVars(el, slot) {
-    const c = this.colors[slot] || this.colors[0];
-    el.style.setProperty("--g", c);
-    el.style.setProperty("--g-text", BetterTabs.textOn(c));
+  /** Zotero's own icon: kind "pdf" or "collection". */
+  zicon(kind, cls = "tab-icon") {
+    return this.pane.h("span", { class: cls + " btabs-pv-zicon btabs-pv-z-" + kind, "aria-hidden": "true" });
   }
 
-  /** Zotero's own icon (as in the tab bar): kind "pdf", "library" or "collection". */
-  zicon(kind) {
-    return this.pane.h("span", { class: "btabs-pv-icon btabs-pv-zicon btabs-pv-z-" + kind, "aria-hidden": "true" });
+  /** A group of the preview (slot of the palette, name). */
+  group(slot, name, collapsed) {
+    return { id: "pv" + slot, color: slot, name, collapsed };
   }
 
-  tab(doc, { selected = false, member = null, pinned = false, first = false, last = false, inner = false, row = false } = {}) {
-    const p = this.pane;
+  /** A document tab as in the real bar. */
+  tab(doc, { selected = false, pinned = false, group = null, first = false, last = false, inner = false } = {}) {
+    const s = this.s;
+    const el = this.h("div", "tab" + (selected ? " selected" : "") + (pinned ? " btabs-pin" : ""));
     let icon;
-    if (member !== null && this.s.tintIcon && this.s.groupsEnabled) {
-      icon = BetterTabs.Icons.make(p.doc, "documentFilled", 16);
-      icon.setAttribute("class", "btabs-pv-icon btabs-tint-icon");
+    if (group && s.memberStyle === "icon" && s.groupsEnabled && !pinned) {
+      icon = BetterTabs.Icons.make(this.pane.doc, "documentFilled", 16);
+      icon.setAttribute("class", "tab-icon btabs-tint-icon");
+    }
+    else if (pinned && !s.showIcon) {
+      icon = this.h("span", "tab-icon btabs-pin-ph");
     }
     else {
       icon = this.zicon("pdf");
     }
-    const text = this.label(doc);
-    const el = p.h("div", {
-      class: "btabs-pv-tab btabs-pv-doc" + (selected ? " btabs-pv-sel" : "") + (pinned ? " btabs-pv-pin" : ""),
-      "aria-label": text,
-    }, icon, p.h("span", { class: "btabs-pv-name" }, this.labelEl(doc)));
-    if (!pinned) {
-      const close = BetterTabs.Icons.make(p.doc, "close", 16);
-      close.setAttribute("class", "btabs-pv-close");
-      el.append(close);
+    el.append(icon);
+    const name = this.h("div", "tab-name");
+    const text = this.h("span", "btabs-text");
+    const pieces = BetterTabs.Titles.pieces(doc, doc.title, s);
+    if (pieces) {
+      BetterTabs.Titles.fill(text, pieces);
     }
-    if (member !== null) {
-      this.colorVars(el, member);
+    else {
+      text.textContent = doc.title;
     }
-    if (member !== null && !row) {
-      inner && el.classList.add("btabs-mb-in");
-      last && el.classList.add("btabs-mb-last");
+    name.append(text);
+    el.append(name);
+    if (pinned) {
+      const pop = this.h("div", "btabs-libpop btabs-pinpop");
+      pop.append(icon.cloneNode(true), this.h("span", "btabs-libpop-text", text.textContent));
+      el.append(pop);
     }
-    // Rows of the vertical list carry only the (tinted) icon, as in the real list
-    if (member !== null && !row && this.s.memberStyle !== "none") {
-      if (this.s.memberStyle === "dot") {
-        el.insertBefore(p.h("span", { class: "btabs-mk btabs-mk-dot" }), el.firstChild);
-      }
-      else if (this.s.memberStyle === "edge") {
-        el.insertBefore(p.h("span", { class: "btabs-edge" }), el.firstChild);
-      }
-      else {
-        el.classList.add("btabs-mb-" + this.s.memberStyle);
-        first && el.classList.add("btabs-mb-first");
-        last && el.classList.add("btabs-mb-last");
-      }
+    const close = this.h("div", "tab-close");
+    close.append(this.h("span", "btabs-pv-x"));
+    el.append(close);
+    if (group) {
+      this.bar.styleMember(el, group, { first, last, inner, style: s.memberStyle });
+      this.members.push({ el, group });
     }
     if (pinned) {
-      this.target(el, "tabs:secPinned");
+      this.target(el, "tabs:secPinned", "tabs:secLabels");
     }
-    else if (member !== null) {
-      this.target(el, "groups:secHeadExpanded", "tabs:secLabels", "tabs:secShape", "tabs:secTooltip");
+    else if (group) {
+      this.target(el, "groups:secGroupLook", "tabs:secLabels", "tabs:secShape");
     }
     else {
       this.target(el, "tabs:secLabels", "tabs:secShape", "tabs:secTooltip");
@@ -168,210 +234,312 @@ BetterTabs.Preview = class {
     return el;
   }
 
-  /** The tab of a group: name, count, surface and marker for its state. */
-  head(name, slot, count, collapsed, { pinned = false } = {}) {
-    const p = this.pane;
+  /** The tab of a group, drawn by the tab bar's own method for its style. */
+  head(group, count) {
     const s = this.s;
-    const surface = collapsed ? s.headCollapsedSurface : s.headExpandedSurface;
-    const marker = collapsed ? s.headCollapsedMarker : s.headExpandedMarker;
-    const el = p.h("div", {
-      class: "btabs-pv-tab btabs-pv-head btabs-sf-" + surface + (pinned ? " btabs-pv-pin" : "")
-        + (pinned && s.pinnedGroupShape === "named" ? " btabs-pv-named" : "")
-        + (marker === "edge" ? " btabs-mk-edge-on" : "")
-        + (!collapsed && !pinned && s.memberStyle === "line" ? " btabs-line-head" : ""),
-    });
-    this.colorVars(el, slot);
-    if (marker === "edge" && !(pinned && s.pinnedGroupShape === "square")) {
-      el.append(p.h("span", { class: "btabs-edge" }));
-    }
-    else if (marker === "dot" || marker === "square") {
-      el.append(p.h("span", { class: "btabs-mk btabs-mk-" + marker }));
-    }
-    if (pinned) {
-      this.target(el, "tabs:secPinned", "groups:secGroupColors");
-    }
-    else {
-      this.target(el, collapsed ? "groups:secHeadCollapsed" : "groups:secHeadExpanded", "groups:secGroupColors", "groups:secGroupCount");
-    }
-    if (pinned && s.pinnedGroupShape === "square") {
-      // A pinned square shows the first letter of the name
-      el.append(p.h("span", { class: "btabs-pv-initial", text: name.slice(0, 1) }));
-    }
-    el.append(p.h("span", { class: "btabs-pv-name", text: name }));
-    if (s.groupCount && !(pinned && s.pinnedGroupShape === "square" && s.groupCountPosition !== "badge")) {
-      if (s.groupCountPosition === "badge") {
-        el.append(p.h("span", { class: "btabs-pv-badge", text: String(count) }));
-      }
-      else {
-        el.append(p.h("span", { class: "btabs-pv-count", text: "· " + count }));
-      }
-    }
+    const el = this.h("div", "btabs-head" + (group.collapsed ? " btabs-collapsed" : ""));
+    el.style.setProperty("--g", BetterTabs.Groups.colorOf(group));
+    el.style.setProperty("--g-text", BetterTabs.textOn(BetterTabs.Groups.colorOf(group)));
+    el.append(this.h("span", "btabs-head-name", group.name));
+    this.bar.appendCount(el, count);
+    this.bar.decorateHead(el, group, BetterTabs.Marks.headStyle(k => s[k], group.collapsed));
+    this.target(el, "groups:secGroupLook", "groups:secGroupColors", "groups:secGroupCount");
+    this.heads.push({ el, group });
     return el;
   }
 
-  /** Library tab (T8): as in Zotero, fixed, fitting its label, or a square that expands on hover. */
-  libraryTab(selected) {
+  /** A pinned group: square (folder, initial or nothing) or with its name. */
+  pinnedGroup(group, count) {
+    const s = this.s;
+    const square = s.pinnedGroupShape === "square";
+    const iconKind = s.pinGroupIcon;
+    const el = this.h("div", "btabs-head btabs-pin-group btabs-collapsed" + (square ? " btabs-pin-square" : ""));
+    const color = BetterTabs.Groups.colorOf(group);
+    el.style.setProperty("--g", color);
+    el.style.setProperty("--g-text", BetterTabs.textOn(color));
+    let style = BetterTabs.Marks.headStyle(k => s[k], true);
+    if (square && iconKind === "none" && ["dot", "square", "icon", "tintText", "none"].includes(style)) {
+      style = "border";
+    }
+    if (square) {
+      if (iconKind === "folder") {
+        const f = BetterTabs.Icons.make(this.pane.doc, "folder", 16);
+        f.setAttribute("class", "btabs-pin-folder");
+        el.append(f);
+      }
+      else if (iconKind === "initial") {
+        el.append(this.h("span", "btabs-pin-initial", group.name.slice(0, 1).toUpperCase()));
+      }
+      const pop = this.h("div", "btabs-libpop btabs-pinpop");
+      const f = BetterTabs.Icons.make(this.pane.doc, "folder", 16);
+      f.setAttribute("class", "btabs-pin-folder");
+      pop.append(f, this.h("span", "btabs-libpop-text", group.name), this.h("span", "btabs-count", "· " + count));
+      el.append(pop);
+      if (s.groupCount && s.groupCountPosition === "badge") {
+        el.append(this.h("span", "btabs-badge", String(count)));
+      }
+    }
+    else {
+      el.append(this.h("span", "btabs-head-name", group.name));
+      this.bar.appendCount(el, count);
+    }
+    this.bar.decorateHead(el, group, style, { pinnedSquare: square });
+    this.target(el, "tabs:secPinned", "groups:secGroupLook");
+    return el;
+  }
+
+  /** Library tab (T8), as in the real bar. */
+  libraryTab() {
     const p = this.pane;
     const s = this.s;
-    // As in Zotero, the tab shows the selected collection with Zotero's own icon
-    const icon = () => this.zicon("collection");
     const path = s.libPath ? [p.S("pvLibrary"), p.S("pvCollection"), p.S("pvSubcollection")] : [p.S("pvSubcollection")];
-    const text = () => {
-      const span = p.h("span", { class: "btabs-pv-name" });
-      path.forEach((part, i) => {
-        if (i) {
-          span.append(p.h("span", { class: "btabs-pv-pathsep", text: "›" }));
-        }
-        span.append(p.doc.createTextNode(part));
-      });
-      return span;
-    };
-    const square = s.libMode === "square";
-    const el = p.h("div", {
-      class: "btabs-pv-tab btabs-pv-lib" + (selected ? " btabs-pv-sel" : "") + (square ? " btabs-pv-libsq" : " btabs-pv-lib-" + s.libWidthMode),
-    }, icon(), square ? null : text());
-    // Not in the real size: the preview only shows the difference between the settings
-    if (!square && s.libWidthMode === "fixed") {
-      el.style.width = Math.round(Math.max(60, Math.min(200, s.libWidth * 0.6))) + "px";
+    const el = this.h("div", "tab btabs-lib");
+    const icon = this.zicon("collection");
+    const name = this.h("div", "tab-name");
+    const text = this.h("span", "btabs-text");
+    path.forEach((part, i) => {
+      if (i) {
+        text.append(this.h("span", "btabs-pathsep", "›"));
+      }
+      text.append(p.doc.createTextNode(part));
+    });
+    name.append(text);
+    el.append(icon, name);
+    if (s.libMode === "square") {
+      const pop = this.h("div", "btabs-libpop");
+      pop.append(icon.cloneNode(true), this.h("span", "btabs-libpop-text", path.join(" › ")));
+      el.append(pop);
     }
     this.target(el, "tabs:secLibraryTab");
-    if (square && s.libHoverExpand) {
-      el.style.setProperty("--pv-delay", s.pinnedNameDelay + "ms");
-      el.append(p.h("span", { class: "btabs-pv-libpop" }, icon(), text()));
-    }
     return el;
   }
 
   sep() {
-    return this.target(this.pane.h("span", { class: "btabs-pv-sep", "aria-hidden": "true" }), "tabs:secLayout");
+    const el = this.h("div", "btabs-sep");
+    el.setAttribute("aria-hidden", "true");
+    return el;
   }
 
   overviewButton(n) {
-    const p = this.pane;
-    const chev = BetterTabs.Icons.make(p.doc, "chevron", 8);
-    return this.target(p.h("span", { class: "btabs-pv-btn btabs-pv-ov" }, p.h("span", { text: String(n) }), chev), "organize:secOverview");
+    const b = this.h("span", "btabs-ov" + (this.s.overviewPosition === "start" ? " btabs-ov-start" : ""));
+    b.append(this.h("span", "btabs-ov-count", n > 50 ? "xD" : String(n)), BetterTabs.Icons.make(this.pane.doc, "chevron", 8));
+    return this.target(b, "organize:secOverview");
   }
 
   powerButton() {
-    const p = this.pane;
-    return this.target(p.h("span", { class: "btabs-pv-btn btabs-pv-power" }, BetterTabs.Icons.make(p.doc, "power", 14)), "advanced:secTabBar");
-  }
-
-  /** Classes and variables of the tab settings; the vertical list takes them over too. */
-  scope(s) {
-    return {
-      class: "btabs-pv-scope btabs-pv-size-" + s.tabTextSize + (s.twoLines ? " btabs-pv-two" : "") + (s.showIcon ? "" : " btabs-pv-noicon")
-        + (s.groupSpacing && s.groupsEnabled ? " btabs-pv-spacing" : ""),
-      style: "--pv-min:" + s.tabMinWidth + "px;--pv-max:" + s.tabMaxWidth + "px;" + BetterTabs.Marks.style(s),
-    };
-  }
-
-  frame(s, ...children) {
-    const p = this.pane;
-    const sc = this.scope(s);
-    return p.h("div", {
-      class: "btabs-pv " + sc.class + (s.tabAlign === "end" ? " btabs-pv-end" : ""),
-      style: sc.style,
-      role: "img",
-      "aria-label": p.S("pvTitle"),
-    }, ...children);
+    const b = this.h("span", "btabs-tool btabs-power");
+    b.append(BetterTabs.Icons.make(this.pane.doc, "power", 16));
+    return this.target(b, "advanced:secTabBar");
   }
 
   // --- The tab bar ---------------------------------------------------------
 
   renderBar(s) {
+    const p = this.pane;
     const D = this.DOCS;
-    const groups = s.groupsEnabled;
-    const pinsOn = s.pinEnabled;
-    // Pinned: one document and (with groups) one group
-    const pins = [];
-    if (pinsOn) {
-      pins.push(this.tab(D.wc, { pinned: true }));
-      if (groups) {
-        pins.push(this.head(this.pane.S("pvGroupMethods"), 4, 2, true, { pinned: true }));
-      }
+    const SIZES = BetterTabs.TabBar.prototype.SIZES;
+    const size = SIZES[s.tabTextSize] || SIZES.normal;
+    const tabH = s.twoLines ? size.two : size.tab;
+
+    // The same classes as the real bar after applySettings()
+    const bar = this.h("div", "btabs-bar btabs-pvbar");
+    const cls = {
+      "btabs-noicon": !s.showIcon, "btabs-two": s.twoLines, "btabs-end": s.tabAlign === "end",
+      "btabs-sep-lib": s.separatorLibrary, "btabs-sep-pin": s.separatorPinned, "btabs-lib-square": s.libMode === "square",
+      "btabs-lib-expand": s.libMode === "square" && s.libHoverExpand, "btabs-spacing": s.groupSpacing && s.groupsEnabled,
+      "btabs-pins-end": s.pinAlign === "end", "btabs-pin-expand": s.pinHoverExpand,
+    };
+    for (const [c, on] of Object.entries(cls)) {
+      on && bar.classList.add(c);
     }
-    const main = [];
-    if (!pinsOn) {
-      main.push(this.tab(D.wc));
-    }
-    if (groups) {
-      main.push(this.head(this.pane.S("pvGroupTheory"), 1, 3, true));
-      const open = [
-        this.head(this.pane.S("pvGroupReading"), 6, 2, false),
-        this.tab(D.kt, { member: 6, selected: true, first: true }),
-        this.tab(D.gr, { member: 6, last: true, inner: true }),
-      ];
-      if (s.groupArea) {
-        // Area behind the group
-        const area = this.pane.h("div", { class: "btabs-pv-garea" }, ...open);
-        this.colorVars(area, 6);
-        main.push(area);
+    const marks = { markSize: s.markSize, markOpacity: s.markOpacity };
+    bar.style.cssText = BetterTabs.Marks.style(marks);
+    bar.classList.toggle("btabs-strongfill", BetterTabs.Marks.values(marks).strongFill);
+    bar.style.setProperty("--btabs-anim", s.animationDuration + "ms");
+    bar.dataset.libWidth = s.libWidthMode;
+    bar.dataset.size = s.tabTextSize;
+    this.bar = this.fakeBar(bar);
+    this.heads = [];
+    this.members = [];
+
+    const inner = this.h("div", "tab-bar-inner-container btabs-inner");
+    const startTools = this.h("div", "btabs-tools btabs-tools-start");
+    const fixed = this.h("div", "btabs-fixed");
+    const pins = this.h("div", "btabs-pins");
+    const wrap = this.h("div", "btabs-wrap");
+    const strip = this.h("div", "btabs-strip");
+    const tools = this.h("div", "btabs-tools");
+    wrap.append(strip);
+    this.strip = strip;
+
+    fixed.append(this.libraryTab(), this.sep());
+    if (s.pinEnabled) {
+      pins.append(this.tab(D.wc, { pinned: true }));
+      if (s.groupsEnabled) {
+        pins.append(this.pinnedGroup(this.group(4, p.S("pvGroupMethods"), true), 2));
       }
-      else {
-        main.push(...open);
-      }
+      pins.append(this.sep());
     }
     else {
-      main.push(this.tab(D.kt, { selected: true }), this.tab(D.gr), this.tab(D.ba));
+      strip.append(this.tab(D.wc));
     }
-    main.push(this.tab(D.va), this.tab(D.ei));
+    if (s.groupsEnabled) {
+      const theory = this.group(1, p.S("pvGroupTheory"), true);
+      this.collapsedHead = this.head(theory, 6);
+      const reading = this.group(6, p.S("pvGroupReading"), false);
+      strip.append(this.collapsedHead, this.head(reading, 2),
+        this.tab(D.kt, { group: reading, selected: true, first: true }),
+        this.tab(D.gr, { group: reading, last: true, inner: true }));
+      this.bindPop(this.collapsedHead, theory);
+    }
+    else {
+      strip.append(this.tab(D.kt, { selected: true }), this.tab(D.gr));
+    }
+    strip.append(this.tab(D.va), this.tab(D.ei), this.h("div", "btabs-spacer"));
+    const firstEl = strip.firstChild;
+    firstEl && firstEl.classList.add("btabs-first-doc");
 
-    const p = this.pane;
-    const pinBox = p.h("div", { class: "btabs-pv-pins" + (s.pinAlign === "end" ? " btabs-pv-pins-end" : "") }, ...pins);
-    const strip = p.h("div", { class: "btabs-pv-strip btabs-pv-main" }, ...main);
-    const parts = [];
     const total = 9;
-    if (s.overviewEnabled && s.overviewPosition === "start") {
-      parts.push(this.overviewButton(total));
-    }
-    parts.push(this.libraryTab(false));
-    if (s.separatorLibrary) {
-      parts.push(this.sep());
-    }
-    if (pins.length && s.pinAlign === "start") {
-      parts.push(pinBox);
-      if (s.separatorPinned) {
-        parts.push(this.sep());
-      }
-    }
-    parts.push(strip);
-    if (pins.length && s.pinAlign === "end") {
-      if (s.separatorPinned) {
-        parts.push(this.sep());
-      }
-      parts.push(pinBox);
-    }
-    if (s.overviewEnabled && s.overviewPosition === "end") {
-      parts.push(this.overviewButton(total));
+    if (s.overviewEnabled) {
+      (s.overviewPosition === "start" ? startTools : tools).append(this.overviewButton(total));
     }
     if (s.customTabBar && s.emergencyButton) {
-      parts.push(this.powerButton());
+      tools.append(this.powerButton());
     }
-    return this.frame(s, ...parts);
+    inner.append(startTools, fixed);
+    if (s.pinAlign === "end") {
+      inner.append(wrap, pins, tools);
+    }
+    else {
+      inner.append(pins, wrap, tools);
+    }
+    bar.append(inner);
+    const frame = this.pane.h("div", { class: "btabs-pvframe", role: "img", "aria-label": p.S("pvTitle") });
+    frame.style.height = (tabH + 8) + "px";
+    frame.style.setProperty("--btabs-h", tabH + "px");
+    frame.append(bar);
+    this.frame = frame;
+    return frame;
   }
 
-  /** A collapsed group with its vertical list, as when hovering it. */
-  renderPopout(s) {
-    const p = this.pane;
+  /** After the layout: fading long names and the styles that span a whole group. */
+  afterLayout() {
+    if (!this.frame || !this.frame.isConnected) {
+      return;
+    }
+    for (const name of this.frame.querySelectorAll(".tab-name")) {
+      name.classList.toggle("overflowing", name.scrollWidth > name.clientWidth + 1);
+    }
+    const style = this.s.memberStyle;
+    if (!this.s.groupsEnabled || !BetterTabs.Marks.SPAN_STYLES.includes(style)) {
+      return;
+    }
+    const stripRect = this.strip.getBoundingClientRect();
+    const rel = r => ({ left: r.left - stripRect.left, right: r.right - stripRect.left, top: r.top - stripRect.top, bottom: r.bottom - stripRect.top });
+    for (const { el, group } of this.heads) {
+      if (group.collapsed) {
+        continue;
+      }
+      const members = this.members.filter(m => m.group.id === group.id).map(m => rel(m.el.getBoundingClientRect()));
+      if (!members.length) {
+        continue;
+      }
+      const box = BetterTabs.Marks.spanBox(style, rel(el.getBoundingClientRect()), members);
+      const span = this.h("div", "btabs-area btabs-span btabs-span-" + style);
+      span.style.setProperty("--g", el.style.getPropertyValue("--g"));
+      span.style.left = box.left + "px";
+      span.style.width = box.width + "px";
+      span.style.top = box.top + "px";
+      span.style.height = box.height + "px";
+      this.strip.insertBefore(span, this.strip.firstChild);
+    }
+  }
+
+  // --- The vertical list of the collapsed group ------------------------------
+
+  bindPop(head, group) {
+    head.addEventListener("mouseenter", () => {
+      if (!this.s.popoutEnabled) {
+        return;
+      }
+      this.cancelPopClose();
+      this.popTimer = this.pane.win.setTimeout(() => this.showPop(head, group), this.s.popoutDelay);
+    });
+    head.addEventListener("mouseleave", () => this.leavePop());
+  }
+
+  showPop(head, group) {
+    this.closePop();
+    this.pane.hidePvTip();
+    const s = this.s;
     const D = this.DOCS;
     const docs = [D.ba, D.co, D.ar, D.ei, D.sh, D.va];
-    const head = this.head(p.S("pvGroupTheory"), 1, docs.length, true);
-    const list = p.h("div", {
-      class: "btabs-pv-pop" + (s.popoutSize === "small" ? " btabs-pv-small" : "") + (s.popoutOverflow === "matrix" ? " btabs-pv-matrix" : ""),
-      style: "--pv-pop-w:" + s.popoutWidth + "px",
-    }, docs.map((d, i) => this.tab(d, { member: 1, selected: i === 1, row: true })));
-    this.target(list, "vertical:secPopout");
-    const bar = this.frame(s, this.libraryTab(false), s.separatorLibrary ? this.sep() : null, head, this.tab(D.kt), this.tab(D.gr));
-    const sc = this.scope(s);
-    const stage = p.h("div", { class: "btabs-pv-stage " + sc.class, style: sc.style }, bar, s.popoutEnabled ? list : null);
-    // The list starts below the group tab, as in the tab bar
-    p.win.requestAnimationFrame(() => {
-      if (stage.isConnected) {
-        const x = head.getBoundingClientRect().left - stage.getBoundingClientRect().left;
-        list.style.setProperty("--pv-pop-x", Math.max(0, Math.round(x)) + "px");
+    const pop = this.h("div", "btabs-pop" + (s.popoutSize === "small" ? " btabs-pop-small" : ""));
+    const color = BetterTabs.Groups.colorOf(group);
+    pop.style.setProperty("--g", color);
+    pop.style.width = s.popoutWidth + "px";
+    const title = this.h("div", "btabs-pop-head");
+    const dot = this.h("span", "btabs-ovp-dot");
+    title.append(dot, this.h("span", null, group.name));
+    pop.append(title);
+    docs.forEach((d, i) => {
+      const row = this.h("div", "btabs-pop-row" + (i === 1 ? " btabs-cur" : ""));
+      let icon;
+      if (s.memberStyle === "icon") {
+        icon = BetterTabs.Icons.make(this.pane.doc, "documentFilled", 16);
+        icon.setAttribute("class", "btabs-tint-icon");
       }
+      else {
+        icon = this.zicon("pdf", "tab-icon");
+      }
+      const text = this.h("span", "btabs-pop-text");
+      const pieces = BetterTabs.Titles.pieces(d, d.title, s);
+      if (pieces) {
+        BetterTabs.Titles.fill(text, pieces);
+      }
+      else {
+        text.textContent = d.title;
+      }
+      row.append(icon, text);
+      pop.append(row);
     });
-    return stage;
+    const frameRect = this.frame.getBoundingClientRect();
+    const r = head.getBoundingClientRect();
+    pop.style.left = Math.max(0, r.left - frameRect.left) + "px";
+    pop.style.top = (r.bottom - frameRect.top + 4) + "px";
+    pop.addEventListener("mouseenter", () => this.cancelPopClose());
+    pop.addEventListener("mouseleave", () => this.leavePop());
+    this.frame.append(pop);
+    pop.classList.add("btabs-pv-target");
+    pop.addEventListener("click", () => this.pane.goToCard("groups", "secPopout"));
+    this.pop = pop;
+  }
+
+  leavePop() {
+    if (this.popTimer) {
+      this.pane.win.clearTimeout(this.popTimer);
+      this.popTimer = null;
+    }
+    if (this.pop) {
+      this.cancelPopClose();
+      this.popClose = this.pane.win.setTimeout(() => this.closePop(), 250);
+    }
+  }
+
+  cancelPopClose() {
+    if (this.popClose) {
+      this.pane.win.clearTimeout(this.popClose);
+      this.popClose = null;
+    }
+  }
+
+  closePop() {
+    this.cancelPopClose();
+    if (this.popTimer) {
+      this.pane.win.clearTimeout(this.popTimer);
+      this.popTimer = null;
+    }
+    this.pop?.remove();
+    this.pop = null;
   }
 };

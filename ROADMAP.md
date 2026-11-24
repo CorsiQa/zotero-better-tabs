@@ -1,6 +1,6 @@
 # Roadmap Better Tabs
 
-Verbindliche Funktionsliste mit Status, Kategorie (Ort in den Einstellungen) und Standardwert nach der Installation. Sie wird bei jeder Änderung aktualisiert. Stand: 22.11.2026 (fünfte Iteration).
+Verbindliche Funktionsliste mit Status, Kategorie (Ort in den Einstellungen) und Standardwert nach der Installation. Sie wird bei jeder Änderung aktualisiert. Stand: 23.11.2026 (sechste Iteration).
 
 ## Rahmen
 
@@ -16,14 +16,13 @@ Verbindliche Funktionsliste mit Status, Kategorie (Ort in den Einstellungen) und
 
 | Reiter | Karten |
 |---|---|
-| Tabs | Vorschau, Beschriftung, Größe und Form, Tooltip, Bibliotheks-Tab, Akzentfarbe, Anordnung, Angepinnte Tabs, Vorschau beim Hovern, Fenster |
-| Gruppen | Vorschau, Gruppen (mit Animation), Gruppen-Tab eingeklappt, Gruppen-Tab ausgeklappt (mit Stärke, Deckkraft, Abständen, Gruppenfläche, Symbol in Gruppenfarbe), Farben, Anzahl der Tabs, Sammlungen öffnen |
-| Vertikale Tabs | Vorschau, Liste einer eingeklappten Gruppe, Angepinnte Gruppen in zwei Stufen |
+| Tabs | Vorschau, Beschriftung, Größe und Form, Anordnung, Bibliotheks-Tab, Angepinnte Tabs, Tooltip, Vorschau beim Hovern, Fenster |
+| Gruppen | Vorschau, Gruppen (Ziehen, Abstände, Animation), Darstellung (Gruppen-Tab, optional eingeklappt anders, Tabs der Gruppe, Stärke, Deckkraft), Farben, Anzahl der Tabs, Liste einer eingeklappten Gruppe, Sammlungen öffnen |
 | Organisieren | Button mit offenen Tabs, Gespeicherte Gruppen, Automatisch gruppieren |
-| Erweitert | Tableiste von Better Tabs (Not-Aus), Zeiten, Grenzen, Tastenkürzel, Einstellungen sichern, Einstellungen zurücksetzen |
-
-Änderung vom 22.11.2026 (fünfte Iteration): die Karte „Markierungen und Animation“ entfällt; Stärke und Deckkraft stehen in „Gruppen-Tab ausgeklappt“, die Animation in „Gruppen“. Neu ist die Karte „Akzentfarbe“ unter Tabs.
+| Erweitert | Tableiste von Better Tabs (Not-Aus), Akzentfarbe, Zeiten und Animation, Grenzen, Tastenkürzel, Einstellungen sichern, Einstellungen zurücksetzen |
 | Über | Über Better Tabs, Hilfe und Links, Danksagung, Daten und Speicherort |
+
+Änderung vom 23.11.2026 (sechste Iteration, abgestimmt): Karten jedes Reiters nach Relevanz geordnet. Der Reiter „Vertikale Tabs“ entfällt, seine Liste steht unter „Gruppen“; das zweistufige Anzeigen angepinnter Gruppen geht im Aufklappen beim Hovern (Karte „Angepinnte Tabs“) auf. Die Karten „Gruppen-Tab eingeklappt“ und „Gruppen-Tab ausgeklappt“ werden zur Karte „Darstellung“. Akzentfarbe und Animationsdauer stehen unter „Erweitert“.
 
 Die Vorschau (WYSIWYG) zeigt alle visuellen Einstellungen sofort. Jede neue visuelle Funktion erweitert sie.
 
@@ -52,7 +51,7 @@ Die Vorschau (WYSIWYG) zeigt alle visuellen Einstellungen sofort. Jede neue visu
 | T10 | Tooltip eines Tabs: eigener Tooltip ohne Verzögerung (wie die Labels in Better Annotations) oder der von Zotero; zwei Zeilen mit je eigenen Bausteinen (Autoren, Jahr, Titel, Kurztitel, Publikation, Zitation), Autoren kurz oder lang; gilt für beide Tooltips | Tabs | Better Tabs; Zeile 1 Titel, Zeile 2 Autoren · Jahr · Publikation; Autoren lang | F3 | S | niedrig | im Test |
 | T11 | Weiches Scrollen der Tableiste mit Mausrad und Pfeilen | – | – | F3 | S | niedrig | im Test |
 | T12 | Mehrfachauswahl: Strg/Cmd+Klick markiert einzelne Tabs (der ausgewählte gehört dazu), Umschalt+Klick einen Bereich, Klick ohne Taste oder Esc hebt auf. Markierte Tabs werden zusammen verschoben, gruppiert und geschlossen | – | – | F3 | M | mittel | im Test |
-| T13 | Akzentfarbe für Hervorhebungen außerhalb von Gruppen (markierte Tabs mit Umriss am äußeren Rand, Linie und Ziel beim Ziehen): Tab Teal, Zotero-Blau oder eigene Farbe | Tabs | Tab Teal | F3 | S | niedrig | im Test |
+| T13 | Akzentfarbe für Hervorhebungen außerhalb von Gruppen (markierte Tabs mit Umriss am äußeren Rand, Linie und Ziel beim Ziehen): Tab Teal, Zotero-Blau oder eigene Farbe aus dem Farbwähler des Plugins | Erweitert | Tab Teal | F3 | S | niedrig | im Test |
 
 ## Phase 2 – Gruppen (Kern)
 
@@ -68,10 +67,10 @@ Die Vorschau (WYSIWYG) zeigt alle visuellen Einstellungen sofort. Jede neue visu
 
 | ID | Funktion | Kategorie | Standard | Abhängig von | Aufwand | Risiko | Status |
 |---|---|---|---|---|---|---|---|
-| D1 | Gruppen-Tab eingeklappt und ausgeklappt unabhängig: Fläche (keine, Rahmen, gefüllt) und Markierung (keine, Punkt, Quadrat, linke Kante über die ganze Höhe, links abgerundet) kombinierbar. Tabs der Gruppe: unverändert, Leiste unten, durchgehende Linie unter der ganzen Gruppe, Rahmen, leicht gefüllt, linke Kante, Punkt. Linien sitzen unter dem Tab. Schriftfarbe nach Kontrast | Gruppen | eingeklappt: Rahmen; ausgeklappt: Rahmen; Tabs: Leiste unten | G1 | M | niedrig | im Test |
+| D1 | Kennzeichnung der Gruppen: je eine Auswahl für den Gruppen-Tab und für die Tabs der Gruppe (unverändert, Punkt, Quadrat, Leiste links, Leiste unten, Rahmen, leicht gefüllt, gefüllt, Schein nach außen, Ordner- bzw. Dokumentsymbol in der Gruppenfarbe; nur für Tabs der Gruppe zusätzlich durchgehende Linie, Rahmen durchgehend, gefüllt durchgehend, Fläche hinter der Gruppe; zum Testen Text in der Gruppenfarbe, ausgewählter Tab in der Gruppenfarbe, zusammenhängende Tabs). Eingeklappt gleich wie ausgeklappt, auf Wunsch eigene Auswahl. Keine Kennzeichnung ändert die Größe eines Tabs. Schriftfarbe nach Kontrast | Gruppen | Gruppen-Tab: Rahmen; eingeklappt gleich; Tabs: Leiste unten | G1 | M | mittel | im Test |
 | D2 | Live-Vorschau für alle visuellen Einstellungen | alle Reiter | – | F1 | M | niedrig | fertig (Grundstock); wächst mit jeder Funktion |
-| D3 | Stärke aller Markierungen (angezeigt 10–100 %), Deckkraft der leichten Füllung und der Gruppenfläche (5–70 %), Animation beim Ein- und Ausklappen (abschaltbar; folgt „Bewegung reduzieren“ des Systems) | Gruppen | Stärke 40 %; Deckkraft 30 %; Animation an | D1 | S | niedrig | im Test |
-| D5 | Zugehörigkeit und Abgrenzung: Abstand zwischen Gruppen, Fläche hinter der ganzen Gruppe, Dokumentsymbol in der Gruppenfarbe | Gruppen | Abstand an; Fläche aus; Symbol aus | D1 | S | niedrig | im Test |
+| D3 | Stärke aller Kennzeichnungen 1–10 (Leisten und Rahmen gleich dick, 0,5 px je Stufe), Deckkraft 10–100 %, Animation beim Ein- und Ausklappen (abschaltbar, Dauer unter „Erweitert“; folgt „Bewegung reduzieren“ des Systems) | Gruppen | Stärke 3; Deckkraft 100 %; Animation an, 240 ms | D1 | S | niedrig | im Test |
+| D5 | Gruppen durch Abstände absetzen | Gruppen | an | D1 | S | niedrig | im Test |
 | D4 | Vorschau in den Einstellungen: Hovern über ein Element zeigt, unter welchen Karten es eingestellt wird; ein Klick führt zur ersten Karte | alle Reiter | – | D2 | S | niedrig | im Test |
 
 ## Phase 4 – Anpinnen
@@ -79,17 +78,17 @@ Die Vorschau (WYSIWYG) zeigt alle visuellen Einstellungen sofort. Jede neue visu
 | ID | Funktion | Kategorie | Standard | Abhängig von | Aufwand | Risiko | Status |
 |---|---|---|---|---|---|---|---|
 | P1 | Tabs und Gruppen anpinnen (Kontextmenü, Gruppenmenü, Kürzel, Ziehen in den Pin-Bereich), als abgerundete Quadrate, Reihenfolge des Anpinnens, per Ziehen änderbar; Herausziehen löst. Zoteros Reihenfolge folgt den Pins. In Zotero 11 auf Zoteros Anpinnen aufbauen (noch nicht umgesetzt, folgt mit Z1) | Tabs | an | G1, D1 | M | mittel | im Test |
-| P2 | Angepinnte Gruppen als Quadrat (Anfangsbuchstabe, Name beim Hovern) oder mit Namen; Klick öffnet die Liste | Tabs | Quadrat | P1 | S | niedrig | im Test |
-| P3 | Trennlinie angepinnt/übrige; angepinnte Tabs separat links- oder rechtsbündig | Tabs | aus; links | P1, T6 | S | niedrig | im Test |
+| P2 | Angepinnte Gruppen als Quadrat (Ordnersymbol, Anfangsbuchstabe oder nichts) oder mit Namen; Klick öffnet die Liste. Punkt und Quadrat werden im Quadrat zur Färbung des Symbols | Tabs | Quadrat mit Ordnersymbol | P1 | S | niedrig | im Test |
+| P3 | Trennlinie angepinnt/übrige (abschaltbar); angepinnte Tabs separat links- oder rechtsbündig; ohne Dokumentsymbol ein graues Quadrat | Tabs | Linie an; links | P1, T6 | S | niedrig | im Test |
 
 ## Phase 5 – Vertikale Tabs
 
 | ID | Funktion | Kategorie | Standard | Abhängig von | Aufwand | Risiko | Status |
 |---|---|---|---|---|---|---|---|
-| V1 | Hovern über eingeklappte Gruppe öffnet die vertikale Liste darunter; Verzögerung, Breite, Größe normal/klein; übernimmt die Tab-Einstellungen; bleibt im Bildschirm | Vertikal | an; 400 ms; 280 px; normal | G1, D1 | M | mittel | im Test |
-| V2 | Viele Tabs: scrollen oder Spalten | Vertikal | scrollen | V1 | S | niedrig | im Test |
-| V3 | Ziehen innerhalb der Liste, in andere Gruppen und zwischen Gruppen | Vertikal | – | V1, G3 | M | hoch | im Test |
-| V4 | Angepinnte Gruppen in zwei Stufen: erst Name, dann Liste | Vertikal | an; Name nach 250 ms | V1, P2 | S | mittel | im Test |
+| V1 | Hovern über eingeklappte Gruppe öffnet die vertikale Liste darunter; Verzögerung, Breite, Größe normal/klein; übernimmt die Tab-Einstellungen; bleibt im Bildschirm | Gruppen | an; 400 ms; 280 px; normal | G1, D1 | M | mittel | im Test |
+| V2 | Viele Tabs: scrollen oder Spalten | Gruppen | scrollen | V1 | S | niedrig | im Test |
+| V3 | Ziehen innerhalb der Liste, in andere Gruppen und zwischen Gruppen | Gruppen | – | V1, G3 | M | hoch | im Test |
+| V4 | Aufklappen beim Hovern: angepinnter Tab auf normale Größe mit Tooltip, angepinnte Gruppe auf ihren Gruppen-Tab mit Liste der Tabs (ersetzt die zwei Stufen) | Tabs | an; nach 250 ms | V1, P2 | S | mittel | im Test |
 
 ## Phase 6 – Vorschau beim Hovern
 
