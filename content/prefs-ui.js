@@ -757,7 +757,7 @@ BetterTabs.PaneController = class {
             + (P.author ? " · " + S("aboutAuthor", { author: P.author }) : "") }),
       ),
       this.card(S("secLinks"), null, null,
-        this.h("div", { class: "btabs-bar" },
+        this.h("div", { class: "btabs-actions" },
           link(S("btnDocs"), P.docs),
           link(S("btnReleaseNotes"), P.releases),
           link(S("btnReportIssue"), P.bugReport),
@@ -779,7 +779,7 @@ BetterTabs.PaneController = class {
           " (" + author + "): " + S(key)))),
       ),
       this.card(S("secData"), null, S("infoData"),
-        this.h("div", { class: "btabs-bar" },
+        this.h("div", { class: "btabs-actions" },
           this.h("span", { class: "btabs-hint btabs-grow" }, S("storageLocation") + " ", this.h("code", { class: "btabs-path", text: this.Store.dir })),
           this.button(S("btnShowFolder"), () => this.showFolder())),
       ),
@@ -790,7 +790,7 @@ BetterTabs.PaneController = class {
     const S = (k, a) => this.S(k, a);
     const SB = this.SB;
     const icon = this.h("img", { class: "btabs-logo", src: SB.rootURI + "content/icons/icon.svg", alt: "" });
-    this.badge = this.h("span", { class: "btabs-badge" });
+    this.badge = this.h("span", { class: "btabs-upbadge" });
     this.updateBtn = this.button(S("btnCheckUpdates"), () => this.onUpdateButton());
     const languageMenu = this.menulist(
       SB.LANGUAGES.map(([value, label]) => ({ value, label: value === "auto" ? S("langAuto") : label })),
@@ -811,7 +811,7 @@ BetterTabs.PaneController = class {
         this.h("div", { class: "btabs-tagline", text: S("tagline") }),
         this.updateHint = this.h("div", { class: "btabs-update-hint", hidden: true },
           this.updateHintText = this.h("span"),
-          this.h("div", { class: "btabs-bar btabs-end" },
+          this.h("div", { class: "btabs-actions btabs-actions-end" },
             this.button(S("btnEnableAutoUpdates"), () => this.onEnableAutoUpdates())),
         ),
       ),
@@ -865,14 +865,14 @@ BetterTabs.PaneController = class {
   }
 
   /** Small note below an element of the preview: which cards change it. */
-  showPvTip(el, targets) {
+  showPvTip(el, targets, hintKey = "pvTipClick") {
     this.hidePvTip();
     const S = k => this.S(k);
     const names = targets.map(t => S(t.split(":")[1]));
     const tip = this.h("div", { class: "btabs-pvtip" },
       this.h("div", { class: "btabs-pvtip-title", text: S("pvTipTitle") }),
       this.h("div", { text: names.join(" · ") }),
-      this.h("div", { class: "btabs-pvtip-hint", text: S("pvTipClick") }));
+      this.h("div", { class: "btabs-pvtip-hint", text: S(hintKey) }));
     this.root.append(tip);
     const rootRect = this.root.getBoundingClientRect();
     const r = el.getBoundingClientRect();
@@ -923,7 +923,7 @@ BetterTabs.PaneController = class {
     };
     const [text, kind] = map[st.status] || map.idle;
     this.badge.textContent = text;
-    this.badge.className = "btabs-badge" + (kind ? " btabs-badge-" + kind : "");
+    this.badge.className = "btabs-upbadge" + (kind ? " btabs-upbadge-" + kind : "");
     this.badge.hidden = !text;
     if (st.status === "error") {
       this.badge.setAttribute("title", S("upErrorTip"));
@@ -1057,7 +1057,7 @@ BetterTabs.PaneController = class {
     }, this.SB.Icons.make(this.doc, "close", 16));
     const el = this.h("div", { class: "btabs-warning", role: "note" },
       this.h("div", { class: "btabs-prose" }, ...C.warningText(plugins).split("\n\n").map(t => this.h("p", { text: t }))),
-      this.h("div", { class: "btabs-bar btabs-warning-actions" },
+      this.h("div", { class: "btabs-actions btabs-warning-actions" },
         this.button(S("btnManagePlugins"), () => C.openPluginManager())),
       close);
     if (old) {

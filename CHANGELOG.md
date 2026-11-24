@@ -47,6 +47,11 @@ Changes for the next release are collected here. The section is renamed to the v
 - The accent color can be chosen with the plugin's color picker.
 
 ### Changed
+- Pinned tabs and groups push the other tabs aside when they unfold on hover, instead of covering them.
+- The button with the open tabs, the library tab and the power button have the height of the tabs at every text size.
+- Search field of the tab list: magnifier and text inside one frame with Zotero's focus ring; the text field has no look of its own.
+- Settings: the card “List of a Collapsed Group” is now “Vertical Tabs”; the card “Library Tab” moved to the page “Organize”, which now has the preview; no “ms” after the duration of animations.
+- The preview moves like the tab bar: a click on a group tab collapses or expands it with the same animation, a pinned group unfolds and shows its list on hover.
 - Eight group colors instead of nine: gray is gone because a gray group is hard to tell from an ungrouped tab. Existing gray groups become blue.
 - Marked tabs have a 1.5 px outline at their outer edge.
 - The drop line is thinner and joins its wedge; the outline of a target group is finer; indicators are drawn at most once per frame.
@@ -62,6 +67,8 @@ Changes for the next release are collected here. The section is renamed to the v
 - Group markings never change the size of a tab; dots and squares keep their shape.
 
 ### Fixed
+- The update status in the settings (e.g. “Check failed”) sat in the top right corner of the header and was cut off; the preview of the tab bar was shifted down. Rules of the tab bar no longer reach elements of the settings page.
+- Grouping by dragging a tab onto another one no longer stutters: the waiting time also runs while the pointer rests, small movements near the middle keep the grouping, and dropping draws the tab bar once, with the tabs sliding to their new places.
 - The only remaining tab in the tab bar could not be closed (no close button).
 - The area behind the leftmost group was cut off on the left.
 - In the settings preview, hovering the library tab laid its text over the other tabs.

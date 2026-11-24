@@ -1,6 +1,6 @@
 # Roadmap Better Tabs
 
-Verbindliche Funktionsliste mit Status, Kategorie (Ort in den Einstellungen) und Standardwert nach der Installation. Sie wird bei jeder Änderung aktualisiert. Stand: 23.11.2026 (sechste Iteration).
+Verbindliche Funktionsliste mit Status, Kategorie (Ort in den Einstellungen) und Standardwert nach der Installation. Sie wird bei jeder Änderung aktualisiert. Stand: 24.11.2026 (siebte Iteration).
 
 ## Rahmen
 
@@ -16,15 +16,17 @@ Verbindliche Funktionsliste mit Status, Kategorie (Ort in den Einstellungen) und
 
 | Reiter | Karten |
 |---|---|
-| Tabs | Vorschau, Beschriftung, Größe und Form, Anordnung, Bibliotheks-Tab, Angepinnte Tabs, Tooltip, Vorschau beim Hovern, Fenster |
-| Gruppen | Vorschau, Gruppen (Ziehen, Abstände, Animation), Darstellung (Gruppen-Tab, optional eingeklappt anders, Tabs der Gruppe, Stärke, Deckkraft), Farben, Anzahl der Tabs, Liste einer eingeklappten Gruppe, Sammlungen öffnen |
-| Organisieren | Button mit offenen Tabs, Gespeicherte Gruppen, Automatisch gruppieren |
+| Tabs | Vorschau, Beschriftung, Größe und Form, Anordnung, Angepinnte Tabs, Tooltip, Vorschau beim Hovern, Fenster |
+| Gruppen | Vorschau, Gruppen (Ziehen, Abstände, Animation), Darstellung (Gruppen-Tab, optional eingeklappt anders, Tabs der Gruppe, Stärke, Deckkraft), Farben, Anzahl der Tabs, Vertikale Tabs, Sammlungen öffnen |
+| Organisieren | Vorschau, Button mit offenen Tabs, Bibliotheks-Tab, Gespeicherte Gruppen, Automatisch gruppieren |
 | Erweitert | Tableiste von Better Tabs (Not-Aus), Akzentfarbe, Zeiten und Animation, Grenzen, Tastenkürzel, Einstellungen sichern, Einstellungen zurücksetzen |
 | Über | Über Better Tabs, Hilfe und Links, Danksagung, Daten und Speicherort |
 
 Änderung vom 23.11.2026 (sechste Iteration, abgestimmt): Karten jedes Reiters nach Relevanz geordnet. Der Reiter „Vertikale Tabs“ entfällt, seine Liste steht unter „Gruppen“; das zweistufige Anzeigen angepinnter Gruppen geht im Aufklappen beim Hovern (Karte „Angepinnte Tabs“) auf. Die Karten „Gruppen-Tab eingeklappt“ und „Gruppen-Tab ausgeklappt“ werden zur Karte „Darstellung“. Akzentfarbe und Animationsdauer stehen unter „Erweitert“.
 
-Die Vorschau (WYSIWYG) zeigt alle visuellen Einstellungen sofort. Jede neue visuelle Funktion erweitert sie.
+Änderung vom 24.11.2026 (siebte Iteration, auf Wunsch): Die Karte „Liste einer eingeklappten Gruppe“ heißt „Vertikale Tabs“. Die Karte „Bibliotheks-Tab“ steht unter „Organisieren“; der Reiter bekommt dafür die Vorschau. Der Name „Organisieren“ bleibt, weil der Reiter das Finden (Bibliotheks-Tab, Liste der offenen Tabs) und das Ordnen (gespeicherte Gruppen, automatisches Gruppieren) umfasst.
+
+Die Vorschau (WYSIWYG) zeigt alle visuellen Einstellungen sofort und bewegt sich wie die Tableiste: Ein Klick auf einen Gruppen-Tab klappt die Gruppe mit derselben Animation ein und aus, angepinnte Tabs und Gruppen klappen beim Hovern auf. Jede neue visuelle Funktion erweitert sie.
 
 ## Phase 0 – Fundament
 
@@ -46,7 +48,7 @@ Die Vorschau (WYSIWYG) zeigt alle visuellen Einstellungen sofort. Jede neue visu
 | T5 | Lauftext (beim Hovern oder immer) | Tabs | – | F3 | S | niedrig | entfällt (22.11., ersetzt durch T10) |
 | T6 | Tableiste links- oder rechtsbündig (Bibliotheks-Tab bleibt links) | Tabs | links | F3 | S | niedrig | im Test |
 | T7 | Trennlinie zwischen Bibliothek und Dokument-Tabs | Tabs | aus | F3 | S | niedrig | im Test |
-| T8 | Bibliotheks-Tab: Breite flexibel (folgt dem Inhalt in festen Grenzen, auch bei voller Tableiste), fest (Wert in px) oder passend zur Beschriftung; Symbol wie in Zoteros Tableiste; Pfad der Sammlung wie ein Dateipfad (Bibliothek › Sammlung › Untersammlung) mit eigenem, größerem Bereich; alternativ quadratischer Button ohne Beschriftung, der sich beim Hovern kurz vergrößert und den Pfad zeigt | Tabs | Tab; flexibel (90–240 px, mit Pfad 140–340 px); Pfad aus; Quadrat vergrößert sich beim Hovern | F3 | S | niedrig | im Test |
+| T8 | Bibliotheks-Tab: Breite flexibel (folgt dem Inhalt in festen Grenzen, auch bei voller Tableiste), fest (Wert in px) oder passend zur Beschriftung; Symbol wie in Zoteros Tableiste; Pfad der Sammlung wie ein Dateipfad (Bibliothek › Sammlung › Untersammlung) mit eigenem, größerem Bereich; alternativ quadratischer Button ohne Beschriftung, der sich beim Hovern kurz vergrößert und den Pfad zeigt. Gleiche Höhe wie die Tabs bei jeder Textgröße | Organisieren | Tab; flexibel (90–240 px, mit Pfad 140–340 px); Pfad aus; Quadrat vergrößert sich beim Hovern | F3 | S | niedrig | im Test |
 | T9 | Textgröße und damit Höhe der Tabs: klein, normal, groß | Tabs | normal | F3 | S | niedrig | im Test |
 | T10 | Tooltip eines Tabs: eigener Tooltip ohne Verzögerung (wie die Labels in Better Annotations) oder der von Zotero; zwei Zeilen mit je eigenen Bausteinen (Autoren, Jahr, Titel, Kurztitel, Publikation, Zitation), Autoren kurz oder lang; gilt für beide Tooltips | Tabs | Better Tabs; Zeile 1 Titel, Zeile 2 Autoren · Jahr · Publikation; Autoren lang | F3 | S | niedrig | im Test |
 | T11 | Weiches Scrollen der Tableiste mit Mausrad und Pfeilen | – | – | F3 | S | niedrig | im Test |
@@ -59,7 +61,7 @@ Die Vorschau (WYSIWYG) zeigt alle visuellen Einstellungen sofort. Jede neue visu
 |---|---|---|---|---|---|---|---|
 | G1 | Gruppen: Tab-Kontextmenü (Neue Gruppe, Zu Gruppe hinzufügen ▸, Aus Gruppe entfernen), Gruppen-Tab mit Name und Farbe, Breite nach Name, Ein-/Ausklappen per Klick, Tabzahl auf dem Gruppen-Tab. Kontextmenü des Gruppen-Tabs vorerst als einfaches Menü (Ein-/Ausklappen, Umbenennen, Farbe, Gruppe auflösen, Gruppe schließen, Rückgängig). Mitglieder stehen immer zusammen | Gruppen | an; Tabzahl an, nach dem Namen | F3, F4 | L | mittel | im Test |
 | G2 | Gruppenmenü wie der Gruppen-Editor von Chrome: Rechtsklick auf den Gruppen-Tab macht dessen Namen zum Textfeld; darunter ein Panel im Stil von Zoteros Menüs mit Farbreihe (8 Farben der Palette als abgerundete Quadrate mit Häkchen, Quadrat mit Verlauf und „+“ für eine eigene Farbe; im Farbwähler darunter Palette und zuletzt verwendete Farben) und den Aktionen Ein-/Ausklappen, Gruppe auflösen, Gruppe schließen, Als Sammlung speichern, Rückgängig. Öffnet sich auch beim Anlegen einer Gruppe | Gruppen | Palette „Better Tabs“ | G1 | M | niedrig | im Test |
-| G3 | Ziehen und Ablegen: Tab auf die Mitte eines Tabs ergibt nach der Wartezeit eine Gruppe (Leuchten nach innen, „+“ am Cursor); der Rand gehört zum Tab darunter (rechter Rand des letzten Gruppen-Tabs = Ende der Gruppe, linker Rand des nächsten = außerhalb; rechte Hälfte des Gruppen-Tabs = Anfang der Gruppe; Mitte einer eingeklappten Gruppe = hinein). Ziel-Gruppe mit feinem Umriss in ihrer Farbe, schmale Linie mit Keil in der Akzentfarbe (T13). Gruppen als Ganzes verschieben; markierte Tabs zusammen | Gruppen | an; Wartezeit 300 ms | G1 | L | hoch | im Test |
+| G3 | Ziehen und Ablegen: Tab auf die Mitte eines Tabs ergibt nach der Wartezeit eine Gruppe (Leuchten nach innen, „+“ am Cursor); der Rand gehört zum Tab darunter (rechter Rand des letzten Gruppen-Tabs = Ende der Gruppe, linker Rand des nächsten = außerhalb; rechte Hälfte des Gruppen-Tabs = Anfang der Gruppe; Mitte einer eingeklappten Gruppe = hinein). Ziel-Gruppe mit feinem Umriss in ihrer Farbe, schmale Linie mit Keil in der Akzentfarbe (T13). Gruppen als Ganzes verschieben; markierte Tabs zusammen. Die Wartezeit läuft auch bei ruhendem Mauszeiger; nach dem Ablegen rücken die Tabs mit Animation an ihren Platz | Gruppen | an; Wartezeit 300 ms | G1 | L | hoch | im Test |
 | G4 | Auswahl eines Tabs in einer eingeklappten Gruppe (Strg/Cmd+;, Strg/Cmd+Tab) klappt sie auf; beim Einklappen der Gruppe mit dem ausgewählten Tab springt die Auswahl zum Nachbarn | – | – | G1 | S | niedrig | im Test |
 | G5 | Gruppe als Sammlung speichern (neue Sammlung mit den Einträgen der offenen Tabs der Gruppe, in der Bibliothek des ersten Eintrags) | – | – | G2 | S | niedrig | im Test |
 
@@ -88,7 +90,7 @@ Die Vorschau (WYSIWYG) zeigt alle visuellen Einstellungen sofort. Jede neue visu
 | V1 | Hovern über eingeklappte Gruppe öffnet die vertikale Liste darunter; Verzögerung, Breite, Größe normal/klein; übernimmt die Tab-Einstellungen; bleibt im Bildschirm | Gruppen | an; 400 ms; 280 px; normal | G1, D1 | M | mittel | im Test |
 | V2 | Viele Tabs: scrollen oder Spalten | Gruppen | scrollen | V1 | S | niedrig | im Test |
 | V3 | Ziehen innerhalb der Liste, in andere Gruppen und zwischen Gruppen | Gruppen | – | V1, G3 | M | hoch | im Test |
-| V4 | Aufklappen beim Hovern: angepinnter Tab auf normale Größe mit Tooltip, angepinnte Gruppe auf ihren Gruppen-Tab mit Liste der Tabs (ersetzt die zwei Stufen) | Tabs | an; nach 250 ms | V1, P2 | S | mittel | im Test |
+| V4 | Aufklappen beim Hovern: angepinnter Tab auf normale Größe mit Tooltip, angepinnte Gruppe auf ihren Gruppen-Tab mit Liste der Tabs (ersetzt die zwei Stufen); das aufklappende Element schiebt die übrigen Tabs zur Seite | Tabs | an; nach 250 ms | V1, P2 | S | mittel | im Test |
 
 ## Phase 6 – Vorschau beim Hovern
 
@@ -101,8 +103,8 @@ Die Vorschau (WYSIWYG) zeigt alle visuellen Einstellungen sofort. Jede neue visu
 
 | ID | Funktion | Kategorie | Standard | Abhängig von | Aufwand | Risiko | Status |
 |---|---|---|---|---|---|---|---|
-| O1 | Button mit Zahl der offenen Dokumente und Andeutung eines Drop-downs, im Stil der Tabs von Zotero; Position rechts oder links vor der Bibliothek. Ersetzt Zoteros „Alle Tabs auflisten“ (Zoteros Kürzel öffnet die Liste von Better Tabs); Zoteros Button lässt sich zusätzlich einblenden | Organisieren | an; rechts; Zoteros Button aus | F3 | S | niedrig | im Test |
-| O2 | Klick: Liste aller Tabs in ihrer Reihenfolge mit Gruppen als Überschriften und Suchfeld (Titel, Autoren, Jahr, Publikation, Gruppe); Tabs markieren (Strg/Cmd, Umschalt, Leertaste) → neue oder vorhandene Gruppe, gemeinsam schließen | Organisieren | – | O1, G1 | M | niedrig | im Test |
+| O1 | Button mit Zahl der offenen Dokumente und Andeutung eines Drop-downs, im Stil der Tabs von Zotero, so hoch wie die Tabs; Position rechts oder links vor der Bibliothek. Ersetzt Zoteros „Alle Tabs auflisten“ (Zoteros Kürzel öffnet die Liste von Better Tabs); Zoteros Button lässt sich zusätzlich einblenden | Organisieren | an; rechts; Zoteros Button aus | F3 | S | niedrig | im Test |
+| O2 | Klick: Liste aller Tabs in ihrer Reihenfolge mit Gruppen als Überschriften und Suchfeld mit Lupe in einem Rahmen (Titel, Autoren, Jahr, Publikation, Gruppe); Tabs markieren (Strg/Cmd, Umschalt, Leertaste) → neue oder vorhandene Gruppe, gemeinsam schließen | Organisieren | – | O1, G1 | M | niedrig | im Test |
 | O3 | Sortieren: alphabetisch, Autor, Jahr, zuletzt verwendet, Reihenfolge des Öffnens; auf- und absteigend (ändert die Reihenfolge) | Organisieren | – | O1 | M | niedrig | offen |
 | O4 | Filtern: Tabs ausblenden nach Text, Sammlung, Tag, Typ, Gruppe | Organisieren | – | O1 | M | mittel | offen |
 | S1 | Gespeicherte Gruppen wie Lesezeichenordner: Gruppe speichern, später wieder öffnen; im Schnellmenü des Buttons, im Kontextmenü öffnen, umbenennen, ändern, löschen | Organisieren | an | O1, F4 | M | niedrig | offen |

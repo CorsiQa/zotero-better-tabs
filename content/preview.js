@@ -17,6 +17,8 @@ BetterTabs.Preview = class {
   constructor(pane) {
     this.pane = pane;
     this.el = pane.h("div", { class: "btabs-pv-wrap" });
+    // Groups of the preview that are collapsed (a click on a group tab changes it, as in the tab bar)
+    this.collapsed = new Set(["pv1"]);
     this.update();
   }
 
@@ -91,7 +93,9 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
       BetterTabs.logError(e);
       css = "";
     }
-    const text = BetterTabs.Preview.ZOTERO_CSS("#btabs-root .btabs-pvframe") + "\n" + css + `
+    // The rules of the tab bar apply only inside the preview (CSS nesting), so that
+    // they never reach elements of the settings page with the same class names
+    const text = BetterTabs.Preview.ZOTERO_CSS("#btabs-root .btabs-pvframe") + "\n#btabs-root .btabs-pvframe {\n" + css + "\n}\n" + `
 /* Zotero's icons in the preview (the real bar uses Zotero's CSS icons) */
 .btabs-pvframe .btabs-pv-zicon { display: block; width: 16px; height: 16px; background: center / 16px 16px no-repeat; -moz-context-properties: fill, fill-opacity; fill: var(--fill-secondary); }
 .btabs-pvframe .btabs-pv-z-pdf { background-image: url("chrome://zotero/skin/item-type/16/light/attachment-pdf.svg"); }
@@ -100,7 +104,7 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
   .btabs-pvframe .btabs-pv-z-pdf { background-image: url("chrome://zotero/skin/item-type/16/dark/attachment-pdf.svg"); }
   .btabs-pvframe .btabs-pv-z-collection { background-image: url("chrome://zotero/skin/collection-tree/16/dark/collection.svg"); }
 }
-.btabs-pvframe .btabs-pop { position: absolute; }
+#btabs-root .btabs-pvframe .btabs-pop { position: absolute; }
 `;
     if (style.textContent !== text) {
       style.textContent = text;
@@ -149,18 +153,83 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
     const p = this.pane;
     for (const el of root.querySelectorAll("[data-targets]")) {
       const targets = el.dataset.targets.split("|");
+      const toggle = el.dataset.toggle;
       el.classList.add("btabs-pv-target");
       el.addEventListener("mouseenter", (e) => {
         e.stopPropagation();
-        p.showPvTip(el, targets);
+        p.showPvTip(el, targets, toggle ? "pvTipToggle" : "pvTipClick");
       });
       el.addEventListener("mouseleave", () => p.hidePvTip());
       el.addEventListener("click", (e) => {
         e.stopPropagation();
+        if (toggle) {
+          // As in the tab bar: a click on a group tab collapses or expands the group
+          p.hidePvTip();
+          this.toggleGroup(toggle);
+          return;
+        }
         const [tab, key] = targets[0].split(":");
         p.goToCard(tab, key);
       });
     }
+  }
+
+  animationsOn() {
+    if (!this.s.animations) {
+      return false;
+    }
+    try {
+      return !this.pane.win.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    }
+    catch (e) {
+      return true;
+    }
+  }
+
+  /** Collapse or expand a group of the preview with the animation of the tab bar. */
+  toggleGroup(id) {
+    if (this.animating) {
+      return;
+    }
+    const TB = BetterTabs.TabBar;
+    const duration = this.s.animationDuration;
+    const collapse = !this.collapsed.has(id);
+    this.closePop();
+    // As in the tab bar, the list opens only when the pointer comes back to the group tab
+    this.justToggled = id;
+    if (collapse) {
+      this.collapsed.add(id);
+    }
+    else {
+      this.collapsed.delete(id);
+    }
+    if (!this.animationsOn()) {
+      this.update();
+      return;
+    }
+    if (collapse) {
+      const nodes = this.members.filter(m => m.group.id === id).map(m => m.el);
+      const head = this.heads.find(x => x.group.id === id);
+      this.animating = true;
+      for (const span of this.strip.querySelectorAll(".btabs-span")) {
+        span.remove();
+      }
+      head && TB.pulse(head.el, duration);
+      TB.fold(nodes, true, duration).then(() => {
+        this.animating = false;
+        this.update();
+      });
+      return;
+    }
+    this.update();
+    const nodes = this.members.filter(m => m.group.id === id).map(m => m.el);
+    const head = this.heads.find(x => x.group.id === id);
+    this.animating = true;
+    head && TB.pulse(head.el, duration);
+    TB.fold(nodes, false, duration).then(() => {
+      this.animating = false;
+      this.afterLayout();
+    });
   }
 
   // --- Pieces ------------------------------------------------------------
@@ -179,8 +248,9 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
   }
 
   /** A group of the preview (slot of the palette, name). */
-  group(slot, name, collapsed) {
-    return { id: "pv" + slot, color: slot, name, collapsed };
+  group(slot, name, docs) {
+    const id = "pv" + slot;
+    return { id, color: slot, name, collapsed: this.collapsed.has(id), docs };
   }
 
   /** A document tab as in the real bar. */
@@ -244,6 +314,7 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
     this.bar.appendCount(el, count);
     this.bar.decorateHead(el, group, BetterTabs.Marks.headStyle(k => s[k], group.collapsed));
     this.target(el, "groups:secGroupLook", "groups:secGroupColors", "groups:secGroupCount");
+    el.dataset.toggle = group.id;
     this.heads.push({ el, group });
     return el;
   }
@@ -310,7 +381,7 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
       pop.append(icon.cloneNode(true), this.h("span", "btabs-libpop-text", path.join(" › ")));
       el.append(pop);
     }
-    this.target(el, "tabs:secLibraryTab");
+    this.target(el, "organize:secLibraryTab");
     return el;
   }
 
@@ -376,7 +447,10 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
     if (s.pinEnabled) {
       pins.append(this.tab(D.wc, { pinned: true }));
       if (s.groupsEnabled) {
-        pins.append(this.pinnedGroup(this.group(4, p.S("pvGroupMethods"), true), 2));
+        const methods = Object.assign(this.group(4, p.S("pvGroupMethods"), [D.sh, D.co]), { collapsed: true });
+        const pinned = this.pinnedGroup(methods, methods.docs.length);
+        this.bindPop(pinned, methods, true);
+        pins.append(pinned);
       }
       pins.append(this.sep());
     }
@@ -384,18 +458,23 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
       strip.append(this.tab(D.wc));
     }
     if (s.groupsEnabled) {
-      const theory = this.group(1, p.S("pvGroupTheory"), true);
-      this.collapsedHead = this.head(theory, 6);
-      const reading = this.group(6, p.S("pvGroupReading"), false);
-      strip.append(this.collapsedHead, this.head(reading, 2),
-        this.tab(D.kt, { group: reading, selected: true, first: true }),
-        this.tab(D.gr, { group: reading, last: true, inner: true }));
-      this.bindPop(this.collapsedHead, theory);
+      // A collapsed and an expanded group; a click on a group tab collapses or expands it
+      const groups = [this.group(1, p.S("pvGroupTheory"), [D.ba, D.ar, D.ei]), this.group(6, p.S("pvGroupReading"), [D.kt, D.gr])];
+      for (const g of groups) {
+        const head = this.head(g, g.docs.length);
+        strip.append(head);
+        this.bindPop(head, g, false);
+        g.docs.forEach((d, i) => {
+          const el = this.tab(d, { group: g, selected: d === D.kt, first: i === 0, last: i === g.docs.length - 1, inner: i > 0 });
+          el.hidden = g.collapsed;
+          strip.append(el);
+        });
+      }
     }
     else {
       strip.append(this.tab(D.kt, { selected: true }), this.tab(D.gr));
     }
-    strip.append(this.tab(D.va), this.tab(D.ei), this.h("div", "btabs-spacer"));
+    strip.append(this.tab(D.va), this.h("div", "btabs-spacer"));
     const firstEl = strip.firstChild;
     firstEl && firstEl.classList.add("btabs-first-doc");
 
@@ -430,6 +509,10 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
     for (const name of this.frame.querySelectorAll(".tab-name")) {
       name.classList.toggle("overflowing", name.scrollWidth > name.clientWidth + 1);
     }
+    BetterTabs.TabBar.measureUnfold(this.frame.querySelector(".btabs-pins"), k => this.s[k]);
+    for (const span of this.strip.querySelectorAll(".btabs-span")) {
+      span.remove();
+    }
     const style = this.s.memberStyle;
     if (!this.s.groupsEnabled || !BetterTabs.Marks.SPAN_STYLES.includes(style)) {
       return;
@@ -457,15 +540,24 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
 
   // --- The vertical list of the collapsed group ------------------------------
 
-  bindPop(head, group) {
+  /** Hover over a collapsed or pinned group: its list after the same delays as in the tab bar. */
+  bindPop(head, group, pinned) {
     head.addEventListener("mouseenter", () => {
-      if (!this.s.popoutEnabled) {
+      if (!this.s.popoutEnabled || this.animating || this.justToggled === group.id || (!pinned && !this.collapsed.has(group.id))) {
         return;
       }
       this.cancelPopClose();
-      this.popTimer = this.pane.win.setTimeout(() => this.showPop(head, group), this.s.popoutDelay);
+      if (this.pop && this.popGroup === group.id) {
+        return;
+      }
+      // A pinned group unfolds (CSS, after pinnedNameDelay) and shows its tabs at the same time
+      const delay = pinned && this.s.pinHoverExpand ? this.s.pinnedNameDelay + 60 : this.s.popoutDelay;
+      this.popTimer = this.pane.win.setTimeout(() => this.showPop(head, group), delay);
     });
-    head.addEventListener("mouseleave", () => this.leavePop());
+    head.addEventListener("mouseleave", () => {
+      this.justToggled = null;
+      this.leavePop();
+    });
   }
 
   showPop(head, group) {
@@ -473,7 +565,7 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
     this.pane.hidePvTip();
     const s = this.s;
     const D = this.DOCS;
-    const docs = [D.ba, D.co, D.ar, D.ei, D.sh, D.va];
+    const docs = group.docs || [D.ba, D.ar, D.ei];
     const pop = this.h("div", "btabs-pop" + (s.popoutSize === "small" ? " btabs-pop-small" : ""));
     const color = BetterTabs.Groups.colorOf(group);
     pop.style.setProperty("--g", color);
@@ -513,6 +605,18 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
     pop.classList.add("btabs-pv-target");
     pop.addEventListener("click", () => this.pane.goToCard("groups", "secPopout"));
     this.pop = pop;
+    this.popGroup = group.id;
+    // A pinned group grows while it unfolds: place the list again when it has its full width
+    const onEnd = (e) => {
+      if (e.propertyName === "width") {
+        head.removeEventListener("transitionend", onEnd);
+        if (this.pop === pop) {
+          const fr = this.frame.getBoundingClientRect();
+          pop.style.left = Math.max(0, head.getBoundingClientRect().left - fr.left) + "px";
+        }
+      }
+    };
+    head.addEventListener("transitionend", onEnd);
   }
 
   leavePop() {
@@ -541,5 +645,6 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
     }
     this.pop?.remove();
     this.pop = null;
+    this.popGroup = null;
   }
 };

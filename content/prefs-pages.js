@@ -121,21 +121,6 @@ Object.assign(BetterTabs.PaneController.prototype, {
       labelRows = [this.field(S("optCitationLength"), this.seg("citationLength", SB.SCHEMA.citationLength.values, "citeLength_", { tooltips: true }))];
     }
 
-    // Library tab (T8): its own size, the path of the collection, or a square button
-    const libSquare = SB.setting("libMode") === "square";
-    const libRows = [this.field(S("optLibMode"), this.seg("libMode", SB.SCHEMA.libMode.values, "libMode_", { rerender: true }))];
-    if (libSquare) {
-      libRows.push(this.h("div", { class: "btabs-checks" }, this.check("libHoverExpand", "optLibHoverExpand")));
-    }
-    else {
-      libRows.push(this.field(S("optLibWidthMode"), this.seg("libWidthMode", SB.SCHEMA.libWidthMode.values, "libWidth_", { rerender: true, tooltips: true })));
-      if (SB.setting("libWidthMode") === "fixed") {
-        libRows.push(this.number("libWidth", "optLibWidth", 10));
-      }
-
-    }
-    libRows.push(this.h("div", { class: "btabs-checks" }, this.check("libPath", "optLibPath", { rerender: true })), this.hint(S("hintLibPath")));
-
     // Pinned tabs (P1–P3)
     const pinRows = [this.field(S("optPinnedGroupShape"), this.seg("pinnedGroupShape", SB.SCHEMA.pinnedGroupShape.values, "pinShape_", { rerender: true }))];
     if (SB.setting("pinnedGroupShape") === "square") {
@@ -163,8 +148,6 @@ Object.assign(BetterTabs.PaneController.prototype, {
       this.featureCard({ title: S("secLayout"), desc: S("cardLayout"), keys: ["tabAlign", "separatorLibrary"] },
         this.field(S("optTabAlign"), this.seg("tabAlign", SB.SCHEMA.tabAlign.values, "align_")),
         this.h("div", { class: "btabs-checks" }, this.check("separatorLibrary", "optSeparatorLibrary"))),
-      this.featureCard({ title: S("secLibraryTab"), info: S("infoLibraryTab"), desc: S("cardLibraryTab"),
-        keys: ["libMode", "libWidthMode", "libWidth", "libPath", "libHoverExpand"] }, ...libRows),
       this.featureCard({ title: S("secPinned"), info: S("infoPinned"), desc: S("cardPinned"), switchKey: "pinEnabled",
         keys: ["pinnedGroupShape", "pinGroupIcon", "pinAlign", "separatorPinned", "pinHoverExpand"] }, ...pinRows),
       this.featureCard({ title: S("secTooltip"), info: S("infoTooltip"), desc: S("cardTooltip"),
@@ -332,6 +315,22 @@ Object.assign(BetterTabs.PaneController.prototype, {
   renderOrganizePage(panel) {
     const S = (k, a) => this.S(k, a);
     const SB = this.SB;
+
+    // Library tab (T8, moved here on 2026-11-24): its own size, the path of the collection, or a square button
+    const libSquare = SB.setting("libMode") === "square";
+    const libRows = [this.field(S("optLibMode"), this.seg("libMode", SB.SCHEMA.libMode.values, "libMode_", { rerender: true }))];
+    if (libSquare) {
+      libRows.push(this.h("div", { class: "btabs-checks" }, this.check("libHoverExpand", "optLibHoverExpand")));
+    }
+    else {
+      libRows.push(this.field(S("optLibWidthMode"), this.seg("libWidthMode", SB.SCHEMA.libWidthMode.values, "libWidth_", { rerender: true, tooltips: true })));
+      if (SB.setting("libWidthMode") === "fixed") {
+        libRows.push(this.number("libWidth", "optLibWidth", 10));
+      }
+
+    }
+    libRows.push(this.h("div", { class: "btabs-checks" }, this.check("libPath", "optLibPath", { rerender: true })), this.hint(S("hintLibPath")));
+
     const auto = SB.setting("autoGroup");
     const autoRows = [this.field(S("optAutoGroup"), this.menu("autoGroup", SB.SCHEMA.autoGroup.values, "auto_", { rerender: true }), S("infoAutoGroup"))];
     if (auto === "tags") {
@@ -350,12 +349,15 @@ Object.assign(BetterTabs.PaneController.prototype, {
       autoRows.push(this.h("div", { class: "btabs-notice", text: S("hintBANotActive") }));
     }
     panel.append(
+      this.previewCard(),
       this.featureCard({ title: S("secOverview"), info: S("infoOverview"), desc: S("cardOverview"), switchKey: "overviewEnabled",
         keys: ["overviewPosition", "zoteroTabsMenu"] },
         this.field(S("optOverviewPosition"), this.seg("overviewPosition", SB.SCHEMA.overviewPosition.values, "ovpos_")),
         this.h("div", { class: "btabs-checks" }, this.check("zoteroTabsMenu", "optZoteroTabsMenu")),
         this.hint(S("hintOverview")),
         this.subsection(S("subOverviewLater"), this.hint(S("hintOverviewLater")))),
+      this.featureCard({ title: S("secLibraryTab"), info: S("infoLibraryTab"), desc: S("cardLibraryTab"),
+        keys: ["libMode", "libWidthMode", "libWidth", "libPath", "libHoverExpand"] }, ...libRows),
       this.featureCard({ title: S("secSavedGroups"), info: S("infoSavedGroups"), desc: S("cardSavedGroups"), planned: "S1", switchKey: "savedGroupsEnabled" }),
       this.featureCard({ title: S("secAutoGroup"), info: S("infoAutoGroupCard"), desc: S("cardAutoGroup"), planned: "A2–A4", keys: ["autoGroup", "autoGroupTags"] }, ...autoRows),
     );
@@ -373,7 +375,7 @@ Object.assign(BetterTabs.PaneController.prototype, {
           this.check("emergencyButton", "optEmergencyButton"))),
       this.accentCard(),
       this.featureCard({ title: S("secTimes"), desc: S("cardTimes"), keys: ["animationDuration", "dragDwell", "pinnedNameDelay", "hoverPreviewDelay"] },
-        this.field(S("optAnimationDuration"), this.rangeSingle("animationDuration", { step: 20, unit: "ms" }), S("infoAnimationDuration")),
+        this.field(S("optAnimationDuration"), this.rangeSingle("animationDuration", { step: 20 }), S("infoAnimationDuration")),
         this.number("dragDwell", "optDragDwell", 50),
         this.number("pinnedNameDelay", "optPinnedNameDelay", 50),
         this.number("hoverPreviewDelay", "optHoverPreviewDelay", 50)),
@@ -382,11 +384,11 @@ Object.assign(BetterTabs.PaneController.prototype, {
         this.number("undoSteps", "optUndoSteps", 5)),
       this.featureCard({ title: S("secShortcuts"), info: S("infoShortcuts"), desc: S("cardShortcuts"), keys: ["shortcuts"] }, this.shortcutRows()),
       this.featureCard({ title: S("secBackup"), info: S("infoBackup"), desc: S("cardBackup") },
-        this.h("div", { class: "btabs-bar" },
+        this.h("div", { class: "btabs-actions" },
           this.button(S("btnExportSettings"), () => this.exportSettings()),
           this.button(S("btnImportSettings"), () => this.importSettings()))),
       this.featureCard({ title: S("secReset"), desc: S("cardReset") },
-        this.h("div", { class: "btabs-bar" }, this.button(S("btnReset"), () => this.onReset()))),
+        this.h("div", { class: "btabs-actions" }, this.button(S("btnReset"), () => this.onReset()))),
     );
   },
 

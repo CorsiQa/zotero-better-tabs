@@ -128,6 +128,16 @@ BetterTabs.Popout = class {
     this.anchor = anchor;
     this.bar.bar.append(el);
     this.fill();
+    // A pinned group grows while it unfolds: place the list again when it has its full width
+    if (anchor.classList.contains("btabs-pin-group")) {
+      const onEnd = (e) => {
+        if (e.propertyName === "width") {
+          anchor.removeEventListener("transitionend", onEnd);
+          this.anchor === anchor && this.position();
+        }
+      };
+      anchor.addEventListener("transitionend", onEnd);
+    }
   }
 
   /** Rows of the list: the open tabs of the group in their order. */
@@ -312,10 +322,12 @@ BetterTabs.Popout = class {
     this.line.hidden = true;
     const ids = bar.API.tabsForBar(bar.win).map(x => x.id);
     const index = t.before ? ids.indexOf(t.before.tab.id) : ids.indexOf(t.after.tab.id) + 1;
-    if (drag.pin && drag.pin.kind === "tab") {
-      this.SB.Groups.setPinnedTabs([drag.pin.key], false);
-    }
-    bar.dropTabs(drag, { index, group: this.groupID });
-    bar.marked.clear();
+    bar.batch(() => {
+      if (drag.pin && drag.pin.kind === "tab") {
+        this.SB.Groups.setPinnedTabs([drag.pin.key], false);
+      }
+      bar.dropTabs(drag, { index, group: this.groupID });
+      bar.marked.clear();
+    });
   }
 };

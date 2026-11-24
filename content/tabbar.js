@@ -300,7 +300,8 @@ ${this.accentCSS()}
 .btabs-wrap { position: relative; flex-grow: 1; min-width: 0; }
 .btabs-strip { display: flex; align-items: center; position: absolute; inset: 0; overflow: hidden; padding: 4px 4px;
   column-gap: 4px; -moz-window-dragging: drag; scroll-padding: 2px; }
-.btabs-bar .tab, .btabs-bar .btabs-head { height: var(--btabs-h); }
+/* Tabs, group tabs, the library tab and the button with the open tabs have one height at every text size */
+.btabs-bar .tab, .btabs-bar .btabs-head, .btabs-bar .btabs-fixed > .tab.btabs-lib { height: var(--btabs-h); min-height: var(--btabs-h); max-height: var(--btabs-h); }
 /* Zotero hides the close button of the first tab (its library tab); in the strip every tab can be closed */
 .btabs-bar .btabs-strip > .tab:first-child { padding-inline: 6px 22px; }
 .btabs-bar .btabs-strip > .tab:first-child .tab-close { display: block; }
@@ -342,21 +343,30 @@ ${size.icon !== 1 ? `.btabs-bar .tab-icon, .btabs-bar .btabs-pin-icon { zoom: ${
   padding: 0 !important; justify-content: center; }
 .btabs-lib-square .tab.btabs-lib .tab-name { display: none; }
 .btabs-libpop { display: none; }
-.btabs-lib-expand .tab.btabs-lib .btabs-libpop, .btabs-pin-expand .btabs-pinpop { display: flex; align-items: center; gap: 4px; position: absolute; inset-inline-start: 0; top: 0; height: 100%;
+.btabs-lib-expand .tab.btabs-lib .btabs-libpop { display: flex; align-items: center; gap: 4px; position: absolute; inset-inline-start: 0; top: 0; height: 100%;
   box-sizing: border-box; padding: 0 10px 0 6px; width: max-content; max-width: 420px; border-radius: 5px; white-space: nowrap; overflow: hidden;
   background: var(--material-button); box-shadow: 0 0 0 .5px rgba(0,0,0,.05), 0 .5px 2.5px rgba(0,0,0,.3); z-index: 5; pointer-events: none;
   opacity: 0; transform: scaleX(.85); transform-origin: left center; transition: opacity calc(var(--btabs-anim, 240ms) * .6) ease-out 0s, transform calc(var(--btabs-anim, 240ms) * .6) ease-out 0s;
   color: var(--fill-primary); font-weight: 600; }
-.btabs-pins-end .btabs-pins .btabs-pinpop { inset-inline: auto 0; transform-origin: right center; }
-.btabs-lib-expand .tab.btabs-lib:hover .btabs-libpop, .btabs-pin-expand .btabs-pin:hover > .btabs-pinpop,
-.btabs-pin-expand .btabs-pin-square:hover > .btabs-pinpop { opacity: 1; transform: none; transition-delay: ${nameDelay}ms; }
-/* A pinned tab unfolds to the size of a normal tab */
-.btabs-pinpop { padding: 0 10px 0 6px !important; font-weight: 400 !important; }
-.btabs-pin .btabs-pinpop { min-width: ${min}px; max-width: ${max}px !important; gap: 4px; }
-.btabs-pin.selected .btabs-pinpop { box-shadow: 0 0 0 .5px rgba(0,0,0,.05), 0 .5px 2.5px rgba(0,0,0,.3); }
-.btabs-pin-group .btabs-pinpop { font-weight: 600 !important; gap: 5px; }
+.btabs-lib-expand .tab.btabs-lib:hover .btabs-libpop { opacity: 1; transform: none; transition-delay: ${nameDelay}ms; }
+/* A pinned tab or group unfolds on hover and pushes the other tabs aside: the element itself
+   grows to the width of its label (--btabs-unfold, measured after the layout), the label fills it */
+.btabs-pinpop { display: none; }
+.btabs-pin-expand .btabs-pinpop { display: flex; align-items: center; gap: 4px; position: absolute; inset: 0; box-sizing: border-box;
+  padding: 0 10px 0 6px; border-radius: 5px; white-space: nowrap; overflow: hidden; z-index: 5; pointer-events: none;
+  background: var(--material-button); box-shadow: 0 0 0 .5px rgba(0,0,0,.05), 0 .5px 2.5px rgba(0,0,0,.3); color: var(--fill-primary); font-weight: 400;
+  opacity: 0; transition: opacity calc(var(--btabs-anim, 240ms) * .4) ease-out 0s; }
+.btabs-pin-expand .btabs-pins > .tab.btabs-pin, .btabs-pin-expand .btabs-pins > .btabs-pin-square {
+  transition: width calc(var(--btabs-anim, 240ms) * .6) cubic-bezier(.2, .8, .2, 1) 0s, background-color .1s ease-out; }
+.btabs-pin-expand .btabs-pins > .tab.btabs-pin:hover, .btabs-pin-expand .btabs-pins > .btabs-pin-square:hover,
+.btabs-pin-expand .btabs-pins > .btabs-pin-square.btabs-unfolded {
+  width: var(--btabs-unfold, var(--btabs-h)); transition-delay: ${nameDelay}ms, 0s; }
+.btabs-pin-expand .btabs-pin:hover > .btabs-pinpop, .btabs-pin-expand .btabs-pin-square:hover > .btabs-pinpop,
+.btabs-pin-expand .btabs-pin-square.btabs-unfolded > .btabs-pinpop { opacity: 1; transition-delay: ${nameDelay}ms; }
+.btabs-pin-group .btabs-pinpop { font-weight: 600; gap: 5px; }
 .btabs-pin-group .btabs-pinpop .btabs-count { font-weight: 400; }
-.btabs-libpop .btabs-libpop-text { overflow: hidden; text-overflow: ellipsis; }
+.btabs-libpop .btabs-libpop-text { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.btabs-pinpop > svg, .btabs-pinpop > .tab-icon, .btabs-pinpop > .btabs-pin-folder, .btabs-pinpop > .btabs-count { flex: none; }
 /* P1, P2: pinned tabs (squares) and pinned groups (squares with the initial, or with the name) */
 .btabs-bar .tab.btabs-pin { position: relative; flex: none; width: var(--btabs-h); min-width: 0; max-width: none; padding: 0; justify-content: center; }
 .btabs-bar .tab.btabs-pin .tab-name, .btabs-bar .tab.btabs-pin .tab-close { display: none; }
@@ -416,7 +426,7 @@ ${this.SB.Marks.css(".btabs-bar", ".tab", ".btabs-head")}
 .btabs-tools { display: flex; align-items: center; padding: 0 4px; gap: 2px; -moz-window-dragging: no-drag; }
 .btabs-tools:empty { display: none; }
 .btabs-tools-start { padding: 0 2px 0 0; }
-.btabs-tool { appearance: none; -moz-appearance: none; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px;
+.btabs-tool { appearance: none; -moz-appearance: none; display: flex; align-items: center; justify-content: center; width: var(--btabs-h); height: var(--btabs-h);
   margin: 0; padding: 0; border: 0; border-radius: 5px; background: transparent; color: var(--fill-secondary); }
 .btabs-tool:hover { background-color: var(--fill-quinary); }
 .btabs-tool:active { background-color: var(--fill-quarternary); }
@@ -463,9 +473,83 @@ ${BetterTabs.Popout.CSS}
   // -------------------------------------------------------------------
   // Drawing
   // -------------------------------------------------------------------
+  /**
+   * Run fn with drawing held back and draw once afterwards. With animations on,
+   * the tabs that changed their place slide there (and new ones fade in)
+   * instead of jumping.
+   */
+  batch(fn, { slide = true } = {}) {
+    if (this._batch) {
+      return fn();
+    }
+    const before = slide && this.animationsOn() ? this.positions() : null;
+    this._batch = { dirty: false, force: false };
+    try {
+      return fn();
+    }
+    finally {
+      const { dirty, force } = this._batch;
+      this._batch = null;
+      if (dirty) {
+        this.render(force);
+      }
+      before && this.slide(before);
+    }
+  }
+
+  /** Left edge of every tab, group tab and pinned element, by a key that survives a new drawing. */
+  positions() {
+    const out = new Map();
+    const add = (key, el) => {
+      if (key && el && el.isConnected && !el.hidden) {
+        out.set(key, el.getBoundingClientRect().left);
+      }
+    };
+    for (const el of this.strip.children) {
+      add(el.dataset.id ? "t:" + el.dataset.id : el.dataset.group ? "h:" + el.dataset.group : null, el);
+    }
+    for (const el of this.pinZone.children) {
+      add(el.dataset.id ? "t:" + el.dataset.id : el.dataset.group ? "p:" + el.dataset.group : null, el);
+    }
+    return out;
+  }
+
+  /** FLIP: elements start at their old place and slide to the new one. */
+  slide(before) {
+    const after = this.positions();
+    const duration = Math.max(80, this.setting("animationDuration") * .75);
+    const find = (key) => {
+      const [kind, id] = [key.slice(0, 1), key.slice(2)];
+      if (kind === "t") {
+        return this.nodes.get(id) || [...this.pinZone.children].find(n => n.dataset.id === id);
+      }
+      return kind === "h" ? this.heads.get(id) : this.pinNodes.get("g:" + id);
+    };
+    for (const [key, left] of after) {
+      const el = find(key);
+      if (!el || !el.animate) {
+        continue;
+      }
+      if (!before.has(key)) {
+        el.animate([{ opacity: 0, transform: "scale(.85)" }, { opacity: 1, transform: "none" }], { duration, easing: "ease-out" });
+        continue;
+      }
+      const dx = before.get(key) - left;
+      if (Math.abs(dx) > 1) {
+        el.animate([{ transform: "translateX(" + dx + "px)" }, { transform: "none" }], { duration, easing: "cubic-bezier(.2, .8, .2, 1)" });
+      }
+    }
+  }
+
   /** Draw or update all tabs; keeps existing elements so that focus and hover stay. */
   render(force = false) {
     if (!this.strip) {
+      return;
+    }
+    if (this._batch) {
+      // Several changes in a row (drop: move tabs, then group them): draw once at the end
+      this._batch.dirty = true;
+      this._batch.force = this._batch.force || force;
       return;
     }
     try {
@@ -1162,6 +1246,34 @@ ${BetterTabs.Popout.CSS}
     }
     this.updateArrows();
     this.updateAreas();
+    BetterTabs.TabBar.measureUnfold(this.pinZone, k => this.setting(k));
+  }
+
+  /**
+   * Width to which a pinned tab or group unfolds on hover (--btabs-unfold):
+   * the natural width of its label, a pinned tab within the widths of the
+   * tabs. Shared with the preview in the settings.
+   */
+  static measureUnfold(zone, s) {
+    if (!zone || !s("pinHoverExpand")) {
+      return;
+    }
+    const min = Math.min(s("tabMinWidth"), s("tabMaxWidth"));
+    const max = Math.max(s("tabMinWidth"), s("tabMaxWidth"));
+    for (const el of zone.children) {
+      const pop = el.querySelector(":scope > .btabs-pinpop");
+      if (!pop) {
+        continue;
+      }
+      pop.style.insetInlineEnd = "auto";
+      pop.style.width = "max-content";
+      // The label fills the padding box: add the borders of the element
+      const natural = Math.ceil(pop.getBoundingClientRect().width + 0.5) + (el.offsetWidth - el.clientWidth);
+      pop.style.removeProperty("inset-inline-end");
+      pop.style.removeProperty("width");
+      const w = el.classList.contains("tab") ? Math.max(min, Math.min(max, natural)) : Math.min(Math.max(natural, el.offsetWidth), 320);
+      el.style.setProperty("--btabs-unfold", w + "px");
+    }
   }
 
   /**
@@ -1336,18 +1448,56 @@ ${BetterTabs.Popout.CSS}
 
   /** Duration of one tab and the delay between tabs (setting “Duration of animations”). */
   animTiming(n) {
-    const duration = this.setting("animationDuration");
+    return BetterTabs.TabBar.foldTiming(this.setting("animationDuration"), n);
+  }
+
+  static foldTiming(duration, n) {
     const stagger = n > 1 ? Math.min(duration * .25, duration * 1.2 / n) : 0;
     return { duration, stagger };
   }
 
+  /**
+   * The tabs of a group fold into its group tab (collapse) or unfold from it
+   * (expand), one after another. Shared with the preview in the settings, so
+   * that both look the same. Returns a promise for the end of all animations.
+   */
+  static fold(nodes, collapse, duration) {
+    const { stagger } = BetterTabs.TabBar.foldTiming(duration, nodes.length);
+    const open = { opacity: 1, marginInlineEnd: "0px", transform: "none" };
+    const closed = { minWidth: "0px", maxWidth: "0px", flexBasis: "0px", opacity: 0, marginInlineEnd: "-4px", paddingInline: "0px", transform: "scale(.7)" };
+    const anims = nodes.map((n, i) => {
+      const w = n.getBoundingClientRect().width;
+      const full = Object.assign({ minWidth: w + "px", maxWidth: w + "px", flexBasis: w + "px" }, open);
+      n.classList.add("btabs-anim");
+      return collapse
+        ? n.animate([full, { opacity: .6, transform: "scale(.92)", offset: .45 }, closed],
+          { duration, delay: (nodes.length - 1 - i) * stagger, easing: "cubic-bezier(.4, 0, .6, 1)", fill: "forwards" })
+        : n.animate([closed, { opacity: .7, transform: "scale(.94)", offset: .6 }, full],
+          { duration, delay: i * stagger, easing: "cubic-bezier(.2, .8, .2, 1)", fill: "backwards" });
+    });
+    return Promise.all(anims.map(a => a.finished.catch(() => {}))).then(() => {
+      for (const a of anims) {
+        try {
+          collapse && a.cancel();
+        }
+        catch (e) {}
+      }
+      for (const n of nodes) {
+        n.classList.remove("btabs-anim");
+      }
+    });
+  }
+
   /** The group tab briefly grows a little, so that the eye follows it. */
-  pulseHead(groupID, duration) {
-    const head = this.heads.get(groupID);
+  static pulse(head, duration) {
     if (head && head.animate) {
       head.animate([{ transform: "none" }, { transform: "scale(1.06)" }, { transform: "none" }],
         { duration: Math.max(120, duration * .8), easing: "ease-in-out" });
     }
+  }
+
+  pulseHead(groupID, duration) {
+    BetterTabs.TabBar.pulse(this.heads.get(groupID), duration);
   }
 
   /** Keep the group areas in step while tabs move. */
@@ -1371,30 +1521,13 @@ ${BetterTabs.Popout.CSS}
     }
     this.animating.add(groupID);
     // The tabs fold into the group tab one after another, the last one first
-    const { duration, stagger } = this.animTiming(nodes.length);
-    const anims = nodes.map((n, i) => {
-      const w = n.getBoundingClientRect().width;
-      n.classList.add("btabs-anim");
-      return n.animate([
-        { minWidth: w + "px", maxWidth: w + "px", flexBasis: w + "px", opacity: 1, marginInlineEnd: "0px", transform: "none" },
-        { opacity: .6, transform: "scale(.92)", offset: .45 },
-        { minWidth: "0px", maxWidth: "0px", flexBasis: "0px", opacity: 0, marginInlineEnd: "-4px", paddingInline: "0px", transform: "scale(.7)" },
-      ], { duration, delay: (nodes.length - 1 - i) * stagger, easing: "cubic-bezier(.4, 0, .6, 1)", fill: "forwards" });
-    });
+    const duration = this.setting("animationDuration");
+    const done = BetterTabs.TabBar.fold(nodes, true, duration);
     this.pulseHead(groupID, duration);
     this.followAreas();
-    Promise.all(anims.map(a => a.finished.catch(() => {}))).then(() => {
+    done.then(() => {
       this.animating.delete(groupID);
       this.G.setCollapsed(groupID, true);
-      for (const a of anims) {
-        try {
-          a.cancel();
-        }
-        catch (e) {}
-      }
-      for (const n of nodes) {
-        n.classList.remove("btabs-anim");
-      }
     });
   }
 
@@ -1413,23 +1546,12 @@ ${BetterTabs.Popout.CSS}
     }
     this.animating.add(groupID);
     // The tabs unfold from the group tab one after another, like the library tab on hover
-    const { duration, stagger } = this.animTiming(nodes.length);
-    const anims = nodes.map((n, i) => {
-      const w = n.getBoundingClientRect().width;
-      n.classList.add("btabs-anim");
-      return n.animate([
-        { minWidth: "0px", maxWidth: "0px", flexBasis: "0px", opacity: 0, marginInlineEnd: "-4px", paddingInline: "0px", transform: "scale(.7)" },
-        { opacity: .7, transform: "scale(.94)", offset: .6 },
-        { minWidth: w + "px", maxWidth: w + "px", flexBasis: w + "px", opacity: 1, marginInlineEnd: "0px", transform: "none" },
-      ], { duration, delay: i * stagger, easing: "cubic-bezier(.2, .8, .2, 1)", fill: "backwards" });
-    });
+    const duration = this.setting("animationDuration");
+    const done = BetterTabs.TabBar.fold(nodes, false, duration);
     this.pulseHead(groupID, duration);
     this.followAreas();
-    Promise.all(anims.map(a => a.finished.catch(() => {}))).then(() => {
+    done.then(() => {
       this.animating.delete(groupID);
-      for (const n of nodes) {
-        n.classList.remove("btabs-anim");
-      }
       this.updateAreas();
     });
   }
@@ -1881,7 +2003,7 @@ ${BetterTabs.Popout.CSS}
   onDragEnd() {
     this.drag = null;
     this.dragCache = null;
-    this.dwell = null;
+    this.stopDwell();
     this.target = null;
     this.clearDropIndicators();
     this.pinLine.hidden = true;
@@ -2054,18 +2176,29 @@ ${BetterTabs.Popout.CSS}
     else if (e.clientX > rect.right - 30) {
       this.strip.scrollLeft += 12;
     }
-    const t = this.dropTarget(e.clientX);
-    // Middle of a tab: group with it after the waiting time
+    let t = this.dropTarget(e.clientX);
+    this._lastPointer = { x: e.clientX, y: e.clientY };
+    // While grouping is shown, small movements do not end it: the zone around the middle grows
+    const prev = this.target;
+    if (prev && prev.into && t.middle !== prev.into) {
+      const C = this.dragTargets();
+      const el = C.els.find(x => x.id === prev.into);
+      const rel = el ? (e.clientX - C.stripLeft + this.strip.scrollLeft - el.left) / Math.max(1, el.width) : -1;
+      if (rel > .12 && rel < .88) {
+        t = prev;
+      }
+    }
+    // Middle of a tab: group with it after the waiting time, also when the pointer rests
     if (t.middle) {
       if (!this.dwell || this.dwell.id !== t.middle) {
-        this.dwell = { id: t.middle, since: Date.now() };
+        this.startDwell(t.middle);
       }
-      if (Date.now() - this.dwell.since >= this.setting("dragDwell")) {
+      if (this.dwell.done) {
         t.into = t.middle;
       }
     }
     else {
-      this.dwell = null;
+      this.stopDwell();
     }
     this.target = t;
     // Draw at most once per frame
@@ -2077,6 +2210,32 @@ ${BetterTabs.Popout.CSS}
         p && this.drag && this.showDropIndicators(p.t, p.x, p.y);
       });
     }
+  }
+
+  /** The waiting time before grouping runs on a timer: Firefox sends no dragover while the pointer rests. */
+  startDwell(id) {
+    this.stopDwell();
+    const dwell = { id, done: false, timer: null };
+    dwell.timer = this.win.setTimeout(() => {
+      if (!this.drag || this.dwell !== dwell) {
+        return;
+      }
+      dwell.done = true;
+      const t = this.target;
+      if (t && t.middle === id) {
+        t.into = id;
+        const p = this._lastPointer || { x: 0, y: 0 };
+        this.showDropIndicators(t, p.x, p.y);
+      }
+    }, this.setting("dragDwell"));
+    this.dwell = dwell;
+  }
+
+  stopDwell() {
+    if (this.dwell && this.dwell.timer) {
+      this.win.clearTimeout(this.dwell.timer);
+    }
+    this.dwell = null;
   }
 
   showDropIndicators(t, clientX, clientY) {
@@ -2123,18 +2282,21 @@ ${BetterTabs.Popout.CSS}
     e.preventDefault();
     const drag = this.drag;
     const t = this.target || this.dropTarget(e.clientX);
+    this.stopDwell();
     this.clearDropIndicators();
-    // Dropped in the strip: a pinned tab or group is no longer pinned
-    if (drag.pin) {
-      if (drag.pin.kind === "tab") {
-        this.G.setPinnedTabs([drag.pin.key], false);
+    this.batch(() => {
+      // Dropped in the strip: a pinned tab or group is no longer pinned
+      if (drag.pin) {
+        if (drag.pin.kind === "tab") {
+          this.G.setPinnedTabs([drag.pin.key], false);
+        }
+        else {
+          this.G.setPinnedGroup(drag.pin.id, false);
+        }
       }
-      else {
-        this.G.setPinnedGroup(drag.pin.id, false);
-      }
-    }
-    this.dropTabs(drag, t);
-    this.marked.clear();
+      this.dropTabs(drag, t);
+      this.marked.clear();
+    });
   }
 
   /** Move dragged tabs to a target and set their group (shared with the list of a group). */
@@ -2201,18 +2363,20 @@ ${BetterTabs.Popout.CSS}
     const { index } = this.pinTarget(e.clientX);
     this.pinLine.hidden = true;
     const G = this.G;
-    if (drag.pin) {
-      G.movePin(drag.pin, index);
-      return;
-    }
-    if (drag.groupID) {
-      G.setPinnedGroup(drag.groupID, true);
-      G.movePin({ kind: "group", id: drag.groupID }, index);
-      return;
-    }
-    G.setPinnedTabs(drag.keys, true);
-    drag.keys.forEach((key, i) => G.movePin({ kind: "tab", key }, index + i));
-    this.marked.clear();
+    this.batch(() => {
+      if (drag.pin) {
+        G.movePin(drag.pin, index);
+        return;
+      }
+      if (drag.groupID) {
+        G.setPinnedGroup(drag.groupID, true);
+        G.movePin({ kind: "group", id: drag.groupID }, index);
+        return;
+      }
+      G.setPinnedTabs(drag.keys, true);
+      drag.keys.forEach((key, i) => G.movePin({ kind: "tab", key }, index + i));
+      this.marked.clear();
+    });
   }
 };
 
