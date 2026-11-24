@@ -391,9 +391,27 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
   }
 
   overviewButton(n) {
-    const b = this.h("span", "btabs-ov" + (this.s.overviewPosition === "start" ? " btabs-ov-start" : ""));
+    const s = this.s;
+    const start = s.overviewPosition === "start";
+    const search = s.overviewSearch;
+    const b = this.h("span", "btabs-ov" + (start && !search ? " btabs-ov-start" : ""));
     b.append(this.h("span", "btabs-ov-count", n > 50 ? "xD" : String(n)), BetterTabs.Icons.make(this.pane.doc, "chevron", 8));
-    return this.target(b, "tabs:secOverview");
+    if (!search) {
+      return this.target(b, "tabs:secOverview");
+    }
+    // O6: the search field pulled out of the button
+    const group = this.h("span", "btabs-ovs" + (s.overviewSearchOpen ? " btabs-ovs-open" : "") + (start ? " btabs-ovs-start" : ""));
+    const field = this.h("span", "btabs-ovs-field");
+    field.style.width = s.overviewSearchWidth + "px";
+    field.hidden = !s.overviewSearchOpen;
+    field.append(BetterTabs.Icons.make(this.pane.doc, "search", 14), this.h("span", "btabs-ovs-ph", BetterTabs.S("ovSearch")));
+    if (start) {
+      group.append(b, field);
+    }
+    else {
+      group.append(field, b);
+    }
+    return this.target(group, "tabs:secOverview");
   }
 
   powerButton() {

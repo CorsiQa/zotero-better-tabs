@@ -74,6 +74,11 @@ var BetterTabs = {
     overviewPosition: { def: "end", type: "enum", values: ["end", "start"] },
     // Width of the list of open tabs; also changed by dragging its edge
     overviewWidth: { def: 380, type: "int", min: 300, max: 720, advanced: true },
+    // O6: a search field pulled out of the button (drag its free edge); typing opens the list from the field
+    overviewSearch: { def: false, type: "bool", advanced: true },
+    // The field is pulled out (true) or pushed back into the button (false); set by dragging
+    overviewSearchOpen: { def: true, type: "bool", advanced: true },
+    overviewSearchWidth: { def: 180, type: "int", min: 140, max: 300, advanced: true },
     // O5: sorting and filtering by data of other plugins, only when switched on
     sortReading: { def: false, type: "bool" },
     sortRanking: { def: false, type: "bool" },

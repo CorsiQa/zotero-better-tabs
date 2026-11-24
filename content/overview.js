@@ -57,6 +57,31 @@ BetterTabs.Overview = class {
   margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; outline: none !important; box-shadow: none !important;
   background: transparent !important; color: inherit; font: inherit; }
 #btabs-ov-filter::placeholder { color: var(--fill-secondary, GrayText); opacity: 1; }
+/* O6: search field pulled out of the button; both form one element in the height of the tabs */
+.btabs-ovs { position: relative; flex: none; display: flex; align-items: center; margin: 0 2px; border-radius: 5px; -moz-window-dragging: no-drag; }
+.btabs-ovs > .btabs-ov { margin: 0; }
+.btabs-ovs.btabs-ovs-start { margin-inline-end: 6px; }
+.btabs-ovs-open { background: var(--fill-quinary, rgba(0,0,0,.06)); box-shadow: inset 0 0 0 .5px var(--fill-quarternary, rgba(0,0,0,.12)); }
+.btabs-ovs-open:focus-within { box-shadow: 0 0 0 2px var(--color-accent, var(--accent-blue, #4072e5)); }
+.btabs-ovs-field { flex: none; display: flex; align-items: center; gap: 5px; box-sizing: border-box; height: var(--btabs-h); min-width: 0;
+  padding: 0 6px 0 8px; cursor: text; color: var(--fill-primary, FieldText); }
+.btabs-ovs-field[hidden] { display: none; }
+.btabs-ovs-field > svg { flex: none; display: block; color: var(--fill-secondary, GrayText); }
+.btabs-ovs-open:not(.btabs-ovs-start) > .btabs-ovs-field { border-inline-end: 1px solid var(--fill-quarternary, rgba(0,0,0,.15)); }
+.btabs-ovs-open.btabs-ovs-start > .btabs-ovs-field { border-inline-start: 1px solid var(--fill-quarternary, rgba(0,0,0,.15)); }
+.btabs-ovs-input, .btabs-ovs-input:focus, .btabs-ovs-input:focus-visible, .btabs-ovs-input:hover {
+  -moz-appearance: none !important; appearance: none !important; flex: 1; min-width: 0; height: 100%; box-sizing: border-box;
+  margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; outline: none !important; box-shadow: none !important;
+  background: transparent !important; color: inherit; font: inherit; }
+.btabs-ovs-input::placeholder, .btabs-ovs-ph { color: var(--fill-secondary, GrayText); opacity: 1; }
+.btabs-ovs-ph { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; }
+/* Grip on the free edge: drag to pull the field out, to change its width, or to push it back into the button */
+.btabs-ovs-grip { position: absolute; top: 0; bottom: 0; inset-inline-start: -5px; width: 8px; cursor: ew-resize; z-index: 6; }
+.btabs-ovs-start > .btabs-ovs-grip { inset-inline-start: auto; inset-inline-end: -5px; }
+/* The list opened from the field lies over it, from the outer edge of the field to the outer edge of the button */
+.btabs-ovp-inline { max-height: min(60vh, 520px); }
+.btabs-ovp-tool.btabs-ovp-count { width: auto; min-width: 26px; gap: 3px; padding: 0 6px; font-variant-numeric: tabular-nums; }
+.btabs-ovp-count svg { display: block; flex: none; }
 .btabs-ovp-grip { position: absolute; top: 8px; bottom: 8px; width: 7px; cursor: ew-resize; z-index: 4; }
 .btabs-ovp-grip.btabs-grip-start { inset-inline-start: -3px; }
 .btabs-ovp-grip.btabs-grip-end { inset-inline-end: -3px; }
@@ -146,6 +171,128 @@ BetterTabs.Overview = class {
     // A small joke for very many tabs
     this.count.textContent = n > 50 ? "xD" : String(n);
     this.btn.setAttribute("aria-label", this.SB.S("ovTip") + " (" + n + ")");
+    if (this.countText) {
+      this.countText.textContent = this.count.textContent;
+    }
+  }
+
+  /**
+   * O6 (advanced setting): the button with a search field pulled out of it.
+   * Its free edge has a grip: dragging pulls the field out of the button
+   * (with a snap to its smallest width), changes its width, or pushes it
+   * back in (again with a snap). Typing opens the list from the field.
+   */
+  searchGroup(btn) {
+    const bar = this.bar;
+    const SB = this.SB;
+    const start = SB.setting("overviewPosition") === "start";
+    const open = SB.setting("overviewSearchOpen");
+    const group = bar.h("div", "btabs-ovs" + (open ? " btabs-ovs-open" : "") + (start ? " btabs-ovs-start" : ""));
+    const field = bar.h("label", "btabs-ovs-field");
+    field.style.width = SB.setting("overviewSearchWidth") + "px";
+    field.hidden = !open;
+    const input = bar.h("input", "btabs-ovs-input");
+    input.type = "text";
+    input.spellcheck = false;
+    input.setAttribute("no-native", "true");
+    input.placeholder = SB.S("ovSearch");
+    input.setAttribute("aria-label", SB.S("ovSearch"));
+    field.append(SB.Icons.make(bar.doc, "search", 14), input);
+    // Clicks and keys stay in the field: no selection of a tab, no window dragging, no tab navigation of Zotero
+    field.addEventListener("mousedown", e => e.stopPropagation());
+    input.addEventListener("keydown", (e) => {
+      e.stopPropagation();
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        this.open({ inline: true });
+      }
+      else if (e.key === "Escape") {
+        input.value = "";
+        input.blur();
+        bar.API.refocus(bar.win);
+      }
+    });
+    input.addEventListener("keypress", e => e.stopPropagation());
+    input.addEventListener("input", () => {
+      if (input.value) {
+        this.open({ inline: true });
+      }
+    });
+    const grip = bar.h("div", "btabs-ovs-grip");
+    grip.title = SB.S("ovSearchGripTip");
+    grip.addEventListener("mousedown", e => this.searchGripDown(e, group, field));
+    grip.addEventListener("click", e => e.stopPropagation());
+    if (start) {
+      group.append(btn, field, grip);
+    }
+    else {
+      group.append(grip, field, btn);
+    }
+    this.group = group;
+    this.inlineField = field;
+    this.inlineInput = input;
+    return group;
+  }
+
+  /** The search field of the tab bar can take the keyboard (shortcut “Search tabs”). */
+  focusInline() {
+    if (this.inlineInput && this.inlineInput.isConnected && !this.inlineField.hidden) {
+      this.close();
+      this.inlineInput.focus();
+      return true;
+    }
+    return false;
+  }
+
+  searchGripDown(e, group, field) {
+    if (e.button !== 0) {
+      return;
+    }
+    e.preventDefault();
+    e.stopPropagation();
+    const SB = this.SB;
+    const bar = this.bar;
+    const rule = SB.SCHEMA.overviewSearchWidth;
+    const start = SB.setting("overviewPosition") === "start";
+    const rtl = bar.win.getComputedStyle(group).direction === "rtl";
+    // At the right end the field grows to the left, before the library tab to the right
+    const dir = (start ? 1 : -1) * (rtl ? -1 : 1);
+    const wasOpen = SB.setting("overviewSearchOpen");
+    const startW = wasOpen ? SB.setting("overviewSearchWidth") : 0;
+    const SNAP = 28;
+    let open = wasOpen;
+    let w = wasOpen ? startW : rule.min;
+    this.close();
+    bar.hideTip();
+    const show = () => {
+      field.hidden = !open;
+      group.classList.toggle("btabs-ovs-open", open);
+      field.style.width = w + "px";
+      bar.updateArrows();
+    };
+    bar.bar.classList.add("btabs-resizing");
+    SB.dragEdge(e, bar.bar, {
+      onMove: (dx) => {
+        const raw = startW + dx * dir;
+        if (open && raw < rule.min - SNAP) {
+          open = false;
+        }
+        else if (!open && raw > SNAP) {
+          open = true;
+        }
+        if (open) {
+          w = Math.round(Math.max(rule.min, Math.min(rule.max, raw)));
+        }
+        show();
+      },
+      onEnd: () => {
+        bar.bar.classList.remove("btabs-resizing");
+        if (open !== wasOpen || (open && w !== startW)) {
+          SB.Store.setSettings(open ? { overviewSearchOpen: true, overviewSearchWidth: w } : { overviewSearchOpen: false })
+            .catch(err => SB.logError(err));
+        }
+      },
+    });
   }
 
   get isOpen() {
@@ -161,13 +308,23 @@ BetterTabs.Overview = class {
     }
   }
 
-  open() {
+  /**
+   * Open the list. inline: from the search field of the tab bar (O6); the
+   * list lies over the field and the button, takes over the text typed so
+   * far, and shows the number of tabs beside the filter.
+   */
+  open({ inline = false } = {}) {
     const bar = this.bar;
     const SB = this.SB;
+    inline = inline && !!(this.group && this.group.isConnected);
     if (this.panel) {
-      this.search.focus();
-      return;
+      if (!!this.inline === inline) {
+        this.search.focus();
+        return;
+      }
+      this.close();
     }
+    this.inline = inline;
     bar.hideTip();
     SB.GroupPanel.close(true);
     const h = (tag, cls) => bar.h(tag, cls);
@@ -195,12 +352,28 @@ BetterTabs.Overview = class {
     this.sortBtn.title = SB.S("ovSortTip");
     this.filterBtn = this.toolButton("filter", SB.S("ovFilter"), e => this.toggleMenu("filter", e.currentTarget));
     top.append(box, this.sortBtn, this.filterBtn);
+    if (inline) {
+      // The content of the button: the number of open tabs; a click closes the list
+      const count = h("button", "btabs-ovp-tool btabs-ovp-count");
+      count.title = SB.S("ovTip");
+      this.countText = h("span", "btabs-ov-count");
+      this.countText.textContent = this.count ? this.count.textContent : "";
+      count.append(this.countText, SB.Icons.make(bar.doc, "chevron", 8));
+      count.addEventListener("click", () => this.close());
+      top.append(count);
+    }
     this.list = h("div", "btabs-ovp-list");
     this.list.setAttribute("role", "listbox");
     this.list.setAttribute("aria-multiselectable", "true");
     this.foot = h("div", "btabs-ovp-foot");
-    panel.append(top, this.list, this.foot, this.widthGrip(panel));
-    panel.style.width = SB.setting("overviewWidth") + "px";
+    if (inline) {
+      panel.classList.add("btabs-ovp-inline");
+      panel.append(top, this.list, this.foot);
+    }
+    else {
+      panel.append(top, this.list, this.foot, this.widthGrip(panel));
+      panel.style.width = SB.setting("overviewWidth") + "px";
+    }
     this.panel = panel;
     bar.bar.append(panel);
     this.btn && this.btn.classList.add("btabs-open");
@@ -214,7 +387,13 @@ BetterTabs.Overview = class {
       this.renderList();
     });
     this.textFilter = !!bar.filter.text;
-    if (this.textFilter) {
+    if (inline) {
+      // The text typed into the field of the tab bar so far
+      this.search.value = this.inlineInput.value;
+      this.query = this.search.value.trim().toLowerCase();
+      this.textFilter && bar.setFilter({ text: this.query });
+    }
+    else if (this.textFilter) {
       this.search.value = bar.filter.text;
       this.query = bar.filter.text;
     }
@@ -222,6 +401,16 @@ BetterTabs.Overview = class {
     this.renderList();
     this.position();
     this.search.focus();
+    if (inline) {
+      const end = this.search.value.length;
+      this.search.setSelectionRange(end, end);
+      // The focus leaves the list (Tab key): back to the field in the tab bar
+      panel.addEventListener("focusout", (e) => {
+        if (e.relatedTarget && !panel.contains(e.relatedTarget)) {
+          this.close();
+        }
+      });
+    }
 
     // Inside: a click outside a menu of the list closes the menu; a click on the free part of the
     // list takes the focus from the search field (the list keeps the keyboard)
@@ -244,7 +433,7 @@ BetterTabs.Overview = class {
     bar.win.addEventListener("resize", onResize);
     // Outside: any click, also on the tab bar and the menu bar, another document or window (SB.watchOutside)
     const stopWatch = this.SB.watchOutside(bar.win, {
-      inside: t => panel.contains(t) || !!(this.btn && this.btn.contains(t)),
+      inside: t => panel.contains(t) || !!(this.btn && this.btn.contains(t)) || !!(inline && this.group && this.group.contains(t)),
       close: () => this.close(),
       focusRoot: panel,
     });
@@ -263,12 +452,28 @@ BetterTabs.Overview = class {
     this.cleanup = null;
     this.panel.remove();
     this.panel = null;
+    this.countText = null;
     this.btn && this.btn.classList.remove("btabs-open");
+    if (this.inline) {
+      // Back to the start: an empty field in the tab bar that passes into the button
+      this.inline = false;
+      if (this.inlineInput) {
+        this.inlineInput.value = "";
+      }
+    }
   }
 
   position() {
     const p = this.panel;
     const win = this.bar.win;
+    if (this.inline && this.group && this.group.isConnected) {
+      // From the outer edge of the field to the outer edge of the button; the search row lies over the field
+      const r = this.group.getBoundingClientRect();
+      p.style.width = Math.round(r.width) + "px";
+      p.style.left = Math.round(r.left) + "px";
+      p.style.top = Math.round(r.top + (r.height - 26) / 2 - 9) + "px";
+      return;
+    }
     const anchor = (this.btn && this.btn.isConnected ? this.btn : this.bar.bar).getBoundingClientRect();
     const w = p.offsetWidth || 400;
     let left = this.SB.setting("overviewPosition") === "start" ? anchor.left : anchor.right - w;

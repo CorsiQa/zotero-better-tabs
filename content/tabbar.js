@@ -326,8 +326,8 @@ ${this.accentCSS()}
 /* Zotero hides the close button of the first tab (its library tab); in the strip every tab can be closed */
 .btabs-bar .btabs-strip > .tab:first-child { padding-inline: 6px 22px; }
 .btabs-bar .btabs-strip > .tab:first-child .tab-close { display: block; }
-${size.font ? `.btabs-bar .tab, .btabs-bar .btabs-head, .btabs-ov { font-size: ${size.font}; }` : ""}
-${size.icon !== 1 ? `.btabs-bar .tab-icon, .btabs-bar .btabs-pin-icon { zoom: ${size.icon}; }` : ""}
+${size.font ? `.btabs-bar .tab, .btabs-bar .btabs-head, .btabs-ov, .btabs-ovs { font-size: ${size.font}; }` : ""}
+${size.icon !== 1 ? `.btabs-bar .tab-icon, .btabs-bar .btabs-pin-icon, .btabs-ovs-field > svg { zoom: ${size.icon}; }` : ""}
 .btabs-strip > .tab { min-width: ${min}px; max-width: ${max}px; flex: 1 1 ${max}px; }
 .btabs-strip > .tab.btabs-locked { flex-grow: 0; }
 .btabs-strip > .btabs-spacer { flex: none; height: 1px; }
@@ -380,7 +380,10 @@ ${size.icon !== 1 ? `.btabs-bar .tab-icon, .btabs-bar .btabs-pin-icon { zoom: ${
 .btabs-lib-push .btabs-fixed > .tab.btabs-lib:hover { width: var(--btabs-unfold, var(--btabs-h)) !important; transition-delay: ${nameDelay}ms, 0s; }
 /* Grip at the right edge of the library tab: drag to change its width */
 .btabs-lib-grip { position: absolute; top: 0; bottom: 0; inset-inline-end: -3px; width: 7px; cursor: ew-resize; z-index: 6; }
-.btabs-lib-square .btabs-lib-grip, .btabs-resizing .btabs-libpop { display: none; }
+.btabs-resizing .btabs-libpop { display: none; }
+/* The grip of the square stays where it is: the square does not unfold while the pointer is on its grip */
+.btabs-lib-push .btabs-fixed > .tab.btabs-lib:has(> .btabs-lib-grip:hover) { width: var(--btabs-h) !important; transition-delay: 0s, 0s; }
+.btabs-lib-expand .tab.btabs-lib:has(> .btabs-lib-grip:hover) .btabs-libpop { opacity: 0 !important; transition-delay: 0s !important; }
 .btabs-resizing, .btabs-resizing * { cursor: ew-resize !important; }
 /* A pinned tab or group unfolds on hover to the width of its label (--btabs-unfold, measured after the layout).
    “Push”: the element itself grows and pushes the other tabs aside, the label fills it.
@@ -499,9 +502,14 @@ ${BetterTabs.PreviewPicker.CSS}
     this.tools.replaceChildren();
     this.startTools.replaceChildren();
     if (this.setting("overviewEnabled")) {
-      const b = this.overview.button();
+      const btn = this.overview.button();
+      // O6: with a search field that can be pulled out of the button
+      const b = this.setting("overviewSearch") ? this.overview.searchGroup(btn) : btn;
+      if (!this.setting("overviewSearch")) {
+        this.overview.group = this.overview.inlineField = this.overview.inlineInput = null;
+      }
       if (this.setting("overviewPosition") === "start") {
-        b.classList.add("btabs-ov-start");
+        b.classList.add(b === btn ? "btabs-ov-start" : "btabs-ovs-start");
         this.startTools.append(b);
       }
       else {
@@ -2124,7 +2132,10 @@ ${BetterTabs.PreviewPicker.CSS}
     };
     switch (action) {
       case "searchTabs":
-        this.overview.open();
+        // With the search field in the tab bar, the shortcut puts the cursor there
+        if (!this.overview.focusInline()) {
+          this.overview.open();
+        }
         break;
       case "toggleGroup":
         if (selGroup) {
@@ -2200,6 +2211,11 @@ ${BetterTabs.PreviewPicker.CSS}
    * Grip at the right edge of the library tab: dragging changes its width,
    * switches “Width” to “Fixed” and stores the width (40–600 px).
    */
+  /**
+   * Grip at the right edge of the library tab (T8): dragging sets a fixed
+   * width. Below the smallest width the tab snaps to a square; a square
+   * dragged wider snaps back to a tab with a fixed width.
+   */
   libGrip(tab) {
     const grip = this.h("div", "btabs-lib-grip");
     grip.title = this.SB.S("libGripTip");
@@ -2210,36 +2226,69 @@ ${BetterTabs.PreviewPicker.CSS}
       }
       e.preventDefault();
       e.stopPropagation();
+      this.hideTip();
       const rtl = this.win.getComputedStyle(tab).direction === "rtl";
-      const startW = tab.getBoundingClientRect().width;
       const rule = this.SB.SCHEMA.libWidth;
-      let w = startW;
+      const wasSquare = this.setting("libMode") === "square";
+      // The square's side is the height of the tabs (every text size)
+      const side = Math.round(tab.getBoundingClientRect().height) || 28;
+      // Smallest width of a tab while dragging: icon and a few letters
+      const minTab = Math.max(rule.min, side + 24);
+      const SNAP = 20;
+      const startW = wasSquare ? side : tab.getBoundingClientRect().width;
+      const modes = ["btabs-lib-square", "btabs-lib-expand", "btabs-lib-push"];
+      const before = modes.filter(c => this.bar.classList.contains(c));
+      let square = wasSquare;
+      let w = Math.round(Math.max(minTab, startW));
+      const show = () => {
+        this.bar.classList.remove(...modes);
+        square && this.bar.classList.add("btabs-lib-square");
+        tab.style.setProperty("width", (square ? side : w) + "px", "important");
+        tab.style.setProperty("min-width", "0", "important");
+        tab.style.setProperty("max-width", "none", "important");
+        this.updateArrows();
+      };
+      const clear = () => {
+        tab.style.removeProperty("width");
+        tab.style.removeProperty("min-width");
+        tab.style.removeProperty("max-width");
+      };
       this.bar.classList.add("btabs-resizing");
       this.SB.dragEdge(e, this.bar, {
         onMove: (dx) => {
-          w = Math.round(Math.max(rule.min, Math.min(rule.max, startW + dx * (rtl ? -1 : 1))));
-          tab.style.setProperty("width", w + "px", "important");
-          tab.style.setProperty("min-width", "0", "important");
-          tab.style.setProperty("max-width", "none", "important");
-          this.updateArrows();
+          const raw = startW + dx * (rtl ? -1 : 1);
+          if (square && raw > side + SNAP) {
+            square = false;
+          }
+          else if (!square && raw < minTab - SNAP) {
+            square = true;
+          }
+          w = Math.round(Math.max(minTab, Math.min(rule.max, raw)));
+          show();
         },
-        onEnd: () => {
+        onEnd: (moved) => {
           this.bar.classList.remove("btabs-resizing");
-          if (Math.abs(w - startW) >= 1) {
-            this.SB.Store.setSettings({ libWidthMode: "fixed", libWidth: w });
+          let change = null;
+          if (square !== wasSquare) {
+            change = square ? { libMode: "square" } : { libMode: "tab", libWidthMode: "fixed", libWidth: w };
           }
-          else {
-            tab.style.removeProperty("width");
-            tab.style.removeProperty("min-width");
-            tab.style.removeProperty("max-width");
+          else if (!square && moved && Math.abs(w - startW) >= 1) {
+            change = { libWidthMode: "fixed", libWidth: w };
           }
+          if (!change) {
+            clear();
+            this.bar.classList.remove(...modes);
+            this.bar.classList.add(...before);
+            return;
+          }
+          // The settings draw the tab anew; the drawing during the drag goes afterwards
+          this.SB.Store.setSettings(change).catch(err => this.SB.logError(err)).then(clear);
         },
       });
     });
     return grip;
   }
 
-  /** Icon of a document tab: the item type of its parent (setting), else the file type from Zotero. */
   iconType(t) {
     return (this.setting("itemTypeIcon") && t.parentType) || t.icon;
   }

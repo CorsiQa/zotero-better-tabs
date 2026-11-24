@@ -1,6 +1,6 @@
 # Roadmap Better Tabs
 
-Verbindliche Funktionsliste mit Status, Kategorie (Ort in den Einstellungen) und Standardwert nach der Installation. Sie wird bei jeder Änderung aktualisiert. Stand: 24.11.2026 (dreizehnte Iteration).
+Verbindliche Funktionsliste mit Status, Kategorie (Ort in den Einstellungen) und Standardwert nach der Installation. Sie wird bei jeder Änderung aktualisiert. Stand: 24.11.2026 (vierzehnte Iteration).
 
 ## Rahmen
 
@@ -44,6 +44,8 @@ Gliederung (vereinbart am 24.11.2026, elfte Iteration; als Muster für alle Plug
 
 Änderung vom 24.11.2026 (dreizehnte Iteration, abgestimmt): W1 löst wie in Firefox aus (Ablegen außerhalb des Fensters oder deutlich unterhalb der Tableiste). W2 unter Zotero 10 als Fenstergruppen: gekoppelte Dokumentfenster liegen übereinander, nur das gewählte ist sichtbar, die übrigen sind ganz ausgeblendet. Mehrere zusammen herausgezogene Tabs bilden mit eingeschalteter Tableiste in Dokumentfenstern eine Fenstergruppe statt einzelner Fenster.
 
+Änderung vom 24.11.2026 (vierzehnte Iteration, auf Wunsch): Der Bibliotheks-Tab springt beim Schmalziehen unter seine kleinste Breite zum Quadrat und als Quadrat beim Breiterziehen zurück zu „Fest“ (T8). Neue erweiterte Funktion O6 in der Karte „Button mit offenen Tabs“: ein Suchfeld, das sich aus dem Button herausziehen lässt.
+
 Die Vorschau (WYSIWYG) zeigt alle visuellen Einstellungen sofort und bewegt sich wie die Tableiste: Ein Klick auf einen Gruppen-Tab klappt die Gruppe mit derselben Animation ein und aus, angepinnte Tabs und Gruppen klappen beim Hovern auf. Jede neue visuelle Funktion erweitert sie.
 
 ## Optionen: Standardwert und Ebene
@@ -80,6 +82,9 @@ Alle Einstellungen in der Reihenfolge der Einstellungsseite. Die Tabelle erzeugt
 | Tabs | Button mit offenen Tabs | Button | overviewEnabled | Button von Better Tabs | Basis |
 | Tabs | Button mit offenen Tabs | Position | overviewPosition | Rechts | Basis |
 | Tabs | Button mit offenen Tabs | Breite | overviewWidth | 380 px | Erweitert |
+| Tabs | Button mit offenen Tabs | Suchfeld aus dem Button herausziehen | overviewSearch | aus | Erweitert |
+| Tabs | Button mit offenen Tabs | Suchfeld anzeigen | overviewSearchOpen | an | Erweitert |
+| Tabs | Button mit offenen Tabs | Breite des Suchfelds | overviewSearchWidth | 180 px | Erweitert |
 | Tabs | Button mit offenen Tabs | Nach Lesezeit sortieren und filtern | sortReading | aus | Basis |
 | Tabs | Button mit offenen Tabs | Nach Ranking sortieren und filtern | sortRanking | aus | Basis |
 | Tabs | Fenster | Dokument in neuem Fenster öffnen, wenn sein Tab aus der Tableiste gezogen wird | windowTearOff | aus | Basis |
@@ -160,7 +165,7 @@ Alle Einstellungen in der Reihenfolge der Einstellungsseite. Die Tabelle erzeugt
 | T5 | Lauftext (beim Hovern oder immer) | Tabs | – | F3 | S | niedrig | entfällt (22.11., ersetzt durch T10) |
 | T6 | Tableiste links- oder rechtsbündig (Bibliotheks-Tab bleibt links) | Tabs | links | F3 | S | niedrig | im Test |
 | T7 | Trennlinie zwischen Bibliothek und Dokument-Tabs | Tabs | aus | F3 | S | niedrig | im Test |
-| T8 | Bibliotheks-Tab: Breite flexibel (so viel von der Beschriftung, wie Platz ist, ohne dass die Dokument-Tabs scrollen müssen; gemessen nach jedem Layout), fest (Wert in px) oder passend (immer die ganze Beschriftung); Symbol wie in Zoteros Tableiste; Pfad der Sammlung wie ein Dateipfad (Bibliothek › Sammlung › Untersammlung) mit eigenem, größerem Bereich; alternativ quadratischer Button ohne Beschriftung, der sich beim Hovern kurz vergrößert und den Pfad zeigt. Gleiche Höhe wie die Tabs bei jeder Textgröße Breite auch per Ziehen am rechten Rand (stellt „Fest“ ein); als Quadrat beim Hovern Nachbarn verschieben oder überlagern | Tabs | Tab; flexibel (mindestens 90 px, mit Pfad 140 px); Pfad aus; Quadrat vergrößert sich beim Hovern | F3 | S | niedrig | im Test |
+| T8 | Bibliotheks-Tab: Breite flexibel (so viel von der Beschriftung, wie Platz ist, ohne dass die Dokument-Tabs scrollen müssen; gemessen nach jedem Layout), fest (Wert in px) oder passend (immer die ganze Beschriftung); Symbol wie in Zoteros Tableiste; Pfad der Sammlung wie ein Dateipfad (Bibliothek › Sammlung › Untersammlung) mit eigenem, größerem Bereich; alternativ quadratischer Button ohne Beschriftung, der sich beim Hovern kurz vergrößert und den Pfad zeigt. Gleiche Höhe wie die Tabs bei jeder Textgröße Breite auch per Ziehen am rechten Rand (stellt „Fest“ ein; kleinste Breite beim Ziehen Tabhöhe + 24 px, darunter springt der Tab zum Quadrat; ein Quadrat springt beim Breiterziehen zurück zu „Fest“); als Quadrat beim Hovern Nachbarn verschieben oder überlagern | Tabs | Tab; flexibel (mindestens 90 px, mit Pfad 140 px); Pfad aus; Quadrat vergrößert sich beim Hovern | F3 | S | niedrig | im Test |
 | T9 | Textgröße und damit Höhe der Tabs: klein, normal, groß | Tabs | normal | F3 | S | niedrig | im Test |
 | T10 | Tooltip eines Tabs: eigener Tooltip mit einstellbarer Verzögerung (0–500 ms), Vorschau wahlweise gleichzeitig (Tooltip und Vorschau erscheinen zusammen in endgültiger Größe) (wie die Labels in Better Annotations) oder der von Zotero; zwei Zeilen mit je eigenen Bausteinen (Autoren, Jahr, Titel, Kurztitel, Publikation, Zitation), Autoren kurz oder lang; gilt für beide Tooltips | Einblendungen | Better Tabs; Zeile 1 Titel, Zeile 2 Autoren · Jahr · Publikation; Autoren lang | F3 | S | niedrig | im Test |
 | T11 | Weiches Scrollen der Tableiste mit Mausrad und Pfeilen | – | – | F3 | S | niedrig | im Test |
@@ -223,6 +228,7 @@ Alle Einstellungen in der Reihenfolge der Einstellungsseite. Die Tabelle erzeugt
 | O4 | Filtern neben dem Suchfeld: Tabs in der Tableiste ausblenden nach Gruppe, Sammlung, Annotationen (keine, 1–9, 10+), Lesezeit (O5), Eintragsart (Zeitschriftenartikel, Preprint, Bericht, Konferenzbeitrag, Buch/Buchteil), zuletzt Tag und Ranking (O5) als je eine aufklappbare Zeile (Tags mit Suchfeld und den acht häufigsten, gewählte bleiben sichtbar), und Suchtext; ausgeblendete Tabs und Gruppen in der Liste blass (innerhalb einer Art „oder“, zwischen Arten „und“); der ausgewählte Tab bleibt sichtbar; Punkt am Button bei aktivem Filter; gilt bis zum Neustart | Tabs | – | O1 | M | mittel | im Test |
 | S1 | Gespeicherte Gruppen wie Lesezeichenordner: speichern im Gruppenmenü, auf Wunsch beim Schließen; oben in der Liste des Buttons; Klick öffnet (oder springt zur offenen Gruppe), Kontextmenü aktualisiert, benennt um, löscht; in groups.json | Gruppen | an; beim Schließen speichern an | O1, F4 | M | niedrig | im Test |
 | O5 | Lesezeit und Ranking aus anderen Plugins (integrations.js): Lesezeit aus Ethereal Style (zoterostyle@polygon.org, Aufzeichnung in Notizen oder Datei; ohne das Plugin ausgegraut mit Hinweis), Ranking aus Publication Rankings (Spalte über Zotero.ItemTreeManager; je Datenbank der Spalte ein Sortiereintrag, Filter nach Klasse wie „SJR Q1“, „VHB A“). Sortieren und Filtern. Erscheint in den Menüs erst nach dem Einschalten in der Karte „Button mit offenen Tabs“ (ohne das Plugin dort ausgegraut mit Hinweis). FT50 zählt als Klasse „FT50“ | Tabs | aus | O3, O4 | M | mittel | im Test |
+| O6 | Suchfeld aus dem Button ziehen (erweiterte Funktion): Griff am freien Rand des Buttons (rechts: links, links: rechts); Ziehen nach außen lässt das Suchfeld mit einem Sprung auf seine kleinste Breite herausspringen, danach Breite 140–300 px; schmaler als die kleinste Breite springt es zurück in den Button. Suchfeld und Button bilden ein Element in Tabhöhe. Tippen öffnet die Liste über Suchfeld und Button (linker Rand: Außenseite des Suchfelds, rechter: Außenseite des Buttons, Suchzeile über dem Suchfeld), neben dem Filter die Zahl der Tabs; Klick außerhalb, Esc oder Fokus außerhalb schließen und leeren das Feld. Tastenkürzel „Tabs durchsuchen“ setzt den Cursor ins Feld. Griff und Herausziehen nur mit eingeschalteter Funktion; beim ersten Einschalten ist das Suchfeld herausgezogen | Tabs | aus; herausgezogen; 180 px | O1, O2 | M | niedrig | im Test |
 
 ## Phase 8 – Sammlungen und Automatik
 

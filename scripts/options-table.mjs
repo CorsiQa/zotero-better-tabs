@@ -36,7 +36,7 @@ for(const m of src.matchAll(/(?:seg|menu)\("(\w+)", SB\.SCHEMA\.\w+\.values, "(\
 const manual={titleSeparator:L.optTitleSeparator,hoverPreviewSize:L.optHoverPreviewSize,hoverPreviewDelay:L.optHoverPreviewDelay,tabMinWidth:'Breite der Tabs (min.)',tabMaxWidth:'Breite der Tabs (max.)',instantTooltip:L.optTooltipKind,overviewEnabled:L.optOverviewButton,
  hoverPreviewWidth:'Breite (Ausschnitt)',hoverPreviewHeight:'Höhe (Ausschnitt)',hoverPreviewPageWidth:'Breite (ganze Seite)',groupPalette:L.optPalette,customPalette:'Palette „Eigene“',
  accentColor:L.optAccentColor,shortcuts:'Tastenkürzel',autoGroup:L.optAutoGroup||'Gruppieren nach',autoGroupTags:L.optAutoGroupTags||'Tags',groupIcon:L.subGroupIcon,headStyle:L.optHeadStyle,sortReading:L.optSortReading,sortRanking:L.optSortRanking};
-const unit={tabMinWidth:' px',tabMaxWidth:' px',libWidth:' px',overviewWidth:' px',hoverPreviewWidth:' px',hoverPreviewHeight:' px',hoverPreviewPageWidth:' px',popoutWidth:' px',markOpacity:' %',
+const unit={tabMinWidth:' px',tabMaxWidth:' px',libWidth:' px',overviewWidth:' px',overviewSearchWidth:' px',hoverPreviewWidth:' px',hoverPreviewHeight:' px',hoverPreviewPageWidth:' px',popoutWidth:' px',markOpacity:' %',
  dragDwell:' ms',animationDuration:' ms',tooltipDelay:' ms',hoverPreviewDelay:' ms',popoutDelay:' ms',pinnedNameDelay:' ms'};
 const fmt=(k,r)=>{const v=r.def;
  if(k==='instantTooltip')return L.tipKind_plugin; if(k==='overviewEnabled')return 'Button von '+L.ovBtn_plugin;

@@ -242,7 +242,7 @@ BetterTabs.STRINGS.en = {
   "textSize_normal": "Normal",
   "textSize_large": "Large",
   "secLibraryTab": "Library Tab",
-  "infoLibraryTab": "The first tab shows the library. As a square it takes the least space; on hover it briefly shows its label. The path shows the collection and subcollection you are in.",
+  "infoLibraryTab": "The first tab shows the library. As a square it takes the least space; on hover it briefly shows its label. The path shows the collection and subcollection you are in.\n\nDrag the right edge of the library tab to change its width. Narrower than its smallest width, it snaps to a square; a square dragged wider snaps back to a tab with a fixed width.",
   "cardLibraryTab": "Size and label of the first tab.",
   "optLibMode": "Shape:",
   "libMode_tab": "Tab",
@@ -485,7 +485,7 @@ BetterTabs.STRINGS.en = {
   "optSaveOnClose": "“Close Group” saves the group",
 
   // 2026-11-24 (ninth iteration): tooltip, preview size, collections, buttons
-  "libGripTip": "Drag to change the width",
+  "libGripTip": "Drag to change the width; narrower than the smallest width, the tab becomes a square",
   "ovGripTip": "Drag to change the width of the list",
   "optItemTypeIcon": "Icon of the item type instead of the file type",
   "infoItemTypeIcon": "A tab shows the icon of its item, such as journal article, report or book, instead of the icon of PDF or EPUB. Without a parent item the icon of the file type stays.",
@@ -586,4 +586,10 @@ BetterTabs.STRINGS.en = {
   "popWidth_fixed": "Fixed",
   "popWidth_fixedTip": "A fixed width",
   "infoPopoutWidthMode": "You can also change the width directly: drag the right edge of the list. The setting then changes to “Fixed”.",
+  "ovSearchGripTip": "Drag to pull the search field out of the button, to change its width or to push it back",
+  "optOverviewSearch": "Pull a search field out of the button",
+  "infoOverviewSearch": "The button gets a search field in the tab bar. Drag the free edge of the button: the field snaps out of the button, gets wider, or snaps back into it.\n\nAs soon as you type, the list opens over the field and the button, narrower than the list of the button and with the number of tabs beside the filter. A click outside the list, or the focus leaving it, brings everything back to the start.",
+  "optOverviewSearchOpen": "Show the search field",
+  "optOverviewSearchWidth": "Width of the search field:",
+  "infoOverviewSearchWidth": "You can also drag the free edge of the button in the tab bar.",
 };

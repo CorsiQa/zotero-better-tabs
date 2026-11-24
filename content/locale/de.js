@@ -242,7 +242,7 @@ BetterTabs.STRINGS.de = {
   "textSize_normal": "Normal",
   "textSize_large": "Groß",
   "secLibraryTab": "Bibliotheks-Tab",
-  "infoLibraryTab": "Der erste Tab zeigt die Bibliothek. Als Quadrat braucht er am wenigsten Platz; beim Überfahren zeigt er kurz seine Beschriftung. Der Pfad zeigt, in welcher Sammlung und Untersammlung du gerade bist.",
+  "infoLibraryTab": "Der erste Tab zeigt die Bibliothek. Als Quadrat braucht er am wenigsten Platz; beim Überfahren zeigt er kurz seine Beschriftung. Der Pfad zeigt, in welcher Sammlung und Untersammlung du gerade bist.\n\nZiehe am rechten Rand des Bibliotheks-Tabs, um seine Breite zu ändern. Schmaler als seine kleinste Breite springt er zum Quadrat; ein Quadrat, das du breiter ziehst, springt zurück zu einem Tab mit fester Breite.",
   "cardLibraryTab": "Größe und Beschriftung des ersten Tabs.",
   "optLibMode": "Darstellung:",
   "libMode_tab": "Tab",
@@ -485,7 +485,7 @@ BetterTabs.STRINGS.de = {
   "optSaveOnClose": "„Gruppe schließen“ speichert die Gruppe",
 
   // 2026-11-24 (ninth iteration): tooltip, preview size, collections, buttons
-  "libGripTip": "Ziehen ändert die Breite",
+  "libGripTip": "Ziehen ändert die Breite; schmaler als die kleinste Breite wird der Tab zum Quadrat",
   "ovGripTip": "Ziehen ändert die Breite der Liste",
   "optItemTypeIcon": "Symbol der Eintragsart statt des Dateityps",
   "infoItemTypeIcon": "Ein Tab zeigt das Symbol seines Eintrags, etwa Zeitschriftenartikel, Bericht oder Buch, statt des Symbols von PDF oder EPUB. Ohne übergeordneten Eintrag bleibt das Symbol des Dateityps.",
@@ -586,4 +586,10 @@ BetterTabs.STRINGS.de = {
   "popWidth_fixed": "Fest",
   "popWidth_fixedTip": "Eine feste Breite",
   "infoPopoutWidthMode": "Du kannst die Breite auch direkt ändern: Zieh den rechten Rand der Liste. Dann wechselt die Einstellung zu „Fest“.",
+  "ovSearchGripTip": "Ziehen zieht das Suchfeld aus dem Button, ändert seine Breite oder schiebt es zurück",
+  "optOverviewSearch": "Suchfeld aus dem Button herausziehen",
+  "infoOverviewSearch": "Der Button bekommt ein Suchfeld in der Tableiste. Ziehe am freien Rand des Buttons: Das Suchfeld springt aus dem Button heraus, wird breiter oder springt zurück in den Button.\n\nSobald du tippst, öffnet sich die Liste über Suchfeld und Button, schmaler als die Liste des Buttons und mit der Zahl der Tabs neben dem Filter. Klickst du außerhalb der Liste oder verlässt der Fokus sie, ist alles wieder wie vorher.",
+  "optOverviewSearchOpen": "Suchfeld anzeigen",
+  "optOverviewSearchWidth": "Breite des Suchfelds:",
+  "infoOverviewSearchWidth": "Du kannst auch am freien Rand des Buttons in der Tableiste ziehen.",
 };

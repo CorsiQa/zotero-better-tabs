@@ -214,8 +214,17 @@ Object.assign(BetterTabs.PaneController.prototype, {
     const S = (k, a) => this.S(k, a);
     const SB = this.SB;
     const on = SB.setting("overviewEnabled");
+    const searchOn = SB.setting("overviewSearch");
+    // O6: search field pulled out of the button (advanced)
+    const searchRows = on ? [
+      this.h("div", { class: "btabs-checks" }, this.check("overviewSearch", "optOverviewSearch", { rerender: true, info: S("infoOverviewSearch") })),
+      searchOn ? this.h("div", { class: "btabs-checks" }, this.check("overviewSearchOpen", "optOverviewSearchOpen", { rerender: true })) : null,
+      searchOn && SB.setting("overviewSearchOpen")
+        ? this.field(S("optOverviewSearchWidth"), this.rangeSingle("overviewSearchWidth", { step: 10, unit: "px" }), S("infoOverviewSearchWidth"))
+        : null,
+    ] : [];
     return this.featureCard({ title: S("secOverview"), info: S("infoOverview"), desc: S("cardOverview"),
-      keys: ["overviewEnabled", "overviewPosition", "overviewWidth", "sortReading", "sortRanking"] },
+      keys: ["overviewEnabled", "overviewPosition", "overviewWidth", "sortReading", "sortRanking", "overviewSearch", "overviewSearchOpen", "overviewSearchWidth"] },
     this.field(S("optOverviewButton"), this.segments([
       { value: "plugin", label: S("ovBtn_plugin"), tooltip: S("ovBtn_pluginTip") },
       { value: "zotero", label: S("ovBtn_zotero"), tooltip: S("ovBtn_zoteroTip") },
@@ -223,7 +232,8 @@ Object.assign(BetterTabs.PaneController.prototype, {
     on ? this.field(S("optOverviewPosition"), this.seg("overviewPosition", SB.SCHEMA.overviewPosition.values, "ovpos_")) : null,
     on ? this.subsection(S("subOverviewList"), this.hint(S("hintOverview")),
       this.h("div", { class: "btabs-checks" }, ...this.sourceChecks()),
-      this.advanced(this.field(S("optOverviewWidth"), this.rangeSingle("overviewWidth", { step: 10, unit: "px" }), S("infoOverviewWidth")))) : null);
+      this.advanced(this.field(S("optOverviewWidth"), this.rangeSingle("overviewWidth", { step: 10, unit: "px" }), S("infoOverviewWidth")))) : null,
+    this.advanced(searchRows));
   },
 
   /**
