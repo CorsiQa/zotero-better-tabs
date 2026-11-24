@@ -181,7 +181,7 @@ BetterTabs.Popout = class {
       else {
         icon = t.isItemType ? bar.cssIcon("item-type", "tab-icon") : bar.cssIcon(t.icon || "library", "tab-icon");
         if (t.isItemType && t.icon) {
-          icon.dataset.itemType = t.icon;
+          icon.dataset.itemType = bar.iconType(t);
         }
       }
       const text = bar.h("span", "btabs-pop-text");
@@ -192,10 +192,14 @@ BetterTabs.Popout = class {
       else {
         text.textContent = t.title;
       }
-      if (!SB.setting("hoverPreview")) {
+      // Tooltip beside the row (switchable); the preview of the document (H1) appears in it
+      if (SB.setting("popoutTooltip") && SB.setting("instantTooltip")) {
+        row.addEventListener("mouseenter", () => bar.scheduleTip(row, t, settings, "side"));
+        row.addEventListener("mouseleave", () => bar.hideTip());
+      }
+      else if (SB.setting("popoutTooltip")) {
         row.title = bar.tipLines(t, settings).filter(Boolean).join("\n");
       }
-      // H1: preview of the document beside the row
       row.addEventListener("mouseenter", () => bar.hover.schedule(row, t.itemID, "side"));
       row.addEventListener("mouseleave", () => bar.hover.cancel());
       const close = bar.h("span", "btabs-pop-close");

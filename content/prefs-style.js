@@ -277,13 +277,15 @@ BetterTabs.PREFS_CSS = `
 #btabs-root .btabs-hp-row { display: flex; justify-content: center; padding: 10px 0 4px; overflow: hidden; }
 #btabs-root .btabs-hp-sample { flex: none; max-width: 100%; box-sizing: border-box; padding: 6px; border-radius: 8px; background: var(--btabs-raise);
   border: 1px solid var(--btabs-line); box-shadow: 0 4px 12px rgba(0,0,0,.12); }
-#btabs-root .btabs-hp-page { aspect-ratio: 2.2; box-sizing: border-box; padding: 9% 9% 0; border-radius: 3px; background: #fff; overflow: hidden;
-  display: flex; flex-direction: column; gap: 5%; }
-#btabs-root .btabs-hp-l { height: 4%; min-height: 3px; border-radius: 2px; background: #d9d9d9; }
-#btabs-root .btabs-hp-journal { width: 40%; height: 3%; background: #e6e6e6; margin-bottom: 3%; }
-#btabs-root .btabs-hp-title { height: 8%; background: #555; width: 92%; }
+#btabs-root .btabs-hp-page { box-sizing: border-box; padding: 18px 20px 0; border-radius: 3px; background: #fff; overflow: hidden;
+  display: flex; flex-direction: column; gap: 6px; }
+#btabs-root .btabs-hp-whole .btabs-hp-page { aspect-ratio: .707; }
+#btabs-root .btabs-hp-custom .btabs-hp-page { height: 100%; }
+#btabs-root .btabs-hp-l { flex: none; height: 4px; border-radius: 2px; background: #d9d9d9; }
+#btabs-root .btabs-hp-journal { width: 40%; height: 3px; background: #e6e6e6; margin-bottom: 6px; }
+#btabs-root .btabs-hp-title { height: 9px; background: #555; width: 92%; }
 #btabs-root .btabs-hp-title.btabs-hp-short { width: 60%; }
-#btabs-root .btabs-hp-authors { width: 50%; background: #9a9a9a; margin: 2% 0 5%; }
+#btabs-root .btabs-hp-authors { width: 50%; height: 5px; background: #9a9a9a; margin: 4px 0 10px; }
 #btabs-root .btabs-hp-text.btabs-hp-short { width: 70%; }
 #btabs-root .btabs-notice .btabs-notice-check { margin-top: 6px; }
 /* Shortcuts */

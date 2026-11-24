@@ -63,6 +63,8 @@ BetterTabs.Groups = {
         collapsed: g.collapsed === true,
         members: Array.isArray(g.members) ? g.members.filter(k => typeof k === "string" && /^\d+\/\w+$/.test(k)) : [],
         savedID: typeof g.savedID === "string" ? g.savedID.slice(0, 60) : null,
+        // Automatic group (A2–A4): "<mode>:<collection, tag, profile or label>"
+        auto: typeof g.auto === "string" ? g.auto.slice(0, 300) : null,
       });
     }
     const seen = new Set();

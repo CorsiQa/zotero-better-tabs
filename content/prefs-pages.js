@@ -143,10 +143,11 @@ Object.assign(BetterTabs.PaneController.prototype, {
     panel.append(
       this.previewCard(),
       this.featureCard({ title: S("secLabels"), info: S("infoLabels"), desc: S("cardLabels"),
-        keys: ["titleFormat", "titleParts", "titleSeparator", "citationLength", "showIcon"] },
+        keys: ["titleFormat", "titleParts", "titleSeparator", "citationLength", "showIcon", "itemTypeIcon"] },
       this.field(S("optTitleFormat"), this.menu("titleFormat", SB.SCHEMA.titleFormat.values, "fmt_", { rerender: true })),
       ...labelRows,
-      this.h("div", { class: "btabs-checks" }, this.check("showIcon", "optShowIcon"))),
+      this.h("div", { class: "btabs-checks" }, this.check("showIcon", "optShowIcon", { rerender: true }),
+        SB.setting("showIcon") ? this.check("itemTypeIcon", "optItemTypeIcon", { info: S("infoItemTypeIcon") }) : null)),
       this.featureCard({ title: S("secShape"), info: S("infoShape"), desc: S("cardShape"),
         keys: ["tabMinWidth", "tabMaxWidth", "tabTextSize", "twoLines"] },
       this.field(S("optTabWidth"), this.rangePair("tabMinWidth", "tabMaxWidth", { sliderMin: 60, sliderMax: 300 }), S("infoTabWidth")),
@@ -158,16 +159,18 @@ Object.assign(BetterTabs.PaneController.prototype, {
       this.featureCard({ title: S("secPinned"), info: S("infoPinned"), desc: S("cardPinned"), switchKey: "pinEnabled",
         keys: ["pinnedGroupShape", "pinGroupIcon", "pinAlign", "separatorLibPinned", "separatorPinned", "pinHoverExpand", "pinUnfold", "pinUnfoldCount"] }, ...pinRows),
       this.featureCard({ title: S("secTooltip"), info: S("infoTooltip"), desc: S("cardTooltip"),
-        keys: ["instantTooltip", "tooltipLine1", "tooltipLine2", "tooltipAuthors"] },
+        keys: ["instantTooltip", "tooltipDelay", "previewWithTooltip", "tooltipLine1", "tooltipLine2", "tooltipAuthors"] },
       this.field(S("optTooltipKind"), this.segments([
         { value: "plugin", label: S("tipKind_plugin"), tooltip: S("tipKind_pluginTip") },
         { value: "zotero", label: S("tipKind_zotero"), tooltip: S("tipKind_zoteroTip") },
-      ], SB.setting("instantTooltip") ? "plugin" : "zotero", v => this.set("instantTooltip", v === "plugin"), S("optTooltipKind"))),
+      ], SB.setting("instantTooltip") ? "plugin" : "zotero", v => this.set("instantTooltip", v === "plugin", { rerender: true }), S("optTooltipKind"))),
+      SB.setting("instantTooltip") ? this.field(S("optTooltipDelay"), this.rangeSingle("tooltipDelay", { step: 50 }), S("infoTooltipDelay")) : null,
+      SB.setting("instantTooltip") ? this.h("div", { class: "btabs-checks" }, this.check("previewWithTooltip", "optPreviewWithTooltip", { info: S("infoPreviewWithTooltip") })) : null,
       this.field(S("optTooltipLine1"), this.partsChips("tooltipLine1", "optTooltipLine1")),
       this.field(S("optTooltipLine2"), this.partsChips("tooltipLine2", "optTooltipLine2"), S("infoTooltipLine2")),
       this.field(S("optTooltipAuthors"), this.seg("tooltipAuthors", SB.SCHEMA.tooltipAuthors.values, "citeLength_", { tooltips: true }))),
       this.featureCard({ title: S("secHoverPreview"), info: S("infoHoverPreview"), desc: S("cardHoverPreview"), switchKey: "hoverPreview",
-        keys: ["hoverPreviewWidth"] },
+        keys: ["hoverPreviewSize", "hoverPreviewWidth", "hoverPreviewHeight"] },
       ...this.hoverPreviewRows()),
       this.featureCard({ title: S("secWindows"), info: S("infoWindows"), desc: S("cardWindows"), planned: "W1–W3",
         keys: ["windowTearOff", "windowTabBar"] },
@@ -177,35 +180,48 @@ Object.assign(BetterTabs.PaneController.prototype, {
     );
   },
 
-  /** Width of the preview on hover, with a sample that follows the slider at once. */
+  /** Size of the preview on hover: a whole page, or width and height of one's own, with a sample that follows at once. */
   hoverPreviewRows() {
-    const range = this.rangeSingle("hoverPreviewWidth", { step: 10, unit: "px" });
+    const SB = this.SB;
+    const custom = SB.setting("hoverPreviewSize") === "custom";
+    const rows = [this.field(this.S("optHoverPreviewSize"), this.seg("hoverPreviewSize", SB.SCHEMA.hoverPreviewSize.values, "hpSize_", { rerender: true, tooltips: true }))];
     const sample = this.hoverPreviewSample();
     const box = sample.firstChild;
-    const follow = () => {
-      const v = Number(range.querySelector("input[type=range]").value) || this.SB.setting("hoverPreviewWidth");
-      box.style.width = v + "px";
-    };
-    range.addEventListener("input", follow);
-    range.addEventListener("click", () => this.win.setTimeout(() => {
-      box.style.width = this.SB.setting("hoverPreviewWidth") + "px";
-    }, 100));
-    return [this.field(this.S("optHoverPreviewWidth"), range, this.S("infoHoverPreviewWidth")), sample];
+    if (custom) {
+      for (const key of ["hoverPreviewWidth", "hoverPreviewHeight"]) {
+        const range = this.rangeSingle(key, { step: 10, unit: "px" });
+        const follow = () => {
+          const v = Number(range.querySelector("input[type=range]").value) || SB.setting(key);
+          box.style[key === "hoverPreviewWidth" ? "width" : "height"] = v + "px";
+        };
+        range.addEventListener("input", follow);
+        range.addEventListener("click", () => this.win.setTimeout(() => {
+          box.style.width = SB.setting("hoverPreviewWidth") + "px";
+          box.style.height = SB.setting("hoverPreviewHeight") + "px";
+        }, 100));
+        rows.push(this.field(this.S(key === "hoverPreviewWidth" ? "optHoverPreviewWidth" : "optHoverPreviewHeight"), range));
+      }
+      rows.push(this.hint(this.S("infoHoverPreviewCustom")));
+    }
+    rows.push(sample);
+    return rows;
   },
 
-  /** A sample of the preview on hover at the chosen width: a page with title and authors. */
+  /** A sample of the preview on hover: a whole page, or the part with title and authors in the chosen size. */
   hoverPreviewSample() {
-    const w = this.SB.setting("hoverPreviewWidth");
-    const box = this.h("div", { class: "btabs-hp-sample", "aria-hidden": "true" });
-    box.style.width = w + "px";
+    const SB = this.SB;
+    const custom = SB.setting("hoverPreviewSize") === "custom";
+    const box = this.h("div", { class: "btabs-hp-sample" + (custom ? " btabs-hp-custom" : " btabs-hp-whole"), "aria-hidden": "true" });
+    box.style.width = (custom ? SB.setting("hoverPreviewWidth") : SB.Previews.PAGE_WIDTH) + "px";
+    if (custom) {
+      box.style.height = SB.setting("hoverPreviewHeight") + "px";
+    }
     const page = this.h("div", { class: "btabs-hp-page" },
       this.h("div", { class: "btabs-hp-l btabs-hp-journal" }),
       this.h("div", { class: "btabs-hp-l btabs-hp-title" }),
       this.h("div", { class: "btabs-hp-l btabs-hp-title btabs-hp-short" }),
       this.h("div", { class: "btabs-hp-l btabs-hp-authors" }),
-      this.h("div", { class: "btabs-hp-l btabs-hp-text" }),
-      this.h("div", { class: "btabs-hp-l btabs-hp-text" }),
-      this.h("div", { class: "btabs-hp-l btabs-hp-text btabs-hp-short" }));
+      ...Array.from({ length: custom ? 6 : 16 }, (_, i) => this.h("div", { class: "btabs-hp-l btabs-hp-text" + (i % 5 === 4 ? " btabs-hp-short" : "") })));
     box.append(page);
     return this.h("div", { class: "btabs-hp-row" }, box);
   },
@@ -296,9 +312,40 @@ Object.assign(BetterTabs.PaneController.prototype, {
         this.number("popoutDelay", "optPopoutDelay", 50),
         this.field(S("optPopoutSize"), this.seg("popoutSize", SB.SCHEMA.popoutSize.values, "size_")),
         this.number("popoutWidth", "optPopoutWidth", 10),
-        this.field(S("optPopoutOverflow"), this.seg("popoutOverflow", SB.SCHEMA.popoutOverflow.values, "overflow_"), S("infoPopoutOverflow"))),
-      this.featureCard({ title: S("secCollectionMenu"), info: S("infoCollectionMenu"), desc: S("cardCollectionMenu"), planned: "A1", switchKey: "collectionMenu" }),
+        this.field(S("optPopoutOverflow"), this.seg("popoutOverflow", SB.SCHEMA.popoutOverflow.values, "overflow_"), S("infoPopoutOverflow")),
+        this.h("div", { class: "btabs-checks" }, this.check("popoutTooltip", "optPopoutTooltip"))),
+      this.featureCard({ title: S("secCollectionMenu"), info: S("infoCollectionMenu"), desc: S("cardCollectionMenu"), switchKey: "collectionMenu",
+        keys: ["collectionSubcollections"] },
+        this.h("div", { class: "btabs-checks" }, this.check("collectionSubcollections", "optCollectionSubcollections")),
+        this.hint(S("hintCollectionMenu"))),
+      this.featureCard({ title: S("secSavedGroups"), info: S("infoSavedGroups"), desc: S("cardSavedGroups"), switchKey: "savedGroupsEnabled", keys: ["saveOnClose"] },
+        this.h("div", { class: "btabs-checks" }, this.check("saveOnClose", "optSaveOnClose"))),
+      this.featureCard({ title: S("secAutoGroup"), info: S("infoAutoGroupCard"), desc: S("cardAutoGroup"), keys: ["autoGroup", "autoGroupTags"] }, ...this.autoGroupRows()),
     );
+  },
+
+  /** Automatic grouping (A2–A4): what decides the group, the tags for “Chosen tags”. */
+  autoGroupRows() {
+    const S = (k, a) => this.S(k, a);
+    const SB = this.SB;
+    const auto = SB.setting("autoGroup");
+    const rows = [this.field(S("optAutoGroup"), this.menu("autoGroup", SB.SCHEMA.autoGroup.values, "auto_", { rerender: true }), S("infoAutoGroup"))];
+    if (auto === "tags") {
+      const input = this.h("input", {
+        type: "text",
+        class: "btabs-textin",
+        value: (SB.setting("autoGroupTags") || []).join(", "),
+        placeholder: S("optAutoGroupTagsPlaceholder"),
+        on: {
+          change: () => this.set("autoGroupTags", input.value.split(",").map(t => t.trim()).filter(Boolean)),
+        },
+      });
+      rows.push(this.field(S("optAutoGroupTags"), input));
+    }
+    if ((auto === "baProfile" || auto === "baLabel") && !SB.BAIntegration.available()) {
+      rows.push(this.h("div", { class: "btabs-notice", text: S("hintBANotActive") }));
+    }
+    return rows;
   },
 
   /** Dropdown of the styles of the group tab or of its tabs, in groups of related styles. */
@@ -355,56 +402,40 @@ Object.assign(BetterTabs.PaneController.prototype, {
     this.openPopover(el, anchor);
   },
 
-  // --- Tab “Organize” ------------------------------------------------------
+  // --- Tab “Buttons” (key “organize”, the stored tab keeps working) ---------
 
   renderOrganizePage(panel) {
     const S = (k, a) => this.S(k, a);
     const SB = this.SB;
 
-    // Library tab (T8, moved here on 2026-11-24): its own size, the path of the collection, or a square button
+    // Library tab (T8): its own size, the path of the collection, or a square button
     const libSquare = SB.setting("libMode") === "square";
     const libRows = [this.field(S("optLibMode"), this.seg("libMode", SB.SCHEMA.libMode.values, "libMode_", { rerender: true }))];
     if (libSquare) {
-      libRows.push(this.h("div", { class: "btabs-checks" }, this.check("libHoverExpand", "optLibHoverExpand")));
+      libRows.push(this.h("div", { class: "btabs-checks" }, this.check("libHoverExpand", "optLibHoverExpand", { rerender: true })));
+      if (SB.setting("libHoverExpand")) {
+        libRows.push(this.field(S("optLibUnfold"), this.seg("libUnfold", SB.SCHEMA.libUnfold.values, "pinUnfold_", { tooltips: true })));
+      }
     }
     else {
-      libRows.push(this.field(S("optLibWidthMode"), this.seg("libWidthMode", SB.SCHEMA.libWidthMode.values, "libWidth_", { rerender: true, tooltips: true })));
+      libRows.push(this.field(S("optLibWidthMode"), this.seg("libWidthMode", SB.SCHEMA.libWidthMode.values, "libWidth_", { rerender: true, tooltips: true }), S("infoLibWidthMode")));
       if (SB.setting("libWidthMode") === "fixed") {
         libRows.push(this.number("libWidth", "optLibWidth", 10));
       }
-
     }
     libRows.push(this.h("div", { class: "btabs-checks" }, this.check("libPath", "optLibPath", { rerender: true })), this.hint(S("hintLibPath")));
 
-    const auto = SB.setting("autoGroup");
-    const autoRows = [this.field(S("optAutoGroup"), this.menu("autoGroup", SB.SCHEMA.autoGroup.values, "auto_", { rerender: true }), S("infoAutoGroup"))];
-    if (auto === "tags") {
-      const input = this.h("input", {
-        type: "text",
-        class: "btabs-textin",
-        value: (SB.setting("autoGroupTags") || []).join(", "),
-        placeholder: S("optAutoGroupTagsPlaceholder"),
-        on: {
-          change: () => this.set("autoGroupTags", input.value.split(",").map(t => t.trim()).filter(Boolean)),
-        },
-      });
-      autoRows.push(this.field(S("optAutoGroupTags"), input));
-    }
-    if ((auto === "baProfile" || auto === "baLabel") && !Zotero.BetterAnnotations) {
-      autoRows.push(this.h("div", { class: "btabs-notice", text: S("hintBANotActive") }));
-    }
     panel.append(
       this.previewCard(),
+      this.featureCard({ title: S("secLibraryTab"), info: S("infoLibraryTab"), desc: S("cardLibraryTab"),
+        keys: ["libMode", "libWidthMode", "libWidth", "libPath", "libHoverExpand", "libUnfold"] }, ...libRows),
       this.featureCard({ title: S("secOverview"), info: S("infoOverview"), desc: S("cardOverview"), switchKey: "overviewEnabled",
-        keys: ["overviewPosition", "zoteroTabsMenu"] },
+        keys: ["overviewPosition", "zoteroTabsMenu", "overviewWidth"] },
         this.field(S("optOverviewPosition"), this.seg("overviewPosition", SB.SCHEMA.overviewPosition.values, "ovpos_")),
         this.h("div", { class: "btabs-checks" }, this.check("zoteroTabsMenu", "optZoteroTabsMenu")),
-        this.hint(S("hintOverview"))),
-      this.featureCard({ title: S("secLibraryTab"), info: S("infoLibraryTab"), desc: S("cardLibraryTab"),
-        keys: ["libMode", "libWidthMode", "libWidth", "libPath", "libHoverExpand"] }, ...libRows),
-      this.featureCard({ title: S("secSavedGroups"), info: S("infoSavedGroups"), desc: S("cardSavedGroups"), switchKey: "savedGroupsEnabled", keys: ["saveOnClose"] },
-        this.h("div", { class: "btabs-checks" }, this.check("saveOnClose", "optSaveOnClose"))),
-      this.featureCard({ title: S("secAutoGroup"), info: S("infoAutoGroupCard"), desc: S("cardAutoGroup"), planned: "A2–A4", keys: ["autoGroup", "autoGroupTags"] }, ...autoRows),
+        this.subsection(S("subOverviewList"),
+          this.field(S("optOverviewWidth"), this.rangeSingle("overviewWidth", { step: 10, unit: "px" }), S("infoOverviewWidth")),
+          this.hint(S("hintOverview")))),
     );
   },
 

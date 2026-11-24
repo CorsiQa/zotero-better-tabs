@@ -37,7 +37,7 @@ BetterTabs.Overview = class {
 .btabs-ov svg { display: block; flex: none; }
 .btabs-ov-start { margin-inline-end: 6px; }
 /* The list, in the style of Zotero's “List All Tabs” */
-.btabs-ovp { position: fixed; z-index: 2147483645; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; width: 350px; padding: 8px;
+.btabs-ovp { position: fixed; z-index: 2147483645; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; width: 380px; padding: 8px;
   max-height: min(70vh, 600px); border-radius: 8px; overflow: visible; font: menu; color: var(--fill-primary, MenuText);
   background-color: Canvas; background-image: linear-gradient(var(--material-sidepane, Canvas), var(--material-sidepane, Canvas));
   border: var(--material-border-quarternary, 1px solid rgba(127,127,127,.35)); box-shadow: 0 8px 24px rgba(0,0,0,.24); -moz-window-dragging: no-drag; }
@@ -55,6 +55,10 @@ BetterTabs.Overview = class {
   margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; outline: none !important; box-shadow: none !important;
   background: transparent !important; color: inherit; font: inherit; }
 #btabs-ov-filter::placeholder { color: var(--fill-secondary, GrayText); opacity: 1; }
+.btabs-ovp-grip { position: absolute; top: 8px; bottom: 8px; width: 7px; cursor: ew-resize; z-index: 4; }
+.btabs-ovp-grip.btabs-grip-start { inset-inline-start: -3px; }
+.btabs-ovp-grip.btabs-grip-end { inset-inline-end: -3px; }
+.btabs-ovp-resizing, .btabs-ovp-resizing * { cursor: ew-resize !important; }
 .btabs-ovp-top { flex: none; display: flex; align-items: center; gap: 4px; }
 .btabs-ovp-top > .btabs-ovp-search { flex: 1; min-width: 0; }
 .btabs-ovp-tool { appearance: none; -moz-appearance: none; flex: none; display: flex; align-items: center; justify-content: center; width: 26px; height: 26px;
@@ -64,22 +68,10 @@ BetterTabs.Overview = class {
 .btabs-ovp-tool.btabs-active-filter::after { content: ""; position: absolute; top: 3px; inset-inline-end: 3px; width: 6px; height: 6px; border-radius: 50%;
   background: var(--btabs-accent, var(--accent-blue)); box-shadow: 0 0 0 1.5px var(--material-sidepane, Canvas); }
 .btabs-ovp-tool:focus-visible { outline: var(--focus-border, 2px solid var(--accent-blue)); outline-offset: -2px; }
-.btabs-ovp-menu { position: absolute; z-index: 3; box-sizing: border-box; min-width: 220px; max-width: 300px; max-height: min(60vh, 460px); overflow-y: auto;
-  padding: 4px; border-radius: 6px; scrollbar-width: thin;
-  background-color: Canvas; background-image: linear-gradient(var(--material-menu, Canvas), var(--material-menu, Canvas));
-  border: var(--material-border-quarternary, 1px solid rgba(127,127,127,.35)); box-shadow: 0 6px 18px rgba(0,0,0,.24); }
-.btabs-ovp-mi { appearance: none; -moz-appearance: none; display: flex; align-items: center; gap: 6px; width: 100%; min-height: 22px; margin: 0; padding: 2px 8px 2px 4px;
-  border: 0; border-radius: 4px; background: transparent; color: inherit; font: inherit; text-align: start; cursor: default; }
-.btabs-ovp-mi:hover:not(:disabled) { background: var(--fill-quinary, rgba(0,0,0,.07)); }
-.btabs-ovp-mi:disabled { color: var(--fill-tertiary, GrayText); }
-.btabs-ovp-check { flex: none; width: 14px; text-align: center; color: var(--fill-primary); }
-.btabs-ovp-milabel { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.btabs-ovp-micount { flex: none; color: var(--fill-secondary, GrayText); font-variant-numeric: tabular-nums; font-size: .92em; }
-.btabs-ovp-mhead { padding: 6px 8px 2px 24px; font-size: .85em; font-weight: 600; color: var(--fill-secondary, GrayText); }
-.btabs-ovp-mhead:first-child { padding-top: 2px; }
-.btabs-ovp-msep { height: 1px; margin: 4px 6px; background: var(--fill-quinary, rgba(0,0,0,.1)); }
-.btabs-ovp-mhint { padding: 4px 8px 2px 24px; font-size: .85em; color: var(--fill-secondary, GrayText); }
-.btabs-ovp-row.btabs-filtered-out { opacity: .45; }
+.btabs-ovp-menu { position: absolute; z-index: 3; min-width: 220px; max-width: 300px; max-height: min(60vh, 460px); overflow-y: auto; scrollbar-width: thin; }
+.btabs-mi .btabs-ovp-dot { flex: none; }
+.btabs-ovp-mhint { padding: 4px 9px 2px 33px; font-size: 11px; color: var(--fill-secondary, GrayText); white-space: normal; }
+.btabs-ovp-row.btabs-filtered-out, .btabs-ovp-group.btabs-filtered-out { opacity: .45; }
 .btabs-ovp-savedhead { display: flex; align-items: center; gap: 6px; min-height: 22px; padding: 2px 8px; border-radius: 5px; font-weight: 600; cursor: default;
   color: var(--fill-secondary, GrayText); }
 .btabs-ovp-savedhead:hover { background: var(--fill-quinary, rgba(0,0,0,.07)); }
@@ -197,7 +189,8 @@ BetterTabs.Overview = class {
     this.list.setAttribute("role", "listbox");
     this.list.setAttribute("aria-multiselectable", "true");
     this.foot = h("div", "btabs-ovp-foot");
-    panel.append(top, this.list, this.foot);
+    panel.append(top, this.list, this.foot, this.widthGrip(panel));
+    panel.style.width = SB.setting("overviewWidth") + "px";
     this.panel = panel;
     bar.bar.append(panel);
     this.btn && this.btn.classList.add("btabs-open");
@@ -260,6 +253,48 @@ BetterTabs.Overview = class {
     p.style.top = (anchor.bottom + 6) + "px";
   }
 
+  /**
+   * Grip on the free edge of the list (left if the list hangs from the
+   * button at the right end): dragging changes its width within the limits
+   * of the setting “Width of the list” and stores it.
+   */
+  widthGrip(panel) {
+    const SB = this.SB;
+    const atEnd = SB.setting("overviewPosition") !== "start";
+    const grip = this.bar.h("div", "btabs-ovp-grip " + (atEnd ? "btabs-grip-start" : "btabs-grip-end"));
+    grip.title = SB.S("ovGripTip");
+    grip.addEventListener("mousedown", (e) => {
+      if (e.button !== 0) {
+        return;
+      }
+      e.preventDefault();
+      e.stopPropagation();
+      const rule = SB.SCHEMA.overviewWidth;
+      const startX = e.clientX;
+      const startW = panel.getBoundingClientRect().width;
+      let w = startW;
+      const doc = this.bar.doc;
+      doc.documentElement.classList.add("btabs-ovp-resizing");
+      const move = (ev) => {
+        const dx = (ev.clientX - startX) * (atEnd ? -1 : 1);
+        w = Math.round(Math.max(rule.min, Math.min(rule.max, startW + dx)));
+        panel.style.width = w + "px";
+        this.position();
+      };
+      const up = () => {
+        doc.removeEventListener("mousemove", move, true);
+        doc.removeEventListener("mouseup", up, true);
+        doc.documentElement.classList.remove("btabs-ovp-resizing");
+        if (w !== startW) {
+          SB.Store.setSetting("overviewWidth", w);
+        }
+      };
+      doc.addEventListener("mousemove", move, true);
+      doc.addEventListener("mouseup", up, true);
+    });
+    return grip;
+  }
+
   /** Text that the search compares with: title, label, authors, year, publication, group. */
   haystack(t, group) {
     const d = this.bar.itemData(t);
@@ -304,7 +339,9 @@ BetterTabs.Overview = class {
       }
       if (g && (!lastGroup || lastGroup.id !== g.id)) {
         const members = docs.filter(x => G.groupOfKey(G.keyOf(x.itemID)) === g);
-        const head = h("div", "btabs-ovp-group" + (g.collapsed ? " btabs-collapsed" : ""));
+        // A group whose tabs the filter hides is grayed out like its rows
+        const groupHidden = filtering && !members.some(m => bar.passesFilter(m, g));
+        const head = h("div", "btabs-ovp-group" + (g.collapsed ? " btabs-collapsed" : "") + (groupHidden ? " btabs-filtered-out" : ""));
         head.style.setProperty("--g", G.colorOf(g));
         const dot = h("span", "btabs-ovp-dot");
         const name = h("span", "btabs-ovp-gname");
@@ -344,7 +381,7 @@ BetterTabs.Overview = class {
       }
       else if (t.isItemType) {
         icon = bar.cssIcon("item-type", "tab-icon");
-        icon.dataset.itemType = t.icon;
+        icon.dataset.itemType = bar.iconType(t);
       }
       else {
         icon = bar.cssIcon(t.icon || "document", "tab-icon");
@@ -480,7 +517,7 @@ BetterTabs.Overview = class {
       return;
     }
     this.closeMenu();
-    const el = this.bar.h("div", "btabs-ovp-menu");
+    const el = this.bar.h("div", "btabs-ovp-menu btabs-menu");
     el.setAttribute("role", "menu");
     this.menu = { kind, el, anchor };
     this.panel.append(el);
@@ -514,22 +551,26 @@ BetterTabs.Overview = class {
   }
 
   menuItem(parent, label, { checked = null, radio = false, onClick, swatch = null, count = null, disabled = false }) {
-    const b = this.bar.h("button", "btabs-ovp-mi" + (checked ? " btabs-checked" : ""));
+    const bar = this.bar;
+    const b = bar.h("button", "btabs-mi");
     b.setAttribute("role", radio ? "menuitemradio" : checked === null ? "menuitem" : "menuitemcheckbox");
     checked !== null && b.setAttribute("aria-checked", checked ? "true" : "false");
-    const mark = this.bar.h("span", "btabs-ovp-check");
-    mark.textContent = checked ? (radio ? "•" : "✓") : "";
-    b.append(mark);
+    // As in Zotero: items that can be checked keep a 16 px place for the check mark or dot
+    if (checked !== null) {
+      const slot = bar.h("span", "btabs-mi-icon");
+      checked && slot.append(this.SB.MenuStyle.icon(bar.doc, radio ? "radio" : "check"));
+      b.append(slot);
+    }
     if (swatch) {
-      const dot = this.bar.h("span", "btabs-ovp-dot");
+      const dot = bar.h("span", "btabs-ovp-dot");
       dot.style.setProperty("--g", swatch);
       b.append(dot);
     }
-    const l = this.bar.h("span", "btabs-ovp-milabel");
+    const l = bar.h("span", "btabs-mi-label");
     l.textContent = label;
     b.append(l);
     if (count !== null) {
-      const c = this.bar.h("span", "btabs-ovp-micount");
+      const c = bar.h("span", "btabs-mi-accel");
       c.textContent = String(count);
       b.append(c);
     }
@@ -543,7 +584,7 @@ BetterTabs.Overview = class {
   }
 
   menuHead(parent, text) {
-    const el = this.bar.h("div", "btabs-ovp-mhead");
+    const el = this.bar.h("div", "btabs-mcaption");
     el.textContent = text;
     parent.append(el);
   }
@@ -565,7 +606,7 @@ BetterTabs.Overview = class {
         },
       });
     }
-    el.append(this.bar.h("div", "btabs-ovp-msep"));
+    el.append(this.bar.h("div", "btabs-msep"));
     for (const dir of ["asc", "desc"]) {
       this.menuItem(el, S("sortDir_" + dir), {
         checked: this.sortDir === dir,
@@ -627,7 +668,6 @@ BetterTabs.Overview = class {
       }
       el.append(box);
     };
-    section(S("filterType"), count(["pdf", "epub", "snapshot", "note", "other"], t => bar.facets(t).type), "types", v => S("ftype_" + v));
     if (SB.setting("groupsEnabled")) {
       const groups = count(null, t => (bar.groupOfTab.get(t.id) || { id: "" }).id);
       groups.sort((a, b) => (a[0] === "") - (b[0] === ""));
@@ -641,7 +681,10 @@ BetterTabs.Overview = class {
     section(S("filterCollection"), collections, "collections", id => Zotero.Collections.get(id).name);
     const tags = count(null, t => bar.facets(t).tags).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 30);
     section(S("filterTag"), tags, "tags", v => v);
-    el.append(this.bar.h("div", "btabs-ovp-msep"));
+    // Kind of document: the five most common item types in research (book and book section together)
+    section(S("filterType"), count(bar.constructor.FILTER_TYPES.map(x => x[0]), t => bar.facets(t).kind), "types",
+      v => bar.constructor.kindLabel(v));
+    el.append(this.bar.h("div", "btabs-msep"));
     this.menuItem(el, S("filterText"), {
       checked: this.textFilter,
       onClick: () => {
@@ -725,7 +768,7 @@ BetterTabs.Overview = class {
     const SB = this.SB;
     const G = SB.Groups;
     const S = k => SB.S(k);
-    const el = this.bar.h("div", "btabs-ovp-menu");
+    const el = this.bar.h("div", "btabs-ovp-menu btabs-menu");
     this.menu = { kind: "saved", el, anchor: row };
     this.panel.append(el);
     const open = G.openOf(saved.id);

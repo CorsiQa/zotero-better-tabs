@@ -54,7 +54,19 @@ Changes for the next release are collected here. The section is renamed to the v
 - Line between the library tab and the pinned tabs (off by default); without pinned tabs only the line after the library tab applies.
 - “Animate anyway”, shown when the system asks for reduced motion (on Windows: animation effects off), which until now switched off all animations of Better Tabs.
 
+- **Open collections:** “Open All” and “Open as Group” in the context menu of a collection (best attachment of each item, subcollections optional, a question above the limit under Advanced); a new group takes the collection's name, ready to be changed.
+- **Automatic grouping** by collection, subcollection, chosen tags, or the profile or label of Better Annotations, for tabs opened after the start that are not in a group yet.
+- Tooltip: delay of its own; the preview can appear together with it; tooltip beside the rows of the vertical list (switchable).
+- Preview on hover: whole page by default, or a part from the title down in a width and height of one's own.
+- Filter by item type (journal article, preprint, report, conference paper, book/book section); groups hidden by a filter are grayed out in the list.
+- Width of the library tab and of the list of open tabs by dragging their edge; width of the list as a setting.
+- The square library tab pushes the other tabs aside or covers them (setting).
+- Tabs show the icon of their item type instead of the file type (switchable).
+
 ### Changed
+- The settings page “Organize” is now “Buttons” (library tab, button with the open tabs and its list); saved groups and automatic grouping moved to “Groups”.
+- Collapsing and expanding a group runs evenly from right to left without the group tab growing; default 160 ms, from 50 ms.
+- Menus of the plugin (group menu, sort, filter, saved groups) follow Zotero's context menus: spacing, check marks and dots in the text color, separators.
 - Collapsing and expanding a group works like a drawer: the tabs slide out of the group tab, the rightmost first, and the tabs after the group move along.
 - The button with the open tabs is flat like a tab that is not selected and is raised on hover and while its list is open.
 - The search field of the tab list shows the focus ring around the whole field again.
@@ -79,6 +91,8 @@ Changes for the next release are collected here. The section is renamed to the v
 - Group markings never change the size of a tab; dots and squares keep their shape.
 
 ### Fixed
+- The group menu now closes when you click elsewhere after clicking into the name field, also in the reader.
+- Settings preview: hovering a pinned group unfolds it again; more space before the library tab.
 - The update status in the settings (e.g. “Check failed”) sat in the top right corner of the header and was cut off; the preview of the tab bar was shifted down. Rules of the tab bar no longer reach elements of the settings page.
 - Grouping by dragging a tab onto another one no longer stutters: the waiting time also runs while the pointer rests, small movements near the middle keep the grouping, and dropping draws the tab bar once, with the tabs sliding to their new places.
 - The only remaining tab in the tab bar could not be closed (no close button).

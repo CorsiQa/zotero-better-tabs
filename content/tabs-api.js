@@ -142,12 +142,26 @@ BetterTabs.TabsAPI = {
         selected: t.id === tabs.selectedID,
         isItemType: !library,
         icon: (t.data && t.data.icon) || null,
+        // Icon of the item type of the parent (journal article, report, …), if there is one
+        parentType: library ? null : this.parentItemType(t.data && t.data.itemID),
         itemID: t.data && t.data.itemID,
         audioStatus: t.audioStatus || null,
         // When Zotero last left the tab (for “recently used”)
         timeUnselected: Number(t.timeUnselected) || 0,
       };
     });
+  },
+
+  /** Item type of the parent item of an attachment (for its icon), or null. */
+  parentItemType(itemID) {
+    try {
+      const item = itemID && Zotero.Items.get(itemID);
+      const parent = item && item.parentItem;
+      return parent && parent.isRegularItem && parent.isRegularItem() ? parent.itemType : null;
+    }
+    catch (e) {
+      return null;
+    }
   },
 
   /** Text and markup (italics etc.) of a title, as Zotero shows it in its tab bar. */
@@ -363,6 +377,18 @@ BetterTabs.TabsAPI = {
    * Zotero 10: getCollectionTreeRows() (the singular getter throws with a
    * multiple selection).
    */
+  /** The one selected collection in the library, or null. */
+  selectedCollection(win) {
+    try {
+      const pane = win.ZoteroPane;
+      const list = this.features.collectionsPlural ? pane.getSelectedCollections() : [pane.getSelectedCollection()];
+      return list && list.length === 1 ? list[0] : null;
+    }
+    catch (e) {
+      return null;
+    }
+  },
+
   libraryPath(win) {
     try {
       const pane = win.ZoteroPane;

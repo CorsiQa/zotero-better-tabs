@@ -119,6 +119,14 @@ BetterTabs.TabBar = class {
     this.tools = this.h("div", "btabs-tools");
     this.inner.append(this.startTools, this.fixed, this.pinZone, this.startArrow, this.wrap, this.endArrow, this.tools);
     this.bar.append(this.inner, this.dropPlus);
+    // Measure an unfolding element again when the pointer reaches it (it may have been hidden before)
+    this.inner.addEventListener("mouseover", (e) => {
+      const el = e.target.closest && e.target.closest(".btabs-pins > *, .btabs-fixed > .tab.btabs-lib");
+      if (el && el !== this._measured) {
+        this._measured = el;
+        BetterTabs.TabBar.measureOne(el, k => this.setting(k));
+      }
+    });
     container.insertBefore(this.bar, container.firstChild);
     container.classList.add("btabs-active");
 
@@ -257,6 +265,7 @@ BetterTabs.TabBar = class {
     bar.classList.toggle("btabs-sep-pin", !!s("separatorPinned"));
     bar.classList.toggle("btabs-lib-square", s("libMode") === "square");
     bar.classList.toggle("btabs-lib-expand", s("libMode") === "square" && !!s("libHoverExpand"));
+    bar.classList.toggle("btabs-lib-push", s("libMode") === "square" && !!s("libHoverExpand") && s("libUnfold") === "push");
     bar.classList.toggle("btabs-spacing", !!s("groupSpacing") && !!s("groupsEnabled"));
     bar.classList.toggle("btabs-pins-end", s("pinAlign") === "end");
     bar.classList.toggle("btabs-pin-expand", !!s("pinHoverExpand"));
@@ -360,6 +369,14 @@ ${size.icon !== 1 ? `.btabs-bar .tab-icon, .btabs-bar .btabs-pin-icon { zoom: ${
   opacity: 0; transform: scaleX(.85); transform-origin: left center; transition: opacity calc(var(--btabs-anim, 240ms) * .6) ease-out 0s, transform calc(var(--btabs-anim, 240ms) * .6) ease-out 0s;
   color: var(--fill-primary); font-weight: 600; }
 .btabs-lib-expand .tab.btabs-lib:hover .btabs-libpop { opacity: 1; transform: none; transition-delay: ${nameDelay}ms; }
+/* The square library tab pushes the other elements aside (setting), like pinned tabs */
+.btabs-lib-push .tab.btabs-lib .btabs-libpop { inset: 0; width: auto; max-width: none; transform: none; transition: opacity calc(var(--btabs-anim, 240ms) * .4) ease-out 0s; }
+.btabs-lib-push .btabs-fixed > .tab.btabs-lib { transition: width calc(var(--btabs-anim, 240ms) * .6) cubic-bezier(.2, .8, .2, 1) 0s, background-color .1s ease-out; }
+.btabs-lib-push .btabs-fixed > .tab.btabs-lib:hover { width: var(--btabs-unfold, var(--btabs-h)) !important; transition-delay: ${nameDelay}ms, 0s; }
+/* Grip at the right edge of the library tab: drag to change its width */
+.btabs-lib-grip { position: absolute; top: 0; bottom: 0; inset-inline-end: -3px; width: 7px; cursor: ew-resize; z-index: 6; }
+.btabs-lib-square .btabs-lib-grip, .btabs-resizing .btabs-libpop { display: none; }
+.btabs-resizing, .btabs-resizing * { cursor: ew-resize !important; }
 /* A pinned tab or group unfolds on hover to the width of its label (--btabs-unfold, measured after the layout).
    “Push”: the element itself grows and pushes the other tabs aside, the label fills it.
    “Overlay”: the label lies over the neighbors, the element keeps its size. */
@@ -454,6 +471,7 @@ ${BetterTabs.Overview.CSS}
 ${this.SB.GroupPanel.CSS}
 ${BetterTabs.Popout.CSS}
 ${BetterTabs.HoverPreview.CSS}
+${BetterTabs.MenuStyle.CSS}
 ${BetterTabs.PreviewPicker.CSS}
 /* T10: full title without delay (as in Better Annotations) */
 .btabs-tip { position: fixed; z-index: 2147483647; pointer-events: none; display: flex; flex-direction: column; gap: 2px;
@@ -782,6 +800,31 @@ ${BetterTabs.PreviewPicker.CSS}
   // O3, O4: last use, order of opening, sorting and filtering
   // -------------------------------------------------------------------
 
+  /** Kinds of documents for the filter: [key, item types]. */
+  static get FILTER_TYPES() {
+    return [
+      ["journalArticle", ["journalArticle"]],
+      ["preprint", ["preprint"]],
+      ["report", ["report"]],
+      ["conferencePaper", ["conferencePaper"]],
+      ["book", ["book", "bookSection"]],
+    ];
+  }
+
+  /** Name of a kind in Zotero's language (“Book / Book Section” for the pair). */
+  static kindLabel(key) {
+    const kind = BetterTabs.TabBar.FILTER_TYPES.find(x => x[0] === key);
+    const name = (type) => {
+      try {
+        return Zotero.ItemTypes.getLocalizedString(type);
+      }
+      catch (e) {
+        return type;
+      }
+    };
+    return kind ? kind[1].map(name).join(" / ") : key;
+  }
+
   /** Last use from Zotero (time the tab was left) and from the selection; order of opening as tabs appear. */
   trackUse(tabs) {
     const now = Date.now();
@@ -813,7 +856,7 @@ ${BetterTabs.PreviewPicker.CSS}
     if (f) {
       return f;
     }
-    f = { type: t.contentType === "note" ? "note" : "other", collections: [], tags: [] };
+    f = { type: t.contentType === "note" ? "note" : "other", kind: null, collections: [], tags: [] };
     try {
       const item = t.itemID && Zotero.Items.get(t.itemID);
       if (item) {
@@ -830,6 +873,8 @@ ${BetterTabs.PreviewPicker.CSS}
           f.type = "note";
         }
         const top = item.parentItem || item;
+        const kind = BetterTabs.TabBar.FILTER_TYPES.find(x => x[1].includes(top.itemType));
+        f.kind = kind ? kind[0] : null;
         f.collections = (top.getCollections ? top.getCollections() : []).slice();
         f.tags = (top.getTags ? top.getTags() : []).map(x => x.tag);
       }
@@ -853,7 +898,7 @@ ${BetterTabs.PreviewPicker.CSS}
     }
     const f = this.filter;
     const x = this.facets(t);
-    if (f.types.size && !f.types.has(x.type)) {
+    if (f.types.size && !f.types.has(x.kind)) {
       return false;
     }
     if (f.groups.size && !f.groups.has(g ? g.id : "")) {
@@ -1216,13 +1261,16 @@ ${BetterTabs.PreviewPicker.CSS}
   /** What decides whether a tab element must be built again. */
   signature(t, settings) {
     const g = this.groupOfTab.get(t.id);
-    return JSON.stringify([t.title, t.icon, t.isItemType, t.audioStatus, t.library, settings,
+    return JSON.stringify([t.title, t.icon, this.iconType(t), t.isItemType, t.audioStatus, t.library, settings,
       t.library ? this.libPath : this.labelPieces(t, settings), settings.memberStyle === "icon" && g ? g.id : null]);
   }
 
   buildTab(t, settings, fixed, { pinned = false } = {}) {
     const tab = this.h("div", "tab" + (t.library ? " btabs-lib" : "") + (pinned ? " btabs-pin" : ""),
       { "data-id": t.id, tabindex: "-1", draggable: t.library ? "false" : "true" });
+    if (t.library) {
+      tab.append(this.libGrip(tab));
+    }
     tab.btabsKey = fixed ? null : this.signature(t, settings);
     const g = this.groupOfTab.get(t.id);
     let icon;
@@ -1238,7 +1286,7 @@ ${BetterTabs.PreviewPicker.CSS}
     else {
       icon = t.isItemType ? this.cssIcon("item-type", "tab-icon") : this.cssIcon(t.icon || "library", "tab-icon");
       if (t.isItemType && t.icon) {
-        icon.dataset.itemType = t.icon;
+        icon.dataset.itemType = this.iconType(t);
       }
     }
     tab.append(icon);
@@ -1325,7 +1373,7 @@ ${BetterTabs.PreviewPicker.CSS}
       }
     });
     if (settings.instantTooltip && !squareExpands) {
-      tab.addEventListener("mouseenter", () => this.showTip(tab, t, settings));
+      tab.addEventListener("mouseenter", () => this.scheduleTip(tab, t, settings));
       tab.addEventListener("mouseleave", () => this.hideTip());
     }
     if (!t.library) {
@@ -1497,6 +1545,7 @@ ${BetterTabs.PreviewPicker.CSS}
     this.updateArrows();
     this.updateAreas();
     BetterTabs.TabBar.measureUnfold(this.pinZone, k => this.setting(k));
+    BetterTabs.TabBar.measureUnfold(this.fixed, k => this.setting(k));
     this.prefetchPreviews();
   }
 
@@ -1519,15 +1568,26 @@ ${BetterTabs.PreviewPicker.CSS}
    * tabs. Shared with the preview in the settings.
    */
   static measureUnfold(zone, s) {
-    if (!zone || !s("pinHoverExpand")) {
+    if (!zone) {
+      return;
+    }
+    for (const el of zone.children) {
+      BetterTabs.TabBar.measureOne(el, s);
+    }
+  }
+
+  /** Measure one pinned element or the square library tab (not while it is not drawn, e.g. on a hidden page). */
+  static measureOne(el, s) {
+    const lib = el.classList.contains("btabs-lib");
+    if (lib ? !(s("libMode") === "square" && s("libHoverExpand")) : !s("pinHoverExpand")) {
       return;
     }
     const min = Math.min(s("tabMinWidth"), s("tabMaxWidth"));
     const max = Math.max(s("tabMinWidth"), s("tabMaxWidth"));
-    for (const el of zone.children) {
-      const pop = el.querySelector(":scope > .btabs-pinpop");
-      if (!pop) {
-        continue;
+    {
+      const pop = el.querySelector(":scope > .btabs-pinpop, :scope > .btabs-libpop");
+      if (!pop || !el.offsetWidth) {
+        return;
       }
       pop.style.insetInlineEnd = "auto";
       pop.style.width = "max-content";
@@ -1536,7 +1596,8 @@ ${BetterTabs.PreviewPicker.CSS}
       const natural = Math.ceil(parseFloat(el.ownerDocument.defaultView.getComputedStyle(pop).width) + 0.5) + (el.offsetWidth - el.clientWidth);
       pop.style.removeProperty("inset-inline-end");
       pop.style.removeProperty("width");
-      const w = el.classList.contains("tab") ? Math.max(min, Math.min(max, natural)) : Math.min(Math.max(natural, el.offsetWidth), 320);
+      const w = lib ? Math.min(Math.max(natural, el.offsetWidth), 420)
+        : el.classList.contains("tab") ? Math.max(min, Math.min(max, natural)) : Math.min(Math.max(natural, el.offsetWidth), 320);
       el.style.setProperty("--btabs-unfold", w + "px");
     }
   }
@@ -1704,9 +1765,9 @@ ${BetterTabs.PreviewPicker.CSS}
   }
 
   /**
-   * The tabs of a group open like a drawer: the strip of tabs slides out of
-   * the group tab, the rightmost tab first, the leftmost last; the tabs
-   * after the group move along. Collapsing pushes the drawer back in. Each
+   * The tabs of a group open like a drawer, linearly from right to left: the
+   * rightmost letter of the rightmost tab appears first, the leftmost letter
+   * of the leftmost tab last; the tabs after the group move along. Collapsing pushes the drawer back in. Each
    * tab grows from 0 to its width in its share of the time, its content
    * stays anchored to its right edge. Shared with the preview in the
    * settings. Returns a promise for the end of the animation.
@@ -1716,7 +1777,8 @@ ${BetterTabs.PreviewPicker.CSS}
       return Promise.resolve();
     }
     const GAP = 4;
-    const total = Math.round(duration * Math.min(3, 1 + .35 * nodes.length));
+    // One even movement over the whole group: the duration is that of the setting
+    const total = Math.max(50, duration);
     const widths = nodes.map(n => n.getBoundingClientRect().width);
     const sum = widths.reduce((a, w) => a + w + GAP, 0);
     const names = nodes.map(n => n.querySelector(":scope > .tab-name"));
@@ -1739,7 +1801,7 @@ ${BetterTabs.PreviewPicker.CSS}
         .filter((f, k, all) => k === 0 || k === all.length - 1 || f.offset !== all[k - 1].offset);
       return n.animate(frames, {
         duration: total,
-        easing: "cubic-bezier(.3, .1, .2, 1)",
+        easing: "linear",
         direction: collapse ? "reverse" : "normal",
         fill: collapse ? "forwards" : "backwards",
       });
@@ -1761,17 +1823,6 @@ ${BetterTabs.PreviewPicker.CSS}
     });
   }
 
-  /** The group tab briefly grows a little, so that the eye follows it. */
-  static pulse(head, duration) {
-    if (head && head.animate) {
-      head.animate([{ transform: "none" }, { transform: "scale(1.06)" }, { transform: "none" }],
-        { duration: Math.max(120, duration * .8), easing: "ease-in-out" });
-    }
-  }
-
-  pulseHead(groupID, duration) {
-    BetterTabs.TabBar.pulse(this.heads.get(groupID), duration);
-  }
 
   /** Keep the group areas in step while tabs move. */
   followAreas() {
@@ -1796,7 +1847,6 @@ ${BetterTabs.PreviewPicker.CSS}
     // The tabs fold into the group tab one after another, the last one first
     const duration = this.setting("animationDuration");
     const done = BetterTabs.TabBar.fold(nodes, true, duration);
-    this.pulseHead(groupID, duration);
     this.followAreas();
     done.then(() => {
       this.animating.delete(groupID);
@@ -1821,7 +1871,6 @@ ${BetterTabs.PreviewPicker.CSS}
     // The tabs unfold from the group tab one after another, like the library tab on hover
     const duration = this.setting("animationDuration");
     const done = BetterTabs.TabBar.fold(nodes, false, duration);
-    this.pulseHead(groupID, duration);
     this.followAreas();
     done.then(() => {
       this.animating.delete(groupID);
@@ -2047,8 +2096,75 @@ ${BetterTabs.PreviewPicker.CSS}
   // -------------------------------------------------------------------
   // Tooltip without delay (T10)
   // -------------------------------------------------------------------
-  showTip(tab, t, settings) {
+  /**
+   * Grip at the right edge of the library tab: dragging changes its width,
+   * switches “Width” to “Fixed” and stores the width (40–600 px).
+   */
+  libGrip(tab) {
+    const grip = this.h("div", "btabs-lib-grip");
+    grip.title = this.SB.S("libGripTip");
+    grip.addEventListener("click", e => e.stopPropagation());
+    grip.addEventListener("mousedown", (e) => {
+      if (e.button !== 0) {
+        return;
+      }
+      e.preventDefault();
+      e.stopPropagation();
+      const rtl = this.win.getComputedStyle(tab).direction === "rtl";
+      const startX = e.clientX;
+      const startW = tab.getBoundingClientRect().width;
+      const rule = this.SB.SCHEMA.libWidth;
+      let w = startW;
+      this.bar.classList.add("btabs-resizing");
+      const move = (ev) => {
+        w = Math.round(Math.max(rule.min, Math.min(rule.max, startW + (ev.clientX - startX) * (rtl ? -1 : 1))));
+        tab.style.setProperty("width", w + "px", "important");
+        tab.style.setProperty("min-width", "0", "important");
+        tab.style.setProperty("max-width", "none", "important");
+        this.updateArrows();
+      };
+      const up = () => {
+        this.doc.removeEventListener("mousemove", move, true);
+        this.doc.removeEventListener("mouseup", up, true);
+        this.bar.classList.remove("btabs-resizing");
+        if (Math.abs(w - startW) >= 1) {
+          this.SB.Store.setSettings({ libWidthMode: "fixed", libWidth: w });
+        }
+        else {
+          tab.style.removeProperty("width");
+          tab.style.removeProperty("min-width");
+          tab.style.removeProperty("max-width");
+        }
+      };
+      this.doc.addEventListener("mousemove", move, true);
+      this.doc.addEventListener("mouseup", up, true);
+    });
+    return grip;
+  }
+
+  /** Icon of a document tab: the item type of its parent (setting), else the file type from Zotero. */
+  iconType(t) {
+    return (this.setting("itemTypeIcon") && t.parentType) || t.icon;
+  }
+
+  /** Better Tabs' tooltip after the delay of the settings (0: at once). */
+  scheduleTip(anchor, t, settings, placement = "below") {
     this.hideTip();
+    const delay = this.setting("tooltipDelay");
+    if (!delay) {
+      this.showTip(anchor, t, settings, placement);
+      return;
+    }
+    this.tipTimer = this.win.setTimeout(() => {
+      this.tipTimer = null;
+      anchor.isConnected && anchor.matches(":hover") && this.showTip(anchor, t, settings, placement);
+    }, delay);
+  }
+
+  showTip(tab, t, settings, placement = "below") {
+    // Only the old tooltip goes; a preview that is on its way stays
+    this.tip?.remove();
+    this.tip = null;
     if (this.drag || this.editing || this.overview.isOpen) {
       return;
     }
@@ -2070,16 +2186,34 @@ ${BetterTabs.PreviewPicker.CSS}
     tip.style.left = "0px";
     tip.style.top = "0px";
     this.bar.append(tip);
-    const r = tab.getBoundingClientRect();
-    const tr = tip.getBoundingClientRect();
-    const left = Math.max(4, Math.min(r.left, this.win.innerWidth - tr.width - 4));
-    tip.style.left = left + "px";
-    tip.style.top = (r.bottom + 4) + "px";
     tip.btabsAnchor = tab;
     this.tip = tip;
+    this.placeTip(tip, tab, placement);
+  }
+
+  /** Below a tab, or beside a row of the vertical list (left of it if there is no room). */
+  placeTip(tip, anchor, placement) {
+    const r = anchor.getBoundingClientRect();
+    const tr = tip.getBoundingClientRect();
+    const W = this.win.innerWidth;
+    if (placement === "side") {
+      let left = r.right + 8;
+      if (left + tr.width > W - 4) {
+        left = Math.max(4, r.left - tr.width - 8);
+      }
+      tip.style.left = left + "px";
+      tip.style.top = Math.max(4, Math.min(r.top - 4, this.win.innerHeight - tr.height - 4)) + "px";
+      return;
+    }
+    tip.style.left = Math.max(4, Math.min(r.left, W - tr.width - 4)) + "px";
+    tip.style.top = (r.bottom + 4) + "px";
   }
 
   hideTip() {
+    if (this.tipTimer) {
+      this.win.clearTimeout(this.tipTimer);
+      this.tipTimer = null;
+    }
     this.tip?.remove();
     this.tip = null;
     this.hover && this.hover.cancel();

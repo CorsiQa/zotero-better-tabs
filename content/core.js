@@ -39,9 +39,14 @@ var BetterTabs = {
     tabMinWidth: { def: 100, type: "int", min: 40, max: 600 },
     tabMaxWidth: { def: 200, type: "int", min: 40, max: 600 },
     showIcon: { def: true, type: "bool" },
+    // Icon of the item type (journal article, report, …) instead of the file type (PDF, EPUB)
+    itemTypeIcon: { def: true, type: "bool" },
     twoLines: { def: false, type: "bool" },
     // Tooltip of a tab: Better Tabs' own (at once) or Zotero's; two lines of parts
     instantTooltip: { def: true, type: "bool" },
+    tooltipDelay: { def: 0, type: "int", min: 0, max: 2000 },
+    // The preview on hover appears together with the tooltip (after the tooltip's delay)
+    previewWithTooltip: { def: false, type: "bool" },
     tooltipLine1: { def: ["title"], type: "list", values: ["author", "year", "title", "shortTitle", "publication", "citation"] },
     tooltipLine2: { def: ["author", "year", "publication"], type: "list", values: ["author", "year", "title", "shortTitle", "publication", "citation"] },
     tooltipAuthors: { def: "long", type: "enum", values: ["short", "long"] },
@@ -51,6 +56,7 @@ var BetterTabs = {
     libWidth: { def: 180, type: "int", min: 40, max: 600 },
     libPath: { def: false, type: "bool" },
     libHoverExpand: { def: true, type: "bool" },
+    libUnfold: { def: "push", type: "enum", values: ["push", "overlay"] },
     // Layout
     tabAlign: { def: "start", type: "enum", values: ["start", "end"] },
     separatorLibrary: { def: false, type: "bool" },
@@ -68,7 +74,10 @@ var BetterTabs = {
     separatorLibPinned: { def: false, type: "bool" },
     // Preview on hover
     hoverPreview: { def: false, type: "bool" },
+    // A whole page, or a part with title and authors in a size of one's own
+    hoverPreviewSize: { def: "page", type: "enum", values: ["page", "custom"] },
     hoverPreviewWidth: { def: 300, type: "int", min: 160, max: 560 },
+    hoverPreviewHeight: { def: 160, type: "int", min: 80, max: 600 },
     // Windows
     windowTearOff: { def: false, type: "bool" },
     windowTabBar: { def: false, type: "bool" },
@@ -96,7 +105,7 @@ var BetterTabs = {
     groupCountPosition: { def: "after", type: "enum", values: ["after", "badge"] },
     groupPalette: { def: "palTabs", type: "string", max: 30 },
     collectionMenu: { def: true, type: "bool" },
-    groupFromBA: { def: false, type: "bool" },
+    collectionSubcollections: { def: false, type: "bool" },
 
     // Tab “Vertical Tabs”
     popoutEnabled: { def: true, type: "bool" },
@@ -104,11 +113,14 @@ var BetterTabs = {
     popoutSize: { def: "normal", type: "enum", values: ["normal", "small"] },
     popoutWidth: { def: 280, type: "int", min: 160, max: 600 },
     popoutOverflow: { def: "scroll", type: "enum", values: ["scroll", "matrix"] },
+    popoutTooltip: { def: true, type: "bool" },
 
     // Tab “Organize”
     overviewEnabled: { def: true, type: "bool" },
     overviewPosition: { def: "end", type: "enum", values: ["end", "start"] },
     zoteroTabsMenu: { def: false, type: "bool" },
+    // Width of the list of open tabs; also changed by dragging its edge
+    overviewWidth: { def: 380, type: "int", min: 300, max: 720 },
     savedGroupsEnabled: { def: true, type: "bool" },
     // “Close Group” keeps the group as a saved group
     saveOnClose: { def: true, type: "bool" },
@@ -121,7 +133,7 @@ var BetterTabs = {
     dragDwell: { def: 300, type: "int", min: 100, max: 1500 },
     pinnedNameDelay: { def: 250, type: "int", min: 0, max: 2000 },
     // Duration of animations (collapsing and expanding groups, unfolding pinned tabs)
-    animationDuration: { def: 240, type: "int", min: 60, max: 800 },
+    animationDuration: { def: 160, type: "int", min: 50, max: 800 },
     hoverPreviewDelay: { def: 700, type: "int", min: 200, max: 3000 },
     collectionOpenLimit: { def: 20, type: "int", min: 2, max: 200 },
     undoSteps: { def: 30, type: "int", min: 5, max: 200 },
@@ -292,11 +304,13 @@ var BetterTabs = {
     catch (e) {
       this.logError(e);
     }
-    try {
-      this.Menus.init();
-    }
-    catch (e) {
-      this.logError(e);
+    for (const part of [this.Menus, this.CollectionOpen, this.AutoGroup]) {
+      try {
+        part.init();
+      }
+      catch (e) {
+        this.logError(e);
+      }
     }
 
     try {
@@ -370,7 +384,7 @@ var BetterTabs = {
   },
 
   shutdown() {
-    for (const part of [this.Menus, this.Shortcuts, this.TabBars, this.Groups, this.Conflicts, this.TabsAPI, this.Previews]) {
+    for (const part of [this.AutoGroup, this.CollectionOpen, this.Menus, this.Shortcuts, this.TabBars, this.Groups, this.Conflicts, this.TabsAPI, this.Previews]) {
       try {
         part && part.shutdown && part.shutdown();
       }
@@ -799,7 +813,7 @@ BetterTabs.Store = {
   /** Turn unknown or broken content into a valid data object. */
   sanitize(input) {
     const SB = this.SB;
-    const out = { version: 2, settings: SB.DEFAULT_SETTINGS };
+    const out = { version: 3, settings: SB.DEFAULT_SETTINGS };
     const s = Object.assign({}, input && typeof input === "object" && input.settings && typeof input.settings === "object" ? input.settings : {});
     // Values renamed in 1.0.0-beta.1 during development
     for (const k of ["headCollapsedMarker", "headExpandedMarker"]) {
@@ -809,6 +823,10 @@ BetterTabs.Store = {
     }
     if (s.libWidthMode === "zotero" || s.libWidthMode === "range") {
       s.libWidthMode = "flexible";
+    }
+    // Version 3 (ninth iteration): shorter animations by default; the old default 240 ms becomes the new one
+    if ((Number(input && input.version) || 1) < 3 && s.animationDuration === 240) {
+      delete s.animationDuration;
     }
     // Data from before the fifth iteration still has the old keys of the markings
     if (["headExpandedSurface", "headExpandedMarker", "markStrength", "fillStrength", "groupArea", "tintIcon"].some(k => k in s)) {
@@ -844,6 +862,22 @@ BetterTabs.Store = {
     }
     await Zotero.File.putContentsAsync(this.path, json);
     this._lastRaw = json;
+  },
+
+  /** Several settings at once, stored once; listeners hear about each key. */
+  async setSettings(values) {
+    for (const [key, value] of Object.entries(values)) {
+      const rule = this.SB.SCHEMA[key];
+      if (!rule) {
+        throw new Error("unknown setting " + key);
+      }
+      const v = this.cleanValue(rule, value);
+      this.data.settings[key] = v === undefined ? rule.def : v;
+    }
+    await this.persist();
+    for (const key of Object.keys(values)) {
+      this.emit("settings", key);
+    }
   },
 
   async setSetting(key, value) {

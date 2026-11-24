@@ -100,7 +100,11 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
 .btabs-pvframe .btabs-pv-zicon { display: block; width: 16px; height: 16px; background: center / 16px 16px no-repeat; -moz-context-properties: fill, fill-opacity; fill: var(--fill-secondary); }
 .btabs-pvframe .btabs-pv-z-pdf { background-image: url("chrome://zotero/skin/item-type/16/light/attachment-pdf.svg"); }
 .btabs-pvframe .btabs-pv-z-collection { background-image: url("chrome://zotero/skin/collection-tree/16/light/collection.svg"); }
+.btabs-pvframe .btabs-pv-z-article { background-image: url("chrome://zotero/skin/item-type/16/light/journal-article.svg"); }
+/* Space before the library tab as in Zotero's tab bar */
+#btabs-root .btabs-pvframe .btabs-fixed { padding-inline-start: 6px; }
 @media (prefers-color-scheme: dark) {
+  .btabs-pvframe .btabs-pv-z-article { background-image: url("chrome://zotero/skin/item-type/16/dark/journal-article.svg"); }
   .btabs-pvframe .btabs-pv-z-pdf { background-image: url("chrome://zotero/skin/item-type/16/dark/attachment-pdf.svg"); }
   .btabs-pvframe .btabs-pv-z-collection { background-image: url("chrome://zotero/skin/collection-tree/16/dark/collection.svg"); }
 }
@@ -201,12 +205,10 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
     }
     if (collapse) {
       const nodes = this.members.filter(m => m.group.id === id).map(m => m.el);
-      const head = this.heads.find(x => x.group.id === id);
       this.animating = true;
       for (const span of this.strip.querySelectorAll(".btabs-span")) {
         span.remove();
       }
-      head && TB.pulse(head.el, duration);
       TB.fold(nodes, true, duration).then(() => {
         this.animating = false;
         this.update();
@@ -215,9 +217,7 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
     }
     this.update();
     const nodes = this.members.filter(m => m.group.id === id).map(m => m.el);
-    const head = this.heads.find(x => x.group.id === id);
     this.animating = true;
-    head && TB.pulse(head.el, duration);
     TB.fold(nodes, false, duration).then(() => {
       this.animating = false;
       this.afterLayout();
@@ -236,6 +236,9 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
 
   /** Zotero's own icon: kind "pdf" or "collection". */
   zicon(kind, cls = "tab-icon") {
+    if (kind === "pdf" && this.s.itemTypeIcon) {
+      kind = "article"; // icon of the item type (journal article) instead of the file type
+    }
     return this.pane.h("span", { class: cls + " btabs-pv-zicon btabs-pv-z-" + kind, "aria-hidden": "true" });
   }
 
@@ -416,6 +419,7 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
       "btabs-lib-expand": s.libMode === "square" && s.libHoverExpand, "btabs-spacing": s.groupSpacing && s.groupsEnabled,
       "btabs-pins-end": s.pinAlign === "end", "btabs-pin-expand": s.pinHoverExpand,
       "btabs-pin-push": s.pinHoverExpand && s.pinUnfold === "push", "btabs-sep-libpin": s.separatorLibPinned,
+      "btabs-lib-push": s.libMode === "square" && s.libHoverExpand && s.libUnfold === "push",
       "btabs-lib-pins": s.pinEnabled && s.pinAlign !== "end",
     };
     for (const [c, on] of Object.entries(cls)) {
@@ -495,6 +499,15 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
     frame.style.height = (tabH + 8) + "px";
     frame.style.setProperty("--btabs-h", tabH + "px");
     frame.append(bar);
+    // As in the tab bar: measure an unfolding element when the pointer reaches it
+    // (the page of the settings may have been hidden while it was drawn)
+    frame.addEventListener("mouseover", (e) => {
+      const el = e.target.closest && e.target.closest(".btabs-pins > *, .btabs-fixed > .tab.btabs-lib");
+      if (el && el !== this._measured) {
+        this._measured = el;
+        BetterTabs.TabBar.measureOne(el, k => this.s[k]);
+      }
+    });
     this.frame = frame;
     return frame;
   }
@@ -508,6 +521,7 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
       name.classList.toggle("overflowing", name.scrollWidth > name.clientWidth + 1);
     }
     BetterTabs.TabBar.measureUnfold(this.frame.querySelector(".btabs-pins"), k => this.s[k]);
+    BetterTabs.TabBar.measureUnfold(this.frame.querySelector(".btabs-fixed"), k => this.s[k]);
     for (const span of this.strip.querySelectorAll(".btabs-span")) {
       span.remove();
     }

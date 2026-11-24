@@ -249,23 +249,9 @@ BetterTabs.GroupPanel = {
   font: inherit; font-weight: 600; color: inherit; background: transparent; outline: none; box-shadow: none; -moz-appearance: none; appearance: none;
   -moz-window-dragging: no-drag; caret-color: currentColor; }
 .btabs-head .btabs-head-input::selection { background: color-mix(in srgb, var(--btabs-accent) 30%, transparent); color: inherit; }
-/* The panel looks like Zotero's context menus (opaque, rounded, Windows 11 metrics) */
-.btabs-gpanel { position: fixed; z-index: 2147483646; box-sizing: border-box; min-width: 200px; max-width: 300px; padding: 4px 0;
-  border-radius: 8px; font: menu; color: var(--fill-primary, #1a1a1a); background: #f9f9f9; border: 1px solid rgba(0,0,0,.1);
-  box-shadow: 0 6px 16px rgba(0,0,0,.16), 0 1px 3px rgba(0,0,0,.08); -moz-window-dragging: no-drag; }
-@media (prefers-color-scheme: dark) {
-  .btabs-gpanel { background: #2c2c2c; border-color: rgba(255,255,255,.1); color: var(--fill-primary, #f0f0f0); }
-}
-.btabs-gp-colors { padding: 6px 12px 7px; }
-.btabs-gp-sep { height: 1px; margin: 4px 0; background: var(--color-border50, rgba(0,0,0,.1)); }
-.btabs-gp-item { appearance: none; -moz-appearance: none; display: flex; align-items: center; gap: 8px; width: calc(100% - 8px); box-sizing: border-box;
-  min-height: 24px; margin: 0 4px; padding: 4px 9px; border: 0; border-radius: 4px; background: transparent; color: inherit; font: inherit;
-  text-align: start; white-space: nowrap; cursor: default; }
-.btabs-gp-item:hover, .btabs-gp-item:focus-visible { background: var(--fill-quinary, rgba(0,0,0,.06)); outline: none; }
-.btabs-gp-item:active { background: var(--fill-quarternary, rgba(0,0,0,.1)); }
-.btabs-gp-item:disabled { opacity: .45; }
-.btabs-gp-label { flex: 1; overflow: hidden; text-overflow: ellipsis; }
-.btabs-gp-key { margin-inline-start: 24px; color: var(--fill-secondary); font-size: 11px; }
+/* The panel is a menu in the style of Zotero's context menus (menu-style.js) */
+.btabs-gpanel { position: fixed; z-index: 2147483646; min-width: 200px; max-width: 300px; }
+.btabs-gp-colors { padding: 6px 9px 7px; }
 ${BetterTabs.Swatches.css("")}
 .btabs-cp { display: flex; flex-direction: column; gap: 7px; padding: 2px 12px 8px; }
 .btabs-cp-sv { position: relative; height: 112px; border-radius: 5px; cursor: crosshair; touch-action: none;
@@ -355,7 +341,7 @@ ${BetterTabs.Swatches.css("")}
     input.addEventListener("mousedown", e => e.stopPropagation());
     input.addEventListener("click", e => e.stopPropagation());
 
-    const el = h("div", "btabs-gpanel");
+    const el = h("div", "btabs-gpanel btabs-menu");
     el.setAttribute("role", "menu");
     cur.el = el;
     this.fill(cur);
@@ -381,6 +367,29 @@ ${BetterTabs.Swatches.css("")}
       }
     };
     const onResize = () => this.close(true);
+    // A click into another document (reader, item pane) reaches no listener here: the name
+    // field loses the focus instead. Close then, unless the click was inside the panel.
+    let inPanel = false;
+    el.addEventListener("mousedown", () => {
+      inPanel = true;
+      bar.win.setTimeout(() => {
+        inPanel = false;
+      }, 400);
+    }, true);
+    input.addEventListener("blur", () => {
+      bar.win.setTimeout(() => {
+        const active = doc.activeElement;
+        if (this.current === cur && !inPanel && active !== input && !el.contains(active)) {
+          this.close(true);
+        }
+      }, 0);
+    });
+    const onWinBlur = () => {
+      if (this.current === cur && !inPanel) {
+        this.close(true);
+      }
+    };
+    bar.win.addEventListener("blur", onWinBlur);
     doc.addEventListener("mousedown", onDown, true);
     doc.addEventListener("keydown", onKey, true);
     bar.win.addEventListener("resize", onResize);
@@ -388,6 +397,7 @@ ${BetterTabs.Swatches.css("")}
       doc.removeEventListener("mousedown", onDown, true);
       doc.removeEventListener("keydown", onKey, true);
       bar.win.removeEventListener("resize", onResize);
+      bar.win.removeEventListener("blur", onWinBlur);
     };
   },
 
@@ -434,13 +444,13 @@ ${BetterTabs.Swatches.css("")}
 
     // Actions in the style of Zotero's menus
     const item = (label, fn, { disabled = false, key = "" } = {}) => {
-      const b = h("button", "btabs-gp-item");
+      const b = h("button", "btabs-mi");
       b.setAttribute("role", "menuitem");
-      const l = h("span", "btabs-gp-label");
+      const l = h("span", "btabs-mi-label");
       l.textContent = label;
       b.append(l);
       if (key) {
-        const k = h("span", "btabs-gp-key");
+        const k = h("span", "btabs-mi-accel");
         k.textContent = key;
         b.append(k);
       }
@@ -451,7 +461,7 @@ ${BetterTabs.Swatches.css("")}
       });
       el.append(b);
     };
-    const sep = () => el.append(h("div", "btabs-gp-sep"));
+    const sep = () => el.append(h("div", "btabs-msep"));
     const keyOf = action => SB.Shortcuts ? SB.Shortcuts.format(SB.Shortcuts.get(action)) : "";
     sep();
     const pinned = G.isPinnedGroup(group.id);
