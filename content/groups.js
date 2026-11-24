@@ -7,11 +7,15 @@
  * groups follow because their members are the same items.
  *
  *   { version: 2, groups: [{ id, name, color, collapsed, members: [key] }],
- *     pins: [{ kind: "tab", key } | { kind: "group", id }] }
+ *     pins: [{ kind: "tab", key } | { kind: "group", id }],
+ *     saved: [{ id, name, color, keys, savedAt }],
+ *     windows: [{ keys: [key], selected: key }] }
  *
  * color: index of a slot of the chosen palette (0–7), or "#rrggbb".
  * Version 1 had nine slots with gray first; its slots move down by one.
  * pins: pinned tabs and groups in the order of pinning (roadmap P1).
+ * windows: window groups of Zotero 10 (roadmap W2), documents in the order
+ * of their tabs and the one that is shown; not part of undo.
  *
  * Every change of the groups first stores a snapshot, so that it can be
  * undone (as many steps as set under Advanced).
@@ -20,7 +24,7 @@
 /* global Zotero, Services, BetterTabs */
 
 BetterTabs.Groups = {
-  data: { version: 2, groups: [], pins: [] },
+  data: { version: 2, groups: [], pins: [], saved: [], windows: [] },
   path: null,
   undoStack: [],
   _listeners: new Set(),
@@ -42,7 +46,7 @@ BetterTabs.Groups = {
   },
 
   sanitize(input) {
-    const out = { version: 2, groups: [], pins: [], saved: [] };
+    const out = { version: 2, groups: [], pins: [], saved: [], windows: [] };
     const oldSlots = !input || input.version !== 2;
     const list = input && Array.isArray(input.groups) ? input.groups : [];
     const ids = new Set();
@@ -97,7 +101,38 @@ BetterTabs.Groups = {
         g.savedID = null;
       }
     }
+    out.windows = this.sanitizeWindows(input && input.windows);
     return out;
+  },
+
+  /** W2: window groups with at least two documents, each document in one group only. */
+  sanitizeWindows(list) {
+    const out = [];
+    const seen = new Set();
+    for (const w of (Array.isArray(list) ? list : [])) {
+      const keys = [];
+      for (const k of (w && Array.isArray(w.keys) ? w.keys : [])) {
+        if (typeof k === "string" && /^\d+\/\w+$/.test(k) && !seen.has(k) && !keys.includes(k)) {
+          keys.push(k);
+        }
+      }
+      if (keys.length < 2) {
+        continue;
+      }
+      keys.forEach(k => seen.add(k));
+      out.push({ keys, selected: keys.includes(w.selected) ? w.selected : keys[0] });
+    }
+    return out;
+  },
+
+  /** W2: store the window groups (no undo step, no new drawing of the tab bar). */
+  setWindowGroups(list) {
+    const next = this.sanitizeWindows(list);
+    if (JSON.stringify(next) === JSON.stringify(this.data.windows || [])) {
+      return;
+    }
+    this.data.windows = next;
+    this.save();
   },
 
   // --- Pinned tabs and groups (P1) ---------------------------------------------
@@ -291,7 +326,10 @@ BetterTabs.Groups = {
     if (top.extra && top.extra.reopen && win) {
       this.SB.TabsAPI.undoClose(win);
     }
+    // Window groups follow the open windows, not the undo steps
+    const windows = this.data.windows;
     this.data = this.sanitize(JSON.parse(top.state));
+    this.data.windows = windows || [];
     this.save();
     this.emit();
   },

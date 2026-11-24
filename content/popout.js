@@ -240,7 +240,7 @@ BetterTabs.Popout = class {
         bar.startDrag({ ids: [t.id] }, e);
         row.classList.add("dragging");
       });
-      row.addEventListener("dragend", () => bar.onDragEnd());
+      row.addEventListener("dragend", e => bar.onDragEnd(e));
       el.append(row);
       this.rows.push({ el: row, tab: t });
     }
@@ -380,7 +380,8 @@ BetterTabs.Popout = class {
   }
 
   onDragOver(e) {
-    if (!this.bar.drag || this.bar.drag.groupID) {
+    // Tabs from another window (W3) land in the tab bar, not in the list
+    if (!this.bar.drag || this.bar.drag.groupID || this.bar.drag.foreign) {
       return;
     }
     e.preventDefault();
@@ -394,7 +395,7 @@ BetterTabs.Popout = class {
 
   onDrop(e) {
     const bar = this.bar;
-    if (!bar.drag || bar.drag.groupID) {
+    if (!bar.drag || bar.drag.groupID || bar.drag.foreign) {
       return;
     }
     e.preventDefault();

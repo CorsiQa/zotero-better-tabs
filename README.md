@@ -37,6 +37,7 @@ The code runs directly in Zotero without a build step.
 | `content/design-tokens.js` | Design tokens; the shared block is generated from the design system “Better for Zotero” |
 | `content/titles.js` | Labels of tabs (parts, APA 7) |
 | `content/tabbar.js` | The tab bar of Better Tabs in the main window; switches back to Zotero's tab bar on request or after errors |
+| `content/windows.js` | Tabs dragged into windows and back, the tab bar of document windows and window groups (Zotero 10) |
 | `content/conflicts.js` | Notice about other plugins that change the tabs |
 | `content/prefs-ui.js`, `content/prefs-pages.js`, `content/prefs-style.js` | Settings page: frame and controls, content of the tabs, styles |
 | `content/preview.js` | Live preview of the tab bar in the settings |

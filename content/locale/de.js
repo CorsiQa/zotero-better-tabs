@@ -149,10 +149,15 @@ BetterTabs.STRINGS.de = {
   "size_normal": "Normal",
 
   "secWindows": "Fenster",
-  "infoWindows": "Ein Dokument öffnet sich in einem eigenen Fenster, wenn du seinen Tab aus der Tableiste ziehst. Mit einer Tableiste in diesen Fenstern ziehst du einen Tab zurück auf die Tableiste des Hauptfensters: Das Dokument öffnet sich dort und schließt sich im anderen Fenster.",
-  "cardWindows": "Tabs in Fenster ziehen und zurück.",
+  "infoWindows": "Ziehe einen Tab aus der Tableiste und lass ihn außerhalb des Fensters oder deutlich unterhalb der Tableiste los: Das Dokument öffnet sich dort in einem eigenen Fenster. Markierte Tabs und ganze Gruppen wandern zusammen, angepinnte Tabs bleiben.\n\nMit einer Tableiste in Dokumentfenstern (Zotero 10) koppelst du Fenster: Ziehe einen Tab auf die Tableiste eines anderen Dokumentfensters. Gekoppelte Fenster liegen wie Tabs übereinander. Ein Klick auf einen Tab wechselt, Strg+Tab springt zum nächsten, Strg/Cmd+W schließt ein Dokument, der Schließen-Button des Fensters schließt alle. Ziehst du einen Tab auf die Tableiste des Hauptfensters, öffnet sich das Dokument wieder dort.\n\nIn Zotero 11 hat jedes Fenster Tabs; Tabs wandern per Ziehen zwischen den Fenstern.",
+  "cardWindows": "Tabs in Fenster ziehen, Fenster koppeln und Tabs zurückziehen.",
   "optWindowTearOff": "Dokument in neuem Fenster öffnen, wenn sein Tab aus der Tableiste gezogen wird",
   "optWindowTabBar": "Tableiste in Dokumentfenstern anzeigen",
+  "hintWindowTabBar": "Nur Zotero 10: In Zotero 11 hat jedes Fenster eine eigene Tableiste.",
+  "docToMain": "Ins Hauptfenster verschieben",
+  "docToOwnWindow": "In neues Fenster verschieben",
+  "docClose": "Schließen",
+  "docCloseOthers": "Andere Tabs schließen",
 
   "secGroups": "Gruppen",
   "infoGroups": "Eine Gruppe erstellst du im Kontextmenü eines Tabs, im Button mit den offenen Tabs oder indem du einen Tab auf einen anderen ziehst. Eine Gruppe erscheint als Tab mit ihrem Namen und ihrer Farbe. Ein Klick klappt sie ein oder aus, ein Rechtsklick macht den Namen bearbeitbar und öffnet Farben und Aktionen. Gruppen und ihre Tabs kannst du an eine andere Stelle ziehen.\n\nMit Strg/Cmd+Klick markierst du mehrere Tabs, mit Umschalt+Klick einen Bereich. Markierte Tabs ziehst und gruppierst du zusammen.\n\nTableiste und Gruppen bleiben nach einem Neustart erhalten. Eine Gruppe lässt sich als Sammlung speichern, und jede Änderung an Gruppen lässt sich rückgängig machen.",

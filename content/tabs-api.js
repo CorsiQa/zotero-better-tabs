@@ -11,7 +11,7 @@
  * windows and several library tabs; see `features`.
  */
 
-/* global Zotero, BetterTabs */
+/* global Zotero, Services, Components, BetterTabs */
 
 BetterTabs.TabsAPI = {
   features: {},
@@ -60,6 +60,8 @@ BetterTabs.TabsAPI = {
       nativePinning: !!(tabs && typeof tabs.setPinned === "function"),
       nativeTearOff: !!(tabs && (typeof tabs._onTabTearOff === "function" || typeof tabs.moveToWindow === "function")),
       multipleMainWindows: typeof Zotero.getMainWindows === "function" && major >= 11,
+      // Zotero 10: a document opened “in a new window” is a reader window (reader.xhtml) with one document
+      readerWindows: major < 11 && !!(Zotero.Reader && typeof Zotero.Reader.open === "function"),
     };
   },
 
@@ -416,6 +418,364 @@ BetterTabs.TabsAPI = {
     }
     catch (e) {
       return null;
+    }
+  },
+
+  // --- Windows (W1–W3) ------------------------------------------------------------
+  //
+  // Zotero 10: “Move Tab → Move to New Window” (tab hook moveToNewWindow)
+  // closes the tab and opens the document in a reader window
+  // (chrome://zotero/content/reader.xhtml, windowtype “zotero:reader”, one
+  // document per window; window.reader is its ReaderWindow, set when the
+  // window's document has loaded). Zotero 11: every window is a main window
+  // with tabs; Zotero_Tabs._onTabTearOff() and moveToWindow() move tabs.
+
+  /** A tab of a main window: { tab, index, type ("reader", "note", "library"), itemID, pinned }, or null. */
+  tabInfo(win, id) {
+    const tabs = win && win.Zotero_Tabs;
+    let found = null;
+    try {
+      found = tabs._getTab(id);
+    }
+    catch (e) {
+      return null;
+    }
+    const tab = found && found.tab;
+    if (!tab) {
+      return null;
+    }
+    let type = id === "zotero-pane" ? "library" : String(tab.type || "").split("-")[0];
+    try {
+      type = tabs.parseTabType(tab.type).tabContentType || type;
+    }
+    catch (e) {}
+    return { tab, index: found.tabIndex, type, itemID: tab.data && tab.data.itemID, pinned: !!tab.pinned };
+  },
+
+  /** Whether Zotero can move this tab into a window of its own. */
+  canTearOff(win, id) {
+    const info = this.tabInfo(win, id);
+    if (!info || info.type === "library" || info.pinned) {
+      return false;
+    }
+    try {
+      return !!win.Zotero_Tabs._hasHook(info.type, "moveToNewWindow");
+    }
+    catch (e) {
+      return false;
+    }
+  },
+
+  /** Write the reading position of a document now, so that it opens again at the same place. */
+  async flushReader(reader) {
+    try {
+      if (reader && typeof reader._flushState === "function") {
+        await reader._flushState();
+      }
+    }
+    catch (e) {
+      BetterTabs.logError(e);
+    }
+  },
+
+  /** Zotero 11: tear a tab off into a new main window whose top left corner is at screenX/screenY. */
+  tearOffNative(win, id, screenX, screenY) {
+    win.Zotero_Tabs._onTabTearOff(id, Math.round(screenX), Math.round(screenY));
+  },
+
+  /** Zotero 11: move a tab to another main window (at the end); resolves to its ID there, or null. */
+  async moveTabToWindow(sourceWin, id, targetWin) {
+    try {
+      return await sourceWin.Zotero_Tabs.moveToWindow(id, targetWin);
+    }
+    catch (e) {
+      BetterTabs.logError(e);
+      return null;
+    }
+  },
+
+  /** All open main windows. */
+  mainWindows() {
+    try {
+      return Zotero.getMainWindows().filter(w => w && !w.closed && w.Zotero_Tabs);
+    }
+    catch (e) {
+      const w = this.mainWindow();
+      return w ? [w] : [];
+    }
+  },
+
+  /**
+   * Zotero 10: move a tab into a reader window with Zotero's own hook.
+   * Resolves to the new window (only for documents; notes open in Zotero's
+   * note window), or null.
+   */
+  async moveTabToReaderWindow(win, id) {
+    const info = this.tabInfo(win, id);
+    if (!info || !this.canTearOff(win, id)) {
+      return null;
+    }
+    if (info.type === "reader") {
+      await this.flushReader(Zotero.Reader.getByTabID(id));
+    }
+    await win.Zotero_Tabs._getHook(info.type, "moveToNewWindow")(info.tab, info.index);
+    return info.type === "reader" ? this.readerWindowOfItem(info.itemID) : null;
+  },
+
+  /** Zotero 10: the reader window that shows an item, or null. */
+  readerWindowOfItem(itemID) {
+    try {
+      const reader = Zotero.Reader._readers.find(r => r.itemID === itemID && !r.tabID && r._window
+        && (r.constructor && r.constructor.name === "ReaderWindow"));
+      return reader && !reader._window.closed ? reader._window : null;
+    }
+    catch (e) {
+      return null;
+    }
+  },
+
+  isReaderWindow(win) {
+    try {
+      return !!win && !win.closed && win.document.documentElement.getAttribute("windowtype") === "zotero:reader";
+    }
+    catch (e) {
+      return false;
+    }
+  },
+
+  /** Zotero 10: all open reader windows. */
+  readerWindows() {
+    const out = [];
+    try {
+      for (const w of Services.wm.getEnumerator("zotero:reader")) {
+        if (w && !w.closed) {
+          out.push(w);
+        }
+      }
+    }
+    catch (e) {}
+    return out;
+  },
+
+  /** Zotero 10: the ReaderWindow of a reader window, or null before its document has loaded. */
+  readerOf(win) {
+    try {
+      return (win && win.reader) || null;
+    }
+    catch (e) {
+      return null;
+    }
+  },
+
+  readerItemID(win) {
+    const r = this.readerOf(win);
+    return r ? r.itemID : null;
+  },
+
+  /** Title of the document of a reader window, as Zotero shows it in a tab. */
+  readerTitle(win) {
+    const r = this.readerOf(win);
+    if (r && r._title) {
+      return r._title;
+    }
+    try {
+      const item = r && Zotero.Items.get(r.itemID);
+      return item ? item.getDisplayTitle() : (win.document.title || "");
+    }
+    catch (e) {
+      return "";
+    }
+  },
+
+  /** Zotero's icon of the attachment type ("attachmentPDF" …), as in its tab bar. */
+  itemIconName(itemID) {
+    try {
+      const item = itemID && Zotero.Items.get(itemID);
+      return item ? item.getItemTypeIconName(true) : null;
+    }
+    catch (e) {
+      return null;
+    }
+  },
+
+  /**
+   * Zotero 10: open the document of a reader window as a tab of the main
+   * window and close the reader window (W3). The reading position is
+   * written first, so the tab opens at the same place. Resolves to the ID
+   * of the new tab, or null.
+   */
+  async readerWindowToTab(readerWin, mainWin) {
+    const reader = this.readerOf(readerWin);
+    const itemID = reader && reader.itemID;
+    if (!itemID) {
+      return null;
+    }
+    await this.flushReader(reader);
+    let secondViewState;
+    try {
+      secondViewState = reader.getSecondViewState();
+    }
+    catch (e) {}
+    reader.close();
+    const opened = await Zotero.Reader.open(itemID, null, { secondViewState });
+    if (opened && opened.tabID) {
+      return opened.tabID;
+    }
+    try {
+      return mainWin.Zotero_Tabs.getTabIDByItemID(itemID) || null;
+    }
+    catch (e) {
+      return null;
+    }
+  },
+
+  /** Zotero 10: close a reader window the way its own close button does. */
+  closeReaderWindow(win) {
+    const r = this.readerOf(win);
+    if (r && typeof r.close === "function") {
+      r.close();
+    }
+    else {
+      win.close();
+    }
+  },
+
+  /**
+   * Zotero 10: call fn before Zotero focuses the document of a reader
+   * window (for instance when it is opened again from the library), so that
+   * a hidden window of a window group is shown first. Returns the function
+   * that removes the patch.
+   */
+  onReaderFocus(win, fn) {
+    const reader = this.readerOf(win);
+    if (!reader) {
+      return () => {};
+    }
+    const own = Object.prototype.hasOwnProperty.call(reader, "focus");
+    const original = reader.focus;
+    const wrapper = function (...args) {
+      try {
+        fn();
+      }
+      catch (e) {
+        BetterTabs.logError(e);
+      }
+      return original.apply(this, args);
+    };
+    reader.focus = wrapper;
+    return () => {
+      if (reader.focus === wrapper) {
+        if (own) {
+          reader.focus = original;
+        }
+        else {
+          delete reader.focus;
+        }
+      }
+    };
+  },
+
+  // --- Native windows: visibility, position and size ---
+
+  /** The native window behind a DOM window (Gecko's nsIBaseWindow). */
+  baseWindow(win) {
+    return win.docShell.treeOwner.QueryInterface(Components.interfaces.nsIBaseWindow);
+  },
+
+  /**
+   * Show or hide a window completely (hidden: no entry in the taskbar); used
+   * for the windows of a window group. If the native window cannot be hidden,
+   * it is minimized instead. Returns false in that case.
+   */
+  setWindowVisible(win, visible) {
+    try {
+      const base = this.baseWindow(win);
+      if (base.visibility !== visible) {
+        base.visibility = visible;
+      }
+      return true;
+    }
+    catch (e) {
+      BetterTabs.logError(e);
+      try {
+        if (!visible) {
+          win.minimize();
+        }
+        else if (win.windowState === win.STATE_MINIMIZED) {
+          win.restore();
+        }
+      }
+      catch (_) {}
+      return false;
+    }
+  },
+
+  isWindowVisible(win) {
+    try {
+      return this.baseWindow(win).visibility;
+    }
+    catch (e) {
+      return true;
+    }
+  },
+
+  /** Position, size and state of a window. */
+  geometry(win) {
+    try {
+      return { x: win.screenX, y: win.screenY, w: win.outerWidth, h: win.outerHeight, maximized: win.windowState === win.STATE_MAXIMIZED };
+    }
+    catch (e) {
+      return null;
+    }
+  },
+
+  setGeometry(win, g) {
+    if (!g || !win || win.closed) {
+      return;
+    }
+    try {
+      if (g.maximized) {
+        if (win.windowState !== win.STATE_MAXIMIZED) {
+          win.maximize();
+        }
+        return;
+      }
+      if (win.windowState === win.STATE_MAXIMIZED || win.windowState === win.STATE_MINIMIZED) {
+        win.restore();
+      }
+      win.moveTo(g.x, g.y);
+      win.resizeTo(g.w, g.h);
+    }
+    catch (e) {
+      BetterTabs.logError(e);
+    }
+  },
+
+  /** Move a window's top left corner to screenX/screenY, keeping it on the screen it lands on. */
+  placeWindow(win, screenX, screenY) {
+    if (!win || win.closed) {
+      return;
+    }
+    try {
+      if (win.windowState === win.STATE_MAXIMIZED || win.windowState === win.STATE_MINIMIZED) {
+        win.restore();
+      }
+      win.moveTo(Math.round(screenX), Math.round(screenY));
+      // The screen the window is on now
+      const s = win.screen;
+      const w = Math.min(win.outerWidth, s.availWidth);
+      const h = Math.min(win.outerHeight, s.availHeight);
+      if (w !== win.outerWidth || h !== win.outerHeight) {
+        win.resizeTo(w, h);
+      }
+      const x = Math.max(s.availLeft, Math.min(win.screenX, s.availLeft + s.availWidth - w));
+      const y = Math.max(s.availTop, Math.min(win.screenY, s.availTop + s.availHeight - h));
+      if (x !== win.screenX || y !== win.screenY) {
+        win.moveTo(x, y);
+      }
+    }
+    catch (e) {
+      BetterTabs.logError(e);
     }
   },
 

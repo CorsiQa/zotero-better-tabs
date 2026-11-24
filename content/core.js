@@ -77,7 +77,7 @@ var BetterTabs = {
     // O5: sorting and filtering by data of other plugins, only when switched on
     sortReading: { def: false, type: "bool" },
     sortRanking: { def: false, type: "bool" },
-    // Card “Windows” (planned)
+    // Card “Windows” (W1–W3)
     windowTearOff: { def: false, type: "bool" },
     windowTabBar: { def: false, type: "bool" },
 
@@ -358,6 +358,13 @@ var BetterTabs = {
     for (const win of this.TabBars.windows()) {
       this.onMainWindowLoad(win);
     }
+    // W1–W3: tabs dragged into windows and back; tab bars of reader windows (Zotero 10)
+    try {
+      this.Windows.init();
+    }
+    catch (e) {
+      this.logError(e);
+    }
   },
 
   /**
@@ -407,7 +414,7 @@ var BetterTabs = {
   },
 
   shutdown() {
-    for (const part of [this.AutoGroup, this.CollectionOpen, this.Menus, this.Shortcuts, this.TabBars, this.Groups, this.Conflicts, this.TabsAPI, this.Previews]) {
+    for (const part of [this.AutoGroup, this.CollectionOpen, this.Menus, this.Shortcuts, this.Windows, this.TabBars, this.Groups, this.Conflicts, this.TabsAPI, this.Previews]) {
       try {
         part && part.shutdown && part.shutdown();
       }

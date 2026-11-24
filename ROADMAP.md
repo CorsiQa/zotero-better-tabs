@@ -1,6 +1,6 @@
 # Roadmap Better Tabs
 
-Verbindliche Funktionsliste mit Status, Kategorie (Ort in den Einstellungen) und Standardwert nach der Installation. Sie wird bei jeder Änderung aktualisiert. Stand: 24.11.2026 (zwölfte Iteration).
+Verbindliche Funktionsliste mit Status, Kategorie (Ort in den Einstellungen) und Standardwert nach der Installation. Sie wird bei jeder Änderung aktualisiert. Stand: 24.11.2026 (dreizehnte Iteration).
 
 ## Rahmen
 
@@ -16,7 +16,7 @@ Verbindliche Funktionsliste mit Status, Kategorie (Ort in den Einstellungen) und
 
 | Reiter | Karten (nach Relevanz) |
 |---|---|
-| Tabs | Vorschau, Beschriftung, Größe und Form, Anordnung (Ausrichtung und alle Trennlinien), Angepinnte Tabs, Bibliotheks-Tab, Button mit offenen Tabs (mit Unterabschnitt Liste), Fenster (geplant) |
+| Tabs | Vorschau, Beschriftung, Größe und Form, Anordnung (Ausrichtung und alle Trennlinien), Angepinnte Tabs, Bibliotheks-Tab, Button mit offenen Tabs (mit Unterabschnitt Liste), Fenster |
 | Gruppen | Vorschau, Gruppen (Schalter, Ziehen, Animation), Darstellung (Unterabschnitte Symbol, Farben, Anzahl der Tabs), Sammlungen öffnen, Automatisch gruppieren, Gespeicherte Gruppen |
 | Einblendungen | Vorschau, Tooltip, Vorschau beim Hovern, Vertikale Tabs, Aufklappen beim Hovern |
 | Allgemein | Akzentfarbe, Tastenkürzel, Rückgängig, Tableiste von Better Tabs (Not-Aus), Einstellungen sichern, Einstellungen zurücksetzen |
@@ -41,6 +41,8 @@ Gliederung (vereinbart am 24.11.2026, elfte Iteration; als Muster für alle Plug
 Änderung vom 24.11.2026 (zehnte Iteration, auf Wunsch): Unter „Gruppen“ trennen die Karten „Verhalten“ und „Darstellung“; „Farben“ und „Anzahl der Tabs“ sind Unterabschnitte von „Darstellung“, dazu der neue Unterabschnitt „Symbol“. Zeiten unter „Erweitert“ und unter „Vertikale Tabs“ haben Schieberegler. Die Karte „Button mit offenen Tabs“ wählt zwischen dem Button von Better Tabs und Zoteros Button. Ab dieser Version speichert settings.json nur Werte, die vom Standard abweichen; geänderte Standardwerte erreichen damit alle, die den Wert nicht selbst geändert haben.
 
 Änderung vom 24.11.2026 (elfte Iteration, abgestimmt): neue Gliederung (siehe oben). Der Reiter „Schaltflächen“ entfällt; Bibliotheks-Tab und Button mit offenen Tabs stehen unter „Tabs“. Der neue Reiter „Einblendungen“ fasst Tooltip, Vorschau beim Hovern, Vertikale Tabs und das Aufklappen angepinnter Tabs (bisher Teil der Karte „Angepinnte Tabs“) zusammen. „Erweitert“ heißt „Allgemein“; die Karten „Zeiten und Animation“ und „Grenzen“ entfallen, ihre Werte stehen im Bereich „Erweitert“ ihrer Karte, die Schritte für Rückgängig in der neuen Karte „Rückgängig“. Die Karte „Verhalten“ unter „Gruppen“ heißt „Gruppen“. Die Trennlinien und die Ausrichtung angepinnter Tabs stehen unter „Anordnung“. Die Ebenen in der Tabelle „Optionen“ sind ein Vorschlag und werden mit den Standardwerten abgestimmt (Reiter „Tabs“ am 24.11.: Beschriftung bleibt „Wie in Zotero“; die Linie zwischen angepinnten und übrigen Tabs ist Basis).
+
+Änderung vom 24.11.2026 (dreizehnte Iteration, abgestimmt): W1 löst wie in Firefox aus (Ablegen außerhalb des Fensters oder deutlich unterhalb der Tableiste). W2 unter Zotero 10 als Fenstergruppen: gekoppelte Dokumentfenster liegen übereinander, nur das gewählte ist sichtbar, die übrigen sind ganz ausgeblendet. Mehrere zusammen herausgezogene Tabs bilden mit eingeschalteter Tableiste in Dokumentfenstern eine Fenstergruppe statt einzelner Fenster.
 
 Die Vorschau (WYSIWYG) zeigt alle visuellen Einstellungen sofort und bewegt sich wie die Tableiste: Ein Klick auf einen Gruppen-Tab klappt die Gruppe mit derselben Animation ein und aus, angepinnte Tabs und Gruppen klappen beim Hovern auf. Jede neue visuelle Funktion erweitert sie.
 
@@ -236,9 +238,9 @@ Alle Einstellungen in der Reihenfolge der Einstellungsseite. Die Tabelle erzeugt
 
 | ID | Funktion | Kategorie | Standard | Abhängig von | Aufwand | Risiko | Status |
 |---|---|---|---|---|---|---|---|
-| W1 | Tab aus der Tableiste ziehen → Dokument in neuem Fenster (Zotero 11: Zoteros Herausziehen); mehrere markierte Tabs zusammen (Zotero 10: je ein Fenster pro Dokument, Zotero 11: ein neues Hauptfenster) | Tabs | aus | F3 | M | hoch | offen |
-| W2 | Tableiste in Dokumentfenstern, damit sich Fenster koppeln lassen | Tabs | aus | W1, F3 | L | hoch | offen |
-| W3 | Tab aus einem Dokumentfenster zurück auf die Tableiste des Hauptfensters ziehen: Dokument öffnet sich dort und schließt sich im anderen Fenster | Tabs | – | W2 | M | hoch | offen |
+| W1 | Tab aus der Tableiste ziehen und außerhalb des Fensters oder deutlich unterhalb der Tableiste ablegen (wie Firefox; nahe der Tableiste: Abbruch) → Dokument in neuem Fenster an der Ablagestelle, an derselben Lesestelle (Zotero 10: Zoteros „In neues Fenster verschieben“, Zotero 11: Zoteros Herausziehen). Markierte Tabs und ganze Gruppen zusammen (Zotero 10: je ein Fenster pro Dokument, mit W2 eine Fenstergruppe; Zotero 11: ein neues Hauptfenster); angepinnte Tabs bleiben. Gilt auch für die Tableiste eines Dokumentfensters (Dokument verlässt seine Fenstergruppe) | Tabs | aus | F3 | M | hoch | im Test |
+| W2 | Tableiste in Dokumentfenstern (Zotero 10) im Aussehen der Tableiste, mit deren Einstellungen für Beschriftung, Größe, Symbol und Tooltip. Fenstergruppen: Tab auf die Tableiste eines anderen Dokumentfensters ziehen koppelt die Fenster; gekoppelte Fenster haben Platz und Größe gemeinsam, nur das gewählte ist sichtbar, die übrigen sind ganz ausgeblendet (kein Eintrag in der Taskleiste; beim Ausschalten erscheinen alle wieder). Klick auf einen Tab wechselt, Strg+Tab, Strg+Umschalt+Tab, Strg+Bild ab/auf blättern, Strg/Cmd+W schließt ein Dokument, der Schließen-Button des Fensters die ganze Gruppe. Kontextmenü: Ins Hauptfenster verschieben, In neues Fenster verschieben, Schließen, Andere Tabs schließen. Tabs des Hauptfensters lassen sich auf die Tableiste eines Dokumentfensters ziehen. Gruppen bleiben nach einem Neustart erhalten (groups.json, Feld „windows“, ohne Rückgängig). Zotero 11: jedes Fenster ist ein Hauptfenster mit der Tableiste von Better Tabs; Tabs wandern per Ziehen zwischen den Fenstern (Zoteros moveToWindow) | Tabs | aus | W1, F3 | L | hoch | im Test |
+| W3 | Tab aus einem Dokumentfenster auf die Tableiste des Hauptfensters ziehen: Dokument öffnet sich dort an der Ablagestelle (Linie, in die Gruppe darunter oder nach der Wartezeit mit einem Tab gruppiert) an derselben Lesestelle und schließt sich im anderen Fenster; dasselbe über „Ins Hauptfenster verschieben“ im Kontextmenü | Tabs | – | W2 | M | hoch | im Test |
 
 ## Phase 10 – Abschluss
 

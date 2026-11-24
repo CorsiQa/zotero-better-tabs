@@ -173,7 +173,7 @@ Object.assign(BetterTabs.PaneController.prototype, {
       }
     }
 
-    // Order by relevance: what is used often comes first, planned features last
+    // Order by relevance: what is used often comes first
     panel.append(
       this.previewCard(),
       this.featureCard({ title: S("secLabels"), info: S("infoLabels"), desc: S("cardLabels"),
@@ -200,11 +200,12 @@ Object.assign(BetterTabs.PaneController.prototype, {
       this.h("div", { class: "btabs-checks" }, this.check("libPath", "optLibPath", { rerender: true })), this.hint(S("hintLibPath")),
       this.advanced(libAdv)),
       this.overviewCard(),
-      this.featureCard({ title: S("secWindows"), info: S("infoWindows"), desc: S("cardWindows"), planned: "W1–W3",
+      this.featureCard({ title: S("secWindows"), info: S("infoWindows"), desc: S("cardWindows"),
         keys: ["windowTearOff", "windowTabBar"] },
       this.h("div", { class: "btabs-checks" },
         this.check("windowTearOff", "optWindowTearOff"),
-        this.check("windowTabBar", "optWindowTabBar"))),
+        this.check("windowTabBar", "optWindowTabBar")),
+      this.hint(S("hintWindowTabBar"))),
     );
   },
 

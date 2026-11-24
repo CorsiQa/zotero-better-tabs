@@ -149,10 +149,15 @@ BetterTabs.STRINGS.en = {
   "size_normal": "Normal",
 
   "secWindows": "Windows",
-  "infoWindows": "A document opens in its own window when you drag its tab out of the tab bar. With a tab bar in these windows, you drag a tab back onto the tab bar of the main window: the document opens there and closes in the other window.",
-  "cardWindows": "Drag tabs out into windows and back.",
+  "infoWindows": "Drag a tab out of the tab bar and drop it outside the window or well below the tab bar: the document opens in a window of its own at that place. Marked tabs and whole groups go together; pinned tabs stay.\n\nWith a tab bar in document windows (Zotero 10) you couple windows: drag a tab onto the tab bar of another document window. Coupled windows lie on top of each other like tabs. A click on a tab switches, Ctrl+Tab goes to the next one, Ctrl/Cmd+W closes one document, the close button of the window closes all of them. Drag a tab onto the tab bar of the main window, and the document opens there again.\n\nIn Zotero 11 every window has tabs; tabs move between windows by dragging.",
+  "cardWindows": "Drag tabs out into windows, couple windows and drag tabs back.",
   "optWindowTearOff": "Open a document in a new window when its tab is dragged out of the tab bar",
   "optWindowTabBar": "Show a tab bar in document windows",
+  "hintWindowTabBar": "Zotero 10 only: in Zotero 11 every window has a tab bar of its own.",
+  "docToMain": "Move to Main Window",
+  "docToOwnWindow": "Move to New Window",
+  "docClose": "Close",
+  "docCloseOthers": "Close Other Tabs",
 
   "secGroups": "Groups",
   "infoGroups": "Create a group in the context menu of a tab, in the button with the open tabs, or by dragging a tab onto another. A group appears as a tab with its name and color. A click collapses or expands it, a right-click makes the name editable and opens colors and actions. Groups and their tabs can be dragged to another place.\n\nCtrl/Cmd+click marks several tabs, Shift+click a range. Marked tabs are dragged and grouped together.\n\nThe tab bar and the groups are kept after a restart. A group can be saved as a collection, and every change to groups can be undone.",

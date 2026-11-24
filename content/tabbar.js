@@ -1172,7 +1172,7 @@ ${BetterTabs.PreviewPicker.CSS}
       el.addEventListener("mouseenter", () => this.popout.hover(g.id, el, true));
       el.addEventListener("mouseleave", () => this.popout.leave());
       el.addEventListener("dragstart", e => this.onDragStart(e, null, el, g.id, { kind: "group", id: g.id }));
-      el.addEventListener("dragend", () => this.onDragEnd());
+      el.addEventListener("dragend", e => this.onDragEnd(e));
     }
     const group = this.G.get(g.id) || g;
     const color = this.G.colorOf(group);
@@ -1430,7 +1430,7 @@ ${BetterTabs.PreviewPicker.CSS}
     if (!t.library && !fixed) {
       const pin = pinned ? { kind: "tab", key: t.key } : null;
       tab.addEventListener("dragstart", e => this.onDragStart(e, t.id, tab, null, pin));
-      tab.addEventListener("dragend", () => this.onDragEnd());
+      tab.addEventListener("dragend", e => this.onDragEnd(e));
     }
     return tab;
   }
@@ -1488,7 +1488,7 @@ ${BetterTabs.PreviewPicker.CSS}
         }
         this.onDragStart(e, null, head, g.id);
       });
-      head.addEventListener("dragend", () => this.onDragEnd());
+      head.addEventListener("dragend", e => this.onDragEnd(e));
       this.heads.set(g.id, head);
     }
     const group = this.G.get(g.id) || g;
@@ -2422,7 +2422,12 @@ ${BetterTabs.PreviewPicker.CSS}
     this.wrap.addEventListener("dragover", e => this.onDragOver(e));
     this.wrap.addEventListener("dragleave", (e) => {
       if (!this.wrap.contains(e.relatedTarget)) {
-        this.clearDropIndicators();
+        if (this.drag && this.drag.foreign) {
+          this.endForeign();
+        }
+        else {
+          this.clearDropIndicators();
+        }
       }
     });
     this.wrap.addEventListener("drop", e => this.onDrop(e));
@@ -2553,9 +2558,14 @@ ${BetterTabs.PreviewPicker.CSS}
     this.dragCache = null;
     e.dataTransfer.effectAllowed = "move";
     e.dataTransfer.setData("application/x-btabs-tab", ids.join(","));
+    // W1–W3: the drag may end in another window or outside of every window
+    this.SB.Windows.mainDragStarted(this, this.drag, e);
   }
 
-  onDragEnd() {
+  onDragEnd(e) {
+    const drag = this.drag;
+    // W1: dropped where nothing took it, away from the tab bar: the tabs open in a window of their own
+    const tornOff = !!(drag && !drag.foreign && this.SB.Windows.mainDragEnded(this, drag, e));
     this.drag = null;
     this.dragCache = null;
     this.stopDwell();
@@ -2566,8 +2576,20 @@ ${BetterTabs.PreviewPicker.CSS}
       n.classList.remove("dragging");
     }
     this.popout.dragEnded();
-    this.API.refocus(this.win);
+    // Refocusing would bring this window in front of the new one
+    if (!tornOff) {
+      this.API.refocus(this.win);
+    }
     this.scheduleNormalize();
+  }
+
+  /** End of a drag from another window (W3; Zotero 11: tabs of another main window) without a drop here. */
+  endForeign() {
+    this.drag = null;
+    this.dragCache = null;
+    this.stopDwell();
+    this.target = null;
+    this.clearDropIndicators();
   }
 
   clearDropIndicators() {
@@ -2718,8 +2740,17 @@ ${BetterTabs.PreviewPicker.CSS}
   }
 
   onDragOver(e) {
-    if (!this.drag) {
-      return;
+    if (!this.drag || this.drag.foreign) {
+      // A tab from another window (W3; Zotero 11: another main window)
+      const f = this.SB.Windows.foreignDrag(this);
+      if (!f) {
+        this.drag && this.endForeign();
+        return;
+      }
+      if (!this.drag || this.drag.source !== f.source) {
+        this.drag = f;
+        this.dragCache = null;
+      }
     }
     e.preventDefault();
     e.dataTransfer.dropEffect = "move";
@@ -2837,6 +2868,12 @@ ${BetterTabs.PreviewPicker.CSS}
     e.preventDefault();
     const drag = this.drag;
     const t = this.target || this.dropTarget(e.clientX);
+    if (drag.foreign) {
+      // W3: the document opens here, at the target, and leaves its window
+      this.endForeign();
+      this.SB.Windows.dropOnMain(this, drag, t);
+      return;
+    }
     this.stopDwell();
     this.clearDropIndicators();
     this.batch(() => {
@@ -2899,7 +2936,7 @@ ${BetterTabs.PreviewPicker.CSS}
   }
 
   onPinDragOver(e) {
-    if (!this.drag || !this.setting("pinEnabled")) {
+    if (!this.drag || this.drag.foreign || !this.setting("pinEnabled")) {
       return;
     }
     e.preventDefault();
@@ -2910,7 +2947,7 @@ ${BetterTabs.PreviewPicker.CSS}
   }
 
   onPinDrop(e) {
-    if (!this.drag || !this.setting("pinEnabled")) {
+    if (!this.drag || this.drag.foreign || !this.setting("pinEnabled")) {
       return;
     }
     e.preventDefault();
@@ -3062,7 +3099,7 @@ BetterTabs.TabBars = {
   IGNORED: ["uiTab", "recentColors", "conflictDismissed", "conflictWarned", "undoSteps", "shortcuts", "dragDwell",
     "popoutDelay", "hoverPreviewDelay", "tooltipDelay", "previewWithTooltip", "hoverPreviewSize", "hoverPreviewWidth",
     "hoverPreviewHeight", "hoverPreviewPageWidth", "collectionOpenLimit", "collectionSubcollections", "autoGroupTags",
-    "popoutWidth", "popoutWidthMode", "sortReading", "sortRanking"],
+    "popoutWidth", "popoutWidthMode", "sortReading", "sortRanking", "windowTearOff", "windowTabBar"],
 
   onSettings(key) {
     // The width of the list of open tabs: an open list takes it at once and stays open

@@ -15,7 +15,7 @@ function install(data, reason) {}
 async function startup({ id, version, rootURI }, reason) {
   await Zotero.initializationPromise;
   try {
-    // chrome://better-tabs/content/ for windows of the plugin (from W3 on)
+    // chrome://better-tabs/content/ for windows of the plugin
     const aomStartup = Components.classes["@mozilla.org/addons/addon-manager-startup;1"]
       .getService(Components.interfaces.amIAddonManagerStartup);
     const manifestURI = Services.io.newURI(rootURI + "manifest.json");
@@ -34,7 +34,7 @@ async function startup({ id, version, rootURI }, reason) {
         Zotero.logError(e); // missing language: English is used instead
       }
     }
-    for (const file of ["design-tokens", "tabs-api", "document-api", "titles", "groups", "marks", "shortcuts", "menu-style", "group-panel", "overview", "popout", "hover-preview", "menus", "integrations", "auto-group", "tabbar", "conflicts", "prefs-style", "prefs-ui", "prefs-pages", "preview"]) {
+    for (const file of ["design-tokens", "tabs-api", "document-api", "titles", "groups", "marks", "shortcuts", "menu-style", "group-panel", "overview", "popout", "hover-preview", "menus", "integrations", "auto-group", "tabbar", "windows", "conflicts", "prefs-style", "prefs-ui", "prefs-pages", "preview"]) {
       Services.scriptloader.loadSubScript(rootURI + "content/" + file + ".js");
     }
     await BetterTabs.startup({ id, version, rootURI });
