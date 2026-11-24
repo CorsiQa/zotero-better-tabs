@@ -668,8 +668,8 @@ BetterTabs.PaneController = class {
 
   /** The tabs of the settings page, in this order (agreed structure, see ROADMAP.md). */
   get TABS() {
-    return [["tabs", "tabTabs"], ["groups", "tabGroups"], ["organize", "tabOrganize"],
-      ["advanced", "tabAdvanced"], ["about", "tabAbout"]];
+    return [["tabs", "tabTabs"], ["groups", "tabGroups"], ["popups", "tabPopups"],
+      ["general", "tabGeneral"], ["about", "tabAbout"]];
   }
 
   render() {

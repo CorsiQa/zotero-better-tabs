@@ -288,13 +288,13 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
       this.members.push({ el, group });
     }
     if (pinned) {
-      this.target(el, "tabs:secPinned", "tabs:secLabels");
+      this.target(el, "tabs:secPinned", "popups:secUnfold", "tabs:secLabels");
     }
     else if (group) {
       this.target(el, "groups:secGroupLook", "tabs:secLabels", "tabs:secShape");
     }
     else {
-      this.target(el, "tabs:secLabels", "tabs:secShape", "tabs:secTooltip");
+      this.target(el, "tabs:secLabels", "tabs:secShape", "popups:secTooltip");
     }
     return el;
   }
@@ -354,7 +354,7 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
       this.bar.appendCount(el, count);
     }
     this.bar.decorateHead(el, group, style, { pinnedSquare: square });
-    this.target(el, "tabs:secPinned", "groups:secGroupLook");
+    this.target(el, "tabs:secPinned", "groups:secGroupLook", "popups:secUnfold");
     return el;
   }
 
@@ -380,7 +380,7 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
       pop.append(icon.cloneNode(true), this.h("span", "btabs-libpop-text", path.join(" › ")));
       el.append(pop);
     }
-    this.target(el, "organize:secLibraryTab");
+    this.target(el, "tabs:secLibraryTab");
     return el;
   }
 
@@ -393,13 +393,13 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
   overviewButton(n) {
     const b = this.h("span", "btabs-ov" + (this.s.overviewPosition === "start" ? " btabs-ov-start" : ""));
     b.append(this.h("span", "btabs-ov-count", n > 50 ? "xD" : String(n)), BetterTabs.Icons.make(this.pane.doc, "chevron", 8));
-    return this.target(b, "organize:secOverview");
+    return this.target(b, "tabs:secOverview");
   }
 
   powerButton() {
     const b = this.h("span", "btabs-tool btabs-power");
     b.append(BetterTabs.Icons.make(this.pane.doc, "power", 16));
-    return this.target(b, "advanced:secTabBar");
+    return this.target(b, "general:secTabBar");
   }
 
   // --- The tab bar ---------------------------------------------------------
@@ -615,7 +615,7 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
     pop.addEventListener("mouseleave", () => this.leavePop());
     this.frame.append(pop);
     pop.classList.add("btabs-pv-target");
-    pop.addEventListener("click", () => this.pane.goToCard("groups", "secPopout"));
+    pop.addEventListener("click", () => this.pane.goToCard("popups", "secPopout"));
     this.pop = pop;
     this.popGroup = group.id;
     // A pinned group grows while it unfolds: place the list again when it has its full width

@@ -9,12 +9,12 @@ Changes for the next release are collected here. The section is renamed to the v
 
 ### New
 - **Project scaffold:** plugin manifest for Zotero 10 and 11, bootstrap, settings store (`settings.json` in the Zotero data directory), English and German translations, Fluent file for menus, build and release scripts.
-- **Settings page** in the style of Better Annotations with the tabs Tabs, Groups, Vertical Tabs, Organize, Advanced and About. All functions of the roadmap have their cards and defaults already; cards of functions that have no effect yet are marked “Planned” with their roadmap ID.
+- **Settings page** in the style of Better Annotations with the tabs Tabs, Groups, Pop-ups, General and About. All functions of the roadmap have their cards and defaults already; cards of functions that have no effect yet are marked “Planned” with their roadmap ID.
 - **Live preview** of the tab bar on the tabs Tabs, Groups and Vertical Tabs: labels, widths, text size, library tab, icon, two lines, alignment, separators, pinned tabs and groups, group styles collapsed and expanded, member tabs, counts, palettes and the vertical list of a collapsed group.
 - **Labels:** formatting of tab labels from parts (authors, year, title, short title, publication) or as an APA 7 citation (“Authors and Year”); used by the preview now.
 - **Design tokens** (`content/design-tokens.js`) generated from the family design system “Better for Zotero” by `scripts/sync-design-tokens.mjs`; signature color Tab Teal.
 - **Conflict notice** for Ethereal Style and Zotero Tab Groups, recognized by ID or name; the IDs of all active plugins are written to the debug output.
-- **Tab bar of Better Tabs:** its own tab bar in Zotero's look replaces Zotero's tab bar in the main window. Selecting, closing (also with the middle button), Zotero's context menu, scrolling with arrows and wheel, moving tabs by dragging with a drop line, keyboard navigation and the read-aloud button work as in Zotero. Zotero's own tab bar stays hidden and returns at once with the button with the power symbol at the right edge. The choice is kept after a restart; the tab bar of Better Tabs is turned on again under Advanced. After repeated errors the plugin switches back to Zotero's tab bar by itself.
+- **Tab bar of Better Tabs:** its own tab bar in Zotero's look replaces Zotero's tab bar in the main window. Selecting, closing (also with the middle button), Zotero's context menu, scrolling with arrows and wheel, moving tabs by dragging with a drop line, keyboard navigation and the read-aloud button work as in Zotero. Zotero's own tab bar stays hidden and returns at once with the button with the power symbol at the right edge. The choice is kept after a restart; the tab bar of Better Tabs is turned on again under General. After repeated errors the plugin switches back to Zotero's tab bar by itself.
 - **Tab settings now in effect:** labels (as in Zotero, parts with a bold “·” separator, or a narrative APA 7 citation, short with “et al.” from three authors or long with all authors), minimum and maximum width, icon of the document type, two lines with slightly smaller text, alignment to the right, line after the library tab.
 - **Smoother scrolling** of the tab bar with the wheel and the arrows.
 - **Groups:** “New Group with This Tab”, “Add to Group ▸” and “Remove from Group” in the context menu of a tab (Zotero 8 and later). A group appears as a group tab with name, color and number of tabs; a click collapses or expands it, a right-click opens a menu with Collapse/Expand, Rename…, Color, Ungroup, Close Group and Undo. The tabs of a group always stand together. Group tab and member tabs follow the style settings (surface, marker, member style, count). Selecting a tab in a collapsed group expands it; collapsing the group of the selected tab selects a neighbor.
@@ -30,8 +30,8 @@ Changes for the next release are collected here. The section is renamed to the v
 - **Save a group as a collection** with the items of its open tabs.
 - **Dragging with a visible target:** a line shows where a tab lands, an outline in the group color which group it joins; the middle of a tab lights up with a “+” after the waiting time and groups both tabs. The edge belongs to the tab under the pointer, so a tab can go to the start or end of a group or out of it. Whole groups can be dragged.
 - **Marking several tabs** with Ctrl/Cmd+click and Shift+click; marked tabs are dragged, grouped and closed together.
-- **Keyboard shortcuts** under Advanced: all actions are listed, shortcuts can be recorded, removed and reset, and shortcuts already used by Zotero or Better Tabs are pointed out. Defaults: search tabs Ctrl/Cmd+Shift+E, collapse/expand the group Ctrl/Cmd+Shift+U.
-- **Export and import of the settings** under Advanced.
+- **Keyboard shortcuts** under General: all actions are listed, shortcuts can be recorded, removed and reset, and shortcuts already used by Zotero or Better Tabs are pointed out. Defaults: search tabs Ctrl/Cmd+Shift+E, collapse/expand the group Ctrl/Cmd+Shift+U.
+- **Export and import of the settings** under General.
 - **Tooltip settings:** Better Tabs' tooltip or Zotero's, each with two lines of freely chosen parts and short or long author lists.
 - **Preview in the settings:** hovering over an element shows which cards change it; a click goes there.
 - **Encapsulation of Zotero's tab interfaces** (`content/tabs-api.js`) with detection of the functions of Zotero 10 and 11.
@@ -43,7 +43,7 @@ Changes for the next release are collected here. The section is renamed to the v
 - **Group markings rebuilt:** one choice for the group tab and one for the tabs of a group, instead of surface and marker. New styles: bar below inside the tab, continuous border, continuous fill, outer glow, folder icon in the group color, and three styles to try out (text in the group color, selected tab in the group color, joined tabs). The collapsed group tab looks like the expanded one unless a different look is switched on.
 - **Strength and opacity:** strength from 1 to 10 (bars and borders always equally thick, 0.5 px per step), opacity from 10 to 100 % for all markings.
 - **Pinned tabs:** unfold to their normal size on hover (with the tooltip); pinned groups unfold to their group tab and show their tabs at the same time. Pinned group squares show a folder icon (default), the initial or nothing. Without document icons, pinned tabs show a gray square.
-- **Duration of animations** under Advanced; collapsing and expanding groups is animated more clearly.
+- **Duration of animations** in the card Groups; collapsing and expanding groups is animated more clearly.
 - The accent color can be chosen with the plugin's color picker.
 - **Preview on hover** (PDF): a part of the first real page with title and authors, below the tab (inside Better Tabs' tooltip) and beside the rows of the vertical list. Publisher cover pages are skipped. Width with a slider; previews are made ahead of time and kept on disk.
 - **Set Preview…** in the context menu of a PDF tab: draw a frame over the document to choose the part yourself; **Reset Preview** goes back to the automatic one.
@@ -54,7 +54,7 @@ Changes for the next release are collected here. The section is renamed to the v
 - Line between the library tab and the pinned tabs (off by default); without pinned tabs only the line after the library tab applies.
 - “Animate anyway”, shown when the system asks for reduced motion (on Windows: animation effects off), which until now switched off all animations of Better Tabs.
 
-- **Open collections:** “Open All” and “Open as Group” in the context menu of a collection (best attachment of each item, subcollections optional, a question above the limit under Advanced); a new group takes the collection's name, ready to be changed.
+- **Open collections:** “Open All” and “Open as Group” in the context menu of a collection (best attachment of each item, subcollections optional, a question above a limit); a new group takes the collection's name, ready to be changed.
 - **Automatic grouping** by collection, subcollection, chosen tags, or the profile or label of Better Annotations, for tabs opened after the start that are not in a group yet.
 - Tooltip: delay of its own; the preview can appear together with it; tooltip beside the rows of the vertical list (switchable).
 - Preview on hover: whole page by default, or a part from the title down in a width and height of one's own.
@@ -71,6 +71,8 @@ Changes for the next release are collected here. The section is renamed to the v
 - Choice between Better Tabs' button with the open tabs and Zotero's “List All Tabs”.
 - Outline of the pinned group that holds the selected tab, as an option (off by default).
 ### Changed
+- **Settings page reorganized:** the tabs are now Tabs, Groups, Pop-ups, General and About. Library tab and button with open tabs moved to Tabs; the new tab Pop-ups gathers the tooltip, the preview on hover, the vertical tabs and unfolding pinned tabs on hover (now a card of its own). Advanced is now General and holds only settings that belong to no single function. Every setting has one place: delays, durations, limits and widths moved from Advanced into the card of their function, at its end in a block “Advanced” with fine values and rare variants. All separators and the alignment of pinned tabs are under Layout; the card Behavior under Groups is now called Groups; the number of undo steps has its own card Undo.
+- Every setting has a level (basic or advanced) in the schema; a later version hides advanced settings until “Show advanced settings” is turned on. `scripts/options-table.mjs` prints all settings with default and level for the roadmap.
 - The settings page “Organize” is now “Buttons” (library tab, button with the open tabs and its list); saved groups and automatic grouping moved to “Groups”.
 - Collapsing and expanding a group runs evenly from right to left without the group tab growing; default 160 ms, from 50 ms.
 - Menus of the plugin (group menu, sort, filter, saved groups) follow Zotero's context menus: spacing, check marks and dots in the text color, separators.

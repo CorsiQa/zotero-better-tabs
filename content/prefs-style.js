@@ -179,6 +179,12 @@ BetterTabs.PREFS_CSS = `
 #btabs-root .btabs-subsec { display: flex; flex-direction: column; gap: 6px; }
 #btabs-root .btabs-subsec > .btabs-subhead-row { margin-bottom: 0; }
 #btabs-root .btabs-subsec > .btabs-hint { margin: -3px 0 0; }
+/* Block “Advanced” at the end of a card or a part: fine values and rare
+   variants, under a small muted heading and a line (design system
+   “Better for Zotero”, Settings and controls) */
+#btabs-root .btabs-subsec .btabs-adv { padding-top: 6px; border-top: 1px dashed var(--btabs-line); }
+#btabs-root .btabs-adv > .btabs-subhead-row .btabs-subhead { margin: 0; font-size: .92em; font-weight: 600; color: var(--btabs-muted);
+  text-transform: none; letter-spacing: .01em; }
 /* On/off switch in the head of a card: light gray track and white knob when
    off (the grays of the cards), accent color when on */
 #btabs-root .btabs-switch { -moz-appearance: none; appearance: none; position: relative; flex: none; margin: 0; margin-inline-start: auto;

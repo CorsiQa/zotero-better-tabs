@@ -22,132 +22,138 @@ var BetterTabs = {
    * Settings: default value and rule per key. The Store keeps only keys
    * listed here and replaces invalid values with the default.
    *   bool | int [min, max] | enum [values] | string max | list of strings | colors
-   * Every function has its default after the installation (see ROADMAP.md).
+   * advanced: true marks fine values and rare variants. The settings page
+   * shows them in the block “Advanced” at the end of their card; a later
+   * version shows that block only with “Show advanced settings”. Every
+   * function has its default after the installation; ROADMAP.md lists each
+   * key with its default and its level.
+   * Order: as on the settings page (tabs Tabs, Groups, Pop-ups, General).
    */
   SCHEMA: {
     // General
     language: { def: "auto", type: "string", max: 10 },
     uiTab: { def: "tabs", type: "string", max: 20 },
 
-    // Tab “Tabs”: labels
+    // Tab “Tabs”, card “Labels”
     titleFormat: { def: "zotero", type: "enum", values: ["zotero", "parts", "citation"] },
     titleParts: { def: ["year", "title"], type: "list", values: ["author", "year", "title", "shortTitle", "publication"] },
-    titleSeparator: { def: "dot", type: "enum", values: ["dot", "dash", "comma", "space"] },
+    titleSeparator: { def: "dot", type: "enum", values: ["dot", "dash", "comma", "space"], advanced: true },
     citationLength: { def: "short", type: "enum", values: ["short", "long"] },
-    // Size and shape
+    showIcon: { def: true, type: "bool" },
+    // Icon of the item type (journal article, report, …) instead of the file type (PDF, EPUB)
+    itemTypeIcon: { def: true, type: "bool", advanced: true },
+    // Card “Size and Shape”
     tabTextSize: { def: "normal", type: "enum", values: ["small", "normal", "large"] },
     tabMinWidth: { def: 100, type: "int", min: 40, max: 600 },
     tabMaxWidth: { def: 200, type: "int", min: 40, max: 600 },
-    showIcon: { def: true, type: "bool" },
-    // Icon of the item type (journal article, report, …) instead of the file type (PDF, EPUB)
-    itemTypeIcon: { def: true, type: "bool" },
     twoLines: { def: false, type: "bool" },
-    // Tooltip of a tab: Better Tabs' own (at once) or Zotero's; two lines of parts
-    instantTooltip: { def: true, type: "bool" },
-    tooltipDelay: { def: 0, type: "int", min: 0, max: 500 },
-    // The preview on hover appears together with the tooltip (after the tooltip's delay)
-    previewWithTooltip: { def: false, type: "bool" },
-    tooltipLine1: { def: ["title"], type: "list", values: ["author", "year", "title", "shortTitle", "publication", "citation"] },
-    tooltipLine2: { def: ["author", "year", "publication"], type: "list", values: ["author", "year", "title", "shortTitle", "publication", "citation"] },
-    tooltipAuthors: { def: "long", type: "enum", values: ["short", "long"] },
-    // Library tab
-    libMode: { def: "tab", type: "enum", values: ["tab", "square"] },
-    libWidthMode: { def: "flexible", type: "enum", values: ["flexible", "fixed", "fit"] },
-    libWidth: { def: 180, type: "int", min: 40, max: 600 },
-    libPath: { def: false, type: "bool" },
-    libHoverExpand: { def: true, type: "bool" },
-    libUnfold: { def: "push", type: "enum", values: ["push", "overlay"] },
-    // Layout
+    // Card “Layout”: alignment and all separators
     tabAlign: { def: "start", type: "enum", values: ["start", "end"] },
-    separatorLibrary: { def: false, type: "bool" },
-    // Pinned tabs
+    pinAlign: { def: "start", type: "enum", values: ["start", "end"], advanced: true },
+    separatorLibrary: { def: false, type: "bool", advanced: true },
+    // Line between the library tab and the pinned tabs (only while there are pinned tabs at the start)
+    separatorLibPinned: { def: false, type: "bool", advanced: true },
+    separatorPinned: { def: true, type: "bool", advanced: true },
+    // Card “Pinned Tabs”
     pinEnabled: { def: true, type: "bool" },
     pinnedGroupShape: { def: "square", type: "enum", values: ["square", "named"] },
     // In the square: the group icon (key "folder" from the time of the folder icon), the initial, the number or nothing
-    pinGroupIcon: { def: "folder", type: "enum", values: ["folder", "initial", "count", "none"] },
+    pinGroupIcon: { def: "folder", type: "enum", values: ["folder", "initial", "count", "none"], advanced: true },
     // Outline around the pinned group that holds the selected tab
-    pinActiveMark: { def: false, type: "bool" },
-    pinHoverExpand: { def: true, type: "bool" },
-    // Unfolding on hover pushes the other tabs aside or covers them; the unfolded group shows its number of tabs
-    pinUnfold: { def: "push", type: "enum", values: ["push", "overlay"] },
-    pinUnfoldCount: { def: true, type: "bool" },
-    pinAlign: { def: "start", type: "enum", values: ["start", "end"] },
-    separatorPinned: { def: true, type: "bool" },
-    // Line between the library tab and the pinned tabs (only while there are pinned tabs at the start)
-    separatorLibPinned: { def: false, type: "bool" },
-    // Preview on hover
-    hoverPreview: { def: false, type: "bool" },
-    // A part from the title down (width and height) or a whole page (width; the height follows the page)
-    hoverPreviewSize: { def: "custom", type: "enum", values: ["custom", "page"] },
-    hoverPreviewWidth: { def: 300, type: "int", min: 160, max: 560 },
-    hoverPreviewHeight: { def: 150, type: "int", min: 80, max: 600 },
-    hoverPreviewPageWidth: { def: 260, type: "int", min: 160, max: 560 },
-    // Windows
-    windowTearOff: { def: false, type: "bool" },
-    windowTabBar: { def: false, type: "bool" },
-
-    // Tab “Groups”
-    groupsEnabled: { def: true, type: "bool" },
-    dragToGroup: { def: true, type: "bool" },
-    // Look of the group tab (one style; optionally another one while collapsed) and of its member tabs
-    // "border": border inside, "borderOuter": thinner border outside
-    headStyle: { def: "border", type: "enum", values: ["none", "dot", "square", "barLeft", "barBottom", "border", "borderOuter", "lightFill", "fill", "glow", "icon", "tintText"] },
-    headCollapsedDiffers: { def: false, type: "bool" },
-    headStyleCollapsed: { def: "fill", type: "enum", values: ["none", "dot", "square", "barLeft", "barBottom", "border", "borderOuter", "lightFill", "fill", "glow", "icon", "tintText"] },
-    memberStyle: { def: "barBottom", type: "enum", values: ["none", "dot", "square", "barLeft", "barBottom", "line", "border", "borderOuter", "borderGroup",
-      "lightFill", "fill", "area", "glow", "icon", "tintText", "selected", "joined"] },
-    // Icon of groups (group tab, pinned square, vertical list); shown in the group tab before the name
-    groupIcon: { def: "stack", type: "enum", values: ["stack", "tabs", "layers", "grid", "folder"] },
-    groupHeadIcon: { def: true, type: "bool" },
-    // Strength of all markings (1–10: width of bars and borders, size of dots, glow) and their opacity (10–100 %)
-    markSize: { def: 3, type: "int", min: 1, max: 10 },
-    markOpacity: { def: 100, type: "int", min: 10, max: 100 },
-    groupSpacing: { def: true, type: "bool" },
-    animations: { def: true, type: "bool" },
-    // Animate even if the system asks for reduced motion
-    ignoreReducedMotion: { def: false, type: "bool" },
-    // Accent color of Better Tabs' own highlights (dragging, marked tabs)
-    accentMode: { def: "teal", type: "enum", values: ["teal", "zotero", "custom"] },
-    accentColor: { def: "#027b6f", type: "color" },
-    groupCount: { def: true, type: "bool" },
-    groupCountPosition: { def: "after", type: "enum", values: ["after", "badge"] },
-    groupPalette: { def: "palTabs", type: "string", max: 30 },
-    // Palette “Custom”: up to eight colors, without gaps
-    customPalette: { def: [], type: "colors" },
-    collectionMenu: { def: true, type: "bool" },
-    collectionSubcollections: { def: false, type: "bool" },
-
-    // Tab “Vertical Tabs”
-    popoutEnabled: { def: true, type: "bool" },
-    popoutDelay: { def: 400, type: "int", min: 0, max: 500 },
-    popoutSize: { def: "normal", type: "enum", values: ["normal", "small"] },
-    popoutWidth: { def: 280, type: "int", min: 160, max: 600 },
-    popoutOverflow: { def: "scroll", type: "enum", values: ["scroll", "matrix"] },
-    popoutTooltip: { def: true, type: "bool" },
-
-    // Tab “Organize”
+    pinActiveMark: { def: false, type: "bool", advanced: true },
+    // Card “Library Tab”
+    libMode: { def: "tab", type: "enum", values: ["tab", "square"] },
+    libWidthMode: { def: "flexible", type: "enum", values: ["flexible", "fixed", "fit"], advanced: true },
+    libWidth: { def: 180, type: "int", min: 40, max: 600, advanced: true },
+    libPath: { def: false, type: "bool" },
+    libHoverExpand: { def: true, type: "bool", advanced: true },
+    libUnfold: { def: "push", type: "enum", values: ["push", "overlay"], advanced: true },
+    // Card “Button with Open Tabs”
     overviewEnabled: { def: true, type: "bool" },
     overviewPosition: { def: "end", type: "enum", values: ["end", "start"] },
     // Width of the list of open tabs; also changed by dragging its edge
-    overviewWidth: { def: 380, type: "int", min: 300, max: 720 },
+    overviewWidth: { def: 380, type: "int", min: 300, max: 720, advanced: true },
+    // Card “Windows” (planned)
+    windowTearOff: { def: false, type: "bool" },
+    windowTabBar: { def: false, type: "bool" },
+
+    // Tab “Groups”, card “Groups”
+    groupsEnabled: { def: true, type: "bool" },
+    dragToGroup: { def: true, type: "bool" },
+    dragDwell: { def: 300, type: "int", min: 100, max: 500, advanced: true },
+    animations: { def: true, type: "bool" },
+    // Duration of animations (collapsing and expanding groups, unfolding pinned tabs)
+    animationDuration: { def: 160, type: "int", min: 50, max: 300, advanced: true },
+    // Animate even if the system asks for reduced motion
+    ignoreReducedMotion: { def: false, type: "bool" },
+    // Card “Look”: one style for the group tab (optionally another one while collapsed) and one for its member tabs
+    // "border": border inside, "borderOuter": thinner border outside
+    headStyle: { def: "border", type: "enum", values: ["none", "dot", "square", "barLeft", "barBottom", "border", "borderOuter", "lightFill", "fill", "glow", "icon", "tintText"] },
+    memberStyle: { def: "barBottom", type: "enum", values: ["none", "dot", "square", "barLeft", "barBottom", "line", "border", "borderOuter", "borderGroup",
+      "lightFill", "fill", "area", "glow", "icon", "tintText", "selected", "joined"] },
+    headCollapsedDiffers: { def: false, type: "bool", advanced: true },
+    headStyleCollapsed: { def: "fill", type: "enum", values: ["none", "dot", "square", "barLeft", "barBottom", "border", "borderOuter", "lightFill", "fill", "glow", "icon", "tintText"], advanced: true },
+    // Strength of all markings (1–10: width of bars and borders, size of dots, glow) and their opacity (10–100 %)
+    markSize: { def: 3, type: "int", min: 1, max: 10, advanced: true },
+    markOpacity: { def: 100, type: "int", min: 10, max: 100, advanced: true },
+    groupSpacing: { def: true, type: "bool", advanced: true },
+    // Icon of groups (group tab, pinned square, vertical list); shown in the group tab before the name
+    groupIcon: { def: "stack", type: "enum", values: ["stack", "tabs", "layers", "grid", "folder"] },
+    groupHeadIcon: { def: true, type: "bool", advanced: true },
+    groupPalette: { def: "palTabs", type: "string", max: 30 },
+    // Palette “Custom”: up to eight colors, without gaps
+    customPalette: { def: [], type: "colors" },
+    groupCount: { def: true, type: "bool" },
+    groupCountPosition: { def: "after", type: "enum", values: ["after", "badge"], advanced: true },
+    // Card “Open Collections”
+    collectionMenu: { def: true, type: "bool" },
+    collectionSubcollections: { def: false, type: "bool" },
+    collectionOpenLimit: { def: 20, type: "int", min: 2, max: 200, advanced: true },
+    // Card “Group Automatically”
+    autoGroup: { def: "off", type: "enum", values: ["off", "collection", "subcollection", "tags", "baProfile", "baLabel"] },
+    autoGroupTags: { def: [], type: "list" },
+    // Card “Saved Groups”
     savedGroupsEnabled: { def: true, type: "bool" },
     // “Close Group” keeps the group as a saved group
     saveOnClose: { def: true, type: "bool" },
-    autoGroup: { def: "off", type: "enum", values: ["off", "collection", "subcollection", "tags", "baProfile", "baLabel"] },
-    autoGroupTags: { def: [], type: "list" },
 
-    // Tab “Advanced”
-    customTabBar: { def: true, type: "bool" },
-    emergencyButton: { def: true, type: "bool" },
-    dragDwell: { def: 300, type: "int", min: 100, max: 500 },
-    pinnedNameDelay: { def: 250, type: "int", min: 0, max: 500 },
-    // Duration of animations (collapsing and expanding groups, unfolding pinned tabs)
-    animationDuration: { def: 160, type: "int", min: 50, max: 300 },
-    hoverPreviewDelay: { def: 400, type: "int", min: 100, max: 500 },
-    collectionOpenLimit: { def: 20, type: "int", min: 2, max: 200 },
-    undoSteps: { def: 30, type: "int", min: 5, max: 200 },
+    // Tab “Pop-ups”, card “Tooltip”: Better Tabs' own (at once) or Zotero's; two lines of parts
+    instantTooltip: { def: true, type: "bool" },
+    tooltipLine1: { def: ["title"], type: "list", values: ["author", "year", "title", "shortTitle", "publication", "citation"] },
+    tooltipLine2: { def: ["author", "year", "publication"], type: "list", values: ["author", "year", "title", "shortTitle", "publication", "citation"] },
+    tooltipDelay: { def: 0, type: "int", min: 0, max: 500, advanced: true },
+    // The preview on hover appears together with the tooltip (after the tooltip's delay)
+    previewWithTooltip: { def: false, type: "bool", advanced: true },
+    tooltipAuthors: { def: "long", type: "enum", values: ["short", "long"], advanced: true },
+    // Card “Preview on Hover”: a part from the title down (width and height) or a whole page (width; the height follows the page)
+    hoverPreview: { def: false, type: "bool" },
+    hoverPreviewSize: { def: "custom", type: "enum", values: ["custom", "page"] },
+    hoverPreviewWidth: { def: 300, type: "int", min: 160, max: 560, advanced: true },
+    hoverPreviewHeight: { def: 150, type: "int", min: 80, max: 600, advanced: true },
+    hoverPreviewPageWidth: { def: 260, type: "int", min: 160, max: 560, advanced: true },
+    hoverPreviewDelay: { def: 400, type: "int", min: 100, max: 500, advanced: true },
+    // Card “Vertical Tabs”
+    popoutEnabled: { def: true, type: "bool" },
+    popoutSize: { def: "normal", type: "enum", values: ["normal", "small"] },
+    popoutDelay: { def: 400, type: "int", min: 0, max: 500, advanced: true },
+    popoutWidth: { def: 280, type: "int", min: 160, max: 600, advanced: true },
+    popoutOverflow: { def: "scroll", type: "enum", values: ["scroll", "matrix"], advanced: true },
+    popoutTooltip: { def: true, type: "bool", advanced: true },
+    // Card “Unfold on Hover”: unfolding pushes the other tabs aside or covers them; the unfolded group shows its number of tabs
+    pinHoverExpand: { def: true, type: "bool" },
+    pinUnfold: { def: "push", type: "enum", values: ["push", "overlay"], advanced: true },
+    pinUnfoldCount: { def: true, type: "bool", advanced: true },
+    pinnedNameDelay: { def: 250, type: "int", min: 0, max: 500, advanced: true },
+
+    // Tab “General”
+    // Accent color of Better Tabs' own highlights (dragging, marked tabs)
+    accentMode: { def: "teal", type: "enum", values: ["teal", "zotero", "custom"], advanced: true },
+    accentColor: { def: "#027b6f", type: "color", advanced: true },
     // Keyboard shortcuts: action → "accel+shift+E" or "" (none)
     shortcuts: { def: {}, type: "shortcuts" },
+    undoSteps: { def: 30, type: "int", min: 5, max: 200, advanced: true },
+    customTabBar: { def: true, type: "bool" },
+    emergencyButton: { def: true, type: "bool" },
 
     // Internal
     recentColors: { def: [], type: "colors" },
