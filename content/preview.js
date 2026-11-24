@@ -314,7 +314,7 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
     return el;
   }
 
-  /** A pinned group: square (folder, initial or nothing) or with its name. */
+  /** A pinned group: square (group icon, initial or nothing) or with its name. */
   pinnedGroup(group, count) {
     const s = this.s;
     const square = s.pinnedGroupShape === "square";
@@ -329,7 +329,7 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
     }
     if (square) {
       if (iconKind === "folder") {
-        const f = BetterTabs.Icons.make(this.pane.doc, "folder", 16);
+        const f = BetterTabs.Icons.group(this.pane.doc, 16, s.groupIcon);
         f.setAttribute("class", "btabs-pin-folder");
         el.append(f);
       }
@@ -340,7 +340,7 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
         el.append(this.h("span", "btabs-pin-initial btabs-pin-num", String(count)));
       }
       const pop = this.h("div", "btabs-libpop btabs-pinpop");
-      const f = BetterTabs.Icons.make(this.pane.doc, "folder", 16);
+      const f = BetterTabs.Icons.group(this.pane.doc, 16, s.groupIcon);
       f.setAttribute("class", "btabs-pin-folder");
       pop.append(f, this.h("span", "btabs-libpop-text", group.name));
       s.pinUnfoldCount && pop.append(this.h("span", "btabs-count", "· " + count));

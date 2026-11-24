@@ -54,7 +54,7 @@ BetterTabs.TabBar = class {
     this.popout = new BetterTabs.Popout(this);
     this.hover = new BetterTabs.HoverPreview(this);
     // O3, O4: filter of the tab bar, last use and order of opening of the tabs
-    this.filter = { types: new Set(), groups: new Set(), collections: new Set(), tags: new Set(), text: "" };
+    this.filter = { types: new Set(), groups: new Set(), collections: new Set(), tags: new Set(), reading: new Set(), annotations: new Set(), rankings: new Set(), text: "" };
     this.usedAt = new Map();
     this.openSeq = new Map();
     this.nextSeq = 0;
@@ -303,7 +303,8 @@ BetterTabs.TabBar = class {
     const path = s("libPath");
     // Library tab “flexible”: follows its label within these limits, also when the tab bar is full
     const [libMin, libMax] = path ? [140, 340] : [90, 240];
-    const hideZoteroMenu = s("overviewEnabled") && !s("zoteroTabsMenu");
+    // Better Tabs' button replaces Zotero's “List All Tabs”; with “Zotero's button” the plugin shows none
+    const hideZoteroMenu = s("overviewEnabled");
     return `
 #tab-bar-container.btabs-active > :not(.btabs-bar) { display: none !important; }
 #tab-bar-container.btabs-active { min-height: ${tabH + 8}px; }
@@ -856,7 +857,7 @@ ${BetterTabs.PreviewPicker.CSS}
     if (f) {
       return f;
     }
-    f = { type: t.contentType === "note" ? "note" : "other", kind: null, collections: [], tags: [] };
+    f = { type: t.contentType === "note" ? "note" : "other", kind: null, collections: [], tags: [], annotations: 0, reading: 0, rankings: [] };
     try {
       const item = t.itemID && Zotero.Items.get(t.itemID);
       if (item) {
@@ -877,6 +878,11 @@ ${BetterTabs.PreviewPicker.CSS}
         f.kind = kind ? kind[0] : null;
         f.collections = (top.getCollections ? top.getCollections() : []).slice();
         f.tags = (top.getTags ? top.getTags() : []).map(x => x.tag);
+        // O5: annotations, reading time (Ethereal Style), rankings (Publication Rankings)
+        const I = this.SB.Integrations;
+        f.annotations = I.annotations(t.itemID);
+        f.reading = I.Ethereal.seconds(t.itemID);
+        f.rankings = I.Rankings.of(t.itemID);
       }
     }
     catch (e) {
@@ -888,7 +894,8 @@ ${BetterTabs.PreviewPicker.CSS}
 
   filterActive() {
     const f = this.filter;
-    return !!(f.types.size || f.groups.size || f.collections.size || f.tags.size || f.text);
+    return !!(f.types.size || f.groups.size || f.collections.size || f.tags.size || f.reading.size || f.annotations.size
+      || f.rankings.size || f.text);
   }
 
   /** Within one kind any choice matches, all kinds must match; the selected tab is always shown. */
@@ -910,6 +917,16 @@ ${BetterTabs.PreviewPicker.CSS}
     if (f.tags.size && !x.tags.some(tag => f.tags.has(tag))) {
       return false;
     }
+    const I = this.SB.Integrations;
+    if (f.reading.size && !f.reading.has(I.Ethereal.bucket(x.reading))) {
+      return false;
+    }
+    if (f.annotations.size && !f.annotations.has(I.annotationBucket(x.annotations))) {
+      return false;
+    }
+    if (f.rankings.size && !(x.rankings.length ? x.rankings.some(r => f.rankings.has(r.db + ":" + r.cls)) : f.rankings.has(""))) {
+      return false;
+    }
     if (f.text) {
       const hay = this.overview.haystack(t, g);
       if (!f.text.split(/\s+/).every(w => hay.includes(w))) {
@@ -926,13 +943,29 @@ ${BetterTabs.PreviewPicker.CSS}
   }
 
   clearFilter() {
-    this.setFilter({ types: new Set(), groups: new Set(), collections: new Set(), tags: new Set(), text: "" });
+    this.setFilter({ types: new Set(), groups: new Set(), collections: new Set(), tags: new Set(), reading: new Set(), annotations: new Set(), rankings: new Set(), text: "" });
   }
 
-  /** Values to sort by: title, first author, year, last use, order of opening. */
+  /**
+   * Values to sort by: title, first author, year, last use, order of opening,
+   * reading time, annotations, ranking of one database ("ranking:SJR").
+   * Ascending puts the most recent, the longest read, the most annotated and
+   * the best ranked first; tabs without a value go to the end.
+   */
   sortValue(t, by) {
+    if (by.startsWith("ranking:")) {
+      const db = by.slice(8);
+      const r = this.facets(t).rankings.find(x => x.db === db);
+      return r ? -r.score : null;
+    }
     const d = this.itemData(t);
     switch (by) {
+      case "reading": {
+        const sec = this.facets(t).reading;
+        return sec > 0 ? -sec : null;
+      }
+      case "annotations":
+        return -this.facets(t).annotations;
       case "author":
         return d && d.creators && d.creators[0] ? (d.creators[0].lastName || d.creators[0].name || "") : "\uffff" + (t.title || "");
       case "year": {
@@ -955,13 +988,14 @@ ${BetterTabs.PreviewPicker.CSS}
    */
   sortTabs(by, dir) {
     const tabs = this.API.tabsForBar(this.win);
+    this._facets = this._facets || new Map();
     const before = tabs.map(t => t.id);
     const collator = new Intl.Collator(Zotero.locale || undefined, { sensitivity: "base", numeric: true });
     const cmp = (a, b) => {
       const va = this.sortValue(a, by);
       const vb = this.sortValue(b, by);
       if (va === null || vb === null) {
-        return va === vb ? 0 : va === null ? 1 : -1; // without a year: always at the end
+        return va === vb ? 0 : va === null ? 1 : -1; // without a value (year, ranking, reading time): always at the end
       }
       const r = typeof va === "string" ? collator.compare(va, vb) : va - vb;
       return dir === "desc" ? -r : r;
@@ -1138,7 +1172,7 @@ ${BetterTabs.PreviewPicker.CSS}
     if (square && iconKind === "none" && ["dot", "square", "icon", "tintText", "none"].includes(style)) {
       style = "border";
     }
-    el.className = "btabs-head btabs-pin-group btabs-collapsed" + (square ? " btabs-pin-square" : "") + (active ? " btabs-pin-active" : "");
+    el.className = "btabs-head btabs-pin-group btabs-collapsed" + (square ? " btabs-pin-square" : "") + (active && s("pinActiveMark") ? " btabs-pin-active" : "");
     el.style.setProperty("--g", color);
     el.style.setProperty("--g-text", this.SB.textOn(color));
     const label = group.name + " · " + this.SB.S("pvTabs", { n: count });
@@ -1156,7 +1190,7 @@ ${BetterTabs.PreviewPicker.CSS}
     }
     if (square) {
       if (iconKind === "folder") {
-        const folder = this.SB.Icons.make(this.doc, "folder", 16);
+        const folder = this.SB.Icons.group(this.doc, 16, this.setting("groupIcon"));
         folder.setAttribute("class", "btabs-pin-folder");
         el.append(folder);
       }
@@ -1167,7 +1201,7 @@ ${BetterTabs.PreviewPicker.CSS}
       }
       // Unfolds to the full group tab while the pointer rests on it
       const pop = this.h("div", "btabs-libpop btabs-pinpop");
-      const popIcon = this.SB.Icons.make(this.doc, "folder", 16);
+      const popIcon = this.SB.Icons.group(this.doc, 16, this.setting("groupIcon"));
       popIcon.setAttribute("class", "btabs-pin-folder");
       const popText = this.h("span", "btabs-libpop-text");
       popText.textContent = group.name;
@@ -1487,9 +1521,10 @@ ${BetterTabs.PreviewPicker.CSS}
     const squareTint = pinnedSquare && (style === "dot" || style === "square" || style === "icon" || style === "tintText");
     Marks.decorate(head, squareTint ? null : style, (tag, cls) => this.h(tag, cls), { head: true, strongFill: strong });
     head.classList.toggle("btabs-sq-tint", squareTint);
-    if (style === "icon" && !pinnedSquare) {
-      const icon = this.SB.Icons.make(this.doc, "folder", 16);
-      icon.setAttribute("class", "btabs-head-icon");
+    // The group icon before the name (setting), in the group color with the style “Group icon in the group color”
+    if ((style === "icon" || this.setting("groupHeadIcon")) && !pinnedSquare) {
+      const icon = this.SB.Icons.group(this.doc, 16, this.setting("groupIcon"));
+      icon.setAttribute("class", "btabs-head-icon" + (style === "icon" ? " btabs-tinted" : ""));
       head.insertBefore(icon, head.querySelector(":scope > .btabs-head-name, :scope > .btabs-head-input") || head.firstChild);
     }
     const memberStyle = this.setting("memberStyle");
@@ -1529,6 +1564,9 @@ ${BetterTabs.PreviewPicker.CSS}
     // Styles across the whole group are drawn by updateSpans(); “icon” is part of the tab itself
     const own = Marks.SPAN_STYLES.includes(style) || style === "icon" ? null : style;
     Marks.decorate(node, own, (tag, cls) => this.h(tag, cls));
+    if (style === "fill") {
+      node.classList.add("btabs-mb-fill");
+    }
     if (style === "fill" && this.bar.classList.contains("btabs-strongfill") && !node.classList.contains("selected")) {
       node.classList.add("btabs-on-fill");
     }
@@ -1754,10 +1792,17 @@ ${BetterTabs.PreviewPicker.CSS}
       const g = !t.library && this.G.groupOfKey(this.G.keyOf(t.itemID));
       return !!g && groupIDs.includes(g.id);
     };
+    // A tab in another collapsed group would open that group (G4): prefer visible tabs, then the library tab
+    const hidden = (t) => {
+      const g = !t.library && this.G.groupOfKey(this.G.keyOf(t.itemID));
+      return !!g && g.collapsed && !this.G.isPinnedGroup(g.id);
+    };
     const sel = tabs.find(t => t.selected);
     if (sel && inGroup(sel)) {
       const idx = tabs.indexOf(sel);
-      const next = tabs.slice(idx).find(t => !inGroup(t)) || tabs.slice(0, idx).reverse().find(t => !inGroup(t));
+      const ok = t => !inGroup(t) && !hidden(t);
+      const next = tabs.slice(idx).find(ok) || tabs.slice(0, idx).reverse().find(ok)
+        || tabs.find(t => t.library) || tabs.slice(idx).find(t => !inGroup(t)) || tabs.slice(0, idx).reverse().find(t => !inGroup(t));
       if (next) {
         this.API.select(this.win, next.id);
       }
@@ -2111,33 +2156,30 @@ ${BetterTabs.PreviewPicker.CSS}
       e.preventDefault();
       e.stopPropagation();
       const rtl = this.win.getComputedStyle(tab).direction === "rtl";
-      const startX = e.clientX;
       const startW = tab.getBoundingClientRect().width;
       const rule = this.SB.SCHEMA.libWidth;
       let w = startW;
       this.bar.classList.add("btabs-resizing");
-      const move = (ev) => {
-        w = Math.round(Math.max(rule.min, Math.min(rule.max, startW + (ev.clientX - startX) * (rtl ? -1 : 1))));
-        tab.style.setProperty("width", w + "px", "important");
-        tab.style.setProperty("min-width", "0", "important");
-        tab.style.setProperty("max-width", "none", "important");
-        this.updateArrows();
-      };
-      const up = () => {
-        this.doc.removeEventListener("mousemove", move, true);
-        this.doc.removeEventListener("mouseup", up, true);
-        this.bar.classList.remove("btabs-resizing");
-        if (Math.abs(w - startW) >= 1) {
-          this.SB.Store.setSettings({ libWidthMode: "fixed", libWidth: w });
-        }
-        else {
-          tab.style.removeProperty("width");
-          tab.style.removeProperty("min-width");
-          tab.style.removeProperty("max-width");
-        }
-      };
-      this.doc.addEventListener("mousemove", move, true);
-      this.doc.addEventListener("mouseup", up, true);
+      this.SB.dragEdge(e, this.bar, {
+        onMove: (dx) => {
+          w = Math.round(Math.max(rule.min, Math.min(rule.max, startW + dx * (rtl ? -1 : 1))));
+          tab.style.setProperty("width", w + "px", "important");
+          tab.style.setProperty("min-width", "0", "important");
+          tab.style.setProperty("max-width", "none", "important");
+          this.updateArrows();
+        },
+        onEnd: () => {
+          this.bar.classList.remove("btabs-resizing");
+          if (Math.abs(w - startW) >= 1) {
+            this.SB.Store.setSettings({ libWidthMode: "fixed", libWidth: w });
+          }
+          else {
+            tab.style.removeProperty("width");
+            tab.style.removeProperty("min-width");
+            tab.style.removeProperty("max-width");
+          }
+        },
+      });
     });
     return grip;
   }
@@ -2150,18 +2192,58 @@ ${BetterTabs.PreviewPicker.CSS}
   /** Better Tabs' tooltip after the delay of the settings (0: at once). */
   scheduleTip(anchor, t, settings, placement = "below") {
     this.hideTip();
+    // With “Show the preview together with the tooltip”, both are drawn at once (the preview does not schedule itself)
+    const combined = this.hover.combinedFor(t.itemID);
+    anchor.btabsTipPreview = combined;
     const delay = this.setting("tooltipDelay");
-    if (!delay) {
+    if (!delay && !combined) {
       this.showTip(anchor, t, settings, placement);
       return;
     }
     this.tipTimer = this.win.setTimeout(() => {
       this.tipTimer = null;
-      anchor.isConnected && anchor.matches(":hover") && this.showTip(anchor, t, settings, placement);
+      if (!anchor.isConnected || (delay && !anchor.matches(":hover"))) {
+        return;
+      }
+      if (combined) {
+        this.showTipWithPreview(anchor, t, settings, placement);
+      }
+      else {
+        this.showTip(anchor, t, settings, placement);
+      }
     }, delay);
   }
 
-  showTip(tab, t, settings, placement = "below") {
+  /**
+   * Tooltip and preview in one go: the tooltip waits for the picture (at most
+   * half a second, e.g. while a page is rendered for the first time) and
+   * appears with its final size. A picture that takes longer is added later.
+   */
+  async showTipWithPreview(anchor, t, settings, placement) {
+    const token = this.tipToken = {};
+    const late = Symbol("late");
+    const pic = await Promise.race([this.SB.Previews.get(t.itemID), new Promise(r => this.win.setTimeout(() => r(late), 500))]);
+    if (this.tipToken !== token || !anchor.isConnected) {
+      return;
+    }
+    if (pic === late) {
+      this.showTip(anchor, t, settings, placement);
+      this.hover.follow(anchor, t.itemID, placement);
+      return;
+    }
+    let fig = null;
+    if (pic) {
+      fig = this.hover.figure(pic);
+      const img = fig.fig.querySelector("img");
+      await Promise.race([img.decode().catch(() => {}), new Promise(r => this.win.setTimeout(r, 200))]);
+      if (this.tipToken !== token || !anchor.isConnected) {
+        return;
+      }
+    }
+    this.showTip(anchor, t, settings, placement, fig);
+  }
+
+  showTip(tab, t, settings, placement = "below", fig = null) {
     // Only the old tooltip goes; a preview that is on its way stays
     this.tip?.remove();
     this.tip = null;
@@ -2180,8 +2262,13 @@ ${BetterTabs.PreviewPicker.CSS}
       l.textContent = two;
       tip.append(l);
     }
-    if (!tip.childNodes.length) {
+    if (!tip.childNodes.length && !fig) {
       return;
+    }
+    if (fig) {
+      tip.classList.add("btabs-tip-hp");
+      tip.style.setProperty("--btabs-hp-w", fig.w + "px");
+      tip.append(fig.fig);
     }
     tip.style.left = "0px";
     tip.style.top = "0px";
@@ -2210,6 +2297,7 @@ ${BetterTabs.PreviewPicker.CSS}
   }
 
   hideTip() {
+    this.tipToken = null;
     if (this.tipTimer) {
       this.win.clearTimeout(this.tipTimer);
       this.tipTimer = null;
@@ -2915,10 +3003,26 @@ BetterTabs.TabBars = {
   },
 
   /** Settings that do not change the tab bar. */
+  // Settings that are read when they are needed: no new drawing (an open list stays open)
   IGNORED: ["uiTab", "recentColors", "conflictDismissed", "conflictWarned", "undoSteps", "shortcuts", "dragDwell",
-    "popoutDelay", "hoverPreviewDelay"],
+    "popoutDelay", "hoverPreviewDelay", "tooltipDelay", "previewWithTooltip", "hoverPreviewSize", "hoverPreviewWidth",
+    "hoverPreviewHeight", "hoverPreviewPageWidth", "collectionOpenLimit", "collectionSubcollections", "autoGroupTags"],
 
   onSettings(key) {
+    // The width of the list of open tabs: an open list takes it at once and stays open
+    if (key === "overviewWidth") {
+      for (const bar of this.bars.values()) {
+        if (bar.overview.panel) {
+          bar.overview.panel.style.width = this.SB.setting("overviewWidth") + "px";
+          bar.overview.position();
+        }
+      }
+      return;
+    }
+    this._onSettings(key);
+  },
+
+  _onSettings(key) {
     if (this.IGNORED.includes(key)) {
       return;
     }

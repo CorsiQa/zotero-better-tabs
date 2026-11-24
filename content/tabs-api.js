@@ -426,7 +426,12 @@ BetterTabs.TabsAPI = {
       return null;
     }
     try {
-      return Zotero.MenuManager.registerMenu(options);
+      const id = Zotero.MenuManager.registerMenu(options);
+      if (!id) {
+        // Zotero refused the menu (its reason is in the debug output, “MenuAPI”)
+        BetterTabs.log("menu refused by Zotero: " + options.menuID + " (" + options.target + ")");
+      }
+      return id || null;
     }
     catch (e) {
       BetterTabs.logError(e);

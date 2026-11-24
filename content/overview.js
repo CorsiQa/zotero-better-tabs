@@ -43,12 +43,13 @@ BetterTabs.Overview = class {
   border: var(--material-border-quarternary, 1px solid rgba(127,127,127,.35)); box-shadow: 0 8px 24px rgba(0,0,0,.24); -moz-window-dragging: no-drag; }
 /* Search field: magnifier and text inside one rounded frame; the text field itself has no look of its
    own (no-native, no border, no background), so it blends into the frame as the name field of a group tab.
-   The frame shows the focus ring in Zotero's focus color. */
+   The frame shows the focus ring in Zotero's accent color. */
 .btabs-ovp-search { flex: none; display: flex; align-items: center; gap: 5px; box-sizing: border-box; height: 26px; margin: 0; padding: 0 8px 0 7px;
   border-radius: 5px; border: 0; cursor: text; color: var(--fill-primary, FieldText);
   background: var(--material-background, Field); box-shadow: 0 0 0 1px var(--fill-quarternary, rgba(0,0,0,.2)); }
-.btabs-ovp-search:focus-within, .btabs-ovp-search.btabs-focus { box-shadow: none;
-  outline: var(--width-focus-border, 2px) solid var(--color-focus-border, var(--accent-blue, #4072e5)); outline-offset: 0; }
+/* Zotero's --color-focus-border is white on Windows (inner part of its two-part ring): the frame takes the accent color */
+.btabs-ovp-search:focus-within, .btabs-ovp-search.btabs-focus { outline: none;
+  box-shadow: 0 0 0 2px var(--color-accent, var(--accent-blue, #4072e5)); }
 .btabs-ovp-search > svg { flex: none; display: block; color: var(--fill-secondary, GrayText); }
 #btabs-ov-filter, #btabs-ov-filter:focus, #btabs-ov-filter:focus-visible, #btabs-ov-filter:hover {
   -moz-appearance: none !important; appearance: none !important; flex: 1; min-width: 0; height: 100%; box-sizing: border-box;
@@ -58,7 +59,6 @@ BetterTabs.Overview = class {
 .btabs-ovp-grip { position: absolute; top: 8px; bottom: 8px; width: 7px; cursor: ew-resize; z-index: 4; }
 .btabs-ovp-grip.btabs-grip-start { inset-inline-start: -3px; }
 .btabs-ovp-grip.btabs-grip-end { inset-inline-end: -3px; }
-.btabs-ovp-resizing, .btabs-ovp-resizing * { cursor: ew-resize !important; }
 .btabs-ovp-top { flex: none; display: flex; align-items: center; gap: 4px; }
 .btabs-ovp-top > .btabs-ovp-search { flex: 1; min-width: 0; }
 .btabs-ovp-tool { appearance: none; -moz-appearance: none; flex: none; display: flex; align-items: center; justify-content: center; width: 26px; height: 26px;
@@ -71,6 +71,7 @@ BetterTabs.Overview = class {
 .btabs-ovp-menu { position: absolute; z-index: 3; min-width: 220px; max-width: 300px; max-height: min(60vh, 460px); overflow-y: auto; scrollbar-width: thin; }
 .btabs-mi .btabs-ovp-dot { flex: none; }
 .btabs-ovp-mhint { padding: 4px 9px 2px 33px; font-size: 11px; color: var(--fill-secondary, GrayText); white-space: normal; }
+.btabs-ovp-mhint.btabs-ovp-mnote { padding-top: 0; margin-top: -2px; }
 .btabs-ovp-row.btabs-filtered-out, .btabs-ovp-group.btabs-filtered-out { opacity: .45; }
 .btabs-ovp-savedhead { display: flex; align-items: center; gap: 6px; min-height: 22px; padding: 2px 8px; border-radius: 5px; font-weight: 600; cursor: default;
   color: var(--fill-secondary, GrayText); }
@@ -270,27 +271,28 @@ BetterTabs.Overview = class {
       e.preventDefault();
       e.stopPropagation();
       const rule = SB.SCHEMA.overviewWidth;
-      const startX = e.clientX;
       const startW = panel.getBoundingClientRect().width;
+      // The list keeps its anchored edge: only its width changes, without moving it each time
+      const r = panel.getBoundingClientRect();
+      const win = this.bar.win;
+      if (atEnd) {
+        panel.style.left = "auto";
+        panel.style.right = (win.innerWidth - r.right) + "px";
+      }
       let w = startW;
-      const doc = this.bar.doc;
-      doc.documentElement.classList.add("btabs-ovp-resizing");
-      const move = (ev) => {
-        const dx = (ev.clientX - startX) * (atEnd ? -1 : 1);
-        w = Math.round(Math.max(rule.min, Math.min(rule.max, startW + dx)));
-        panel.style.width = w + "px";
-        this.position();
-      };
-      const up = () => {
-        doc.removeEventListener("mousemove", move, true);
-        doc.removeEventListener("mouseup", up, true);
-        doc.documentElement.classList.remove("btabs-ovp-resizing");
-        if (w !== startW) {
-          SB.Store.setSetting("overviewWidth", w);
-        }
-      };
-      doc.addEventListener("mousemove", move, true);
-      doc.addEventListener("mouseup", up, true);
+      SB.dragEdge(e, this.bar.bar, {
+        onMove: (dx) => {
+          w = Math.round(Math.max(rule.min, Math.min(rule.max, startW + dx * (atEnd ? -1 : 1))));
+          panel.style.width = w + "px";
+        },
+        onEnd: () => {
+          panel.style.right = "";
+          this.position();
+          if (w !== startW) {
+            SB.Store.setSetting("overviewWidth", w);
+          }
+        },
+      });
     });
     return grip;
   }
@@ -442,7 +444,7 @@ BetterTabs.Overview = class {
     if (!n) {
       const hint = h("span", "btabs-ovp-sel");
       if (bar.lastOrder && this.sortedBy) {
-        hint.textContent = S("ovSorted", { by: S("sort_" + this.sortedBy.by), dir: this.sortedBy.dir === "desc" ? "↓" : "↑" });
+        hint.textContent = S("ovSorted", { by: this.sortedBy.by.startsWith("ranking:") ? S("sort_rankingOf", { db: this.sortedBy.by.slice(8) }) : S("sort_" + this.sortedBy.by), dir: this.sortedBy.dir === "desc" ? "↓" : "↑" });
         const undo = h("button", "btabs-ovp-btn");
         undo.textContent = S("ovUndoSort");
         undo.addEventListener("click", () => {
@@ -595,16 +597,51 @@ BetterTabs.Overview = class {
     const bar = this.bar;
     this.sortDir = this.sortDir || "asc";
     this.menuHead(el, S("ovSortBy"));
-    for (const by of ["title", "author", "year", "recent", "opened"]) {
-      this.menuItem(el, S("sort_" + by), {
+    const I = this.SB.Integrations;
+    const item = (by, label, { disabled = false, title = null } = {}) => {
+      const b = this.menuItem(el, label, {
         checked: !!(this.sortedBy && this.sortedBy.by === by),
         radio: true,
+        disabled,
         onClick: () => {
           const changed = bar.sortTabs(by, this.sortDir);
           this.sortedBy = changed ? { by, dir: this.sortDir } : this.sortedBy;
           this.closeMenu();
         },
       });
+      // Grayed out: the reason stands below the entry
+      if (title) {
+        const note = this.bar.h("div", "btabs-ovp-mhint btabs-ovp-mnote");
+        note.textContent = title;
+        el.append(note);
+      }
+      return b;
+    };
+    for (const by of ["title", "author", "year", "recent", "opened", "annotations"]) {
+      item(by, S("sort_" + by));
+    }
+    // O5: reading time from Ethereal Style; grayed out with a note without it
+    const es = I.Ethereal.state();
+    item("reading", S("sort_reading"), { disabled: es !== "ok", title: es === "ok" ? null : S(es === "off" ? "needEtherealOff" : "needEthereal") });
+    // Rankings of Publication Rankings: one entry per database that ranks an open tab
+    if (I.Rankings.available()) {
+      const dbs = [];
+      for (const t of bar.API.tabsForBar(bar.win)) {
+        if (!t.library) {
+          for (const r of bar.facets(t).rankings) {
+            dbs.includes(r.db) || dbs.push(r.db);
+          }
+        }
+      }
+      if (dbs.length) {
+        dbs.forEach(db => item("ranking:" + db, S("sort_rankingOf", { db })));
+      }
+      else {
+        item("ranking:", S("sort_ranking"), { disabled: true, title: S("noRankings") });
+      }
+    }
+    else {
+      item("ranking:", S("sort_ranking"), { disabled: true, title: S("needRankings") });
     }
     el.append(this.bar.h("div", "btabs-msep"));
     for (const dir of ["asc", "desc"]) {
@@ -681,6 +718,23 @@ BetterTabs.Overview = class {
     section(S("filterCollection"), collections, "collections", id => Zotero.Collections.get(id).name);
     const tags = count(null, t => bar.facets(t).tags).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 30);
     section(S("filterTag"), tags, "tags", v => v);
+    // O5: annotations, reading time (Ethereal Style), rankings (Publication Rankings)
+    const I = SB.Integrations;
+    section(S("filterAnnotations"), count(["none", "some", "many"], t => I.annotationBucket(bar.facets(t).annotations)), "annotations",
+      v => S("annots_" + v));
+    if (I.Ethereal.available()) {
+      section(S("filterReading"), count(["none", "short", "medium", "long"], t => I.Ethereal.bucket(bar.facets(t).reading)), "reading",
+        v => S("reading_" + v));
+    }
+    if (I.Rankings.available()) {
+      const ranks = count(null, t => {
+        const list = bar.facets(t).rankings;
+        return list.length ? list.map(r => r.db + ":" + r.cls) : [""];
+      });
+      ranks.sort((a, b) => (a[0] === "") - (b[0] === "") || a[0].split(":")[0].localeCompare(b[0].split(":")[0])
+        || I.Rankings.classIndex(a[0].split(":")[1]) - I.Rankings.classIndex(b[0].split(":")[1]));
+      section(S("filterRanking"), ranks, "rankings", v => (v ? v.replace(":", " ") : S("filterNoRanking")));
+    }
     // Kind of document: the five most common item types in research (book and book section together)
     section(S("filterType"), count(bar.constructor.FILTER_TYPES.map(x => x[0]), t => bar.facets(t).kind), "types",
       v => bar.constructor.kindLabel(v));

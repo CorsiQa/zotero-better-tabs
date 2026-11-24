@@ -44,7 +44,7 @@ var BetterTabs = {
     twoLines: { def: false, type: "bool" },
     // Tooltip of a tab: Better Tabs' own (at once) or Zotero's; two lines of parts
     instantTooltip: { def: true, type: "bool" },
-    tooltipDelay: { def: 0, type: "int", min: 0, max: 2000 },
+    tooltipDelay: { def: 0, type: "int", min: 0, max: 500 },
     // The preview on hover appears together with the tooltip (after the tooltip's delay)
     previewWithTooltip: { def: false, type: "bool" },
     tooltipLine1: { def: ["title"], type: "list", values: ["author", "year", "title", "shortTitle", "publication", "citation"] },
@@ -63,7 +63,10 @@ var BetterTabs = {
     // Pinned tabs
     pinEnabled: { def: true, type: "bool" },
     pinnedGroupShape: { def: "square", type: "enum", values: ["square", "named"] },
+    // In the square: the group icon (key "folder" from the time of the folder icon), the initial, the number or nothing
     pinGroupIcon: { def: "folder", type: "enum", values: ["folder", "initial", "count", "none"] },
+    // Outline around the pinned group that holds the selected tab
+    pinActiveMark: { def: false, type: "bool" },
     pinHoverExpand: { def: true, type: "bool" },
     // Unfolding on hover pushes the other tabs aside or covers them; the unfolded group shows its number of tabs
     pinUnfold: { def: "push", type: "enum", values: ["push", "overlay"] },
@@ -74,10 +77,11 @@ var BetterTabs = {
     separatorLibPinned: { def: false, type: "bool" },
     // Preview on hover
     hoverPreview: { def: false, type: "bool" },
-    // A whole page, or a part with title and authors in a size of one's own
-    hoverPreviewSize: { def: "page", type: "enum", values: ["page", "custom"] },
+    // A part from the title down (width and height) or a whole page (width; the height follows the page)
+    hoverPreviewSize: { def: "custom", type: "enum", values: ["custom", "page"] },
     hoverPreviewWidth: { def: 300, type: "int", min: 160, max: 560 },
-    hoverPreviewHeight: { def: 160, type: "int", min: 80, max: 600 },
+    hoverPreviewHeight: { def: 150, type: "int", min: 80, max: 600 },
+    hoverPreviewPageWidth: { def: 260, type: "int", min: 160, max: 560 },
     // Windows
     windowTearOff: { def: false, type: "bool" },
     windowTabBar: { def: false, type: "bool" },
@@ -86,11 +90,15 @@ var BetterTabs = {
     groupsEnabled: { def: true, type: "bool" },
     dragToGroup: { def: true, type: "bool" },
     // Look of the group tab (one style; optionally another one while collapsed) and of its member tabs
-    headStyle: { def: "border", type: "enum", values: ["none", "dot", "square", "barLeft", "barBottom", "border", "lightFill", "fill", "glow", "icon", "tintText"] },
+    // "border": border inside, "borderOuter": thinner border outside
+    headStyle: { def: "border", type: "enum", values: ["none", "dot", "square", "barLeft", "barBottom", "border", "borderOuter", "lightFill", "fill", "glow", "icon", "tintText"] },
     headCollapsedDiffers: { def: false, type: "bool" },
-    headStyleCollapsed: { def: "fill", type: "enum", values: ["none", "dot", "square", "barLeft", "barBottom", "border", "lightFill", "fill", "glow", "icon", "tintText"] },
-    memberStyle: { def: "barBottom", type: "enum", values: ["none", "dot", "square", "barLeft", "barBottom", "line", "border", "borderGroup",
+    headStyleCollapsed: { def: "fill", type: "enum", values: ["none", "dot", "square", "barLeft", "barBottom", "border", "borderOuter", "lightFill", "fill", "glow", "icon", "tintText"] },
+    memberStyle: { def: "barBottom", type: "enum", values: ["none", "dot", "square", "barLeft", "barBottom", "line", "border", "borderOuter", "borderGroup",
       "lightFill", "fill", "area", "glow", "icon", "tintText", "selected", "joined"] },
+    // Icon of groups (group tab, pinned square, vertical list); shown in the group tab before the name
+    groupIcon: { def: "stack", type: "enum", values: ["stack", "tabs", "layers", "grid", "folder"] },
+    groupHeadIcon: { def: true, type: "bool" },
     // Strength of all markings (1–10: width of bars and borders, size of dots, glow) and their opacity (10–100 %)
     markSize: { def: 3, type: "int", min: 1, max: 10 },
     markOpacity: { def: 100, type: "int", min: 10, max: 100 },
@@ -104,12 +112,14 @@ var BetterTabs = {
     groupCount: { def: true, type: "bool" },
     groupCountPosition: { def: "after", type: "enum", values: ["after", "badge"] },
     groupPalette: { def: "palTabs", type: "string", max: 30 },
+    // Palette “Custom”: up to eight colors, without gaps
+    customPalette: { def: [], type: "colors" },
     collectionMenu: { def: true, type: "bool" },
     collectionSubcollections: { def: false, type: "bool" },
 
     // Tab “Vertical Tabs”
     popoutEnabled: { def: true, type: "bool" },
-    popoutDelay: { def: 400, type: "int", min: 0, max: 3000 },
+    popoutDelay: { def: 400, type: "int", min: 0, max: 500 },
     popoutSize: { def: "normal", type: "enum", values: ["normal", "small"] },
     popoutWidth: { def: 280, type: "int", min: 160, max: 600 },
     popoutOverflow: { def: "scroll", type: "enum", values: ["scroll", "matrix"] },
@@ -118,7 +128,6 @@ var BetterTabs = {
     // Tab “Organize”
     overviewEnabled: { def: true, type: "bool" },
     overviewPosition: { def: "end", type: "enum", values: ["end", "start"] },
-    zoteroTabsMenu: { def: false, type: "bool" },
     // Width of the list of open tabs; also changed by dragging its edge
     overviewWidth: { def: 380, type: "int", min: 300, max: 720 },
     savedGroupsEnabled: { def: true, type: "bool" },
@@ -130,11 +139,11 @@ var BetterTabs = {
     // Tab “Advanced”
     customTabBar: { def: true, type: "bool" },
     emergencyButton: { def: true, type: "bool" },
-    dragDwell: { def: 300, type: "int", min: 100, max: 1500 },
-    pinnedNameDelay: { def: 250, type: "int", min: 0, max: 2000 },
+    dragDwell: { def: 300, type: "int", min: 100, max: 500 },
+    pinnedNameDelay: { def: 250, type: "int", min: 0, max: 500 },
     // Duration of animations (collapsing and expanding groups, unfolding pinned tabs)
-    animationDuration: { def: 160, type: "int", min: 50, max: 800 },
-    hoverPreviewDelay: { def: 700, type: "int", min: 200, max: 3000 },
+    animationDuration: { def: 160, type: "int", min: 50, max: 300 },
+    hoverPreviewDelay: { def: 400, type: "int", min: 100, max: 500 },
     collectionOpenLimit: { def: 20, type: "int", min: 2, max: 200 },
     undoSteps: { def: 30, type: "int", min: 5, max: 200 },
     // Keyboard shortcuts: action → "accel+shift+E" or "" (none)
@@ -184,6 +193,8 @@ var BetterTabs = {
     return [
       { key: "palTabs", colors: pick(this.BA_PALETTES[0][1]) },
       ...this.BA_PALETTES.slice(1).map(([key, colors]) => ({ key, colors: pick(colors) })),
+      // “Custom”: the colors chosen in the settings (fewer than eight: the rest are free places)
+      { key: "palCustom", colors: (this.setting("customPalette") || []).slice(0, 8), custom: true },
     ];
   },
 
@@ -412,6 +423,50 @@ var BetterTabs = {
     catch (_) {}
   },
 
+  /**
+   * Drag an edge to change a width. A transparent layer covers the window
+   * while dragging: it keeps the cursor, stops hover effects (tooltips,
+   * previews, unfolding) under the pointer and keeps the title bar of the
+   * window from reacting; the width changes at most once per frame.
+   * onMove(dx) gets the distance from the start, onEnd(moved) the end.
+   */
+  dragEdge(e, host, { onMove, onEnd }) {
+    const doc = host.ownerDocument;
+    const win = doc.defaultView;
+    const layer = doc.createElementNS("http://www.w3.org/1999/xhtml", "div");
+    layer.className = "btabs-drag-layer";
+    layer.setAttribute("style", "position:fixed;inset:0;z-index:2147483647;cursor:ew-resize;background:transparent;-moz-window-dragging:no-drag");
+    host.append(layer);
+    const startX = e.clientX;
+    let x = startX;
+    let frame = null;
+    const move = (ev) => {
+      x = ev.clientX;
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (frame === null) {
+        frame = win.requestAnimationFrame(() => {
+          frame = null;
+          onMove(x - startX);
+        });
+      }
+    };
+    const up = (ev) => {
+      ev.stopPropagation();
+      doc.removeEventListener("mousemove", move, true);
+      doc.removeEventListener("mouseup", up, true);
+      if (frame !== null) {
+        win.cancelAnimationFrame(frame);
+        frame = null;
+        onMove(x - startX);
+      }
+      layer.remove();
+      onEnd(x !== startX);
+    };
+    doc.addEventListener("mousemove", move, true);
+    doc.addEventListener("mouseup", up, true);
+  },
+
   /** Whether animations may run in a window: setting “Animations” and the system's “reduced motion”. */
   motionAllowed(win) {
     if (!this.setting("animations")) {
@@ -569,6 +624,13 @@ var BetterTabs = {
 // (adapted from Better Annotations, content/core.js, commit 775e8db)
 // -------------------------------------------------------------------------
 BetterTabs.Icons = {
+  /** Icon kind of the group icon chosen in the settings. */
+  GROUP: { stack: "gStack", tabs: "tabs", layers: "gLayers", grid: "gGrid", folder: "folder" },
+
+  group(doc, size, choice) {
+    return this.make(doc, this.GROUP[choice || BetterTabs.setting("groupIcon")] || "gStack", size);
+  },
+
   /**
    * Line icon in the current text color. kind: globe, close, chevron,
    * tabs, power. size: displayed size in px (the grid is 16 units, chevron 8).
@@ -617,6 +679,17 @@ BetterTabs.Icons = {
       case "folder":
         // Zotero's collection icon
         line("M1.5 4.5v8a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V6.5a1 1 0 0 0-1-1H7.6L6.1 3.5H2.5a1 1 0 0 0-1 1zM1.5 7.5h13");
+        break;
+      // Icons of groups (setting “Group icon”)
+      case "gStack":
+        // Two sheets, one behind the other
+        line("M3.5 5.5h6a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-6a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1zM5.5 5.5v-2a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-2");
+        break;
+      case "gLayers":
+        line("M8 1.75l6.5 3.25L8 8.25 1.5 5zM1.5 8.1l6.5 3.25 6.5-3.25M1.5 11.1l6.5 3.25 6.5-3.25");
+        break;
+      case "gGrid":
+        line("M3 2.5h3a.5.5 0 0 1 .5.5v3a.5.5 0 0 1-.5.5H3a.5.5 0 0 1-.5-.5V3a.5.5 0 0 1 .5-.5zM10 2.5h3a.5.5 0 0 1 .5.5v3a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5V3a.5.5 0 0 1 .5-.5zM3 9.5h3a.5.5 0 0 1 .5.5v3a.5.5 0 0 1-.5.5H3a.5.5 0 0 1-.5-.5v-3a.5.5 0 0 1 .5-.5zM10 9.5h3a.5.5 0 0 1 .5.5v3a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-3a.5.5 0 0 1 .5-.5z");
         break;
       case "search":
         line("M7 2.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM10.3 10.3l3.7 3.7");
@@ -713,6 +786,10 @@ BetterTabs.Store = {
     this.data = this.sanitize(data);
     if (data) {
       this._lastRaw = raw;
+      // Older file: write it again in the new form (the old one stays as settings.json.bak)
+      if ((Number(data.version) || 1) < this.data.version) {
+        await this.persist();
+      }
       return;
     }
     await this.persist();
@@ -813,7 +890,7 @@ BetterTabs.Store = {
   /** Turn unknown or broken content into a valid data object. */
   sanitize(input) {
     const SB = this.SB;
-    const out = { version: 3, settings: SB.DEFAULT_SETTINGS };
+    const out = { version: 4, settings: SB.DEFAULT_SETTINGS };
     const s = Object.assign({}, input && typeof input === "object" && input.settings && typeof input.settings === "object" ? input.settings : {});
     // Values renamed in 1.0.0-beta.1 during development
     for (const k of ["headCollapsedMarker", "headExpandedMarker"]) {
@@ -824,9 +901,20 @@ BetterTabs.Store = {
     if (s.libWidthMode === "zotero" || s.libWidthMode === "range") {
       s.libWidthMode = "flexible";
     }
+    const from = Number(input && input.version) || 1;
     // Version 3 (ninth iteration): shorter animations by default; the old default 240 ms becomes the new one
-    if ((Number(input && input.version) || 1) < 3 && s.animationDuration === 240) {
+    if (from < 3 && s.animationDuration === 240) {
       delete s.animationDuration;
+    }
+    // Version 4 (tenth iteration): up to version 3 every value was stored, so new defaults never reached anyone.
+    // Values equal to an old default become the new default; from now on only changed values are stored (persist).
+    if (from < 4) {
+      const old = { hoverPreviewSize: "page", hoverPreviewHeight: 160, hoverPreviewDelay: 700 };
+      for (const [k, v] of Object.entries(old)) {
+        if (s[k] === v) {
+          delete s[k];
+        }
+      }
     }
     // Data from before the fifth iteration still has the old keys of the markings
     if (["headExpandedSurface", "headExpandedMarker", "markStrength", "fillStrength", "groupArea", "tintIcon"].some(k => k in s)) {
@@ -849,8 +937,23 @@ BetterTabs.Store = {
     return out;
   },
 
+  /**
+   * Only values that differ from the default are written: a default that
+   * changes in a later version reaches everyone who has not changed it.
+   */
+  stored() {
+    const defs = this.SB.DEFAULT_SETTINGS;
+    const settings = {};
+    for (const [key, value] of Object.entries(this.data.settings)) {
+      if (JSON.stringify(value) !== JSON.stringify(defs[key])) {
+        settings[key] = value;
+      }
+    }
+    return Object.assign({}, this.data, { settings });
+  },
+
   async persist() {
-    const json = JSON.stringify(this.data, null, 2);
+    const json = JSON.stringify(this.stored(), null, 2);
     await Zotero.File.createDirectoryIfMissingAsync(this.dir);
     if (this._lastRaw && this._lastRaw !== json) {
       try {
@@ -940,7 +1043,8 @@ BetterTabs.Store = {
     if (!obj || typeof obj !== "object" || obj.format !== "better-tabs-settings" || !obj.settings || typeof obj.settings !== "object") {
       throw new Error(this.SB.S("importNotSettings"));
     }
-    const clean = this.sanitize({ settings: obj.settings }).settings;
+    // An export holds the values of its time as they are: no migration of old defaults
+    const clean = this.sanitize({ version: 4, settings: obj.settings }).settings;
     let n = 0;
     for (const key of Object.keys(obj.settings)) {
       if (key in this.SB.SCHEMA && !this.LOCAL.includes(key)) {

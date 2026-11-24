@@ -95,8 +95,8 @@ BetterTabs.CollectionOpen = {
       menuID: "better-tabs-collection",
       pluginID: SB.id,
       target: "main/library/collection",
+      // No separator of our own: Zotero refuses top-level separators here and adds one before the plugins' entries
       menus: [
-        { menuType: "separator", onShowing: (ev, ctx) => ctx.setVisible(!!this.collectionOf(ctx) && SB.setting("collectionMenu")) },
         entry("menuOpenAll", "chrome://zotero/skin/16/universal/new-tab.svg", false),
         entry("menuOpenAsGroup", "chrome://zotero/skin/16/universal/folder.svg", true),
       ],

@@ -25,7 +25,7 @@ Changes for the next release are collected here. The section is renamed to the v
 - **Full title at once on hover** (default on), with authors, year and publication, instead of the browser tooltip.
 - **Reset to defaults** per card (↺ in the card head, shown when a value differs) and per settings tab.
 - **One slider with two handles** for the minimum and maximum width of the tabs (60–300 px); the number fields allow 40–600 px.
-- **Button with the open tabs:** shows the number of open documents at the right edge (or left, before the library tab) and opens a list of all tabs in their order, with the groups as headings and a search field. Tabs can be marked in the list and put into a new or existing group or closed together. It replaces Zotero's “List All Tabs” by default; Zotero's shortcut for that list opens it, and Zotero's button can be shown in addition.
+- **Button with the open tabs:** shows the number of open documents at the right edge (or left, before the library tab) and opens a list of all tabs in their order, with the groups as headings and a search field. Tabs can be marked in the list and put into a new or existing group or closed together. It replaces Zotero's “List All Tabs” by default; Zotero's shortcut for that list opens it; Zotero's button can take its place instead.
 - **Group panel:** a right-click on a group tab makes its name editable in the tab and opens a panel in the style of Zotero's menus, like Chrome's group editor: the eight colors of the palette as rounded squares with a check mark, a gradient square with “+” for a custom color (with palette choice and recently used colors below the picker), then Collapse/Expand, Ungroup, Close Group, Save as Collection and Undo. The panel also opens for a new group.
 - **Save a group as a collection** with the items of its open tabs.
 - **Dragging with a visible target:** a line shows where a tab lands, an outline in the group color which group it joins; the middle of a tab lights up with a “+” after the waiting time and groups both tabs. The edge belongs to the tab under the pointer, so a tab can go to the start or end of a group or out of it. Whole groups can be dragged.
@@ -63,6 +63,13 @@ Changes for the next release are collected here. The section is renamed to the v
 - The square library tab pushes the other tabs aside or covers them (setting).
 - Tabs show the icon of their item type instead of the file type (switchable).
 
+- Sort the tabs by number of annotations, by reading time (from the plugin Ethereal Style) and by ranking (from the plugin Publication Rankings, one entry per ranking database); filter by the same. Without the plugins these entries are grayed out with a note.
+- Group icon (stack, tabs, layers, grid or folder) before the name of a group tab, in the square of a pinned group and in its unfolded tab; the group tab can show it or not.
+- Group marking “Border outside”, thinner than the border inside (now “Border inside”).
+- Palette “Custom”: up to eight colors of one's own from the color picker; free places show as gray fields with “+” in the settings and in the group menu.
+- Preview on hover: the whole page also has a width of its own.
+- Choice between Better Tabs' button with the open tabs and Zotero's “List All Tabs”.
+- Outline of the pinned group that holds the selected tab, as an option (off by default).
 ### Changed
 - The settings page “Organize” is now “Buttons” (library tab, button with the open tabs and its list); saved groups and automatic grouping moved to “Groups”.
 - Collapsing and expanding a group runs evenly from right to left without the group tab growing; default 160 ms, from 50 ms.
@@ -90,6 +97,11 @@ Changes for the next release are collected here. The section is renamed to the v
 - The button with the open tabs looks like a tab again (raised, white), with the number centered.
 - Group markings never change the size of a tab; dots and squares keep their shape.
 
+- Settings, Groups: the cards “Behavior” and “Look”; colors and number of tabs are parts of “Look”. Times have sliders; the animation lasts at most 300 ms, the other delays at most 500 ms. The preview on hover shows the part from the title down by default (300 × 150 px).
+- `settings.json` only keeps values that differ from the default, so that new defaults reach everyone who has not changed the value. Older files are rewritten once (the old one stays as `settings.json.bak`).
+- Tooltip and preview appear together in their final size when “Show the preview together with the tooltip” is on.
+- The selected tab of a group with “Filled (continuous)” or “Joined tabs” is tinted in the group color instead of white. The styles marked “(test)” are regular styles now.
+- Automatic grouping by most shared tags (A5) is dropped.
 ### Fixed
 - The group menu now closes when you click elsewhere after clicking into the name field, also in the reader.
 - Settings preview: hovering a pinned group unfolds it again; more space before the library tab.
@@ -98,3 +110,7 @@ Changes for the next release are collected here. The section is renamed to the v
 - The only remaining tab in the tab bar could not be closed (no close button).
 - The area behind the leftmost group was cut off on the left.
 - In the settings preview, hovering the library tab laid its text over the other tabs.
+- “Open All” and “Open as Group” were missing in the context menu of collections: Zotero refused the menu because of its own separator.
+- Collapsing a group could expand another one when the next tab belonged to a collapsed group.
+- The search field of the tab list showed no focus ring on Windows (Zotero's focus color is white there); it now uses the accent color.
+- Dragging the edge of the tab list or of the library tab no longer flickers, and the list stays open afterwards.

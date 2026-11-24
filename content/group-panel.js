@@ -21,9 +21,10 @@
 // Color picker (inline): color field, hue, preview, hex field, system dialog
 // -------------------------------------------------------------------------
 BetterTabs.ColorPicker = class {
-  /** host: { h, S, doc }; color: start color; onInput(color) while choosing; onDone() for “Done”. */
-  constructor(host, { color, onInput, onDone }) {
+  /** host: { h, S, doc }; color: start color; onInput(color) while choosing; onDone() for “Done”; onRemove() adds “Remove”. */
+  constructor(host, { color, onInput, onDone, onRemove = null }) {
     this.host = host;
+    this.onRemove = onRemove;
     this.initial = BetterTabs.normalize(color) || "#2ea8e5";
     this.color = this.initial;
     this.hsv = BetterTabs.hexToHsv(this.initial);
@@ -88,7 +89,15 @@ BetterTabs.ColorPicker = class {
     done.textContent = S("pickerDone");
     done.addEventListener("click", () => this.onDone && this.onDone());
     const row = h("div", "btabs-cp-row");
-    row.append(preview, this.hexIn, sys, done, this.native);
+    row.append(preview, this.hexIn, sys);
+    // Optional: remove the color (a color of the custom palette)
+    if (this.onRemove) {
+      const remove = h("button", "btabs-cp-btn");
+      remove.textContent = S("pickerRemove");
+      remove.addEventListener("click", () => this.onRemove());
+      row.append(remove);
+    }
+    row.append(done, this.native);
     this.el = h("div", "btabs-cp");
     this.el.append(this.sv, this.hue, row);
     this.bindDrag(this.sv, (x, y, r) => {
@@ -223,7 +232,7 @@ ${s}.btabs-sw { appearance: none; -moz-appearance: none; box-sizing: border-box;
   width: 16px; height: 16px; margin: 0; padding: 0; border: 0; border-radius: 4px; background: var(--c);
   box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); color: var(--c-text, #fff); cursor: pointer; }
 ${s}.btabs-sw:hover { box-shadow: inset 0 0 0 1px rgba(0,0,0,.4); }
-${s}.btabs-sw:focus-visible { outline: 2px solid var(--color-focus-border, var(--accent-blue, #4072e5)); outline-offset: 1px; }
+${s}.btabs-sw:focus-visible { outline: 2px solid var(--color-accent, var(--accent-blue, #4072e5)); outline-offset: 1px; }
 ${s}.btabs-sw > svg { display: block; }
 ${s}.btabs-sw-custom { background: var(--fill-quarternary, rgba(0,0,0,.12)); color: var(--fill-primary, #333); box-shadow: none; }
 ${s}.btabs-sw-custom:hover { background: var(--fill-tertiary, rgba(0,0,0,.25)); box-shadow: none; }
@@ -279,12 +288,13 @@ ${BetterTabs.Swatches.css("")}
   padding: 0 6px 0 8px; font: inherit; color: inherit; text-align: start; border-radius: 4px; border: 1px solid var(--fill-quarternary, rgba(0,0,0,.18));
   background: var(--material-button, #fff); cursor: default; }
 .btabs-cp-pal:hover { background: color-mix(in srgb, var(--material-button, #fff) 94%, var(--fill-primary, #000)); }
-.btabs-cp-pal:focus-visible { outline: 2px solid var(--color-focus-border, var(--accent-blue, #4072e5)); outline-offset: -1px; }
+.btabs-cp-pal:focus-visible { outline: 2px solid var(--color-accent, var(--accent-blue, #4072e5)); outline-offset: -1px; }
 .btabs-cp-pal-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .btabs-cp-pal > svg { flex: none; color: var(--fill-secondary, #666); transition: transform .12s ease-out; }
 .btabs-cp-pal[aria-expanded="true"] > svg { transform: rotate(180deg); }
 .btabs-cp-mini { display: flex; gap: 2px; flex: none; }
 .btabs-cp-mini > span { width: 10px; height: 10px; border-radius: 3px; background: var(--c); box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
+.btabs-cp-mini > span.btabs-cp-free { background: var(--fill-quarternary, rgba(0,0,0,.12)); box-shadow: none; }
 .btabs-cp-pals { display: flex; flex-direction: column; padding: 3px; border-radius: 6px; border: 1px solid var(--fill-quarternary, rgba(0,0,0,.14));
   background: var(--material-button, #fff); }
 .btabs-cp-palrow { appearance: none; -moz-appearance: none; display: flex; align-items: center; gap: 8px; margin: 0; padding: 3px 6px; border: 0; border-radius: 4px;
@@ -429,14 +439,28 @@ ${BetterTabs.Swatches.css("")}
         },
       }));
     });
-    row.append(SB.Swatches.custom(h, bar.doc, S("gpCustomColor"), () => {
-      if (cur.picker) {
-        this.closePicker(cur);
-      }
-      else {
-        this.openPicker(cur);
-      }
-    }));
+    // Palette “Custom” with free places: gray fields with a “+” add a color to the palette (instead of a custom color)
+    const free = pal.custom ? 8 - pal.colors.length : 0;
+    for (let i = 0; i < free; i++) {
+      row.append(SB.Swatches.custom(h, bar.doc, S("gpAddPaletteColor"), () => {
+        if (cur.picker) {
+          this.closePicker(cur);
+        }
+        else {
+          this.openPicker(cur, { addToPalette: true });
+        }
+      }));
+    }
+    if (!free) {
+      row.append(SB.Swatches.custom(h, bar.doc, S("gpCustomColor"), () => {
+        if (cur.picker) {
+          this.closePicker(cur);
+        }
+        else {
+          this.openPicker(cur);
+        }
+      }));
+    }
     el.append(row);
     if (cur.picker) {
       el.append(cur.picker.el, this.pickerExtras(cur));
@@ -494,12 +518,15 @@ ${BetterTabs.Swatches.css("")}
     const label = h("span", "btabs-cp-label");
     label.textContent = S("gpPalette");
     const cur0 = SB.palette(SB.setting("groupPalette"));
-    const mini = (colors) => {
+    const mini = (colors, custom = false) => {
       const m = h("span", "btabs-cp-mini");
       for (const c of colors) {
         const d = h("span");
         d.style.setProperty("--c", c);
         m.append(d);
+      }
+      for (let i = colors.length; custom && i < 8; i++) {
+        m.append(h("span", "btabs-cp-free"));
       }
       return m;
     };
@@ -508,7 +535,7 @@ ${BetterTabs.Swatches.css("")}
     pick.setAttribute("aria-expanded", cur.palettesOpen ? "true" : "false");
     const name = h("span", "btabs-cp-pal-name");
     name.textContent = S(cur0.key);
-    pick.append(name, mini(cur0.colors), SB.Icons.make(bar.doc, "chevron", 8));
+    pick.append(name, mini(cur0.colors, cur0.custom), SB.Icons.make(bar.doc, "chevron", 8));
     pick.addEventListener("click", () => {
       cur.palettesOpen = !cur.palettesOpen;
       this.fill(cur);
@@ -528,7 +555,7 @@ ${BetterTabs.Swatches.css("")}
         }
         const n = h("span", "btabs-cp-pal-name");
         n.textContent = S(p.key);
-        row.append(check, n, mini(SB.palette(p.key).colors));
+        row.append(check, n, mini(p.colors, p.custom));
         row.addEventListener("click", async () => {
           cur.palettesOpen = false;
           await SB.Store.setSetting("groupPalette", p.key);
@@ -555,7 +582,7 @@ ${BetterTabs.Swatches.css("")}
     return box;
   },
 
-  openPicker(cur) {
+  openPicker(cur, { addToPalette = false } = {}) {
     const SB = this.SB;
     const G = SB.Groups;
     const group = G.get(cur.groupID);
@@ -563,8 +590,11 @@ ${BetterTabs.Swatches.css("")}
       return;
     }
     const bar = cur.bar;
+    cur.addToPalette = addToPalette;
+    // A new color of the custom palette starts from Better Tabs' color for its place
+    const n = (SB.setting("customPalette") || []).length;
     cur.picker = new SB.ColorPicker({ h: (tag, cls) => bar.h(tag, cls), S: (k, a) => SB.S(k, a), doc: bar.doc }, {
-      color: G.colorOf(group),
+      color: addToPalette ? SB.PALETTES[0].colors[Math.min(n, 7)] : G.colorOf(group),
       onInput: (c) => {
         // One undo step for the whole choice
         if (!cur.colorSnapshot) {
@@ -580,13 +610,30 @@ ${BetterTabs.Swatches.css("")}
   },
 
   closePicker(cur) {
-    if (cur.picker && cur.picker.changed) {
+    if (cur.picker && cur.addToPalette) {
+      this.addToPalette(cur);
+    }
+    else if (cur.picker && cur.picker.changed) {
       this.SB.addRecentColor(cur.picker.color);
     }
     cur.picker = null;
+    cur.addToPalette = false;
     cur.colorSnapshot = false;
     this.fill(cur);
     this.position(cur);
+  },
+
+  /** The color of the picker joins the palette “Custom” at its first free place; the group takes it. */
+  addToPalette(cur) {
+    const SB = this.SB;
+    const list = (SB.setting("customPalette") || []).slice(0, 8);
+    if (list.length >= 8) {
+      return;
+    }
+    list.push(cur.picker.color);
+    cur.addToPalette = false;
+    SB.Store.setSetting("customPalette", list).then(() => SB.Groups.setColor(cur.groupID, list.length - 1, { undo: false }))
+      .catch(e => SB.logError(e));
   },
 
   /** Draw again after a change (e.g. the chosen color); an open picker is left alone unless forced. */
@@ -619,7 +666,10 @@ ${BetterTabs.Swatches.css("")}
     }
     this.current = null;
     cur.cleanup && cur.cleanup();
-    if (cur.picker && cur.picker.changed) {
+    if (cur.picker && cur.addToPalette) {
+      this.addToPalette(cur);
+    }
+    else if (cur.picker && cur.picker.changed) {
       this.SB.addRecentColor(cur.picker.color);
     }
     cur.el && cur.el.remove();

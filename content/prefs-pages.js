@@ -130,7 +130,8 @@ Object.assign(BetterTabs.PaneController.prototype, {
       this.field(S("optPinAlign"), this.seg("pinAlign", SB.SCHEMA.pinAlign.values, "align_")),
       this.h("div", { class: "btabs-checks" },
         this.check("separatorLibPinned", "optSeparatorLibPinned"),
-        this.check("separatorPinned", "optSeparatorPinned")),
+        this.check("separatorPinned", "optSeparatorPinned"),
+        this.check("pinActiveMark", "optPinActiveMark", { info: S("infoPinActiveMark") })),
       this.h("div", { class: "btabs-checks" },
         this.check("pinHoverExpand", "optPinHoverExpand", { info: S("infoPinHoverExpand"), rerender: true })));
     if (SB.setting("pinHoverExpand")) {
@@ -157,7 +158,7 @@ Object.assign(BetterTabs.PaneController.prototype, {
         this.field(S("optTabAlign"), this.seg("tabAlign", SB.SCHEMA.tabAlign.values, "align_")),
         this.h("div", { class: "btabs-checks" }, this.check("separatorLibrary", "optSeparatorLibrary"))),
       this.featureCard({ title: S("secPinned"), info: S("infoPinned"), desc: S("cardPinned"), switchKey: "pinEnabled",
-        keys: ["pinnedGroupShape", "pinGroupIcon", "pinAlign", "separatorLibPinned", "separatorPinned", "pinHoverExpand", "pinUnfold", "pinUnfoldCount"] }, ...pinRows),
+        keys: ["pinnedGroupShape", "pinGroupIcon", "pinAlign", "separatorLibPinned", "separatorPinned", "pinActiveMark", "pinHoverExpand", "pinUnfold", "pinUnfoldCount"] }, ...pinRows),
       this.featureCard({ title: S("secTooltip"), info: S("infoTooltip"), desc: S("cardTooltip"),
         keys: ["instantTooltip", "tooltipDelay", "previewWithTooltip", "tooltipLine1", "tooltipLine2", "tooltipAuthors"] },
       this.field(S("optTooltipKind"), this.segments([
@@ -170,7 +171,7 @@ Object.assign(BetterTabs.PaneController.prototype, {
       this.field(S("optTooltipLine2"), this.partsChips("tooltipLine2", "optTooltipLine2"), S("infoTooltipLine2")),
       this.field(S("optTooltipAuthors"), this.seg("tooltipAuthors", SB.SCHEMA.tooltipAuthors.values, "citeLength_", { tooltips: true }))),
       this.featureCard({ title: S("secHoverPreview"), info: S("infoHoverPreview"), desc: S("cardHoverPreview"), switchKey: "hoverPreview",
-        keys: ["hoverPreviewSize", "hoverPreviewWidth", "hoverPreviewHeight"] },
+        keys: ["hoverPreviewSize", "hoverPreviewWidth", "hoverPreviewHeight", "hoverPreviewPageWidth"] },
       ...this.hoverPreviewRows()),
       this.featureCard({ title: S("secWindows"), info: S("infoWindows"), desc: S("cardWindows"), planned: "W1–W3",
         keys: ["windowTearOff", "windowTabBar"] },
@@ -180,29 +181,33 @@ Object.assign(BetterTabs.PaneController.prototype, {
     );
   },
 
-  /** Size of the preview on hover: a whole page, or width and height of one's own, with a sample that follows at once. */
+  /**
+   * Size of the preview on hover: a part from the title down (width and
+   * height) or a whole page (width; the height follows the page), with a
+   * sample that follows at once.
+   */
   hoverPreviewRows() {
     const SB = this.SB;
     const custom = SB.setting("hoverPreviewSize") === "custom";
     const rows = [this.field(this.S("optHoverPreviewSize"), this.seg("hoverPreviewSize", SB.SCHEMA.hoverPreviewSize.values, "hpSize_", { rerender: true, tooltips: true }))];
     const sample = this.hoverPreviewSample();
     const box = sample.firstChild;
-    if (custom) {
-      for (const key of ["hoverPreviewWidth", "hoverPreviewHeight"]) {
-        const range = this.rangeSingle(key, { step: 10, unit: "px" });
-        const follow = () => {
-          const v = Number(range.querySelector("input[type=range]").value) || SB.setting(key);
-          box.style[key === "hoverPreviewWidth" ? "width" : "height"] = v + "px";
-        };
-        range.addEventListener("input", follow);
-        range.addEventListener("click", () => this.win.setTimeout(() => {
-          box.style.width = SB.setting("hoverPreviewWidth") + "px";
-          box.style.height = SB.setting("hoverPreviewHeight") + "px";
-        }, 100));
-        rows.push(this.field(this.S(key === "hoverPreviewWidth" ? "optHoverPreviewWidth" : "optHoverPreviewHeight"), range));
-      }
-      rows.push(this.hint(this.S("infoHoverPreviewCustom")));
+    const keys = custom ? ["hoverPreviewWidth", "hoverPreviewHeight"] : ["hoverPreviewPageWidth"];
+    const sync = () => {
+      box.style.width = SB.setting(custom ? "hoverPreviewWidth" : "hoverPreviewPageWidth") + "px";
+      custom && (box.style.height = SB.setting("hoverPreviewHeight") + "px");
+    };
+    for (const key of keys) {
+      const range = this.rangeSingle(key, { step: 10, unit: "px" });
+      const follow = () => {
+        const v = Number(range.querySelector("input[type=range]").value) || SB.setting(key);
+        box.style[key === "hoverPreviewHeight" ? "height" : "width"] = v + "px";
+      };
+      range.addEventListener("input", follow);
+      range.addEventListener("click", () => this.win.setTimeout(sync, 100));
+      rows.push(this.field(this.S(key === "hoverPreviewHeight" ? "optHoverPreviewHeight" : "optHoverPreviewWidth"), range));
     }
+    rows.push(this.hint(this.S(custom ? "infoHoverPreviewCustom" : "infoHoverPreviewPage")));
     rows.push(sample);
     return rows;
   },
@@ -212,7 +217,7 @@ Object.assign(BetterTabs.PaneController.prototype, {
     const SB = this.SB;
     const custom = SB.setting("hoverPreviewSize") === "custom";
     const box = this.h("div", { class: "btabs-hp-sample" + (custom ? " btabs-hp-custom" : " btabs-hp-whole"), "aria-hidden": "true" });
-    box.style.width = (custom ? SB.setting("hoverPreviewWidth") : SB.Previews.PAGE_WIDTH) + "px";
+    box.style.width = (custom ? SB.setting("hoverPreviewWidth") : SB.setting("hoverPreviewPageWidth")) + "px";
     if (custom) {
       box.style.height = SB.setting("hoverPreviewHeight") + "px";
     }
@@ -266,15 +271,15 @@ Object.assign(BetterTabs.PaneController.prototype, {
     const S = (k, a) => this.S(k, a);
     const SB = this.SB;
 
+    const pal = SB.palette(SB.setting("groupPalette"));
     const paletteBtn = this.h("button", {
       class: "btabs-pal-row btabs-pal-pick",
       "aria-haspopup": "true",
       title: S("optPaletteTip"),
       on: { click: () => this.openPaletteMenu(paletteBtn) },
-    }, this.h("span", { class: "btabs-pal-title", text: S(SB.palette(SB.setting("groupPalette")).key) }),
-    this.paletteDots(SB.palette(SB.setting("groupPalette")).colors));
+    }, this.h("span", { class: "btabs-pal-title", text: S(pal.key) }), this.paletteDots(pal.colors, pal.custom));
 
-    // One look for the group tab (another one while collapsed, if wanted) and one for its tabs (D1, D3, D5)
+    // Look: one style for the group tab (another one while collapsed, if wanted) and one for its tabs (D1, D3, D5)
     const differs = SB.setting("headCollapsedDiffers");
     const lookRows = [
       this.field(S(differs ? "optHeadStyleExpanded" : "optHeadStyle"), this.styleMenu("headStyle", true)),
@@ -286,32 +291,46 @@ Object.assign(BetterTabs.PaneController.prototype, {
     lookRows.push(
       this.field(S("optMemberStyle"), this.styleMenu("memberStyle", false), S("infoMemberStyle")),
       this.field(S("optMarkSize"), this.rangeSingle("markSize", { step: 1 }), S("infoMarkSize")),
-      this.field(S("optMarkOpacity"), this.rangeSingle("markOpacity", { step: 5, unit: "%" }), S("infoMarkOpacity")));
+      this.field(S("optMarkOpacity"), this.rangeSingle("markOpacity", { step: 5, unit: "%" }), S("infoMarkOpacity")),
+      this.h("div", { class: "btabs-checks" }, this.check("groupSpacing", "optGroupSpacing")));
+
+    const colorRows = [this.field(S("optPalette"), paletteBtn)];
+    if (pal.custom) {
+      colorRows.push(...this.customPaletteRows());
+    }
+    const countRows = [this.h("div", { class: "btabs-checks" }, this.check("groupCount", "optGroupCount", { rerender: true }))];
+    if (SB.setting("groupCount")) {
+      countRows.push(this.field(S("optGroupCountPosition"), this.seg("groupCountPosition", SB.SCHEMA.groupCountPosition.values, "count_")));
+    }
 
     panel.append(
       this.previewCard(),
-      this.featureCard({ title: S("secGroups"), info: S("infoGroups"), desc: S("cardGroups"), switchKey: "groupsEnabled",
-        keys: ["dragToGroup", "groupSpacing", "animations", "ignoreReducedMotion"] },
+      // Behavior: the switch for all of groups, how groups are made and how they move
+      this.featureCard({ title: S("secGroupBehavior"), info: S("infoGroups"), desc: S("cardGroupBehavior"), switchKey: "groupsEnabled",
+        keys: ["dragToGroup", "animations", "ignoreReducedMotion"] },
         this.h("div", { class: "btabs-checks" },
           this.check("dragToGroup", "optDragToGroup", { info: S("hintDragToGroup") }),
-          this.check("groupSpacing", "optGroupSpacing"),
           this.check("animations", "optAnimations", { info: S("infoAnimations"), rerender: true })),
         // The system asks for reduced motion: say so, and offer to animate anyway
         SB.setting("animations") && SB.systemReducesMotion(this.win)
           ? this.h("div", { class: "btabs-notice" }, S("hintReducedMotion"),
             this.h("div", { class: "btabs-checks btabs-notice-check" }, this.check("ignoreReducedMotion", "optIgnoreReducedMotion")))
           : null),
+      // Look: markings, icon, colors, number of tabs
       this.featureCard({ title: S("secGroupLook"), info: S("infoGroupLook"), desc: S("cardGroupLook"),
-        keys: ["headStyle", "headCollapsedDiffers", "headStyleCollapsed", "memberStyle", "markSize", "markOpacity"] }, ...lookRows),
-      this.featureCard({ title: S("secGroupColors"), info: S("infoGroupColors"), desc: S("cardGroupColors"), keys: ["groupPalette"] },
-        this.field(S("optPalette"), paletteBtn)),
-      this.featureCard({ title: S("secGroupCount"), desc: S("cardGroupCount"), switchKey: "groupCount", keys: ["groupCountPosition"] },
-        this.field(S("optGroupCountPosition"), this.seg("groupCountPosition", SB.SCHEMA.groupCountPosition.values, "count_"))),
+        keys: ["headStyle", "headCollapsedDiffers", "headStyleCollapsed", "memberStyle", "markSize", "markOpacity", "groupSpacing",
+          "groupHeadIcon", "groupIcon", "groupPalette", "customPalette", "groupCount", "groupCountPosition"] },
+      ...lookRows,
+      this.subsection([S("subGroupIcon"), S("infoGroupIcon")],
+        this.h("div", { class: "btabs-segrow" }, this.groupIconSegs()),
+        this.h("div", { class: "btabs-checks" }, this.check("groupHeadIcon", "optGroupHeadIcon"))),
+      this.subsection([S("secGroupColors"), S("infoGroupColors")], ...colorRows),
+      this.subsection(S("secGroupCount"), ...countRows)),
       this.featureCard({ title: S("secPopout"), info: S("infoPopout"), desc: S("cardPopout"), switchKey: "popoutEnabled",
-        keys: ["popoutDelay", "popoutSize", "popoutWidth", "popoutOverflow"] },
-        this.number("popoutDelay", "optPopoutDelay", 50),
+        keys: ["popoutDelay", "popoutSize", "popoutWidth", "popoutOverflow", "popoutTooltip"] },
+        this.field(S("optPopoutDelay"), this.rangeSingle("popoutDelay", { step: 50 })),
         this.field(S("optPopoutSize"), this.seg("popoutSize", SB.SCHEMA.popoutSize.values, "size_")),
-        this.number("popoutWidth", "optPopoutWidth", 10),
+        this.field(S("optPopoutWidth"), this.rangeSingle("popoutWidth", { step: 10, unit: "px" })),
         this.field(S("optPopoutOverflow"), this.seg("popoutOverflow", SB.SCHEMA.popoutOverflow.values, "overflow_"), S("infoPopoutOverflow")),
         this.h("div", { class: "btabs-checks" }, this.check("popoutTooltip", "optPopoutTooltip"))),
       this.featureCard({ title: S("secCollectionMenu"), info: S("infoCollectionMenu"), desc: S("cardCollectionMenu"), switchKey: "collectionMenu",
@@ -322,6 +341,85 @@ Object.assign(BetterTabs.PaneController.prototype, {
         this.h("div", { class: "btabs-checks" }, this.check("saveOnClose", "optSaveOnClose"))),
       this.featureCard({ title: S("secAutoGroup"), info: S("infoAutoGroupCard"), desc: S("cardAutoGroup"), keys: ["autoGroup", "autoGroupTags"] }, ...this.autoGroupRows()),
     );
+  },
+
+  /** Choice of the group icon: the icons with their names. */
+  groupIconSegs() {
+    const SB = this.SB;
+    return this.segments(SB.SCHEMA.groupIcon.values.map(v => ({
+      value: v,
+      tooltip: this.S("gicon_" + v + "Tip"),
+      label: this.h("span", { class: "btabs-seg-ico" }, SB.Icons.group(this.doc, 16, v), this.h("span", { text: this.S("gicon_" + v) })),
+    })), SB.setting("groupIcon"), v => this.set("groupIcon", v), this.S("optGroupIcon"));
+  },
+
+  /**
+   * Palette “Custom”: eight places; the colors stand from the left, free places
+   * are gray with a “+”. A click on a color or a free place opens the color
+   * picker of Better Annotations below; a color can be removed there.
+   */
+  customPaletteRows() {
+    const S = (k, a) => this.S(k, a);
+    const SB = this.SB;
+    const colors = (SB.setting("customPalette") || []).slice(0, 8);
+    const h = (tag, cls) => this.h(tag, cls ? { class: cls } : {});
+    const box = this.h("div", { class: "btabs-accent-picker btabs-cpal-picker" });
+    const row = this.h("div", { class: "btabs-sws btabs-cpal" });
+    const open = (index) => {
+      if (this._cpalIndex === index && box.firstChild) {
+        box.replaceChildren();
+        this._cpalIndex = null;
+        return;
+      }
+      this._cpalIndex = index;
+      box.replaceChildren();
+      const adding = index >= colors.length;
+      // A new color starts from Better Tabs' color for this place
+      const start = adding ? SB.PALETTES[0].colors[colors.length] : colors[index];
+      let pos = adding ? -1 : index;
+      const write = (c) => {
+        const list = (SB.setting("customPalette") || []).slice(0, 8);
+        if (pos < 0) {
+          list.push(c);
+          pos = list.length - 1;
+        }
+        else {
+          list[pos] = c;
+        }
+        return this.set("customPalette", list);
+      };
+      const picker = new SB.ColorPicker({ h, S, doc: this.doc }, {
+        color: start,
+        onInput: (c) => {
+          this.win.clearTimeout(this._cpalTimer);
+          this._cpalTimer = this.win.setTimeout(() => write(c), 80);
+        },
+        onDone: async () => {
+          this.win.clearTimeout(this._cpalTimer);
+          await write(picker.color);
+          this._cpalIndex = null;
+          this.render();
+        },
+        onRemove: adding ? null : async () => {
+          this.win.clearTimeout(this._cpalTimer);
+          const list = (SB.setting("customPalette") || []).slice(0, 8);
+          list.splice(index, 1);
+          await this.set("customPalette", list);
+          this._cpalIndex = null;
+          this.render();
+        },
+      });
+      box.append(picker.el);
+    };
+    for (let i = 0; i < 8; i++) {
+      if (i < colors.length) {
+        row.append(SB.Swatches.make(h, this.doc, colors[i], { label: S("colorN", { n: i + 1 }), onPick: () => open(i) }));
+      }
+      else {
+        row.append(SB.Swatches.custom(h, this.doc, S("cpalAdd"), () => open(i)));
+      }
+    }
+    return [this.field(S("optCustomPalette"), row, S("infoCustomPalette")), box];
   },
 
   /** Automatic grouping (A2–A4): what decides the group, the tags for “Chosen tags”. */
@@ -351,8 +449,8 @@ Object.assign(BetterTabs.PaneController.prototype, {
   /** Dropdown of the styles of the group tab or of its tabs, in groups of related styles. */
   styleMenu(key, head) {
     const groups = head
-      ? [["none"], ["dot", "square"], ["barLeft", "barBottom"], ["border"], ["lightFill", "fill"], ["glow", "icon"], ["tintText"]]
-      : [["none"], ["dot", "square"], ["barLeft", "barBottom", "line"], ["border", "borderGroup"], ["lightFill", "fill", "area"], ["glow", "icon"],
+      ? [["none"], ["dot", "square"], ["barLeft", "barBottom"], ["border", "borderOuter"], ["lightFill", "fill"], ["glow", "icon"], ["tintText"]]
+      : [["none"], ["dot", "square"], ["barLeft", "barBottom", "line"], ["border", "borderOuter", "borderGroup"], ["lightFill", "fill", "area"], ["glow", "icon"],
         ["tintText", "selected", "joined"]];
     const items = [];
     groups.forEach((g, i) => {
@@ -367,12 +465,16 @@ Object.assign(BetterTabs.PaneController.prototype, {
     return this.menulist(items, this.SB.setting(key), v => this.set(key, v, { rerender: key === "memberStyle" }));
   },
 
-  paletteDots(colors) {
+  /** Small colors of a palette; the free places of the custom palette as gray squares. */
+  paletteDots(colors, custom = false) {
     const box = this.h("span", { class: "btabs-mini" });
     for (const c of colors) {
       const dot = this.h("span");
       dot.style.background = c;
       box.append(dot);
+    }
+    for (let i = colors.length; custom && i < 8; i++) {
+      box.append(this.h("span", { class: "btabs-mini-free" }));
     }
     return box;
   },
@@ -397,7 +499,7 @@ Object.assign(BetterTabs.PaneController.prototype, {
             this.set("groupPalette", pal.key, { rerender: true });
           },
         },
-      }, this.h("span", { class: "btabs-pal-title", text: this.S(pal.key) }), this.paletteDots(pal.colors)));
+      }, this.h("span", { class: "btabs-pal-title", text: this.S(pal.key) }), this.paletteDots(pal.colors, pal.custom)));
     }
     this.openPopover(el, anchor);
   },
@@ -420,7 +522,7 @@ Object.assign(BetterTabs.PaneController.prototype, {
     else {
       libRows.push(this.field(S("optLibWidthMode"), this.seg("libWidthMode", SB.SCHEMA.libWidthMode.values, "libWidth_", { rerender: true, tooltips: true }), S("infoLibWidthMode")));
       if (SB.setting("libWidthMode") === "fixed") {
-        libRows.push(this.number("libWidth", "optLibWidth", 10));
+        libRows.push(this.field(S("optLibWidth"), this.rangeSingle("libWidth", { step: 10, unit: "px" })));
       }
     }
     libRows.push(this.h("div", { class: "btabs-checks" }, this.check("libPath", "optLibPath", { rerender: true })), this.hint(S("hintLibPath")));
@@ -429,13 +531,17 @@ Object.assign(BetterTabs.PaneController.prototype, {
       this.previewCard(),
       this.featureCard({ title: S("secLibraryTab"), info: S("infoLibraryTab"), desc: S("cardLibraryTab"),
         keys: ["libMode", "libWidthMode", "libWidth", "libPath", "libHoverExpand", "libUnfold"] }, ...libRows),
-      this.featureCard({ title: S("secOverview"), info: S("infoOverview"), desc: S("cardOverview"), switchKey: "overviewEnabled",
-        keys: ["overviewPosition", "zoteroTabsMenu", "overviewWidth"] },
-        this.field(S("optOverviewPosition"), this.seg("overviewPosition", SB.SCHEMA.overviewPosition.values, "ovpos_")),
-        this.h("div", { class: "btabs-checks" }, this.check("zoteroTabsMenu", "optZoteroTabsMenu")),
-        this.subsection(S("subOverviewList"),
-          this.field(S("optOverviewWidth"), this.rangeSingle("overviewWidth", { step: 10, unit: "px" }), S("infoOverviewWidth")),
-          this.hint(S("hintOverview")))),
+      // Better Tabs' button with the list of open tabs, or Zotero's “List All Tabs” in its place
+      this.featureCard({ title: S("secOverview"), info: S("infoOverview"), desc: S("cardOverview"),
+        keys: ["overviewEnabled", "overviewPosition", "overviewWidth"] },
+      this.field(S("optOverviewButton"), this.segments([
+        { value: "plugin", label: S("ovBtn_plugin"), tooltip: S("ovBtn_pluginTip") },
+        { value: "zotero", label: S("ovBtn_zotero"), tooltip: S("ovBtn_zoteroTip") },
+      ], SB.setting("overviewEnabled") ? "plugin" : "zotero", v => this.set("overviewEnabled", v === "plugin", { rerender: true }), S("optOverviewButton"))),
+      SB.setting("overviewEnabled") ? this.field(S("optOverviewPosition"), this.seg("overviewPosition", SB.SCHEMA.overviewPosition.values, "ovpos_")) : null,
+      SB.setting("overviewEnabled") ? this.subsection(S("subOverviewList"),
+        this.field(S("optOverviewWidth"), this.rangeSingle("overviewWidth", { step: 10, unit: "px" }), S("infoOverviewWidth")),
+        this.hint(S("hintOverview"))) : null),
     );
   },
 
@@ -451,10 +557,10 @@ Object.assign(BetterTabs.PaneController.prototype, {
           this.check("emergencyButton", "optEmergencyButton"))),
       this.accentCard(),
       this.featureCard({ title: S("secTimes"), desc: S("cardTimes"), keys: ["animationDuration", "dragDwell", "pinnedNameDelay", "hoverPreviewDelay"] },
-        this.field(S("optAnimationDuration"), this.rangeSingle("animationDuration", { step: 20 }), S("infoAnimationDuration")),
-        this.number("dragDwell", "optDragDwell", 50),
-        this.number("pinnedNameDelay", "optPinnedNameDelay", 50),
-        this.number("hoverPreviewDelay", "optHoverPreviewDelay", 50)),
+        this.field(S("optAnimationDuration"), this.rangeSingle("animationDuration", { step: 10 }), S("infoAnimationDuration")),
+        this.field(S("optDragDwell"), this.rangeSingle("dragDwell", { step: 50 })),
+        this.field(S("optPinnedNameDelay"), this.rangeSingle("pinnedNameDelay", { step: 50 })),
+        this.field(S("optHoverPreviewDelay"), this.rangeSingle("hoverPreviewDelay", { step: 50 }), S("infoHoverPreviewDelay"))),
       this.featureCard({ title: S("secLimits"), desc: S("cardLimits"), keys: ["collectionOpenLimit", "undoSteps"] },
         this.number("collectionOpenLimit", "optCollectionOpenLimit", 1),
         this.number("undoSteps", "optUndoSteps", 5)),

@@ -21,7 +21,7 @@
 /* global BetterTabs */
 
 BetterTabs.Marks = {
-  HEAD_STYLES: ["none", "dot", "square", "barLeft", "barBottom", "border", "lightFill", "fill", "glow", "icon", "tintText"],
+  HEAD_STYLES: ["none", "dot", "square", "barLeft", "barBottom", "border", "borderOuter", "lightFill", "fill", "glow", "icon", "tintText"],
   // Styles of member tabs drawn as one element across the whole group
   SPAN_STYLES: ["line", "borderGroup", "fill", "area"],
   // Shadow of Zotero's selected tab
@@ -118,6 +118,8 @@ ${scope} .btabs-mk-square { width: var(--mk-square); min-width: var(--mk-square)
 ${t} > .btabs-mk { margin-inline: 1px 3px; }
 /* Border and glow */
 ${both(".btabs-st-border")} { --sh-a: inset 0 0 0 var(--mk-w) var(--gc); }
+/* Border outside: thinner than the one inside (60 %), so that it does not crowd the neighbors */
+${both(".btabs-st-borderOuter")} { --sh-a: 0 0 0 max(.5px, calc(var(--mk-w) * .6)) var(--gc); }
 ${both(".btabs-st-glow")} { --sh-a: 0 0 var(--mk-glow) calc(var(--mk-w) * .6) var(--gc); }
 /* Light fill and fill */
 ${both(".btabs-st-lightFill")} { background-color: color-mix(in srgb, var(--g) var(--mk-light), var(--material-tabbar, #f2f2f2)); }
@@ -130,14 +132,21 @@ ${scope} .btabs-on-fill .btabs-mk { background: var(--g-text); }
 /* Text and icon in the group color */
 ${both(".btabs-st-tintText")} { color: color-mix(in srgb, var(--g) var(--mk-tint), var(--fill-primary, #222)); }
 ${scope} .btabs-tint-icon, ${scope} .btabs-head-icon { flex: none; width: 16px; height: 16px; color: var(--gc); }
-${scope} .btabs-head-icon { margin-inline-end: -1px; }
+/* Group icon before the name: gray like the icon of a document, in the group color with the style “icon” */
+${scope} .btabs-head-icon { margin-inline-end: -1px; color: var(--fill-secondary, #666); }
+${scope} .btabs-head-icon.btabs-tinted { color: var(--gc); }
+${scope} .btabs-on-fill .btabs-head-icon { color: var(--g-text); }
 /* Selected tab in the group color, the others unchanged */
 ${t}.btabs-st-selected.selected, ${t}.btabs-st-selected.btabs-pv-sel { --sh-a: inset 0 0 0 var(--mk-w) var(--gc);
   box-shadow: var(--sh-a), 0 .5px 3px color-mix(in srgb, var(--g) 45%, transparent); }
 /* Joined: the group tab and its tabs form one block with a light fill */
 ${t}.btabs-st-joined { background-color: color-mix(in srgb, var(--g) var(--mk-light), var(--material-tabbar, #f2f2f2)); border-radius: 0;
   --sh-a: inset .5px 0 0 color-mix(in srgb, var(--g) 35%, transparent); }
-${t}.btabs-st-joined.selected, ${t}.btabs-st-joined.btabs-pv-sel { background-color: var(--material-button, #fff); }
+/* The selected tab of a joined group or of a group filled across: a light tint of the group color instead of white */
+${t}.btabs-st-joined.selected, ${t}.btabs-st-joined.btabs-pv-sel {
+  background-color: color-mix(in srgb, var(--g) calc(var(--mk-light) * .6), var(--material-button, #fff)); }
+${t}.btabs-mb-fill.selected, ${t}.btabs-mb-fill.btabs-pv-sel {
+  background-color: color-mix(in srgb, var(--g) calc(var(--mk-op) * .22), var(--material-button, #fff)); }
 ${t}.btabs-st-joined.btabs-mb-last { border-start-end-radius: 5px; border-end-end-radius: 5px; }
 ${h}.btabs-joined-head { border-start-end-radius: 0; border-end-end-radius: 0; }
 /* Styles across the whole group: elements of their own in the strip */

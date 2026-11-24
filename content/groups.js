@@ -258,7 +258,8 @@ BetterTabs.Groups = {
       return group.color;
     }
     const colors = this.SB.palette(this.SB.setting("groupPalette")).colors;
-    return colors[group.color] || colors[1];
+    // A free place of the custom palette takes the color of Better Tabs' palette
+    return colors[group.color] || this.SB.PALETTES[0].colors[group.color] || this.SB.PALETTES[0].colors[1];
   },
 
   // --- Undo -----------------------------------------------------------------
@@ -322,7 +323,10 @@ BetterTabs.Groups = {
 
   _newColor() {
     const used = this.data.groups.map(g => g.color);
-    return this.NEW_COLOR_ORDER.find(c => !used.includes(c)) ?? this.NEW_COLOR_ORDER[this.data.groups.length % 8];
+    // An incomplete custom palette: only its own colors
+    const pal = this.SB.palette(this.SB.setting("groupPalette"));
+    const order = pal.custom && pal.colors.length ? this.NEW_COLOR_ORDER.filter(i => i < pal.colors.length) : this.NEW_COLOR_ORDER;
+    return order.find(c => !used.includes(c)) ?? order[this.data.groups.length % order.length];
   },
 
   /** New group with these item keys; returns the group. */

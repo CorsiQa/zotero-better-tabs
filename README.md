@@ -10,7 +10,7 @@ Better Tabs changes the basic settings of Zotero's tabs and adds functions that 
 - **Groups** of tabs with a name and a color, created from the context menu, by dragging one tab onto another or from a collection. Collapse and expand a group with a click; hover a collapsed group to see its tabs in a vertical list.
 - **Pinned tabs and groups** at the edge of the tab bar.
 - **Labels** made of authors, year and title, or an in-text citation after APA 7.
-- **A button with the number of open tabs** to select, group, sort and filter tabs and to reopen saved groups.
+- **A button with the number of open tabs** to select, group, sort and filter tabs (also by annotations, by reading time from Ethereal Style and by rankings from Publication Rankings) and to reopen saved groups.
 - **Automatic grouping** by collection, tags, or profiles and labels of Better Annotations.
 - **A preview** of a document when you hover its tab.
 - **Keyboard shortcuts** for groups and the tab search, and export and import of the settings.

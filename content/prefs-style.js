@@ -35,6 +35,13 @@ BetterTabs.PREFS_CSS = `
 #btabs-root .btabs-pal-title { width: 6em; flex: none; }
 #btabs-root .btabs-mini { display: flex; gap: 2px; }
 #btabs-root .btabs-mini > span { width: 14px; height: 14px; border-radius: 3.5px; box-sizing: border-box; box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
+#btabs-root .btabs-mini > span.btabs-mini-free { background: var(--fill-quarternary, rgba(0,0,0,.12)); box-shadow: none; }
+/* Segments with an icon before the name (group icon) */
+#btabs-root .btabs-seg-ico { display: inline-flex; align-items: center; gap: 5px; }
+#btabs-root .btabs-seg-ico > svg { flex: none; display: block; }
+/* Custom palette: eight places in a row */
+#btabs-root .btabs-cpal { gap: 6px; }
+#btabs-root .btabs-cpal .btabs-sw { width: 20px; height: 20px; border-radius: 5px; }
 #btabs-root .btabs-pop-hint { margin: 6px 6px 2px; }
 #btabs-root .btabs-segs { display: inline-flex; border: 1px solid var(--btabs-border); border-radius: 6px; overflow: hidden; }
 #btabs-root .btabs-seg { -moz-appearance: none; appearance: none; border: none; margin: 0; min-width: 0; padding: 2px 8px; font: inherit; font-size: 12.5px; line-height: 16px;
@@ -52,7 +59,7 @@ BetterTabs.PREFS_CSS = `
   align-items: center; justify-content: center; width: 24px; height: 24px; margin: 0; padding: 0; border: 0; border-radius: 5px;
   background: transparent; color: var(--btabs-muted); cursor: default; }
 #btabs-root .btabs-warning-close:hover { background: color-mix(in srgb, var(--btabs-danger) 14%, transparent); }
-#btabs-root .btabs-warning-close:focus-visible { outline: 2px solid var(--color-focus-border, var(--btabs-accent)); outline-offset: -1px; }
+#btabs-root .btabs-warning-close:focus-visible { outline: 2px solid var(--color-accent, var(--btabs-accent)); outline-offset: -1px; }
 #btabs-root .btabs-hint { color: var(--btabs-muted); font-size: 12px; margin: 0 0 6px; line-height: 1.45; }
 #btabs-root .btabs-path { user-select: text; font-size: 11px; word-break: break-all; }
 #btabs-root .btabs-pal-name { font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: var(--btabs-muted); margin-bottom: 3px; }
@@ -168,6 +175,10 @@ BetterTabs.PREFS_CSS = `
 #btabs-root .btabs-subhead { margin: 0; }
 #btabs-root .btabs-subhead-row { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
 #btabs-root .btabs-subsec > :last-child { margin-bottom: 0; }
+/* Rows of a subsection: separated by space, not by lines */
+#btabs-root .btabs-subsec { display: flex; flex-direction: column; gap: 6px; }
+#btabs-root .btabs-subsec > .btabs-subhead-row { margin-bottom: 0; }
+#btabs-root .btabs-subsec > .btabs-hint { margin: -3px 0 0; }
 /* On/off switch in the head of a card: light gray track and white knob when
    off (the grays of the cards), accent color when on */
 #btabs-root .btabs-switch { -moz-appearance: none; appearance: none; position: relative; flex: none; margin: 0; margin-inline-start: auto;
@@ -310,7 +321,7 @@ BetterTabs.PREFS_CSS = `
 #btabs-root .btabs-x { -moz-appearance: none; appearance: none; flex: none; display: inline-flex; align-items: center; justify-content: center;
   width: 20px; height: 20px; margin: 0; padding: 0; border: 0; border-radius: 5px; background: transparent; color: var(--btabs-muted); cursor: default; }
 #btabs-root .btabs-x:hover { background: color-mix(in srgb, var(--btabs-muted) 16%, transparent); color: var(--btabs-ink, inherit); }
-#btabs-root .btabs-x:focus-visible { outline: 2px solid var(--color-focus-border, var(--btabs-accent)); outline-offset: -1px; }
+#btabs-root .btabs-x:focus-visible { outline: 2px solid var(--color-accent, var(--btabs-accent)); outline-offset: -1px; }
 #btabs-root .btabs-key-ctl { position: relative; }
 #btabs-root .btabs-key-ctl > .btabs-key-clear { position: absolute; inset-inline-end: 2px; top: 50%; margin-top: -10px; }
 #btabs-root .btabs-key-ctl > .btabs-key-clear[hidden] { display: none; }

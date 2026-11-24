@@ -20,7 +20,6 @@
 BetterTabs.Previews = {
   VERSION: 2,
   WIDTH: 1000, // pixels of a stored page; shown smaller
-  PAGE_WIDTH: 260, // width of the preview “whole page”
   _mem: new Map(), // "lib/key" → { url, ratio, title, custom: { url, ratio } | null, mtime }
   _index: null,
   _pending: new Map(),
@@ -350,13 +349,13 @@ BetterTabs.HoverPreview = class {
 `;
   }
 
-  /** Size of the preview: a whole page (fixed width) or a part in the size of the settings. */
+  /** Size of the preview: a part in width and height of the settings, or a whole page in the width of the settings. */
   size(pic) {
     const SB = this.SB;
     if (SB.setting("hoverPreviewSize") === "custom") {
       return { w: SB.setting("hoverPreviewWidth"), h: SB.setting("hoverPreviewHeight") };
     }
-    const w = SB.Previews.PAGE_WIDTH;
+    const w = SB.setting("hoverPreviewPageWidth");
     const ratio = pic.custom ? pic.custom.ratio : pic.ratio;
     return { w, h: Math.round(w * ratio) };
   }
@@ -392,8 +391,29 @@ BetterTabs.HoverPreview = class {
     return { fig, w, h };
   }
 
+  /** Whether the tooltip of an item draws the preview itself (“Show the preview together with the tooltip”). */
+  combinedFor(itemID) {
+    const SB = this.SB;
+    return !!(SB.setting("hoverPreview") && SB.setting("previewWithTooltip") && SB.setting("instantTooltip")
+      && itemID && SB.DocumentAPI.pdfItem(itemID));
+  }
+
+  /** A picture that took longer than the tooltip: added to it (or shown on its own) when it is ready. */
+  follow(anchor, itemID, placement) {
+    const token = this.token = {};
+    this.anchor = anchor;
+    this.SB.Previews.get(itemID).then((pic) => {
+      if (this.token === token && pic && anchor.isConnected && !this.bar.drag) {
+        this.show(anchor, pic, placement);
+      }
+    });
+  }
+
   /** Pointer over an element: show the preview of the item after the delay. */
   schedule(anchor, itemID, placement) {
+    if (anchor.btabsTipPreview) {
+      return;
+    }
     this.cancel();
     const SB = this.SB;
     if (!SB.setting("hoverPreview") || !itemID || !SB.DocumentAPI.pdfItem(itemID)) {
