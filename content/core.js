@@ -57,13 +57,18 @@ var BetterTabs = {
     // Pinned tabs
     pinEnabled: { def: true, type: "bool" },
     pinnedGroupShape: { def: "square", type: "enum", values: ["square", "named"] },
-    pinGroupIcon: { def: "folder", type: "enum", values: ["folder", "initial", "none"] },
+    pinGroupIcon: { def: "folder", type: "enum", values: ["folder", "initial", "count", "none"] },
     pinHoverExpand: { def: true, type: "bool" },
+    // Unfolding on hover pushes the other tabs aside or covers them; the unfolded group shows its number of tabs
+    pinUnfold: { def: "push", type: "enum", values: ["push", "overlay"] },
+    pinUnfoldCount: { def: true, type: "bool" },
     pinAlign: { def: "start", type: "enum", values: ["start", "end"] },
     separatorPinned: { def: true, type: "bool" },
+    // Line between the library tab and the pinned tabs (only while there are pinned tabs at the start)
+    separatorLibPinned: { def: false, type: "bool" },
     // Preview on hover
     hoverPreview: { def: false, type: "bool" },
-    hoverPreviewSize: { def: "medium", type: "enum", values: ["small", "medium", "large"] },
+    hoverPreviewWidth: { def: 300, type: "int", min: 160, max: 560 },
     // Windows
     windowTearOff: { def: false, type: "bool" },
     windowTabBar: { def: false, type: "bool" },
@@ -82,6 +87,8 @@ var BetterTabs = {
     markOpacity: { def: 100, type: "int", min: 10, max: 100 },
     groupSpacing: { def: true, type: "bool" },
     animations: { def: true, type: "bool" },
+    // Animate even if the system asks for reduced motion
+    ignoreReducedMotion: { def: false, type: "bool" },
     // Accent color of Better Tabs' own highlights (dragging, marked tabs)
     accentMode: { def: "teal", type: "enum", values: ["teal", "zotero", "custom"] },
     accentColor: { def: "#027b6f", type: "color" },
@@ -103,6 +110,8 @@ var BetterTabs = {
     overviewPosition: { def: "end", type: "enum", values: ["end", "start"] },
     zoteroTabsMenu: { def: false, type: "bool" },
     savedGroupsEnabled: { def: true, type: "bool" },
+    // “Close Group” keeps the group as a saved group
+    saveOnClose: { def: true, type: "bool" },
     autoGroup: { def: "off", type: "enum", values: ["off", "collection", "subcollection", "tags", "baProfile", "baLabel"] },
     autoGroupTags: { def: [], type: "list" },
 
@@ -361,7 +370,7 @@ var BetterTabs = {
   },
 
   shutdown() {
-    for (const part of [this.Menus, this.Shortcuts, this.TabBars, this.Groups, this.Conflicts, this.TabsAPI]) {
+    for (const part of [this.Menus, this.Shortcuts, this.TabBars, this.Groups, this.Conflicts, this.TabsAPI, this.Previews]) {
       try {
         part && part.shutdown && part.shutdown();
       }
@@ -387,6 +396,23 @@ var BetterTabs = {
       Zotero.logError(e);
     }
     catch (_) {}
+  },
+
+  /** Whether animations may run in a window: setting “Animations” and the system's “reduced motion”. */
+  motionAllowed(win) {
+    if (!this.setting("animations")) {
+      return false;
+    }
+    return !this.systemReducesMotion(win) || this.setting("ignoreReducedMotion");
+  },
+
+  systemReducesMotion(win) {
+    try {
+      return !!(win || Zotero.getMainWindow()).matchMedia("(prefers-reduced-motion: reduce)").matches;
+    }
+    catch (e) {
+      return false;
+    }
   },
 
   /** setTimeout via the main window (not guaranteed to exist in the plugin scope). */
@@ -580,6 +606,17 @@ BetterTabs.Icons = {
         break;
       case "search":
         line("M7 2.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM10.3 10.3l3.7 3.7");
+        break;
+      case "sort":
+        // Arrow down and arrow up side by side
+        line("M4.5 2.5v11M2 11l2.5 2.5L7 11M11.5 13.5v-11M9 5l2.5-2.5L14 5");
+        break;
+      case "filter":
+        // Funnel
+        line("M1.5 2.5h13l-5 6v4.5l-3 1.5v-6z");
+        break;
+      case "bookmark":
+        line("M4 1.5h8a.5.5 0 0 1 .5.5v12.5L8 11.5l-4.5 3V2a.5.5 0 0 1 .5-.5z");
         break;
       case "documentFilled": {
         // Document in the color of its group (currentColor), with a lighter fold

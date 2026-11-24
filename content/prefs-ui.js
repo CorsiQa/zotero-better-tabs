@@ -860,7 +860,7 @@ BetterTabs.PaneController = class {
     this.win.clearTimeout(this._flashEnd);
     this._flashTimer = this.win.setTimeout(() => {
       card.classList.add("btabs-flash");
-      this._flashEnd = this.win.setTimeout(() => card.classList.remove("btabs-flash"), 2000);
+      this._flashEnd = this.win.setTimeout(() => card.classList.remove("btabs-flash"), 2700);
     }, 380);
   }
 

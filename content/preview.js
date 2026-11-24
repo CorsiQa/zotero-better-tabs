@@ -175,15 +175,7 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
   }
 
   animationsOn() {
-    if (!this.s.animations) {
-      return false;
-    }
-    try {
-      return !this.pane.win.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    }
-    catch (e) {
-      return true;
-    }
+    return BetterTabs.motionAllowed(this.pane.win);
   }
 
   /** Collapse or expand a group of the preview with the animation of the tab bar. */
@@ -341,10 +333,14 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
       else if (iconKind === "initial") {
         el.append(this.h("span", "btabs-pin-initial", group.name.slice(0, 1).toUpperCase()));
       }
+      else if (iconKind === "count") {
+        el.append(this.h("span", "btabs-pin-initial btabs-pin-num", String(count)));
+      }
       const pop = this.h("div", "btabs-libpop btabs-pinpop");
       const f = BetterTabs.Icons.make(this.pane.doc, "folder", 16);
       f.setAttribute("class", "btabs-pin-folder");
-      pop.append(f, this.h("span", "btabs-libpop-text", group.name), this.h("span", "btabs-count", "· " + count));
+      pop.append(f, this.h("span", "btabs-libpop-text", group.name));
+      s.pinUnfoldCount && pop.append(this.h("span", "btabs-count", "· " + count));
       el.append(pop);
       if (s.groupCount && s.groupCountPosition === "badge") {
         el.append(this.h("span", "btabs-badge", String(count)));
@@ -419,6 +415,8 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
       "btabs-sep-lib": s.separatorLibrary, "btabs-sep-pin": s.separatorPinned, "btabs-lib-square": s.libMode === "square",
       "btabs-lib-expand": s.libMode === "square" && s.libHoverExpand, "btabs-spacing": s.groupSpacing && s.groupsEnabled,
       "btabs-pins-end": s.pinAlign === "end", "btabs-pin-expand": s.pinHoverExpand,
+      "btabs-pin-push": s.pinHoverExpand && s.pinUnfold === "push", "btabs-sep-libpin": s.separatorLibPinned,
+      "btabs-lib-pins": s.pinEnabled && s.pinAlign !== "end",
     };
     for (const [c, on] of Object.entries(cls)) {
       on && bar.classList.add(c);

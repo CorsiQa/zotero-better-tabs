@@ -42,7 +42,7 @@ BetterTabs.Groups = {
   },
 
   sanitize(input) {
-    const out = { version: 2, groups: [], pins: [] };
+    const out = { version: 2, groups: [], pins: [], saved: [] };
     const oldSlots = !input || input.version !== 2;
     const list = input && Array.isArray(input.groups) ? input.groups : [];
     const ids = new Set();
@@ -62,6 +62,7 @@ BetterTabs.Groups = {
         color,
         collapsed: g.collapsed === true,
         members: Array.isArray(g.members) ? g.members.filter(k => typeof k === "string" && /^\d+\/\w+$/.test(k)) : [],
+        savedID: typeof g.savedID === "string" ? g.savedID.slice(0, 60) : null,
       });
     }
     const seen = new Set();
@@ -73,6 +74,25 @@ BetterTabs.Groups = {
       else if (p && p.kind === "group" && ids.has(p.id) && !seen.has("g" + p.id)) {
         seen.add("g" + p.id);
         out.pins.push({ kind: "group", id: p.id });
+      }
+    }
+    // S1: saved groups (like bookmark folders); the items stay saved when their tabs are closed
+    const savedIDs = new Set();
+    for (const x of (input && Array.isArray(input.saved) ? input.saved : [])) {
+      if (!x || typeof x.id !== "string" || savedIDs.has(x.id)) {
+        continue;
+      }
+      const keys = Array.isArray(x.keys) ? x.keys.filter(k => typeof k === "string" && /^\d+\/\w+$/.test(k)) : [];
+      if (!keys.length) {
+        continue;
+      }
+      savedIDs.add(x.id);
+      const color = Number.isInteger(x.color) && x.color >= 0 && x.color < 8 ? x.color : (this.SB.normalize(x.color) || 0);
+      out.saved.push({ id: x.id.slice(0, 60), name: typeof x.name === "string" ? x.name.slice(0, 200) : "", color, keys, savedAt: Number(x.savedAt) || 0 });
+    }
+    for (const g of out.groups) {
+      if (g.savedID && !savedIDs.has(g.savedID)) {
+        g.savedID = null;
       }
     }
     return out;
@@ -388,6 +408,81 @@ BetterTabs.Groups = {
     else {
       this.remove(moving);
     }
+  },
+
+  // --- Saved groups (S1) -------------------------------------------------------
+
+  getSaved(id) {
+    return this.data.saved.find(x => x.id === id) || null;
+  },
+
+  /** The open group of a saved group, if its tabs are open. */
+  openOf(savedID) {
+    return this.data.groups.find(g => g.savedID === savedID) || null;
+  },
+
+  /** Save a group (or update its saved copy) with its members, name and color. */
+  saveGroup(groupID, { undo = true } = {}) {
+    const g = this.get(groupID);
+    if (!g || !g.members.length) {
+      return null;
+    }
+    undo && this.snapshot("undoSaveGroup");
+    let saved = g.savedID && this.getSaved(g.savedID);
+    if (!saved) {
+      saved = { id: this.SB.uid("s"), name: g.name, color: g.color, keys: [], savedAt: 0 };
+      this.data.saved.push(saved);
+      g.savedID = saved.id;
+    }
+    Object.assign(saved, { name: g.name, color: g.color, keys: g.members.slice(), savedAt: Date.now() });
+    this.save();
+    this.emit();
+    return saved;
+  },
+
+  renameSaved(id, name) {
+    const saved = this.getSaved(id);
+    name = String(name || "").trim().slice(0, 200);
+    if (!saved || !name || saved.name === name) {
+      return;
+    }
+    this.snapshot("undoRename");
+    saved.name = name;
+    const open = this.openOf(id);
+    if (open) {
+      open.name = name;
+    }
+    this.save();
+    this.emit();
+  },
+
+  deleteSaved(id) {
+    if (!this.getSaved(id)) {
+      return;
+    }
+    this.snapshot("undoDeleteSaved");
+    this.data.saved = this.data.saved.filter(x => x.id !== id);
+    for (const g of this.data.groups) {
+      if (g.savedID === id) {
+        g.savedID = null;
+      }
+    }
+    this.save();
+    this.emit();
+  },
+
+  /** After opening the tabs of a saved group: the group again, linked to the saved copy. */
+  restoreSaved(id) {
+    const saved = this.getSaved(id);
+    if (!saved) {
+      return null;
+    }
+    const g = this.create(saved.keys, { name: saved.name, color: saved.color });
+    if (g) {
+      g.savedID = id;
+      this.save();
+    }
+    return g;
   },
 
   setCollapsed(groupID, collapsed, { undo = false } = {}) {

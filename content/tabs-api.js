@@ -144,6 +144,8 @@ BetterTabs.TabsAPI = {
         icon: (t.data && t.data.icon) || null,
         itemID: t.data && t.data.itemID,
         audioStatus: t.audioStatus || null,
+        // When Zotero last left the tab (for “recently used”)
+        timeUnselected: Number(t.timeUnselected) || 0,
       };
     });
   },
@@ -245,6 +247,39 @@ BetterTabs.TabsAPI = {
    * Move several tabs together so that they stand, in their present order,
    * before the tab that has the index “index” now (1 … number of tabs).
    */
+  /** Put the tabs into this order (ids of all tabs; the library tab stays first). */
+  setOrder(win, ids) {
+    const tabs = win.Zotero_Tabs;
+    for (let i = 1; i < ids.length; i++) {
+      const now = tabs._tabs.findIndex(t => t.id === ids[i]);
+      if (now > 0 && now !== i) {
+        tabs.move(ids[i], i);
+      }
+    }
+  },
+
+  /** Item ID of "libraryID/key", or null. */
+  itemIDOfKey(key) {
+    const [lib, k] = String(key || "").split("/");
+    const item = lib && k && Zotero.Items.getByLibraryAndKey(Number(lib), k);
+    return item ? item.id : null;
+  },
+
+  /** Open attachments in tabs in the background (a saved group); returns the IDs that were opened. */
+  async openItems(win, itemIDs) {
+    const opened = [];
+    for (const id of itemIDs) {
+      try {
+        await Zotero.Reader.open(id, null, { openInBackground: true });
+        opened.push(id);
+      }
+      catch (e) {
+        BetterTabs.logError(e);
+      }
+    }
+    return opened;
+  },
+
   moveBlock(win, ids, index) {
     const order = win.Zotero_Tabs._tabs.map(t => t.id);
     const moving = order.filter(id => ids.includes(id));

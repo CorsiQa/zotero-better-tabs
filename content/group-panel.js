@@ -464,6 +464,9 @@ ${BetterTabs.Swatches.css("")}
     item(S("menuUngroup"), () => G.ungroup(group.id));
     item(S("menuCloseGroup"), () => bar.closeGroup(group.id));
     sep();
+    if (SB.setting("savedGroupsEnabled")) {
+      item(S(group.savedID && G.getSaved(group.savedID) ? "menuUpdateSaved" : "menuSaveGroup"), () => G.saveGroup(group.id));
+    }
     item(S("menuSaveAsCollection"), () => bar.saveGroupAsCollection(group.id));
     if (G.canUndo()) {
       sep();

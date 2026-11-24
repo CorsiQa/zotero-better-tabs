@@ -24,16 +24,21 @@ BetterTabs.Overview = class {
 .btabs-ov { appearance: none; -moz-appearance: none; flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
   box-sizing: border-box; height: var(--btabs-h); min-width: var(--btabs-h); margin: 0 2px; padding: 0 7px; border: 0; border-radius: 5px;
   font: inherit; font-weight: 400; line-height: 1; font-variant-numeric: tabular-nums; color: var(--fill-secondary);
-  background: var(--material-button); box-shadow: 0 0 0 .5px rgba(0,0,0,.05), 0 .5px 2.5px rgba(0,0,0,.3); -moz-window-dragging: no-drag; }
-.btabs-ov:hover { background: color-mix(in srgb, var(--material-button) 92%, var(--fill-primary)); }
-.btabs-ov:active, .btabs-ov.btabs-open { background: var(--fill-quinary); box-shadow: none; }
+  background: transparent; box-shadow: none; transition: background-color .1s ease-out, box-shadow .1s ease-out; -moz-window-dragging: no-drag; }
+/* Flat like a tab that is not selected; raised like the selected tab on hover and while its list is open */
+.btabs-ov:hover, .btabs-ov.btabs-open { background: var(--material-button); box-shadow: 0 0 0 .5px rgba(0,0,0,.05), 0 .5px 2.5px rgba(0,0,0,.3); }
+.btabs-ov:active { background: var(--fill-quinary); box-shadow: none; }
 .btabs-ov:focus-visible { outline: var(--focus-border, 2px solid var(--accent-blue)); outline-offset: 1px; }
 .btabs-ov .btabs-ov-count { display: block; min-width: 1ch; text-align: center; }
+/* A filter hides tabs: a dot on the button */
+.btabs-ov { position: relative; }
+.btabs-filtering .btabs-ov::after { content: ""; position: absolute; top: 3px; inset-inline-end: 3px; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--btabs-accent); box-shadow: 0 0 0 1.5px var(--material-tabbar); }
 .btabs-ov svg { display: block; flex: none; }
 .btabs-ov-start { margin-inline-end: 6px; }
 /* The list, in the style of Zotero's “List All Tabs” */
 .btabs-ovp { position: fixed; z-index: 2147483645; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; width: 350px; padding: 8px;
-  max-height: min(70vh, 600px); border-radius: 8px; overflow: hidden; font: menu; color: var(--fill-primary, MenuText);
+  max-height: min(70vh, 600px); border-radius: 8px; overflow: visible; font: menu; color: var(--fill-primary, MenuText);
   background-color: Canvas; background-image: linear-gradient(var(--material-sidepane, Canvas), var(--material-sidepane, Canvas));
   border: var(--material-border-quarternary, 1px solid rgba(127,127,127,.35)); box-shadow: 0 8px 24px rgba(0,0,0,.24); -moz-window-dragging: no-drag; }
 /* Search field: magnifier and text inside one rounded frame; the text field itself has no look of its
@@ -42,13 +47,47 @@ BetterTabs.Overview = class {
 .btabs-ovp-search { flex: none; display: flex; align-items: center; gap: 5px; box-sizing: border-box; height: 26px; margin: 0; padding: 0 8px 0 7px;
   border-radius: 5px; border: 0; cursor: text; color: var(--fill-primary, FieldText);
   background: var(--material-background, Field); box-shadow: 0 0 0 1px var(--fill-quarternary, rgba(0,0,0,.2)); }
-.btabs-ovp-search:focus-within { box-shadow: 0 0 0 1.5px var(--color-focus-border, var(--accent-blue, #4072e5)); }
+.btabs-ovp-search:focus-within, .btabs-ovp-search.btabs-focus { box-shadow: none;
+  outline: var(--width-focus-border, 2px) solid var(--color-focus-border, var(--accent-blue, #4072e5)); outline-offset: 0; }
 .btabs-ovp-search > svg { flex: none; display: block; color: var(--fill-secondary, GrayText); }
 #btabs-ov-filter, #btabs-ov-filter:focus, #btabs-ov-filter:focus-visible, #btabs-ov-filter:hover {
   -moz-appearance: none !important; appearance: none !important; flex: 1; min-width: 0; height: 100%; box-sizing: border-box;
   margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; outline: none !important; box-shadow: none !important;
   background: transparent !important; color: inherit; font: inherit; }
 #btabs-ov-filter::placeholder { color: var(--fill-secondary, GrayText); opacity: 1; }
+.btabs-ovp-top { flex: none; display: flex; align-items: center; gap: 4px; }
+.btabs-ovp-top > .btabs-ovp-search { flex: 1; min-width: 0; }
+.btabs-ovp-tool { appearance: none; -moz-appearance: none; flex: none; display: flex; align-items: center; justify-content: center; width: 26px; height: 26px;
+  margin: 0; padding: 0; border: 0; border-radius: 5px; background: transparent; color: var(--fill-secondary, GrayText); position: relative; }
+.btabs-ovp-tool:hover { background: var(--fill-quinary, rgba(0,0,0,.07)); color: var(--fill-primary); }
+.btabs-ovp-tool.btabs-on { background: var(--fill-quarternary, rgba(0,0,0,.12)); color: var(--fill-primary); }
+.btabs-ovp-tool.btabs-active-filter::after { content: ""; position: absolute; top: 3px; inset-inline-end: 3px; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--btabs-accent, var(--accent-blue)); box-shadow: 0 0 0 1.5px var(--material-sidepane, Canvas); }
+.btabs-ovp-tool:focus-visible { outline: var(--focus-border, 2px solid var(--accent-blue)); outline-offset: -2px; }
+.btabs-ovp-menu { position: absolute; z-index: 3; box-sizing: border-box; min-width: 220px; max-width: 300px; max-height: min(60vh, 460px); overflow-y: auto;
+  padding: 4px; border-radius: 6px; scrollbar-width: thin;
+  background-color: Canvas; background-image: linear-gradient(var(--material-menu, Canvas), var(--material-menu, Canvas));
+  border: var(--material-border-quarternary, 1px solid rgba(127,127,127,.35)); box-shadow: 0 6px 18px rgba(0,0,0,.24); }
+.btabs-ovp-mi { appearance: none; -moz-appearance: none; display: flex; align-items: center; gap: 6px; width: 100%; min-height: 22px; margin: 0; padding: 2px 8px 2px 4px;
+  border: 0; border-radius: 4px; background: transparent; color: inherit; font: inherit; text-align: start; cursor: default; }
+.btabs-ovp-mi:hover:not(:disabled) { background: var(--fill-quinary, rgba(0,0,0,.07)); }
+.btabs-ovp-mi:disabled { color: var(--fill-tertiary, GrayText); }
+.btabs-ovp-check { flex: none; width: 14px; text-align: center; color: var(--fill-primary); }
+.btabs-ovp-milabel { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.btabs-ovp-micount { flex: none; color: var(--fill-secondary, GrayText); font-variant-numeric: tabular-nums; font-size: .92em; }
+.btabs-ovp-mhead { padding: 6px 8px 2px 24px; font-size: .85em; font-weight: 600; color: var(--fill-secondary, GrayText); }
+.btabs-ovp-mhead:first-child { padding-top: 2px; }
+.btabs-ovp-msep { height: 1px; margin: 4px 6px; background: var(--fill-quinary, rgba(0,0,0,.1)); }
+.btabs-ovp-mhint { padding: 4px 8px 2px 24px; font-size: .85em; color: var(--fill-secondary, GrayText); }
+.btabs-ovp-row.btabs-filtered-out { opacity: .45; }
+.btabs-ovp-savedhead { display: flex; align-items: center; gap: 6px; min-height: 22px; padding: 2px 8px; border-radius: 5px; font-weight: 600; cursor: default;
+  color: var(--fill-secondary, GrayText); }
+.btabs-ovp-savedhead:hover { background: var(--fill-quinary, rgba(0,0,0,.07)); }
+.btabs-ovp-savedhead.btabs-collapsed .btabs-ovp-chev { transform: rotate(-90deg); }
+.btabs-ovp-saved .btabs-ovp-savedicon { flex: none; color: var(--g); }
+.btabs-ovp-saved:last-of-type { margin-bottom: 4px; }
+.btabs-ovp-rename, .btabs-ovp-rename:focus { flex: 0 1 auto; min-width: 4em; margin: 0 !important; padding: 0 !important; border: 0 !important;
+  outline: none !important; box-shadow: none !important; background: transparent !important; font: inherit; font-weight: 600; color: inherit; }
 .btabs-ovp-hits { flex: none; pointer-events: none; color: var(--fill-secondary, GrayText); font-size: .9em; font-variant-numeric: tabular-nums; }
 .btabs-ovp-list { flex: 1; overflow-y: auto; scrollbar-width: thin; }
 .btabs-ovp-row { position: relative; display: flex; align-items: center; gap: 6px; min-height: 22px; padding: 2px 24px 2px 8px; border-radius: 5px; cursor: default; }
@@ -144,13 +183,21 @@ BetterTabs.Overview = class {
     this.search.value = "";
     this.query = "";
     this.hits = h("span", "btabs-ovp-hits");
+    // Focus ring around the whole field (a class as well, in case :focus-within does not reach the label)
+    this.search.addEventListener("focus", () => box.classList.add("btabs-focus"));
+    this.search.addEventListener("blur", () => box.classList.remove("btabs-focus"));
     const loupe = SB.Icons.make(bar.doc, "search", 14);
     box.append(loupe, this.search, this.hits);
+    // O3, O4: sort and filter beside the search field
+    const top = h("div", "btabs-ovp-top");
+    this.sortBtn = this.toolButton("sort", SB.S("ovSort"), e => this.toggleMenu("sort", e.currentTarget));
+    this.filterBtn = this.toolButton("filter", SB.S("ovFilter"), e => this.toggleMenu("filter", e.currentTarget));
+    top.append(box, this.sortBtn, this.filterBtn);
     this.list = h("div", "btabs-ovp-list");
     this.list.setAttribute("role", "listbox");
     this.list.setAttribute("aria-multiselectable", "true");
     this.foot = h("div", "btabs-ovp-foot");
-    panel.append(box, this.list, this.foot);
+    panel.append(top, this.list, this.foot);
     this.panel = panel;
     bar.bar.append(panel);
     this.btn && this.btn.classList.add("btabs-open");
@@ -158,8 +205,16 @@ BetterTabs.Overview = class {
     this.search.addEventListener("input", () => {
       this.query = this.search.value.trim().toLowerCase();
       this.active = -1;
+      if (this.textFilter) {
+        bar.setFilter({ text: this.query });
+      }
       this.renderList();
     });
+    this.textFilter = !!bar.filter.text;
+    if (this.textFilter) {
+      this.search.value = bar.filter.text;
+      this.query = bar.filter.text;
+    }
     panel.addEventListener("keydown", e => this.onKey(e));
     this.renderList();
     this.position();
@@ -168,6 +223,9 @@ BetterTabs.Overview = class {
     const onDown = (e) => {
       if (!panel.contains(e.target) && !(this.btn && this.btn.contains(e.target))) {
         this.close();
+      }
+      else if (this.menu && !this.menu.el.contains(e.target) && !this.menu.anchor.contains(e.target)) {
+        this.closeMenu();
       }
     };
     const onResize = () => this.close();
@@ -183,6 +241,7 @@ BetterTabs.Overview = class {
     if (!this.panel) {
       return;
     }
+    this.menu = null;
     this.cleanup && this.cleanup();
     this.cleanup = null;
     this.panel.remove();
@@ -236,6 +295,8 @@ BetterTabs.Overview = class {
     let lastGroup = null;
     let shown = 0;
     const docs = tabs.filter(t => !t.library);
+    this.renderSaved(out);
+    const filtering = bar.filterActive();
     for (const t of tabs) {
       const g = !t.library && groupsOn ? G.groupOfKey(G.keyOf(t.itemID)) : null;
       if (!this.matches(t, g)) {
@@ -266,8 +327,12 @@ BetterTabs.Overview = class {
       }
       lastGroup = g;
       shown += t.library ? 0 : 1;
+      const hidden = filtering && !t.library && !bar.passesFilter(t, g);
       const row = h("div", "btabs-ovp-row" + (t.selected ? " btabs-cur" : "") + (g ? " btabs-member" : "")
-        + (bar.marked.has(t.id) ? " btabs-marked" : ""));
+        + (bar.marked.has(t.id) ? " btabs-marked" : "") + (hidden ? " btabs-filtered-out" : ""));
+      if (hidden) {
+        row.title = S("ovFilteredOut");
+      }
       row.setAttribute("role", "option");
       row.setAttribute("aria-selected", bar.marked.has(t.id) ? "true" : "false");
       if (g) {
@@ -313,13 +378,16 @@ BetterTabs.Overview = class {
       this.rows.push({ el: row, tab: t });
       out.push(row);
     }
-    if (!out.length) {
+    if (!out.some(el => !el.classList.contains("btabs-ovp-saved") && !el.classList.contains("btabs-ovp-savedhead"))) {
       const empty = h("div", "btabs-ovp-empty");
       empty.textContent = S("ovNoMatch");
       out.push(empty);
     }
     this.list.replaceChildren(...out);
     this.hits.textContent = this.query ? S("ovHits", { n: shown, total: docs.length }) : "";
+    this.sortBtn.classList.toggle("btabs-on", !!(this.menu && this.menu.kind === "sort"));
+    this.filterBtn.classList.toggle("btabs-on", filtering || !!(this.menu && this.menu.kind === "filter"));
+    this.filterBtn.classList.toggle("btabs-active-filter", filtering);
     if (this.active >= this.rows.length) {
       this.active = this.rows.length - 1;
     }
@@ -336,6 +404,31 @@ BetterTabs.Overview = class {
     this.foot.replaceChildren();
     if (!n) {
       const hint = h("span", "btabs-ovp-sel");
+      if (bar.lastOrder && this.sortedBy) {
+        hint.textContent = S("ovSorted", { by: S("sort_" + this.sortedBy.by), dir: this.sortedBy.dir === "desc" ? "↓" : "↑" });
+        const undo = h("button", "btabs-ovp-btn");
+        undo.textContent = S("ovUndoSort");
+        undo.addEventListener("click", () => {
+          bar.undoSort();
+          this.sortedBy = null;
+          this.renderList();
+        });
+        this.foot.append(hint, undo);
+        return;
+      }
+      if (bar.filterActive()) {
+        const hiddenN = bar.API.tabsForBar(bar.win).filter(t => !t.library && !bar.passesFilter(t, bar.groupOfTab.get(t.id) || null)).length;
+        hint.textContent = S("ovFilterActive", { n: hiddenN });
+        const clear = h("button", "btabs-ovp-btn");
+        clear.textContent = S("ovClearFilter");
+        clear.addEventListener("click", () => {
+          bar.clearFilter();
+          this.textFilter = false;
+          this.renderList();
+        });
+        this.foot.append(hint, clear);
+        return;
+      }
       hint.textContent = S("ovHint");
       this.foot.append(hint);
       return;
@@ -368,6 +461,339 @@ BetterTabs.Overview = class {
       bar.API.close(bar.win, ids);
       this.bar.win.setTimeout(() => this.renderList(), 50);
     }));
+  }
+
+  toolButton(icon, label, onClick) {
+    const b = this.bar.h("button", "btabs-ovp-tool");
+    b.title = label;
+    b.setAttribute("aria-label", label);
+    b.setAttribute("aria-haspopup", "true");
+    b.append(this.SB.Icons.make(this.bar.doc, icon, 14));
+    b.addEventListener("click", onClick);
+    return b;
+  }
+
+  /** The menus of sorting and filtering lie inside the panel (a click in them does not close it). */
+  toggleMenu(kind, anchor) {
+    if (this.menu && this.menu.kind === kind) {
+      this.closeMenu();
+      return;
+    }
+    this.closeMenu();
+    const el = this.bar.h("div", "btabs-ovp-menu");
+    el.setAttribute("role", "menu");
+    this.menu = { kind, el, anchor };
+    this.panel.append(el);
+    this.fillMenu();
+    this.renderList();
+  }
+
+  closeMenu() {
+    this.menu?.el.remove();
+    this.menu = null;
+    this.panel && this.renderList();
+  }
+
+  fillMenu() {
+    const m = this.menu;
+    if (!m) {
+      return;
+    }
+    m.el.replaceChildren();
+    if (m.kind === "sort") {
+      this.fillSortMenu(m.el);
+    }
+    else {
+      this.fillFilterMenu(m.el);
+    }
+    // Below its button, right-aligned in the panel
+    const pr = this.panel.getBoundingClientRect();
+    const ar = m.anchor.getBoundingClientRect();
+    m.el.style.top = (ar.bottom - pr.top + 4) + "px";
+    m.el.style.right = Math.max(6, pr.right - ar.right) + "px";
+  }
+
+  menuItem(parent, label, { checked = null, radio = false, onClick, swatch = null, count = null, disabled = false }) {
+    const b = this.bar.h("button", "btabs-ovp-mi" + (checked ? " btabs-checked" : ""));
+    b.setAttribute("role", radio ? "menuitemradio" : checked === null ? "menuitem" : "menuitemcheckbox");
+    checked !== null && b.setAttribute("aria-checked", checked ? "true" : "false");
+    const mark = this.bar.h("span", "btabs-ovp-check");
+    mark.textContent = checked ? (radio ? "•" : "✓") : "";
+    b.append(mark);
+    if (swatch) {
+      const dot = this.bar.h("span", "btabs-ovp-dot");
+      dot.style.setProperty("--g", swatch);
+      b.append(dot);
+    }
+    const l = this.bar.h("span", "btabs-ovp-milabel");
+    l.textContent = label;
+    b.append(l);
+    if (count !== null) {
+      const c = this.bar.h("span", "btabs-ovp-micount");
+      c.textContent = String(count);
+      b.append(c);
+    }
+    b.disabled = disabled;
+    b.addEventListener("click", (e) => {
+      e.stopPropagation();
+      onClick();
+    });
+    parent.append(b);
+    return b;
+  }
+
+  menuHead(parent, text) {
+    const el = this.bar.h("div", "btabs-ovp-mhead");
+    el.textContent = text;
+    parent.append(el);
+  }
+
+  /** Sorting changes the order of the tabs; groups keep their places. */
+  fillSortMenu(el) {
+    const S = (k, a) => this.SB.S(k, a);
+    const bar = this.bar;
+    this.sortDir = this.sortDir || "asc";
+    this.menuHead(el, S("ovSortBy"));
+    for (const by of ["title", "author", "year", "recent", "opened"]) {
+      this.menuItem(el, S("sort_" + by), {
+        checked: !!(this.sortedBy && this.sortedBy.by === by),
+        radio: true,
+        onClick: () => {
+          const changed = bar.sortTabs(by, this.sortDir);
+          this.sortedBy = changed ? { by, dir: this.sortDir } : this.sortedBy;
+          this.closeMenu();
+        },
+      });
+    }
+    el.append(this.bar.h("div", "btabs-ovp-msep"));
+    for (const dir of ["asc", "desc"]) {
+      this.menuItem(el, S("sortDir_" + dir), {
+        checked: this.sortDir === dir,
+        radio: true,
+        onClick: () => {
+          this.sortDir = dir;
+          if (this.sortedBy) {
+            bar.sortTabs(this.sortedBy.by, dir);
+            this.sortedBy.dir = dir;
+          }
+          this.fillMenu();
+          this.renderList();
+        },
+      });
+    }
+    const hint = this.bar.h("div", "btabs-ovp-mhint");
+    hint.textContent = S("ovSortHint");
+    el.append(hint);
+  }
+
+  /** Filters hide tabs in the tab bar: type, group, collection, tag and the search text. */
+  fillFilterMenu(el) {
+    const SB = this.SB;
+    const S = (k, a) => SB.S(k, a);
+    const bar = this.bar;
+    const f = bar.filter;
+    const tabs = bar.API.tabsForBar(bar.win).filter(t => !t.library);
+    const count = (list, valueOf) => {
+      const m = new Map();
+      for (const t of tabs) {
+        for (const v of [].concat(valueOf(t))) {
+          m.set(v, (m.get(v) || 0) + 1);
+        }
+      }
+      return list ? list.filter(v => m.has(v)).map(v => [v, m.get(v)]) : [...m.entries()];
+    };
+    const toggle = (set, v) => {
+      const next = new Set(set);
+      next.has(v) ? next.delete(v) : next.add(v);
+      return next;
+    };
+    const section = (title, entries, key, labelOf, colorOf) => {
+      if (!entries.length) {
+        return;
+      }
+      this.menuHead(el, title);
+      const box = this.bar.h("div", "btabs-ovp-msection");
+      for (const [v, n] of entries) {
+        this.menuItem(box, labelOf(v), {
+          checked: f[key].has(v),
+          swatch: colorOf ? colorOf(v) : null,
+          count: n,
+          onClick: () => {
+            bar.setFilter({ [key]: toggle(f[key], v) });
+            this.fillMenu();
+            this.renderList();
+          },
+        });
+      }
+      el.append(box);
+    };
+    section(S("filterType"), count(["pdf", "epub", "snapshot", "note", "other"], t => bar.facets(t).type), "types", v => S("ftype_" + v));
+    if (SB.setting("groupsEnabled")) {
+      const groups = count(null, t => (bar.groupOfTab.get(t.id) || { id: "" }).id);
+      groups.sort((a, b) => (a[0] === "") - (b[0] === ""));
+      section(S("filterGroup"), groups, "groups",
+        v => (v ? (SB.Groups.get(v) || { name: "?" }).name : S("filterNoGroup")),
+        v => (v ? SB.Groups.colorOf(SB.Groups.get(v) || { color: 0 }) : "var(--fill-quarternary)"));
+    }
+    const collections = count(null, t => bar.facets(t).collections)
+      .map(([id, n]) => [id, n, Zotero.Collections.get(id)]).filter(x => x[2])
+      .sort((a, b) => b[1] - a[1] || a[2].name.localeCompare(b[2].name)).slice(0, 30).map(([id, n]) => [id, n]);
+    section(S("filterCollection"), collections, "collections", id => Zotero.Collections.get(id).name);
+    const tags = count(null, t => bar.facets(t).tags).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 30);
+    section(S("filterTag"), tags, "tags", v => v);
+    el.append(this.bar.h("div", "btabs-ovp-msep"));
+    this.menuItem(el, S("filterText"), {
+      checked: this.textFilter,
+      onClick: () => {
+        this.textFilter = !this.textFilter;
+        bar.setFilter({ text: this.textFilter ? this.query : "" });
+        this.fillMenu();
+        this.renderList();
+      },
+    });
+    this.menuItem(el, S("ovClearFilter"), {
+      disabled: !bar.filterActive(),
+      onClick: () => {
+        bar.clearFilter();
+        this.textFilter = false;
+        this.fillMenu();
+        this.renderList();
+      },
+    });
+  }
+
+  /** S1: saved groups at the top of the list, like bookmark folders. */
+  renderSaved(out) {
+    const SB = this.SB;
+    const G = SB.Groups;
+    const bar = this.bar;
+    const S = (k, a) => SB.S(k, a);
+    if (!SB.setting("savedGroupsEnabled") || !G.data.saved.length) {
+      return;
+    }
+    const list = G.data.saved.filter(x => !this.query || x.name.toLowerCase().includes(this.query));
+    if (!list.length) {
+      return;
+    }
+    const head = bar.h("div", "btabs-ovp-savedhead" + (bar.savedCollapsed ? " btabs-collapsed" : ""));
+    head.append(SB.Icons.make(bar.doc, "chevron", 8));
+    head.firstChild.classList.add("btabs-ovp-chev");
+    const t = bar.h("span", "btabs-ovp-gname");
+    t.textContent = S("ovSavedGroups");
+    const c = bar.h("span", "btabs-ovp-gcount");
+    c.textContent = String(list.length);
+    head.append(t, c);
+    head.addEventListener("click", () => {
+      bar.savedCollapsed = !bar.savedCollapsed;
+      this.renderList();
+    });
+    out.push(head);
+    this.rows.push({ el: head, savedHead: true });
+    if (bar.savedCollapsed) {
+      return;
+    }
+    for (const saved of list) {
+      const open = G.openOf(saved.id);
+      const row = bar.h("div", "btabs-ovp-row btabs-ovp-saved");
+      row.style.setProperty("--g", G.colorOf(saved));
+      const icon = SB.Icons.make(bar.doc, "bookmark", 14);
+      icon.classList.add("btabs-ovp-savedicon");
+      const text = bar.h("div", "btabs-ovp-text");
+      const name = bar.h("span", "btabs-ovp-title");
+      name.textContent = saved.name;
+      const meta = bar.h("span", "btabs-ovp-meta");
+      meta.textContent = S("pvTabs", { n: saved.keys.length }) + (open ? " · " + S("ovSavedOpen") : "");
+      text.append(name, meta);
+      row.append(icon, text);
+      row.title = S(open ? "ovSavedShowTip" : "ovSavedOpenTip");
+      row.addEventListener("click", () => {
+        this.close();
+        bar.openSaved(saved.id);
+      });
+      row.addEventListener("contextmenu", (e) => {
+        e.preventDefault();
+        this.savedMenu(saved, row);
+      });
+      out.push(row);
+      this.rows.push({ el: row, saved });
+    }
+  }
+
+  /** Context menu of a saved group: open, update from the open group, rename, delete. */
+  savedMenu(saved, row) {
+    this.closeMenu();
+    const SB = this.SB;
+    const G = SB.Groups;
+    const S = k => SB.S(k);
+    const el = this.bar.h("div", "btabs-ovp-menu");
+    this.menu = { kind: "saved", el, anchor: row };
+    this.panel.append(el);
+    const open = G.openOf(saved.id);
+    this.menuItem(el, S(open ? "savedShow" : "savedOpen"), {
+      onClick: () => {
+        this.close();
+        this.bar.openSaved(saved.id);
+      },
+    });
+    if (open) {
+      this.menuItem(el, S("savedUpdate"), {
+        onClick: () => {
+          G.saveGroup(open.id);
+          this.closeMenu();
+        },
+      });
+    }
+    this.menuItem(el, S("savedRename"), {
+      onClick: () => {
+        this.closeMenu();
+        this.renameSaved(saved);
+      },
+    });
+    this.menuItem(el, S("savedDelete"), {
+      onClick: () => {
+        G.deleteSaved(saved.id);
+        this.closeMenu();
+      },
+    });
+    const pr = this.panel.getBoundingClientRect();
+    const rr = row.getBoundingClientRect();
+    el.style.top = (rr.bottom - pr.top + 2) + "px";
+    el.style.right = "12px";
+  }
+
+  /** Rename a saved group in its row (plain text field, Enter saves, Esc keeps the name). */
+  renameSaved(saved) {
+    const r = (this.rows || []).find(x => x.saved && x.saved.id === saved.id);
+    if (!r) {
+      return;
+    }
+    const title = r.el.querySelector(".btabs-ovp-title");
+    const input = this.bar.h("input", "btabs-ovp-rename");
+    input.setAttribute("no-native", "true");
+    input.value = saved.name;
+    title.replaceWith(input);
+    input.focus();
+    input.select();
+    let done = false;
+    const finish = (keep) => {
+      if (done) {
+        return;
+      }
+      done = true;
+      keep && this.SB.Groups.renameSaved(saved.id, input.value);
+      this.renderList();
+    };
+    input.addEventListener("click", e => e.stopPropagation());
+    input.addEventListener("keydown", (e) => {
+      e.stopPropagation();
+      if (e.key === "Enter") {
+        finish(true);
+      }
+      else if (e.key === "Escape") {
+        finish(false);
+      }
+    });
+    input.addEventListener("blur", () => finish(true));
   }
 
   /** Menu with the groups for “Add to Group”. */
@@ -444,7 +870,10 @@ BetterTabs.Overview = class {
     if (e.key === "Escape") {
       e.preventDefault();
       e.stopPropagation();
-      if (this.search.value) {
+      if (this.menu) {
+        this.closeMenu();
+      }
+      else if (this.search.value && !this.textFilter) {
         this.search.value = "";
         this.query = "";
         this.renderList();
@@ -471,7 +900,15 @@ BetterTabs.Overview = class {
       if (!r) {
         return;
       }
-      if (r.group) {
+      if (r.saved) {
+        this.close();
+        this.bar.openSaved(r.saved.id);
+      }
+      else if (r.savedHead) {
+        this.bar.savedCollapsed = !this.bar.savedCollapsed;
+        this.renderList();
+      }
+      else if (r.group) {
         this.bar.toggleGroup(r.group.id);
         this.bar.win.setTimeout(() => this.renderList(), 260);
       }

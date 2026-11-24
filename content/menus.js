@@ -64,6 +64,10 @@ BetterTabs.Menus = {
         item("menuRemoveFromGroup", tab => tab.keys.some(k => G.groupOfKey(k)), tab => G.remove(tab.keys)),
         item(tab => SB.S("menuCloseMarked", { n: tab.keys.length }), tab => tab.keys.length > 1, tab => this.closeMarked(tab)),
         item(() => G.undoLabel(), () => G.canUndo(), tab => G.undo(tab.win)),
+        // H2: choose the part of the document that the preview on hover shows
+        { menuType: "separator", onShowing: (ev, ctx) => ctx.setVisible(this.previewable(this.tabOf(ctx))) },
+        item("menuSetPreview", tab => this.previewable(tab), tab => SB.PreviewPicker.start(tab.bar, tab)),
+        item("menuResetPreview", tab => this.previewable(tab) && this.hasCustomPreview(tab), tab => SB.Previews.resetCustom(tab.itemID)),
       ],
     });
     if (this.menuID) {
@@ -76,6 +80,17 @@ BetterTabs.Menus = {
       this.SB.TabsAPI.unregisterMenu(this.menuID);
       this.menuID = null;
     }
+  },
+
+  /** A PDF tab while the preview on hover is on. */
+  previewable(tab) {
+    return !!tab && this.SB.setting("hoverPreview") && !!this.SB.DocumentAPI.pdfItem(tab.itemID) && tab.keys.length <= 1;
+  },
+
+  /** Whether the tab's document has a part chosen by hand (from the index in memory). */
+  hasCustomPreview(tab) {
+    const idx = this.SB.Previews._index;
+    return !!(idx && idx.items[tab.key] && idx.items[tab.key].custom);
   },
 
   /** The tab of a menu context, if the menu entries of Better Tabs apply to it. */

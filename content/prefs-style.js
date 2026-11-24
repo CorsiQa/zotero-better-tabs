@@ -264,18 +264,28 @@ BetterTabs.PREFS_CSS = `
   background: var(--btabs-raise); border: 1px solid var(--btabs-border); box-shadow: 0 6px 18px rgba(0,0,0,.2); pointer-events: none; }
 #btabs-root .btabs-pvtip-title { font-weight: 600; margin-bottom: 1px; }
 #btabs-root .btabs-pvtip-hint { color: var(--btabs-muted); font-size: 11px; margin-top: 2px; }
-/* The card that the preview leads to glows up twice and fades */
-#btabs-root .btabs-card.btabs-flash { animation: btabs-flash 1.9s ease-out; }
+/* The card that the preview leads to lights up and fades slowly (no movement, also with reduced motion) */
+#btabs-root .btabs-card.btabs-flash { animation: btabs-flash 2.6s ease-out forwards; }
 @keyframes btabs-flash {
-  0% { box-shadow: 0 0 0 0 transparent; }
-  12% { box-shadow: 0 0 0 2px var(--btabs-accent), 0 0 16px 4px color-mix(in srgb, var(--btabs-accent) 45%, transparent); }
-  32% { box-shadow: 0 0 0 2px color-mix(in srgb, var(--btabs-accent) 35%, transparent), 0 0 6px 1px color-mix(in srgb, var(--btabs-accent) 15%, transparent); }
-  50% { box-shadow: 0 0 0 2px var(--btabs-accent), 0 0 16px 4px color-mix(in srgb, var(--btabs-accent) 45%, transparent); }
-  100% { box-shadow: 0 0 0 2px transparent, 0 0 16px 4px transparent; }
+  0%, 15% { box-shadow: 0 0 0 2px var(--btabs-accent); }
+  100% { box-shadow: 0 0 0 2px transparent; }
 }
-#btabs-root .btabs-card.btabs-flash > .btabs-card-head { animation: btabs-flash-head 1.9s ease-out; }
-@keyframes btabs-flash-head { 0%, 100% { background-color: transparent; } 12%, 50% { background-color: color-mix(in srgb, var(--btabs-accent) 16%, transparent); } }
+#btabs-root .btabs-card.btabs-flash > .btabs-card-head { animation: btabs-flash-head 2.6s ease-out forwards; }
+@keyframes btabs-flash-head { 0%, 15% { background-color: color-mix(in srgb, var(--btabs-accent) 14%, transparent); } 100% { background-color: transparent; } }
 #btabs-root .btabs-pv-card .btabs-card-body > .btabs-hint { margin-top: 8px; }
+/* Sample of the preview on hover */
+#btabs-root .btabs-hp-row { display: flex; justify-content: center; padding: 10px 0 4px; overflow: hidden; }
+#btabs-root .btabs-hp-sample { flex: none; max-width: 100%; box-sizing: border-box; padding: 6px; border-radius: 8px; background: var(--btabs-raise);
+  border: 1px solid var(--btabs-line); box-shadow: 0 4px 12px rgba(0,0,0,.12); }
+#btabs-root .btabs-hp-page { aspect-ratio: 2.2; box-sizing: border-box; padding: 9% 9% 0; border-radius: 3px; background: #fff; overflow: hidden;
+  display: flex; flex-direction: column; gap: 5%; }
+#btabs-root .btabs-hp-l { height: 4%; min-height: 3px; border-radius: 2px; background: #d9d9d9; }
+#btabs-root .btabs-hp-journal { width: 40%; height: 3%; background: #e6e6e6; margin-bottom: 3%; }
+#btabs-root .btabs-hp-title { height: 8%; background: #555; width: 92%; }
+#btabs-root .btabs-hp-title.btabs-hp-short { width: 60%; }
+#btabs-root .btabs-hp-authors { width: 50%; background: #9a9a9a; margin: 2% 0 5%; }
+#btabs-root .btabs-hp-text.btabs-hp-short { width: 70%; }
+#btabs-root .btabs-notice .btabs-notice-check { margin-top: 6px; }
 /* Shortcuts */
 #btabs-root .btabs-keys { display: flex; flex-direction: column; gap: 0; }
 #btabs-root .btabs-key-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 10px; padding: 5px 0;
@@ -311,6 +321,4 @@ BetterTabs.PREFS_CSS = `
 #btabs-root .btabs-color-native { width: 28px; height: 20px; margin: 0; padding: 0; border: 1px solid var(--btabs-border); border-radius: 4px; background: none; }
 #btabs-root .btabs-hex-input { width: 7.5ch; font-family: ui-monospace, Menlo, Consolas, monospace; }
 #btabs-root .btabs-inline { display: inline-flex; align-items: center; gap: 6px; }
-@media (prefers-reduced-motion: reduce) { #btabs-root .btabs-card.btabs-flash, #btabs-root .btabs-card.btabs-flash > .btabs-card-head { animation: none; }
-  #btabs-root .btabs-card.btabs-flash { box-shadow: 0 0 0 2px var(--btabs-accent); } }
 `;

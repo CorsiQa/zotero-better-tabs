@@ -192,7 +192,12 @@ BetterTabs.Popout = class {
       else {
         text.textContent = t.title;
       }
-      row.title = bar.tipLines(t, settings).filter(Boolean).join("\n");
+      if (!SB.setting("hoverPreview")) {
+        row.title = bar.tipLines(t, settings).filter(Boolean).join("\n");
+      }
+      // H1: preview of the document beside the row
+      row.addEventListener("mouseenter", () => bar.hover.schedule(row, t.itemID, "side"));
+      row.addEventListener("mouseleave", () => bar.hover.cancel());
       const close = bar.h("span", "btabs-pop-close");
       close.title = SB.S("ovCloseTab");
       close.append(SB.Icons.make(bar.doc, "close", 14));
@@ -268,6 +273,7 @@ BetterTabs.Popout = class {
   close(now) {
     this.clearTimer();
     this.cancelClose();
+    this.bar.hover && this.bar.hover.anchor && this.el && this.el.contains(this.bar.hover.anchor) && this.bar.hover.cancel();
     if (this.bar.drag && !now) {
       return;
     }

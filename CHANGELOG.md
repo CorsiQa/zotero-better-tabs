@@ -45,8 +45,20 @@ Changes for the next release are collected here. The section is renamed to the v
 - **Pinned tabs:** unfold to their normal size on hover (with the tooltip); pinned groups unfold to their group tab and show their tabs at the same time. Pinned group squares show a folder icon (default), the initial or nothing. Without document icons, pinned tabs show a gray square.
 - **Duration of animations** under Advanced; collapsing and expanding groups is animated more clearly.
 - The accent color can be chosen with the plugin's color picker.
+- **Preview on hover** (PDF): a part of the first real page with title and authors, below the tab (inside Better Tabs' tooltip) and beside the rows of the vertical list. Publisher cover pages are skipped. Width with a slider; previews are made ahead of time and kept on disk.
+- **Set Preview…** in the context menu of a PDF tab: draw a frame over the document to choose the part yourself; **Reset Preview** goes back to the automatic one.
+- **Sorting** beside the search field of the tab list: title, author, year, recently used, order of opening, ascending or descending. Groups keep their place and are sorted inside; the sorting can be undone.
+- **Filtering** beside the search field: hides tabs in the tab bar by type, group, collection, tag or the search text; a dot on the button shows an active filter.
+- **Saved groups:** save a group from its menu (and, by default, when closing it), open it again from the top of the tab list, update, rename or delete it there.
+- Pinned tabs: unfolding pushes the other tabs aside or covers them (setting); the number of tabs can be hidden when a group unfolds; the square of a pinned group can show its number of tabs.
+- Line between the library tab and the pinned tabs (off by default); without pinned tabs only the line after the library tab applies.
+- “Animate anyway”, shown when the system asks for reduced motion (on Windows: animation effects off), which until now switched off all animations of Better Tabs.
 
 ### Changed
+- Collapsing and expanding a group works like a drawer: the tabs slide out of the group tab, the rightmost first, and the tabs after the group move along.
+- The button with the open tabs is flat like a tab that is not selected and is raised on hover and while its list is open.
+- The search field of the tab list shows the focus ring around the whole field again.
+- The card that the preview leads to lights up once and fades slowly.
 - Pinned tabs and groups push the other tabs aside when they unfold on hover, instead of covering them.
 - The button with the open tabs, the library tab and the power button have the height of the tabs at every text size.
 - Search field of the tab list: magnifier and text inside one frame with Zotero's focus ring; the text field has no look of its own.
