@@ -403,7 +403,7 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
     const group = this.h("span", "btabs-ovs" + (s.overviewSearchOpen ? " btabs-ovs-open" : "") + (start ? " btabs-ovs-start" : ""));
     const field = this.h("span", "btabs-ovs-field");
     field.style.width = s.overviewSearchWidth + "px";
-    field.hidden = !s.overviewSearchOpen;
+    field.classList.toggle("btabs-ovs-collapsed", !s.overviewSearchOpen);
     field.append(BetterTabs.Icons.make(this.pane.doc, "search", 14), this.h("span", "btabs-ovs-ph", BetterTabs.S("ovSearch")));
     if (start) {
       group.append(b, field);

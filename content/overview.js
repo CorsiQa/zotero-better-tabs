@@ -61,11 +61,16 @@ BetterTabs.Overview = class {
 .btabs-ovs { position: relative; flex: none; display: flex; align-items: center; margin: 0 2px; border-radius: 5px; -moz-window-dragging: no-drag; }
 .btabs-ovs > .btabs-ov { margin: 0; }
 .btabs-ovs.btabs-ovs-start { margin-inline-end: 6px; }
-.btabs-ovs-open { background: var(--fill-quinary, rgba(0,0,0,.06)); box-shadow: inset 0 0 0 .5px var(--fill-quarternary, rgba(0,0,0,.12)); }
-.btabs-ovs-open:focus-within { box-shadow: 0 0 0 2px var(--color-accent, var(--accent-blue, #4072e5)); }
+.btabs-ovs-open { box-shadow: inset 0 0 0 .5px var(--fill-quarternary, rgba(0,0,0,.12)); transition: background-color .1s ease-out, box-shadow .1s ease-out; }
+/* Not active: the color of the tab bar. Cursor in the field: the color of the selected library tab and the accent ring */
+.btabs-ovs-open.btabs-ovs-active { background: var(--material-button); box-shadow: 0 0 0 2px var(--color-accent, var(--accent-blue, #4072e5)); }
+/* While the list lies over it */
+.btabs-ovs-covered { visibility: hidden; }
 .btabs-ovs-field { flex: none; display: flex; align-items: center; gap: 5px; box-sizing: border-box; height: var(--btabs-h); min-width: 0;
   padding: 0 6px 0 8px; cursor: text; color: var(--fill-primary, FieldText); }
-.btabs-ovs-field[hidden] { display: none; }
+.btabs-ovs-field.btabs-ovs-collapsed { width: 0 !important; padding-inline: 0; border-inline-width: 0 !important; overflow: hidden; }
+/* Snapping out and in is animated; following the pointer is not */
+.btabs-ovs-anim > .btabs-ovs-field { transition: width .15s ease-out, padding .15s ease-out; }
 .btabs-ovs-field > svg { flex: none; display: block; color: var(--fill-secondary, GrayText); }
 .btabs-ovs-open:not(.btabs-ovs-start) > .btabs-ovs-field { border-inline-end: 1px solid var(--fill-quarternary, rgba(0,0,0,.15)); }
 .btabs-ovs-open.btabs-ovs-start > .btabs-ovs-field { border-inline-start: 1px solid var(--fill-quarternary, rgba(0,0,0,.15)); }
@@ -80,13 +85,23 @@ BetterTabs.Overview = class {
 .btabs-ovs-start > .btabs-ovs-grip { inset-inline-start: auto; inset-inline-end: -5px; }
 /* The list opened from the field lies over it, from the outer edge of the field to the outer edge of the button */
 .btabs-ovp-inline { max-height: min(60vh, 520px); }
+/* It grows out of the field and shrinks back into it */
+.btabs-ovp-inline.btabs-ovp-anim { transition: width .16s ease-out, left .16s ease-out; }
+.btabs-ovp-inline > .btabs-ovp-list, .btabs-ovp-inline > .btabs-ovp-foot { transition: opacity .16s ease-out; }
+.btabs-ovp-enter > .btabs-ovp-list, .btabs-ovp-enter > .btabs-ovp-foot { opacity: 0; }
+.btabs-ovp-leave { pointer-events: none; }
+.btabs-ovp-leave > .btabs-ovp-list, .btabs-ovp-leave > .btabs-ovp-foot { display: none; }
+.btabs-ovp-leave .btabs-ovp-top > :not(.btabs-ovp-search) { opacity: 0; transition: opacity .1s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .btabs-ovs-anim > .btabs-ovs-field, .btabs-ovp-inline.btabs-ovp-anim, .btabs-ovp-inline > .btabs-ovp-list, .btabs-ovp-inline > .btabs-ovp-foot { transition: none !important; }
+}
 .btabs-ovp-tool.btabs-ovp-count { width: auto; min-width: 26px; gap: 3px; padding: 0 6px; font-variant-numeric: tabular-nums; }
 .btabs-ovp-count svg { display: block; flex: none; }
 .btabs-ovp-grip { position: absolute; top: 8px; bottom: 8px; width: 7px; cursor: ew-resize; z-index: 4; }
 .btabs-ovp-grip.btabs-grip-start { inset-inline-start: -3px; }
 .btabs-ovp-grip.btabs-grip-end { inset-inline-end: -3px; }
 .btabs-ovp-top { flex: none; display: flex; align-items: center; gap: 4px; }
-.btabs-ovp-top > .btabs-ovp-search { flex: 1; min-width: 0; }
+.btabs-ovp-top > .btabs-ovp-search { flex: 1; min-width: 0; margin-inline-end: 4px; }
 .btabs-ovp-tool { appearance: none; -moz-appearance: none; flex: none; display: flex; align-items: center; justify-content: center; width: 26px; height: 26px;
   margin: 0; padding: 0; border: 0; border-radius: 5px; background: transparent; color: var(--fill-secondary, GrayText); position: relative; }
 .btabs-ovp-tool:hover { background: var(--fill-quinary, rgba(0,0,0,.07)); color: var(--fill-primary); }
@@ -190,8 +205,9 @@ BetterTabs.Overview = class {
     const group = bar.h("div", "btabs-ovs" + (open ? " btabs-ovs-open" : "") + (start ? " btabs-ovs-start" : ""));
     const field = bar.h("label", "btabs-ovs-field");
     field.style.width = SB.setting("overviewSearchWidth") + "px";
-    field.hidden = !open;
+    field.classList.toggle("btabs-ovs-collapsed", !open);
     const input = bar.h("input", "btabs-ovs-input");
+    input.disabled = !open;
     input.type = "text";
     input.spellcheck = false;
     input.setAttribute("no-native", "true");
@@ -213,6 +229,8 @@ BetterTabs.Overview = class {
       }
     });
     input.addEventListener("keypress", e => e.stopPropagation());
+    input.addEventListener("focus", () => group.classList.add("btabs-ovs-active"));
+    input.addEventListener("blur", () => group.classList.remove("btabs-ovs-active"));
     input.addEventListener("input", () => {
       if (input.value) {
         this.open({ inline: true });
@@ -236,7 +254,7 @@ BetterTabs.Overview = class {
 
   /** The search field of the tab bar can take the keyboard (shortcut “Search tabs”). */
   focusInline() {
-    if (this.inlineInput && this.inlineInput.isConnected && !this.inlineField.hidden) {
+    if (this.inlineAvailable()) {
       this.close();
       this.inlineInput.focus();
       return true;
@@ -244,6 +262,20 @@ BetterTabs.Overview = class {
     return false;
   }
 
+  /** The search field is pulled out of the button (O6). */
+  inlineAvailable() {
+    return !!(this.group && this.group.isConnected && this.inlineField
+      && !this.inlineField.classList.contains("btabs-ovs-collapsed"));
+  }
+
+  /**
+   * Drag on the free edge of the button. p is the pointer as a width of the
+   * field (0: edge of the button). Snaps need a third of the smallest width:
+   * out when the pointer is a third beyond the point where the field went in
+   * (at the start: the edge of the button), in when it is a third below the
+   * smallest width (or below the point where it came out). Between two
+   * snaps the pointer must travel a third, so the field does not flutter.
+   */
   searchGripDown(e, group, field) {
     if (e.button !== 0) {
       return;
@@ -259,13 +291,25 @@ BetterTabs.Overview = class {
     const dir = (start ? 1 : -1) * (rtl ? -1 : 1);
     const wasOpen = SB.setting("overviewSearchOpen");
     const startW = wasOpen ? SB.setting("overviewSearchWidth") : 0;
-    const SNAP = 28;
+    const third = Math.round(rule.min / 3);
     let open = wasOpen;
     let w = wasOpen ? startW : rule.min;
+    let openedAt = wasOpen ? startW : null;
+    let closedAt = wasOpen ? null : 0;
+    let animTimer = null;
     this.close();
     bar.hideTip();
+    const snap = () => {
+      group.classList.add("btabs-ovs-anim");
+      animTimer && bar.win.clearTimeout(animTimer);
+      animTimer = bar.win.setTimeout(() => {
+        group.classList.remove("btabs-ovs-anim");
+        bar.updateArrows();
+      }, 180);
+    };
     const show = () => {
-      field.hidden = !open;
+      field.classList.toggle("btabs-ovs-collapsed", !open);
+      this.inlineInput && (this.inlineInput.disabled = !open);
       group.classList.toggle("btabs-ovs-open", open);
       field.style.width = w + "px";
       bar.updateArrows();
@@ -273,23 +317,30 @@ BetterTabs.Overview = class {
     bar.bar.classList.add("btabs-resizing");
     SB.dragEdge(e, bar.bar, {
       onMove: (dx) => {
-        const raw = startW + dx * dir;
-        if (open && raw < rule.min - SNAP) {
+        const p = startW + dx * dir;
+        if (open && p < Math.min(rule.min - third, openedAt - third)) {
           open = false;
+          closedAt = p;
+          snap();
         }
-        else if (!open && raw > SNAP) {
+        else if (!open && p > closedAt + third) {
           open = true;
+          openedAt = p;
+          snap();
         }
         if (open) {
-          w = Math.round(Math.max(rule.min, Math.min(rule.max, raw)));
+          w = Math.round(Math.max(rule.min, Math.min(rule.max, p)));
         }
         show();
       },
       onEnd: () => {
         bar.bar.classList.remove("btabs-resizing");
         if (open !== wasOpen || (open && w !== startW)) {
-          SB.Store.setSettings(open ? { overviewSearchOpen: true, overviewSearchWidth: w } : { overviewSearchOpen: false })
-            .catch(err => SB.logError(err));
+          // The new drawing of the tab bar waits for the end of the snap animation
+          bar.win.setTimeout(() => {
+            SB.Store.setSettings(open ? { overviewSearchOpen: true, overviewSearchWidth: w } : { overviewSearchOpen: false })
+              .catch(err => SB.logError(err));
+          }, animTimer ? 180 : 0);
         }
       },
     });
@@ -304,7 +355,8 @@ BetterTabs.Overview = class {
       this.close();
     }
     else {
-      this.open();
+      // O6: with the search field pulled out, the button opens the list from the field
+      this.open({ inline: this.inlineAvailable() });
     }
   }
 
@@ -316,7 +368,8 @@ BetterTabs.Overview = class {
   open({ inline = false } = {}) {
     const bar = this.bar;
     const SB = this.SB;
-    inline = inline && !!(this.group && this.group.isConnected);
+    inline = inline && this.inlineAvailable();
+    this.finishClosing();
     if (this.panel) {
       if (!!this.inline === inline) {
         this.search.focus();
@@ -376,7 +429,19 @@ BetterTabs.Overview = class {
     }
     this.panel = panel;
     bar.bar.append(panel);
-    this.btn && this.btn.classList.add("btabs-open");
+    if (inline) {
+      // Smallest width: the smallest width of the field in the tab bar, and beside it sort, filter and number
+      const win = bar.win;
+      const tools = [...top.children].filter(c => c !== box);
+      const gap = parseFloat(win.getComputedStyle(top).columnGap) || 4;
+      const boxGap = parseFloat(win.getComputedStyle(box).marginInlineEnd) || 0;
+      const toolsW = tools.reduce((sum, c) => sum + c.getBoundingClientRect().width, 0);
+      this.inlineMinWidth = Math.ceil(SB.SCHEMA.overviewSearchWidth.min + toolsW + gap * tools.length + boxGap + 18);
+      this.group.classList.add("btabs-ovs-covered");
+    }
+    else {
+      this.btn && this.btn.classList.add("btabs-open");
+    }
 
     this.search.addEventListener("input", () => {
       this.query = this.search.value.trim().toLowerCase();
@@ -399,6 +464,15 @@ BetterTabs.Overview = class {
     }
     panel.addEventListener("keydown", e => this.onKey(e));
     this.renderList();
+    if (inline && !this.reducedMotion()) {
+      // It grows out of the field: from the size of field and button to its own
+      const g = this.inlineGeometry();
+      panel.classList.add("btabs-ovp-enter");
+      Object.assign(panel.style, { left: g.from.left + "px", width: g.from.width + "px", top: g.top + "px" });
+      panel.getBoundingClientRect();
+      panel.classList.add("btabs-ovp-anim");
+      panel.classList.remove("btabs-ovp-enter");
+    }
     this.position();
     this.search.focus();
     if (inline) {
@@ -450,28 +524,85 @@ BetterTabs.Overview = class {
     this.menu = null;
     this.cleanup && this.cleanup();
     this.cleanup = null;
-    this.panel.remove();
+    const panel = this.panel;
     this.panel = null;
     this.countText = null;
     this.btn && this.btn.classList.remove("btabs-open");
-    if (this.inline) {
-      // Back to the start: an empty field in the tab bar that passes into the button
-      this.inline = false;
-      if (this.inlineInput) {
-        this.inlineInput.value = "";
-      }
+    if (!this.inline) {
+      panel.remove();
+      return;
     }
+    // Back to the start: an empty field in the tab bar that passes into the button
+    this.inline = false;
+    if (this.inlineInput) {
+      this.inlineInput.value = "";
+    }
+    const group = this.group;
+    if (!group || !group.isConnected || this.reducedMotion()) {
+      panel.remove();
+      group && group.classList.remove("btabs-ovs-covered");
+      return;
+    }
+    // The list goes, the field shrinks back into the tab bar
+    const g = this.inlineGeometry();
+    panel.classList.add("btabs-ovp-leave");
+    panel.style.left = g.from.left + "px";
+    panel.style.width = g.from.width + "px";
+    this.closing = { panel, group };
+    this.closingTimer = this.bar.win.setTimeout(() => this.finishClosing(), 170);
+  }
+
+  /** End of the animation of closing: the field of the tab bar shows again. */
+  finishClosing() {
+    if (!this.closing) {
+      return;
+    }
+    try {
+      this.bar.win.clearTimeout(this.closingTimer);
+    }
+    catch (e) {}
+    this.closing.panel.remove();
+    this.closing.group.classList.remove("btabs-ovs-covered");
+    this.closing = null;
+  }
+
+  reducedMotion() {
+    try {
+      return this.bar.win.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    }
+    catch (e) {
+      return false;
+    }
+  }
+
+  /**
+   * Place of the list opened from the field: it covers field and button
+   * (a little beyond, so their ring does not show), at least as wide as its
+   * smallest width; it grows away from the button. from: the place of field
+   * and button, where it starts and ends.
+   */
+  inlineGeometry() {
+    const win = this.bar.win;
+    const r = this.group.getBoundingClientRect();
+    const EXT = 3;
+    const start = this.SB.setting("overviewPosition") === "start";
+    const from = { left: Math.round(r.left - EXT), width: Math.round(r.width + 2 * EXT) };
+    const width = Math.max(from.width, this.inlineMinWidth || 0);
+    let left = start ? from.left : from.left + from.width - width;
+    left = Math.max(4, Math.min(left, win.innerWidth - width - 4));
+    // The search row lies over the field
+    const top = Math.round(r.top + (r.height - 26) / 2 - 9);
+    return { left: Math.round(left), width, top, from };
   }
 
   position() {
     const p = this.panel;
     const win = this.bar.win;
     if (this.inline && this.group && this.group.isConnected) {
-      // From the outer edge of the field to the outer edge of the button; the search row lies over the field
-      const r = this.group.getBoundingClientRect();
-      p.style.width = Math.round(r.width) + "px";
-      p.style.left = Math.round(r.left) + "px";
-      p.style.top = Math.round(r.top + (r.height - 26) / 2 - 9) + "px";
+      const g = this.inlineGeometry();
+      p.style.width = g.width + "px";
+      p.style.left = g.left + "px";
+      p.style.top = g.top + "px";
       return;
     }
     const anchor = (this.btn && this.btn.isConnected ? this.btn : this.bar.bar).getBoundingClientRect();
