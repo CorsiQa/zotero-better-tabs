@@ -138,6 +138,8 @@ Object.assign(BetterTabs.PaneController.prototype, {
     }
     // Icon of the tabs: item type, file type or none (one setting instead of two switches)
     labelRows.push(this.field(S("optTabIcon"), this.seg("tabIcon", SB.SCHEMA.tabIcon.values, "tabIcon_", { tooltips: true }), S("infoTabIcon")));
+    // T11: reading progress as a thin line in the tab
+    labelRows.push(this.h("div", { class: "btabs-checks" }, this.check("readingProgress", "optReadingProgress", { info: S("infoReadingProgress") })));
 
     // Layout (T6, T7, P3): alignment and all separators; those of pinned tabs only while pinning is on
     const layoutAdv = [];
@@ -169,7 +171,7 @@ Object.assign(BetterTabs.PaneController.prototype, {
     panel.append(
       this.previewCard(),
       this.featureCard({ title: S("secLabels"), info: S("infoLabels"), desc: S("cardLabels"),
-        keys: ["titleFormat", "titleParts", "titleSeparator", "citationLength", "tabIcon"] },
+        keys: ["titleFormat", "titleParts", "titleSeparator", "citationLength", "tabIcon", "readingProgress"] },
       ...labelRows, this.advanced(labelAdv)),
       this.featureCard({ title: S("secShape"), info: S("infoShape"), desc: S("cardShape"),
         keys: ["tabMinWidth", "tabMaxWidth", "tabTextSize", "twoLines"] },
@@ -218,13 +220,15 @@ Object.assign(BetterTabs.PaneController.prototype, {
         : null,
     ] : [];
     return this.featureCard({ title: S("secOverview"), info: S("infoOverview"), desc: S("cardOverview"),
-      keys: ["overviewEnabled", "overviewPosition", "overviewWidth", "sortReading", "sortRanking", "overviewSearch", "overviewSearchOpen", "overviewSearchWidth"] },
+      keys: ["overviewEnabled", "overviewPosition", "overviewWidth", "sortReading", "sortRanking", "searchScope", "overviewSearch", "overviewSearchOpen", "overviewSearchWidth"] },
     this.field(S("optOverviewButton"), this.segments([
       { value: "plugin", label: S("ovBtn_plugin"), tooltip: S("ovBtn_pluginTip") },
       { value: "zotero", label: S("ovBtn_zotero"), tooltip: S("ovBtn_zoteroTip") },
     ], on ? "plugin" : "zotero", v => this.set("overviewEnabled", v === "plugin", { rerender: true }), S("optOverviewButton"))),
     on ? this.field(S("optOverviewPosition"), this.seg("overviewPosition", SB.SCHEMA.overviewPosition.values, "ovpos_")) : null,
     on ? this.subsection(S("subOverviewList"), this.hint(S("hintOverview")),
+      // O8: where the search looks (also with the magnifier of the search field)
+      this.field(S("optSearchScope"), this.menu("searchScope", SB.SCHEMA.searchScope.values, "scope_"), S("infoSearchScope")),
       this.h("div", { class: "btabs-checks" }, ...this.sourceChecks()),
       this.advanced(this.field(S("optOverviewWidth"), this.rangeSingle("overviewWidth", { step: 10, unit: "px" }), S("infoOverviewWidth")))) : null,
     this.advanced(searchRows));

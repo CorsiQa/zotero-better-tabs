@@ -42,6 +42,8 @@ var BetterTabs = {
     // Icon of the tabs: the item type (journal article, report, …), the file type (PDF, EPUB) or none
     // (until the fifteenth iteration two switches: showIcon and itemTypeIcon)
     tabIcon: { def: "itemType", type: "enum", values: ["itemType", "document", "none"] },
+    // T11: a thin line at the top of a document tab shows how far it is read
+    readingProgress: { def: true, type: "bool" },
     // Card “Size and Shape”
     tabTextSize: { def: "normal", type: "enum", values: ["small", "normal", "large"] },
     tabMinWidth: { def: 100, type: "int", min: 40, max: 600 },
@@ -78,6 +80,8 @@ var BetterTabs = {
     // The field is pulled out (true) or pushed back into the button (false); set by dragging
     overviewSearchOpen: { def: true, type: "bool", advanced: true },
     overviewSearchWidth: { def: 180, type: "int", min: 140, max: 300, advanced: true },
+    // O8: where the search of the list looks (chosen with the magnifier, as in Zotero's search field)
+    searchScope: { def: "label", type: "enum", values: ["label", "titleCreator", "fields", "notes", "fulltext", "all"] },
     // O5: sorting and filtering by data of other plugins, only when switched on
     sortReading: { def: false, type: "bool" },
     sortRanking: { def: false, type: "bool" },
@@ -368,11 +372,14 @@ var BetterTabs = {
       this.onMainWindowLoad(win);
     }
     // W1–W3: tabs dragged into windows and back; tab bars of reader windows (Zotero 10)
-    try {
-      this.Windows.init();
-    }
-    catch (e) {
-      this.logError(e);
+    // S3: recently closed tabs and groups; T11: reading progress
+    for (const part of [this.Windows, this.Closed, this.Progress]) {
+      try {
+        part.init();
+      }
+      catch (e) {
+        this.logError(e);
+      }
     }
   },
 
@@ -423,7 +430,7 @@ var BetterTabs = {
   },
 
   shutdown() {
-    for (const part of [this.AutoGroup, this.CollectionOpen, this.Menus, this.Shortcuts, this.Windows, this.TabBars, this.Groups, this.Conflicts, this.TabsAPI, this.Previews]) {
+    for (const part of [this.AutoGroup, this.CollectionOpen, this.Menus, this.Shortcuts, this.Progress, this.Closed, this.Windows, this.TabBars, this.Groups, this.Conflicts, this.TabsAPI, this.Previews]) {
       try {
         part && part.shutdown && part.shutdown();
       }
@@ -799,6 +806,10 @@ BetterTabs.Icons = {
         break;
       case "bookmark":
         line("M4 1.5h8a.5.5 0 0 1 .5.5v12.5L8 11.5l-4.5 3V2a.5.5 0 0 1 .5-.5z");
+        break;
+      case "newWindow":
+        // A window with an arrow out of it
+        line("M9.5 2.5h-6a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-6M2.5 5.5h5M10.5 1.5h4v4M14.5 1.5l-6 6");
         break;
       case "documentFilled": {
         // Document in the color of its group (currentColor), with a lighter fold

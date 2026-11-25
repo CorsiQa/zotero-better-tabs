@@ -54,7 +54,8 @@ BetterTabs.TabBar = class {
     this.popout = new BetterTabs.Popout(this);
     this.hover = new BetterTabs.HoverPreview(this);
     // O3, O4: filter of the tab bar, last use and order of opening of the tabs
-    this.filter = { types: new Set(), groups: new Set(), collections: new Set(), tags: new Set(), reading: new Set(), annotations: new Set(), rankings: new Set(), text: "" };
+    this.filter = { types: new Set(), groups: new Set(), collections: new Set(), tags: new Set(), annotationTags: new Set(), noteTags: new Set(),
+      reading: new Set(), annotations: new Set(), rankings: new Set(), text: "" };
     this.usedAt = new Map();
     this.openSeq = new Map();
     this.nextSeq = 0;
@@ -408,6 +409,15 @@ ${size.icon !== 1 ? `.btabs-bar .tab-icon, .btabs-bar .btabs-pin-icon, .btabs-ov
 .btabs-pin-group .btabs-pinpop { font-weight: 600; gap: 5px; }
 .btabs-pin-group .btabs-pinpop .btabs-count { font-weight: 400; }
 .btabs-libpop .btabs-libpop-text { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* Search (O8): the words in the accent color; a hit in the item (fields, annotations, text) marks the whole tab */
+.btabs-hl { background: color-mix(in srgb, var(--btabs-accent, #027b6f) 26%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--btabs-accent, #027b6f) 45%, transparent);
+  border-radius: 2px; color: inherit; }
+/* T11: reading progress as a thin line at the top of the tab (the bottom edge belongs to the group markings) */
+.btabs-bar .tab.btabs-hasprog { position: relative; }
+.btabs-bar .tab > .btabs-progress { position: absolute; top: 1px; inset-inline: 7px; height: 2px; border-radius: 1px; pointer-events: none;
+  background: linear-gradient(to right, var(--btabs-accent, #027b6f) calc(var(--btabs-p, 0) * 100%), color-mix(in srgb, var(--fill-primary, #000) 10%, transparent) 0); }
+.btabs-bar .tab.btabs-pin > .btabs-progress { inset-inline: 4px; }
+.btabs-bar .tab.btabs-hit { box-shadow: inset 0 0 0 1.5px var(--btabs-accent, #027b6f); background-color: color-mix(in srgb, var(--btabs-accent, #027b6f) 12%, transparent); }
 /* Color of the library icon and of the stack on the button with the open tabs: Zotero's blue (Zotero's own icon),
    Tab Teal, or gray like the other icons. Zotero's library icon is a colored picture: recolored through a mask. */
 .btabs-bar { --btabs-icon-color: var(--accent-blue, #4072e5); }
@@ -498,6 +508,10 @@ ${BetterTabs.HoverPreview.CSS}
 ${BetterTabs.MenuStyle.CSS}
 ${BetterTabs.PreviewPicker.CSS}
 /* T10: full title without delay (as in Better Annotations) */
+/* W1: label beside the pointer where letting go opens a window */
+.btabs-tearhint { position: fixed; z-index: 2147483647; pointer-events: none; display: flex; align-items: center; gap: 5px; padding: 3px 8px;
+  border-radius: 5px; font: menu; font-size: 12px; color: #fff; background: var(--btabs-accent, #027b6f); box-shadow: 0 2px 8px rgba(0,0,0,.25); white-space: nowrap; }
+.btabs-tearhint[hidden] { display: none; }
 .btabs-tip { position: fixed; z-index: 2147483647; pointer-events: none; display: flex; flex-direction: column; gap: 2px;
   box-sizing: border-box; width: max-content; max-width: 440px; padding: 4px 8px; border-radius: 5px; font: 12px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif;
   background-color: Canvas; background-image: linear-gradient(var(--material-menu, Canvas), var(--material-menu, Canvas)); color: var(--fill-primary, CanvasText);
@@ -622,6 +636,8 @@ ${BetterTabs.PreviewPicker.CSS}
     try {
       this._render(force);
       this.errors = 0;
+      // T11: reading progress, outside the drawing of the tabs
+      this.SB.Progress.apply(this);
     }
     catch (e) {
       this.SB.logError(e);
@@ -885,7 +901,7 @@ ${BetterTabs.PreviewPicker.CSS}
     if (f) {
       return f;
     }
-    f = { type: t.contentType === "note" ? "note" : "other", kind: null, collections: [], tags: [], annotations: 0, reading: 0, rankings: [] };
+    f = { type: t.contentType === "note" ? "note" : "other", kind: null, collections: [], tags: [], annotationTags: [], noteTags: [], annotations: 0, reading: 0, rankings: [] };
     try {
       const item = t.itemID && Zotero.Items.get(t.itemID);
       if (item) {
@@ -906,6 +922,11 @@ ${BetterTabs.PreviewPicker.CSS}
         f.kind = kind ? kind[0] : null;
         f.collections = (top.getCollections ? top.getCollections() : []).slice();
         f.tags = (top.getTags ? top.getTags() : []).map(x => x.tag);
+        // Tags of the annotations of the document and of the notes of the item (filter “Tag”)
+        const tagsOf = list => [...new Set(list.flatMap(x => x.getTags().map(y => y.tag)))];
+        f.annotationTags = item.isFileAttachment && item.isFileAttachment() && item.getAnnotations ? tagsOf(item.getAnnotations()) : [];
+        const noteIDs = [...(top.isRegularItem && top.isRegularItem() ? top.getNotes() : []), ...(item !== top && item.getNotes ? item.getNotes() : [])];
+        f.noteTags = tagsOf(Zotero.Items.get(noteIDs).filter(Boolean));
         // O5: annotations, reading time (Ethereal Style), rankings (Publication Rankings)
         const I = this.SB.Integrations;
         f.annotations = I.annotations(t.itemID);
@@ -922,8 +943,8 @@ ${BetterTabs.PreviewPicker.CSS}
 
   filterActive() {
     const f = this.filter;
-    return !!(f.types.size || f.groups.size || f.collections.size || f.tags.size || f.reading.size || f.annotations.size
-      || f.rankings.size || f.text);
+    return !!(f.types.size || f.groups.size || f.collections.size || f.tags.size || f.annotationTags.size || f.noteTags.size
+      || f.reading.size || f.annotations.size || f.rankings.size || f.text);
   }
 
   /** Within one kind any choice matches, all kinds must match; the selected tab is always shown. */
@@ -945,6 +966,12 @@ ${BetterTabs.PreviewPicker.CSS}
     if (f.tags.size && !x.tags.some(tag => f.tags.has(tag))) {
       return false;
     }
+    if (f.annotationTags.size && !x.annotationTags.some(tag => f.annotationTags.has(tag))) {
+      return false;
+    }
+    if (f.noteTags.size && !x.noteTags.some(tag => f.noteTags.has(tag))) {
+      return false;
+    }
     const I = this.SB.Integrations;
     if (f.reading.size && !f.reading.has(I.Ethereal.bucket(x.reading))) {
       return false;
@@ -956,12 +983,19 @@ ${BetterTabs.PreviewPicker.CSS}
       return false;
     }
     if (f.text) {
-      const hay = this.overview.haystack(t, g);
-      if (!f.text.split(/\s+/).every(w => hay.includes(w))) {
+      if (!this.SB.TabSearch.match(this, t, g, f.text)) {
         return false;
       }
     }
     return true;
+  }
+
+  /** The full-text search has answered: the list and a filtered tab bar draw again. */
+  onSearchResults() {
+    this.overview.panel && this.overview.renderList();
+    if (this.filter.text) {
+      this.render(true);
+    }
   }
 
   setFilter(change) {
@@ -971,7 +1005,8 @@ ${BetterTabs.PreviewPicker.CSS}
   }
 
   clearFilter() {
-    this.setFilter({ types: new Set(), groups: new Set(), collections: new Set(), tags: new Set(), reading: new Set(), annotations: new Set(), rankings: new Set(), text: "" });
+    this.setFilter({ types: new Set(), groups: new Set(), collections: new Set(), tags: new Set(), annotationTags: new Set(), noteTags: new Set(),
+      reading: new Set(), annotations: new Set(), rankings: new Set(), text: "" });
   }
 
   /**
@@ -1326,7 +1361,8 @@ ${BetterTabs.PreviewPicker.CSS}
   signature(t, settings) {
     const g = this.groupOfTab.get(t.id);
     return JSON.stringify([t.title, t.icon, this.iconType(t), t.isItemType, t.audioStatus, t.library, settings,
-      t.library ? this.libPath : this.labelPieces(t, settings), settings.memberStyle === "icon" && g ? g.id : null]);
+      t.library ? this.libPath : this.labelPieces(t, settings), settings.memberStyle === "icon" && g ? g.id : null,
+      this.filter.text || "", this.filter.text ? this.SB.TabSearch.match(this, t, g, this.filter.text) : null]);
   }
 
   buildTab(t, settings, fixed, { pinned = false } = {}) {
@@ -1412,6 +1448,16 @@ ${BetterTabs.PreviewPicker.CSS}
     name.append(text);
     tab.append(name);
     tab.setAttribute("aria-label", plain || "");
+    // Search text applied to the tab bar: the words marked in the label, or the whole tab for a hit in the item
+    if (this.filter.text && !t.library) {
+      const hit = this.SB.TabSearch.match(this, t, g, this.filter.text);
+      if (hit === "label") {
+        this.SB.TabSearch.highlight(text, this.filter.text) || tab.classList.add("btabs-hit");
+      }
+      else if (hit === "item") {
+        tab.classList.add("btabs-hit");
+      }
+    }
     if (pinned) {
       // Unfolds to the size of a normal tab while the pointer rests on it (P1)
       const pop = this.h("div", "btabs-libpop btabs-pinpop");
@@ -2012,6 +2058,8 @@ ${BetterTabs.PreviewPicker.CSS}
       .filter(t => !t.library && g.members.includes(this.G.keyOf(t.itemID)))
       .map(t => t.id);
     this.G.snapshot("undoCloseGroup", { reopen: true });
+    // “Recently closed” lists the group as one entry
+    this.SB.Closed.expectGroup(g);
     if (this.setting("savedGroupsEnabled") && this.setting("saveOnClose")) {
       this.G.saveGroup(groupID, { undo: false });
     }
@@ -2306,6 +2354,28 @@ ${BetterTabs.PreviewPicker.CSS}
         this.setAllCollapsed(groups.some(g => !g.collapsed));
         break;
       }
+      case "collapseAllGroups":
+      case "expandAllGroups":
+        this.setAllCollapsed(action === "collapseAllGroups");
+        break;
+      case "ungroupAll":
+        G.ungroupAll();
+        break;
+      case "unloadInactive":
+        this.API.unloadInactive(this.win);
+        break;
+      case "allToMain":
+        this.SB.Windows.allToMain().catch(e => this.SB.logError(e));
+        break;
+      case "closeAllTabs":
+        this.closeAllTabs();
+        break;
+      case "reopenClosed":
+        this.SB.Closed.reopen(this.win).catch(e => this.SB.logError(e));
+        break;
+      case "saveWorkspace":
+        this.SB.Workspaces.saveAs(this.win);
+        break;
       case "undo":
         G.undo(this.win);
         break;

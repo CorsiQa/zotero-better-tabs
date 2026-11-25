@@ -84,7 +84,17 @@ Changes for the next release are collected here. The section is renamed to the v
 - Tags and rankings in the filter menu take one line each until opened; tags open with a search field and the eight most frequent tags.
 - A bin after the last place deletes the custom palette; the default palette is chosen again.
 - Width of the vertical list: “Fit” (the longest tab with its close button, up to 480 px, default) or “Fixed”; dragging the right edge of the list sets a fixed width.
+- **Search scope** of the list of open tabs, chosen like in Zotero's search field by clicking the magnifier: tab label (default), title/creator/year, all fields and tags, annotations and notes with their tags, full-text content (Zotero's index), or everything. Matches in the label are highlighted in the accent color; a match only in the item's fields highlights the whole tab; tabs without a match are hidden.
+- **Filter by tags of annotations and notes:** the “Tag” row of the filter menu opens a side menu with item tags, annotation tags and note tags.
+- **Workspaces:** save all open tabs with their groups, order and pins under a name, and open, update, rename or delete them from their own section in the list of open tabs or from the action menu.
+- **Recently closed:** the last 20 closed tabs and groups can be reopened from the action menu or with a shortcut, at the same reading position; groups keep name and color.
+- **Reading progress** as a thin line at the top of a tab (PDF and snapshot), default on.
+- **Action menu:** entries for recently closed items, saved groups and workspaces; shortcuts are shown on the right as in Zotero's menus.
+- **New shortcuts** for collapsing all, expanding all, ungrouping all, reopening, saving a workspace, unloading inactive tabs, moving all to the main window and closing all tabs. Switching between groups and collapsing or expanding all have defaults (Ctrl/Cmd+Alt+arrows, or the first alternative not used by Zotero).
+- **Dragging a tab out of the window** shows a normal pointer and a hint “Open in new window” instead of a forbidden sign.
+
 ### Changed
+- Saved groups and workspaces are listed below the open tabs in the list.
 - **Settings page reorganized:** the tabs are now Tabs, Groups, Pop-ups, General and About. Library tab and button with open tabs moved to Tabs; the new tab Pop-ups gathers the tooltip, the preview on hover, the vertical tabs and unfolding pinned tabs on hover (now a card of its own). Advanced is now General and holds only settings that belong to no single function. Every setting has one place: delays, durations, limits and widths moved from Advanced into the card of their function, at its end in a block “Advanced” with fine values and rare variants. All separators and the alignment of pinned tabs are under Layout; the card Behavior under Groups is now called Groups; the number of undo steps has its own card Undo.
 - Every setting has a level (basic or advanced) in the schema; a later version hides advanced settings until “Show advanced settings” is turned on. `scripts/options-table.mjs` prints all settings with default and level for the roadmap.
 - The settings page “Organize” is now “Buttons” (library tab, button with the open tabs and its list); saved groups and automatic grouping moved to “Groups”.
@@ -124,6 +134,7 @@ Changes for the next release are collected here. The section is renamed to the v
 - The count badge is larger (it grows inwards and downwards), becomes a pill for two digits and stays above an unfolding pinned group.
 ### Fixed
 
+- Menus and lists of Better Tabs scrolled although there was room up to the edge of the window.
 - The list of open tabs closed after a moment when a tooltip appeared over it.
 - The list opened from the search field showed a scrollbar, and its search box was narrower than the field in the tab bar.
 - The group menu now closes when you click elsewhere after clicking into the name field, also in the reader.

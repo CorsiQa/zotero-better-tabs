@@ -33,7 +33,7 @@ BetterTabs.Popout = class {
   static get CSS() {
     return `
 .btabs-pop { position: fixed; z-index: 2147483644; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px; padding: 4px;
-  max-height: min(60vh, 520px); overflow-y: auto; overflow-x: hidden; border-radius: 8px; font: menu; color: var(--fill-primary, MenuText);
+  max-height: calc(100vh - 16px); overflow-y: auto; overflow-x: hidden; border-radius: 8px; font: menu; color: var(--fill-primary, MenuText);
   background-color: Canvas; background-image: linear-gradient(var(--material-sidepane, Canvas), var(--material-sidepane, Canvas));
   border: var(--material-border-quarternary, 1px solid rgba(127,127,127,.35)); box-shadow: 0 8px 24px rgba(0,0,0,.22);
   -moz-window-dragging: no-drag; scrollbar-width: thin; }
@@ -327,6 +327,8 @@ BetterTabs.Popout = class {
     const left = Math.max(4, Math.min(r.left, this.bar.win.innerWidth - w - 4));
     this.el.style.left = left + "px";
     this.el.style.top = (r.bottom + 4) + "px";
+    // As long as there is room below, all rows show: a scrollbar only when the window is too low
+    this.el.style.maxHeight = Math.max(120, this.bar.win.innerHeight - r.bottom - 12) + "px";
     this.placeGrip();
   }
 

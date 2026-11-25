@@ -399,7 +399,7 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
     const start = s.overviewPosition === "start";
     const search = s.overviewSearch;
     const b = this.h("span", "btabs-ov" + (start && !search ? " btabs-ov-start" : ""));
-    const stack = BetterTabs.Icons.make(this.pane.doc, "gStack", 14);
+    const stack = BetterTabs.Icons.make(this.pane.doc, "gStack", 16);
     stack.classList.add("btabs-ov-stack");
     b.append(stack, this.h("span", "btabs-ov-count", n > 50 ? "xD" : String(n)), BetterTabs.Icons.make(this.pane.doc, "chevron", 8));
     if (!search) {
@@ -410,7 +410,7 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
     const field = this.h("span", "btabs-ovs-field");
     field.style.width = s.overviewSearchWidth + "px";
     field.classList.toggle("btabs-ovs-collapsed", !s.overviewSearchOpen);
-    field.append(BetterTabs.Icons.make(this.pane.doc, "search", 14), this.h("span", "btabs-ovs-ph", BetterTabs.S("ovSearch")));
+    field.append(BetterTabs.Icons.make(this.pane.doc, "search", 16), BetterTabs.Icons.make(this.pane.doc, "chevron", 8), this.h("span", "btabs-ovs-ph", BetterTabs.S("scope_" + (s.searchScope || "label"))));
     if (start) {
       group.append(b, field);
     }

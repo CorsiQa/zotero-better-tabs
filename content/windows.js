@@ -688,6 +688,15 @@ BetterTabs.Windows = {
   /** A drag starts in the tab bar of a main window. */
   mainDragStarted(bar, drag, e) {
     const F = this.API.features;
+    if (this.SB.setting("windowTearOff") && !drag.pin) {
+      // Outside of drop targets the pointer keeps its arrow instead of the “not allowed” sign (as in Firefox),
+      // and inside the window a label says what dropping does
+      try {
+        e.dataTransfer.mozCursor = "default";
+      }
+      catch (err) {}
+      this.watchTearHint(bar);
+    }
     this.drag = {
       kind: "main",
       win: bar.win,
@@ -708,6 +717,7 @@ BetterTabs.Windows = {
    * if windows are being opened.
    */
   mainDragEnded(bar, drag, e) {
+    this.stopTearHint();
     const shared = this.drag && this.drag.win === bar.win ? this.drag : null;
     if (shared) {
       this.drag = null;
@@ -730,6 +740,49 @@ BetterTabs.Windows = {
     const off = (shared && shared.offset) || { x: 40, y: 20 };
     this.tearOff(win, ids, e.screenX - off.x, e.screenY - off.y).catch(err => this.SB.logError(err));
     return true;
+  },
+
+  /**
+   * While a tab is dragged: beside the pointer, where letting go opens the
+   * tab in a window of its own (away from the tab bar and from every place
+   * that takes the tab), a label “Open in New Window”.
+   */
+  watchTearHint(bar) {
+    this.stopTearHint();
+    const doc = bar.doc;
+    const win = bar.win;
+    const hint = bar.h("div", "btabs-tearhint");
+    hint.append(this.SB.Icons.make(doc, "newWindow", 14), doc.createTextNode(this.SB.S("tearHint")));
+    hint.hidden = true;
+    bar.bar.append(hint);
+    const over = (e) => {
+      const d = this.drag;
+      // A place that takes the drop says so through dropEffect after the event (tab bars, groups)
+      const free = d && d.win === win && !d.handled && !this.nearBar(win, bar.bar, e.screenX, e.screenY)
+        && !(e.target && e.target.closest && e.target.closest(".btabs-bar, .btabs-ovp, .btabs-popout"));
+      hint.hidden = !free;
+      if (free) {
+        hint.style.left = (e.clientX + 16) + "px";
+        hint.style.top = (e.clientY + 18) + "px";
+      }
+    };
+    const leave = (e) => {
+      if (!e.relatedTarget) {
+        hint.hidden = true;
+      }
+    };
+    doc.addEventListener("dragover", over, true);
+    doc.addEventListener("dragleave", leave, true);
+    this._tearHint = () => {
+      doc.removeEventListener("dragover", over, true);
+      doc.removeEventListener("dragleave", leave, true);
+      hint.remove();
+    };
+  },
+
+  stopTearHint() {
+    this._tearHint && this._tearHint();
+    this._tearHint = null;
   },
 
   async tearOff(win, ids, x, y) {

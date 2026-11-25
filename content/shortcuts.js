@@ -11,18 +11,35 @@
 /* global Zotero, BetterTabs */
 
 BetterTabs.Shortcuts = {
-  /** Actions with their label key and default shortcut ("" = none). */
+  /**
+   * Actions with their label key and default shortcut ("" = none). A list
+   * of candidates: the first one that Zotero does not use (checked once per
+   * session in the main window), so that e.g. macOS, where Zotero uses
+   * Cmd+Alt+Arrow for its tabs, gets Cmd+Alt+PageDown. Ctrl/Cmd+Alt with
+   * arrows and page keys: free in Zotero and in text fields, and no AltGr
+   * characters on European keyboards.
+   */
   ACTIONS: {
     searchTabs: { label: "scSearchTabs", def: "accel+shift+E" },
     toggleGroup: { label: "scToggleGroup", def: "accel+shift+U" },
     newGroup: { label: "scNewGroup", def: "" },
     removeFromGroup: { label: "scRemoveFromGroup", def: "" },
-    nextGroup: { label: "scNextGroup", def: "" },
-    previousGroup: { label: "scPreviousGroup", def: "" },
+    nextGroup: { label: "scNextGroup", def: ["accel+alt+ArrowRight", "accel+alt+PageDown"] },
+    previousGroup: { label: "scPreviousGroup", def: ["accel+alt+ArrowLeft", "accel+alt+PageUp"] },
     toggleAllGroups: { label: "scToggleAllGroups", def: "accel+shift+J" },
+    collapseAllGroups: { label: "actCollapseAll", def: ["accel+alt+ArrowUp", "accel+alt+Home"] },
+    expandAllGroups: { label: "actExpandAll", def: ["accel+alt+ArrowDown", "accel+alt+End"] },
+    ungroupAll: { label: "actUngroupAll", def: "" },
     pinTab: { label: "scPinTab", def: "" },
+    reopenClosed: { label: "scReopenClosed", def: "" },
+    saveWorkspace: { label: "scSaveWorkspace", def: "" },
+    unloadInactive: { label: "actUnload", def: "" },
+    allToMain: { label: "actAllToMain", def: "" },
+    closeAllTabs: { label: "actCloseAll", def: "" },
     undo: { label: "scUndo", def: "" },
   },
+
+  _defaults: null,
 
   listeners: new Map(), // window → listener
 
@@ -30,10 +47,32 @@ BetterTabs.Shortcuts = {
     return BetterTabs;
   },
 
+  /** Default shortcut of an action: the first candidate that Zotero does not use. */
+  defaultOf(action) {
+    const def = this.ACTIONS[action].def;
+    if (!Array.isArray(def)) {
+      return def;
+    }
+    if (!this._defaults) {
+      const win = this.SB.TabsAPI.mainWindow();
+      if (!win) {
+        return def[0];
+      }
+      const used = this.zoteroShortcuts(win);
+      this._defaults = {};
+      for (const [a, x] of Object.entries(this.ACTIONS)) {
+        if (Array.isArray(x.def)) {
+          this._defaults[a] = x.def.find(c => !used.has(this.normalize(c))) || "";
+        }
+      }
+    }
+    return this._defaults[action] ?? "";
+  },
+
   /** Shortcut of an action after the setting (default if not set). */
   get(action) {
     const own = this.SB.setting("shortcuts") || {};
-    return action in own ? own[action] : this.ACTIONS[action].def;
+    return action in own ? own[action] : this.defaultOf(action);
   },
 
   all() {
@@ -201,7 +240,7 @@ BetterTabs.Shortcuts = {
   async set(action, combo) {
     const own = Object.assign({}, this.SB.setting("shortcuts") || {});
     combo = this.normalize(combo);
-    if (combo === this.ACTIONS[action].def) {
+    if (combo === this.defaultOf(action)) {
       delete own[action];
     }
     else {
@@ -219,6 +258,79 @@ BetterTabs.Shortcuts = {
     const fn = e => this.onKeyDown(win, e);
     win.document.addEventListener("keydown", fn, true);
     this.listeners.set(win, fn);
+    if (!this._unlisten) {
+      this._unlisten = this.SB.Store.onChange((what, key) => {
+        if (what === "settings" && (key === "shortcuts" || key === null)) {
+          for (const w of this.listeners.keys()) {
+            this.syncKeys(w);
+          }
+        }
+      });
+    }
+    this.syncKeys(win);
+  },
+
+  // --- Shortcuts in menus, shown as Zotero shows its own ---
+
+  KEYCODES: { ArrowUp: "VK_UP", ArrowDown: "VK_DOWN", ArrowLeft: "VK_LEFT", ArrowRight: "VK_RIGHT", PageUp: "VK_PAGE_UP",
+    PageDown: "VK_PAGE_DOWN", Home: "VK_HOME", End: "VK_END", Tab: "VK_TAB", Enter: "VK_RETURN", Delete: "VK_DELETE",
+    Backspace: "VK_BACK", Escape: "VK_ESCAPE", Insert: "VK_INSERT" },
+
+  /**
+   * One XUL <key> per action with a shortcut (in #btabs-keyset): menu
+   * items name it in their “key” attribute, and Zotero's menus draw the
+   * shortcut beside the label in their own way (e.g. “Ctrl+Alt+Up”). The
+   * keys have no command: the keydown listener runs the actions.
+   */
+  syncKeys(win) {
+    try {
+      const doc = win.document;
+      let set = doc.getElementById("btabs-keyset");
+      if (!set) {
+        set = doc.createXULElement("keyset");
+        set.id = "btabs-keyset";
+        (doc.getElementById("mainKeyset") ? doc.getElementById("mainKeyset").parentNode : doc.documentElement).append(set);
+      }
+      set.replaceChildren();
+      const mac = Zotero.isMac;
+      for (const [action, combo] of Object.entries(this.all())) {
+        if (!combo) {
+          continue;
+        }
+        const parts = combo.split("+");
+        const key = parts.pop();
+        const k = doc.createXULElement("key");
+        k.id = "btabs-key-" + action;
+        const mods = parts.map(p => ({ accel: "accel", ctrl: mac ? "control" : "accel", alt: "alt", shift: "shift", meta: "meta" }[p])).filter(Boolean);
+        mods.length && k.setAttribute("modifiers", [...new Set(mods)].join(","));
+        if (this.KEYCODES[key] || /^F\d{1,2}$/.test(key)) {
+          k.setAttribute("keycode", this.KEYCODES[key] || "VK_" + key);
+        }
+        else {
+          k.setAttribute("key", key === "Space" ? " " : key);
+        }
+        // Only for the display in menus: no command; the action runs from the keydown listener
+        set.append(k);
+      }
+    }
+    catch (e) {
+      this.SB.logError(e);
+    }
+  },
+
+  /** Give a XUL menu item the shortcut of an action (as Zotero's menus show theirs). */
+  label(menuitem, action) {
+    const combo = action && this.get(action);
+    if (!combo) {
+      return;
+    }
+    const doc = menuitem.ownerDocument;
+    if (doc.getElementById("btabs-key-" + action)) {
+      menuitem.setAttribute("key", "btabs-key-" + action);
+    }
+    else {
+      menuitem.setAttribute("acceltext", this.format(combo));
+    }
   },
 
   detach(win) {
@@ -226,6 +338,7 @@ BetterTabs.Shortcuts = {
     if (fn) {
       try {
         win.document.removeEventListener("keydown", fn, true);
+        win.document.getElementById("btabs-keyset")?.remove();
       }
       catch (e) {}
       this.listeners.delete(win);
@@ -236,6 +349,9 @@ BetterTabs.Shortcuts = {
     for (const win of [...this.listeners.keys()]) {
       this.detach(win);
     }
+    this._unlisten && this._unlisten();
+    this._unlisten = null;
+    this._defaults = null;
   },
 
   onKeyDown(win, e) {

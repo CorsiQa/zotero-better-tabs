@@ -41,7 +41,7 @@ BetterTabs.Overview = class {
 .btabs-ov-start { margin-inline-end: 6px; }
 /* The list, in the style of Zotero's “List All Tabs” */
 .btabs-ovp { position: fixed; z-index: 2147483645; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; width: 380px; padding: 8px;
-  max-height: min(70vh, 600px); border-radius: 8px; overflow: visible; font: menu; color: var(--fill-primary, MenuText);
+  max-height: calc(100vh - 16px); border-radius: 8px; overflow: visible; font: menu; color: var(--fill-primary, MenuText);
   background-color: Canvas; background-image: linear-gradient(var(--material-sidepane, Canvas), var(--material-sidepane, Canvas));
   border: var(--material-border-quarternary, 1px solid rgba(127,127,127,.35)); box-shadow: 0 8px 24px rgba(0,0,0,.24); -moz-window-dragging: no-drag; }
 /* Search field: magnifier and text inside one rounded frame; the text field itself has no look of its
@@ -54,6 +54,12 @@ BetterTabs.Overview = class {
 .btabs-ovp-search:focus-within, .btabs-ovp-search.btabs-focus { outline: none;
   box-shadow: 0 0 0 2px var(--color-accent, var(--accent-blue, #4072e5)); }
 .btabs-ovp-search > svg { flex: none; display: block; color: var(--fill-secondary, GrayText); }
+/* Magnifier with a small arrow: the menu of the search scope (as in Zotero's search field, without a separator) */
+.btabs-scope { appearance: none; -moz-appearance: none; flex: none; display: flex; align-items: center; gap: 1px; height: 20px; margin: 0 0 0 -3px; padding: 0 3px;
+  border: 0; border-radius: 4px; background: transparent; color: var(--fill-secondary, GrayText); cursor: default; }
+.btabs-scope:hover { background: var(--fill-quinary, rgba(0,0,0,.07)); color: var(--fill-primary); }
+.btabs-scope > svg { display: block; flex: none; }
+.btabs-ovp-row.btabs-hit { box-shadow: inset 0 0 0 1.5px var(--btabs-accent, #027b6f); }
 #btabs-ov-filter, #btabs-ov-filter:focus, #btabs-ov-filter:focus-visible, #btabs-ov-filter:hover {
   -moz-appearance: none !important; appearance: none !important; flex: 1; min-width: 0; height: 100%; box-sizing: border-box;
   margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; outline: none !important; box-shadow: none !important;
@@ -86,7 +92,7 @@ BetterTabs.Overview = class {
 .btabs-ovs-grip { position: absolute; top: 0; bottom: 0; inset-inline-start: -5px; width: 8px; cursor: ew-resize; z-index: 6; }
 .btabs-ovs-start > .btabs-ovs-grip { inset-inline-start: auto; inset-inline-end: -5px; }
 /* The list opened from the field lies over it, from the outer edge of the field to the outer edge of the button */
-.btabs-ovp-inline { max-height: min(60vh, 520px); }
+.btabs-ovp-inline { }
 /* It grows out of the field and shrinks back into it */
 .btabs-ovp-inline.btabs-ovp-anim { transition: width .16s ease-out, left .16s ease-out; }
 .btabs-ovp-inline > .btabs-ovp-list, .btabs-ovp-inline > .btabs-ovp-foot { transition: opacity .16s ease-out; }
@@ -111,13 +117,17 @@ BetterTabs.Overview = class {
 .btabs-ovp-tool.btabs-active-filter::after { content: ""; position: absolute; top: 3px; inset-inline-end: 3px; width: 6px; height: 6px; border-radius: 50%;
   background: var(--btabs-accent, var(--accent-blue)); box-shadow: 0 0 0 1.5px var(--material-sidepane, Canvas); }
 .btabs-ovp-tool:focus-visible { outline: var(--focus-border, 2px solid var(--accent-blue)); outline-offset: -2px; }
-.btabs-ovp-menu { position: absolute; z-index: 3; min-width: 220px; max-width: 300px; max-height: min(60vh, 460px); overflow-y: auto; scrollbar-width: thin; }
+.btabs-ovp-menu { position: absolute; z-index: 3; min-width: 220px; max-width: 300px; overflow-y: auto; scrollbar-width: thin; }
 .btabs-mi .btabs-ovp-dot { flex: none; }
 .btabs-ovp-mhint { padding: 4px 9px 2px 33px; font-size: 11px; color: var(--fill-secondary, GrayText); white-space: normal; }
 .btabs-ovp-mhint.btabs-ovp-mnote { padding-top: 0; margin-top: -2px; }
 /* Tags and rankings: one line until opened, then indented below it */
 .btabs-mi-expander .btabs-mi-chev { flex: none; margin-inline-start: 6px; color: var(--fill-secondary, GrayText); transform: rotate(-90deg); transition: transform .12s ease-out; }
 .btabs-mi-expander[aria-expanded="true"] .btabs-mi-chev { transform: none; }
+/* “Tag” opens beside the menu: the arrow points to the side it opens to */
+.btabs-mi-side .btabs-mi-chev, .btabs-mi-side[aria-expanded="true"] .btabs-mi-chev { transform: rotate(90deg); }
+.btabs-mi-side.btabs-mi-right .btabs-mi-chev { transform: rotate(-90deg); }
+.btabs-ovp-flyout { min-width: 230px; }
 .btabs-ovp-msub { padding-inline-start: 12px; }
 .btabs-ovp-msearch { box-sizing: border-box; width: calc(100% - 18px); margin: 2px 9px 4px; padding: 2px 6px; height: 22px; font: inherit;
   border: 1px solid var(--fill-quarternary, rgba(0,0,0,.2)); border-radius: 4px; background: var(--material-background, #fff); color: inherit; outline: none; }
@@ -171,7 +181,7 @@ BetterTabs.Overview = class {
     const b = this.bar.h("button", "btabs-ov");
     b.setAttribute("aria-haspopup", "menu");
     this.count = this.bar.h("span", "btabs-ov-count");
-    const stack = this.SB.Icons.make(this.bar.doc, "gStack", 14);
+    const stack = this.SB.Icons.make(this.bar.doc, "gStack", 16);
     stack.classList.add("btabs-ov-stack");
     b.append(stack, this.count, this.SB.Icons.make(this.bar.doc, "chevron", 8));
     b.addEventListener("mousedown", e => e.stopPropagation());
@@ -218,9 +228,14 @@ BetterTabs.Overview = class {
     input.type = "text";
     input.spellcheck = false;
     input.setAttribute("no-native", "true");
-    input.placeholder = SB.S("ovSearch");
+    input.placeholder = this.scopeLabel();
     input.setAttribute("aria-label", SB.S("ovSearch"));
-    field.append(SB.Icons.make(bar.doc, "search", 14), input);
+    // The magnifier opens the list from the field, with the menu of the search scope
+    const scope = this.scopeButton(() => {
+      this.open({ inline: true });
+      this.panel && this.scopeBtn && this.toggleMenu("scope", this.scopeBtn);
+    });
+    field.append(scope, input);
     // Clicks and keys stay in the field: no selection of a tab, no window dragging, no tab navigation of Zotero
     field.addEventListener("mousedown", e => e.stopPropagation());
     input.addEventListener("keydown", (e) => {
@@ -409,7 +424,7 @@ BetterTabs.Overview = class {
 
   pointerInside() {
     const over = el => !!(el && el.isConnected && el.matches(":hover"));
-    return over(this.panel) || over(this.btn) || (this.menu && over(this.menu.el));
+    return over(this.panel) || over(this.btn) || (this.menu && (over(this.menu.el) || over(this.menu.flyout)));
   }
 
   /** The list is in use: it no longer closes when the pointer leaves it. */
@@ -440,15 +455,19 @@ BetterTabs.Overview = class {
     doc.getElementById("btabs-ov-actions")?.remove();
     const popup = doc.createXULElement("menupopup");
     popup.id = "btabs-ov-actions";
-    const item = (parent, label, fn, disabled = false) => {
+    const K = SB.Shortcuts;
+    const item = (parent, label, fn, disabled = false, action = null) => {
       const mi = doc.createXULElement("menuitem");
       mi.setAttribute("label", label);
       if (disabled) {
         mi.setAttribute("disabled", "true");
       }
+      // The shortcut beside the label, as in Zotero's menus
+      action && K.label(mi, action);
       mi.addEventListener("command", () => {
         try {
-          fn();
+          const r = fn();
+          r && r.catch && r.catch(e => SB.logError(e));
         }
         catch (e) {
           SB.logError(e);
@@ -457,8 +476,14 @@ BetterTabs.Overview = class {
       parent.append(mi);
       return mi;
     };
+    // A colored dot before a group (an image, as XUL menus show icons)
+    const dot = (mi, color) => {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><circle cx="8" cy="8" r="4.5" fill="${color}"/></svg>`;
+      mi.classList.add("menuitem-iconic");
+      mi.setAttribute("image", "data:image/svg+xml," + encodeURIComponent(svg));
+    };
     const sep = parent => parent.append(doc.createXULElement("menuseparator"));
-    const sub = (label, disabled = false) => {
+    const sub = (label, disabled = false, parent = popup) => {
       const menu = doc.createXULElement("menu");
       menu.setAttribute("label", label);
       if (disabled) {
@@ -466,7 +491,7 @@ BetterTabs.Overview = class {
       }
       const p = doc.createXULElement("menupopup");
       menu.append(p);
-      popup.append(menu);
+      parent.append(menu);
       return p;
     };
     const tabs = bar.API.tabsForBar(bar.win).filter(t => !t.library);
@@ -476,13 +501,13 @@ BetterTabs.Overview = class {
     const free = tabs.filter(t => t.itemID && keyOf(t) && !G.groupOfKey(keyOf(t)) && !G.isPinnedKey(keyOf(t)));
 
     // Groups
-    item(popup, S("actCollapseAll"), () => bar.setAllCollapsed(true), !groupsOn || !groups.some(g => !g.collapsed));
-    item(popup, S("actExpandAll"), () => bar.setAllCollapsed(false), !groupsOn || !groups.some(g => g.collapsed));
+    item(popup, S("actCollapseAll"), () => bar.setAllCollapsed(true), !groupsOn || !groups.some(g => !g.collapsed), "collapseAllGroups");
+    item(popup, S("actExpandAll"), () => bar.setAllCollapsed(false), !groupsOn || !groups.some(g => g.collapsed), "expandAllGroups");
     const by = sub(S("actGroupBy"), !groupsOn || !free.length);
     for (const mode of ["collection", "subcollection", "tags", "itemType"]) {
       item(by, S("actBy_" + mode), () => bar.groupAllBy(mode));
     }
-    item(popup, S("actUngroupAll"), () => G.ungroupAll(), !G.data.groups.length);
+    item(popup, S("actUngroupAll"), () => G.ungroupAll(), !G.data.groups.length, "ungroupAll");
     sep(popup);
     // Order (the same sorting as in the list)
     const sort = sub(S("ovSortBy"), tabs.length < 2);
@@ -508,12 +533,37 @@ BetterTabs.Overview = class {
       });
     }
     sep(popup);
-    // Tabs and windows
-    item(popup, S("actUnload"), () => bar.API.unloadInactive(bar.win), !bar.API.countUnloadable(bar.win));
-    if (bar.API.features.readerWindows) {
-      item(popup, S("actAllToMain"), () => SB.Windows.allToMain().catch(e => SB.logError(e)), !SB.Windows.countDocWindows());
+    // S3: recently closed tabs and groups (the newest one with the shortcut)
+    const closed = SB.Closed.entries;
+    const rc = sub(S("actRecentlyClosed"), !closed.length);
+    closed.forEach((entry, i) => {
+      const mi = item(rc, SB.Closed.label(entry), () => SB.Closed.reopen(bar.win, entry), false, i === 0 ? "reopenClosed" : null);
+      entry.kind === "group" && dot(mi, G.colorOf({ color: entry.color }));
+    });
+    // S1: saved groups
+    if (SB.setting("savedGroupsEnabled")) {
+      const saved = G.data.saved;
+      const sg = sub(S("actOpenSaved"), !saved.length);
+      for (const x of saved) {
+        const mi = item(sg, x.name + (G.openOf(x.id) ? " · " + S("ovSavedOpen") : ""), () => bar.openSaved(x.id));
+        dot(mi, G.colorOf(x));
+      }
     }
-    item(popup, S("actCloseAll"), () => bar.closeAllTabs(), !tabs.some(t => !(keyOf(t) && G.isPinnedKey(keyOf(t)))));
+    // S2: workspaces
+    const W = SB.Workspaces;
+    const spaces = W.list();
+    const ws = sub(S("actOpenWorkspace"), !spaces.length);
+    for (const x of spaces) {
+      item(ws, S("wsEntry", { name: x.name, n: x.tabs.length }), () => W.open(bar.win, x.id));
+    }
+    item(popup, S("actSaveWorkspace"), () => W.saveAs(bar.win), !tabs.length, "saveWorkspace");
+    sep(popup);
+    // Tabs and windows
+    item(popup, S("actUnload"), () => bar.API.unloadInactive(bar.win), !bar.API.countUnloadable(bar.win), "unloadInactive");
+    if (bar.API.features.readerWindows) {
+      item(popup, S("actAllToMain"), () => SB.Windows.allToMain(), !SB.Windows.countDocWindows(), "allToMain");
+    }
+    item(popup, S("actCloseAll"), () => bar.closeAllTabs(), !tabs.some(t => !(keyOf(t) && G.isPinnedKey(keyOf(t)))), "closeAllTabs");
 
     (doc.getElementById("mainPopupSet") || doc.documentElement).append(popup);
     this.actionsOpen = true;
@@ -573,15 +623,19 @@ BetterTabs.Overview = class {
     this.search.type = "text";
     this.search.spellcheck = false;
     this.search.setAttribute("no-native", "true"); // without Zotero's input style on Windows
-    this.search.placeholder = SB.S("ovSearch");
+    this.search.placeholder = this.scopeLabel();
+    this.search.setAttribute("aria-label", SB.S("ovSearch"));
+    // Items, annotations and notes may have changed since the last search
+    SB.TabSearch.reset();
+    this.hitOf = new Map();
     this.search.value = "";
     this.query = "";
     this.hits = h("span", "btabs-ovp-hits");
     // Focus ring around the whole field (a class as well, in case :focus-within does not reach the label)
     this.search.addEventListener("focus", () => box.classList.add("btabs-focus"));
     this.search.addEventListener("blur", () => box.classList.remove("btabs-focus"));
-    const loupe = SB.Icons.make(bar.doc, "search", 14);
-    box.append(loupe, this.search, this.hits);
+    this.scopeBtn = this.scopeButton(btn => this.toggleMenu("scope", btn));
+    box.append(this.scopeBtn, this.search, this.hits);
     // O3, O4: sort and filter beside the search field
     const top = h("div", "btabs-ovp-top");
     this.sortBtn = this.toolButton("sort", SB.S("ovSort"), e => this.toggleMenu("sort", e.currentTarget));
@@ -684,7 +738,8 @@ BetterTabs.Overview = class {
       if (!panel.contains(e.target)) {
         return;
       }
-      if (this.menu && !this.menu.el.contains(e.target) && !this.menu.anchor.contains(e.target)) {
+      if (this.menu && !this.menu.el.contains(e.target) && !this.menu.anchor.contains(e.target)
+        && !(this.menu.flyout && this.menu.flyout.contains(e.target))) {
         this.closeMenu();
       }
       const field = e.target.closest && e.target.closest("input, textarea");
@@ -798,6 +853,7 @@ BetterTabs.Overview = class {
       p.style.width = g.width + "px";
       p.style.left = g.left + "px";
       p.style.top = g.top + "px";
+      p.style.maxHeight = Math.max(200, win.innerHeight - g.top - 8) + "px";
       return;
     }
     const anchor = (this.btn && this.btn.isConnected ? this.btn : this.bar.bar).getBoundingClientRect();
@@ -806,6 +862,8 @@ BetterTabs.Overview = class {
     left = Math.max(4, Math.min(left, win.innerWidth - w - 4));
     p.style.left = left + "px";
     p.style.top = (anchor.bottom + 6) + "px";
+    // The list uses the room down to the bottom of the window before it scrolls
+    p.style.maxHeight = Math.max(200, win.innerHeight - anchor.bottom - 14) + "px";
   }
 
   /**
@@ -865,8 +923,56 @@ BetterTabs.Overview = class {
     if (!this.query) {
       return true;
     }
-    const hay = this.haystack(t, group);
-    return this.query.split(/\s+/).every(w => hay.includes(w));
+    const hit = this.SB.TabSearch.match(this.bar, t, group, this.query);
+    this.hitOf && this.hitOf.set(t.id, hit);
+    return !!hit;
+  }
+
+  /**
+   * Button with the magnifier and a small arrow (as in Zotero's search
+   * field): a click opens the menu of the search scope. Same size as the
+   * library icon and the stack on the button.
+   */
+  scopeButton(onClick) {
+    const SB = this.SB;
+    const b = this.bar.h("button", "btabs-scope");
+    b.title = SB.S("scopeTip");
+    b.setAttribute("aria-haspopup", "menu");
+    b.append(SB.Icons.make(this.bar.doc, "search", 16), SB.Icons.make(this.bar.doc, "chevron", 8));
+    b.addEventListener("mousedown", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+    });
+    b.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      onClick(b);
+    });
+    return b;
+  }
+
+  /** Placeholder of the search fields: the scope, as in Zotero. */
+  scopeLabel() {
+    return this.SB.S("scope_" + this.SB.TabSearch.scope());
+  }
+
+  fillScopeMenu(el) {
+    const SB = this.SB;
+    const current = SB.TabSearch.scope();
+    for (const scope of SB.TabSearch.SCOPES) {
+      this.menuItem(el, SB.S("scope_" + scope), {
+        checked: scope === current,
+        radio: true,
+        onClick: () => {
+          SB.Store.setSetting("searchScope", scope).then(() => {
+            this.search && (this.search.placeholder = this.scopeLabel());
+            this.inlineInput && (this.inlineInput.placeholder = this.scopeLabel());
+            this.closeMenu();
+            this.search && this.search.focus();
+          });
+        },
+      });
+    }
   }
 
   /** Rows in the order of the tab bar, with group headings; the list is rebuilt after every change. */
@@ -886,7 +992,6 @@ BetterTabs.Overview = class {
     let lastGroup = null;
     let shown = 0;
     const docs = tabs.filter(t => !t.library);
-    this.renderSaved(out);
     const filtering = bar.filterActive();
     for (const t of tabs) {
       const g = !t.library && groupsOn ? G.groupOfKey(G.keyOf(t.itemID)) : null;
@@ -955,6 +1060,13 @@ BetterTabs.Overview = class {
           text.append(m);
         }
       }
+      // O8: the words of the search in the accent color; a hit that the row does not show marks the whole row
+      if (this.query && !t.library) {
+        const marked = SB.TabSearch.highlight(text, this.query);
+        if (!marked || this.hitOf.get(t.id) === "item") {
+          row.classList.add("btabs-hit");
+        }
+      }
       row.append(icon, text);
       if (!t.library) {
         const close = h("span", "btabs-ovp-close");
@@ -971,13 +1083,17 @@ BetterTabs.Overview = class {
       this.rows.push({ el: row, tab: t });
       out.push(row);
     }
-    if (!out.some(el => !el.classList.contains("btabs-ovp-saved") && !el.classList.contains("btabs-ovp-savedhead"))) {
+    if (!out.length) {
       const empty = h("div", "btabs-ovp-empty");
       empty.textContent = S("ovNoMatch");
       out.push(empty);
     }
+    // Below the open tabs: saved groups (S1) and workspaces (S2)
+    this.renderSaved(out);
+    this.renderWorkspaces(out);
     this.list.replaceChildren(...out);
-    this.hits.textContent = this.query ? S("ovHits", { n: shown, total: docs.length }) : "";
+    this.hits.textContent = !this.query ? ""
+      : SB.TabSearch.searching(this.query) ? S("ovSearching") : S("ovHits", { n: shown, total: docs.length });
     this.sortBtn.classList.toggle("btabs-on", !!(this.menu && this.menu.kind === "sort"));
     this.filterBtn.classList.toggle("btabs-on", filtering || !!(this.menu && this.menu.kind === "filter"));
     this.filterBtn.classList.toggle("btabs-active-filter", filtering);
@@ -1082,6 +1198,7 @@ BetterTabs.Overview = class {
   }
 
   closeMenu() {
+    this.menu?.flyout?.remove();
     this.menu?.el.remove();
     this.menu = null;
     this.panel && this.renderList();
@@ -1093,17 +1210,35 @@ BetterTabs.Overview = class {
       return;
     }
     m.el.replaceChildren();
+    m.flyout && m.flyout.remove();
+    m.flyout = null;
     if (m.kind === "sort") {
       this.fillSortMenu(m.el);
+    }
+    else if (m.kind === "scope") {
+      this.fillScopeMenu(m.el);
     }
     else {
       this.fillFilterMenu(m.el);
     }
-    // Below its button, right-aligned in the panel
+    // Below its button, right-aligned in the panel (the menu of the search scope: left-aligned under the magnifier)
     const pr = this.panel.getBoundingClientRect();
     const ar = m.anchor.getBoundingClientRect();
     m.el.style.top = (ar.bottom - pr.top + 4) + "px";
-    m.el.style.right = Math.max(6, pr.right - ar.right) + "px";
+    if (m.kind === "scope") {
+      m.el.style.left = Math.max(6, ar.left - pr.left) + "px";
+      m.el.style.right = "auto";
+    }
+    else {
+      m.el.style.right = Math.max(6, pr.right - ar.right) + "px";
+    }
+    this.fitMenu(m.el, ar.bottom + 4);
+    this.placeFlyout();
+  }
+
+  /** A menu uses the room down to the bottom of the window; it scrolls only when there is not enough. */
+  fitMenu(el, top) {
+    el.style.maxHeight = Math.max(160, this.bar.win.innerHeight - top - 8) + "px";
   }
 
   menuItem(parent, label, { checked = null, radio = false, onClick, swatch = null, count = null, disabled = false }) {
@@ -1286,12 +1421,12 @@ BetterTabs.Overview = class {
      * field and the most frequent tags; chosen tags always stay visible.
      */
     this.expanded = this.expanded || new Set();
-    const expandable = (title, entries, key, labelOf, { search = false, top = 0 } = {}) => {
+    const expandable = (title, entries, key, labelOf, { search = false, top = 0, target = el } = {}) => {
       if (!entries.length) {
         return;
       }
       const open = this.expanded.has(key);
-      const row = this.menuItem(el, title, {
+      const row = this.menuItem(target, title, {
         count: f[key].size ? S("filterChosen", { n: f[key].size }) : String(entries.length),
         onClick: () => {
           open ? this.expanded.delete(key) : this.expanded.add(key);
@@ -1318,7 +1453,7 @@ BetterTabs.Overview = class {
           this.tagQuery = field.value;
           const pos = field.selectionStart;
           this.fillMenu();
-          const again = this.menu && this.menu.el.querySelector(".btabs-ovp-msearch");
+          const again = this.menu && (this.menu.flyout || this.menu.el).querySelector(".btabs-ovp-msearch");
           if (again) {
             again.focus();
             again.setSelectionRange(pos, pos);
@@ -1349,7 +1484,7 @@ BetterTabs.Overview = class {
         none.textContent = S("filterNoTags");
         box.append(none);
       }
-      el.append(box);
+      target.append(box);
     };
     if (SB.setting("groupsEnabled")) {
       const groups = count(null, t => (bar.groupOfTab.get(t.id) || { id: "" }).id);
@@ -1374,7 +1509,10 @@ BetterTabs.Overview = class {
     section(S("filterType"), count(bar.constructor.FILTER_TYPES.map(x => x[0]), t => bar.facets(t).kind), "types",
       v => bar.constructor.kindLabel(v));
     // Last, as one line each until opened: tags (with a search) and rankings (when switched on)
-    const tags = count(null, t => bar.facets(t).tags).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+    const byCount = (a, b) => b[1] - a[1] || a[0].localeCompare(b[0]);
+    const tags = count(null, t => bar.facets(t).tags).sort(byCount);
+    const annTags = count(null, t => bar.facets(t).annotationTags).sort(byCount);
+    const noteTags = count(null, t => bar.facets(t).noteTags).sort(byCount);
     let ranks = [];
     if (SB.setting("sortRanking") && I.Rankings.available()) {
       ranks = count(null, t => {
@@ -1384,10 +1522,40 @@ BetterTabs.Overview = class {
       ranks.sort((a, b) => (a[0] === "") - (b[0] === "") || a[0].split(":")[0].localeCompare(b[0].split(":")[0])
         || I.Rankings.classIndex(a[0].split(":")[1]) - I.Rankings.classIndex(b[0].split(":")[1]));
     }
-    if (tags.length || ranks.length) {
+    const anyTags = tags.length || annTags.length || noteTags.length;
+    if (anyTags || ranks.length) {
       el.append(this.bar.h("div", "btabs-msep"));
     }
-    expandable(S("filterTag"), tags, "tags", v => v, { search: true, top: 8 });
+    // Tags open beside the menu (toward the middle of the window): tags of items, of annotations, of notes
+    if (anyTags) {
+      const chosen = f.tags.size + f.annotationTags.size + f.noteTags.size;
+      const row = this.menuItem(el, S("filterTag"), {
+        count: chosen ? S("filterChosen", { n: chosen }) : String(tags.length + annTags.length + noteTags.length),
+        onClick: () => {
+          this.tagFlyout = !this.tagFlyout;
+          this.fillMenu();
+        },
+      });
+      row.classList.add("btabs-mi-expander", "btabs-mi-side", SB.setting("overviewPosition") === "start" ? "btabs-mi-right" : "btabs-mi-left");
+      row.setAttribute("aria-expanded", this.tagFlyout ? "true" : "false");
+      const chev = SB.Icons.make(bar.doc, "chevron", 8);
+      chev.classList.add("btabs-mi-chev");
+      row.append(chev);
+      if (this.tagFlyout) {
+        const fly = this.bar.h("div", "btabs-ovp-menu btabs-menu btabs-ovp-flyout");
+        fly.setAttribute("role", "menu");
+        this.menu.flyout = fly;
+        this.menu.flyoutRow = row;
+        expandable(S("filterTagItems"), tags, "tags", v => v, { search: true, top: 8, target: fly });
+        expandable(S("filterTagAnnotations"), annTags, "annotationTags", v => v, { search: true, top: 8, target: fly });
+        expandable(S("filterTagNotes"), noteTags, "noteTags", v => v, { search: true, top: 8, target: fly });
+        if (!fly.childNodes.length) {
+          const none = this.bar.h("div", "btabs-ovp-mhint");
+          none.textContent = S("filterNoTags");
+          fly.append(none);
+        }
+      }
+    }
     expandable(S("filterRanking"), ranks, "rankings", v => (v ? v.replace(":", " ") : S("filterNoRanking")));
     el.append(this.bar.h("div", "btabs-msep"));
     this.menuItem(el, S("filterText"), {
@@ -1408,6 +1576,33 @@ BetterTabs.Overview = class {
         this.renderList();
       },
     });
+  }
+
+  /** The tag menu beside the filter menu: left of it when the button is at the right end, else right of it. */
+  placeFlyout() {
+    const m = this.menu;
+    if (!m || !m.flyout) {
+      return;
+    }
+    const fly = m.flyout;
+    this.panel.append(fly);
+    const pr = this.panel.getBoundingClientRect();
+    const mr = m.el.getBoundingClientRect();
+    const rr = (m.flyoutRow || m.el).getBoundingClientRect();
+    const w = fly.offsetWidth || 240;
+    const win = this.bar.win;
+    const toLeft = this.SB.setting("overviewPosition") !== "start";
+    let left = toLeft ? mr.left - w - 4 : mr.right + 4;
+    // Not out of the window: the other side if there is no room
+    if (left < 4 || left + w > win.innerWidth - 4) {
+      left = toLeft ? mr.right + 4 : mr.left - w - 4;
+    }
+    left = Math.max(4, Math.min(left, win.innerWidth - w - 4));
+    fly.style.left = (left - pr.left) + "px";
+    fly.style.right = "auto";
+    const top = Math.max(4, Math.min(rr.top - 4, win.innerHeight - fly.offsetHeight - 8));
+    fly.style.top = (top - pr.top) + "px";
+    this.fitMenu(fly, top);
   }
 
   /** S1: saved groups at the top of the list, like bookmark folders. */
@@ -1467,6 +1662,81 @@ BetterTabs.Overview = class {
     }
   }
 
+  /** S2: workspaces below the open tabs (and the saved groups). */
+  renderWorkspaces(out) {
+    const SB = this.SB;
+    const bar = this.bar;
+    const S = (k, a) => SB.S(k, a);
+    const list = SB.Workspaces.list().filter(x => !this.query || x.name.toLowerCase().includes(this.query));
+    if (!list.length) {
+      return;
+    }
+    const head = bar.h("div", "btabs-ovp-savedhead btabs-ovp-wshead" + (bar.wsCollapsed ? " btabs-collapsed" : ""));
+    head.append(SB.Icons.make(bar.doc, "chevron", 8));
+    head.firstChild.classList.add("btabs-ovp-chev");
+    const t = bar.h("span", "btabs-ovp-gname");
+    t.textContent = S("ovWorkspaces");
+    const c = bar.h("span", "btabs-ovp-gcount");
+    c.textContent = String(list.length);
+    head.append(t, c);
+    head.addEventListener("click", () => {
+      bar.wsCollapsed = !bar.wsCollapsed;
+      this.renderList();
+    });
+    out.push(head);
+    this.rows.push({ el: head, wsHead: true });
+    if (bar.wsCollapsed) {
+      return;
+    }
+    for (const ws of list) {
+      const row = bar.h("div", "btabs-ovp-row btabs-ovp-saved btabs-ovp-ws");
+      const icon = SB.Icons.make(bar.doc, "gGrid", 14);
+      icon.classList.add("btabs-ovp-savedicon");
+      const text = bar.h("div", "btabs-ovp-text");
+      const name = bar.h("span", "btabs-ovp-title");
+      name.textContent = ws.name;
+      const meta = bar.h("span", "btabs-ovp-meta");
+      meta.textContent = [S("pvTabs", { n: ws.tabs.length }), ws.groups.length ? S("wsGroups", { n: ws.groups.length }) : "",
+        new Date(ws.savedAt).toLocaleDateString(Zotero.locale || undefined)].filter(Boolean).join(" · ");
+      text.append(name, meta);
+      row.append(icon, text);
+      row.title = S("wsOpenTip");
+      row.addEventListener("click", () => {
+        this.close();
+        SB.Workspaces.open(bar.win, ws.id).catch(e => SB.logError(e));
+      });
+      row.addEventListener("contextmenu", (e) => {
+        e.preventDefault();
+        this.wsMenu(ws, row);
+      });
+      out.push(row);
+      this.rows.push({ el: row, workspace: ws });
+    }
+  }
+
+  /** Context menu of a workspace: open, open and close the other tabs, update, rename, delete. */
+  wsMenu(ws, row) {
+    this.closeMenu();
+    const SB = this.SB;
+    const W = SB.Workspaces;
+    const S = k => SB.S(k);
+    const el = this.bar.h("div", "btabs-ovp-menu btabs-menu");
+    this.menu = { kind: "ws", el, anchor: row };
+    this.panel.append(el);
+    const win = this.bar.win;
+    const run = p => p && p.catch && p.catch(e => SB.logError(e));
+    this.menuItem(el, S("wsOpen"), { onClick: () => { this.close(); run(W.open(win, ws.id)); } });
+    this.menuItem(el, S("wsOpenReplace"), { onClick: () => { this.close(); run(W.open(win, ws.id, { replace: true })); } });
+    this.menuItem(el, S("wsUpdate"), { onClick: () => { W.update(win, ws.id); this.closeMenu(); } });
+    this.menuItem(el, S("savedRename"), { onClick: () => { this.closeMenu(); this.renameSaved(ws, true); } });
+    this.menuItem(el, S("savedDelete"), { onClick: () => { SB.Groups.deleteWorkspace(ws.id); this.closeMenu(); } });
+    const pr = this.panel.getBoundingClientRect();
+    const rr = row.getBoundingClientRect();
+    el.style.top = (rr.bottom - pr.top + 2) + "px";
+    el.style.right = "12px";
+    this.fitMenu(el, rr.bottom + 2);
+  }
+
   /** Context menu of a saved group: open, update from the open group, rename, delete. */
   savedMenu(saved, row) {
     this.closeMenu();
@@ -1507,11 +1777,12 @@ BetterTabs.Overview = class {
     const rr = row.getBoundingClientRect();
     el.style.top = (rr.bottom - pr.top + 2) + "px";
     el.style.right = "12px";
+    this.fitMenu(el, rr.bottom + 2);
   }
 
   /** Rename a saved group in its row (plain text field, Enter saves, Esc keeps the name). */
-  renameSaved(saved) {
-    const r = (this.rows || []).find(x => x.saved && x.saved.id === saved.id);
+  renameSaved(saved, workspace = false) {
+    const r = (this.rows || []).find(x => (workspace ? x.workspace : x.saved) && (workspace ? x.workspace : x.saved).id === saved.id);
     if (!r) {
       return;
     }
@@ -1528,7 +1799,7 @@ BetterTabs.Overview = class {
         return;
       }
       done = true;
-      keep && this.SB.Groups.renameSaved(saved.id, input.value);
+      keep && (workspace ? this.SB.Groups.renameWorkspace(saved.id, input.value) : this.SB.Groups.renameSaved(saved.id, input.value));
       this.renderList();
     };
     input.addEventListener("click", e => e.stopPropagation());
@@ -1652,8 +1923,16 @@ BetterTabs.Overview = class {
         this.close();
         this.bar.openSaved(r.saved.id);
       }
+      else if (r.workspace) {
+        this.close();
+        this.SB.Workspaces.open(this.bar.win, r.workspace.id).catch(err => this.SB.logError(err));
+      }
       else if (r.savedHead) {
         this.bar.savedCollapsed = !this.bar.savedCollapsed;
+        this.renderList();
+      }
+      else if (r.wsHead) {
+        this.bar.wsCollapsed = !this.bar.wsCollapsed;
         this.renderList();
       }
       else if (r.group) {

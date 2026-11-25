@@ -9,13 +9,17 @@
  *   { version: 2, groups: [{ id, name, color, collapsed, members: [key] }],
  *     pins: [{ kind: "tab", key } | { kind: "group", id }],
  *     saved: [{ id, name, color, keys, savedAt }],
- *     windows: [{ keys: [key], selected: key }] }
+ *     windows: [{ keys: [key], selected: key }],
+ *     workspaces: [{ id, name, savedAt, tabs: [key], pinnedKeys: [key],
+ *                    groups: [{ name, color, collapsed, pinned, members: [key] }] }] }
  *
  * color: index of a slot of the chosen palette (0–7), or "#rrggbb".
  * Version 1 had nine slots with gray first; its slots move down by one.
  * pins: pinned tabs and groups in the order of pinning (roadmap P1).
  * windows: window groups of Zotero 10 (roadmap W2), documents in the order
  * of their tabs and the one that is shown; not part of undo.
+ * workspaces: the whole tab bar under a name (roadmap S2): tabs in their
+ * order, groups and pins; not part of undo.
  *
  * Every change of the groups first stores a snapshot, so that it can be
  * undone (as many steps as set under Advanced).
@@ -24,7 +28,7 @@
 /* global Zotero, Services, BetterTabs */
 
 BetterTabs.Groups = {
-  data: { version: 2, groups: [], pins: [], saved: [], windows: [] },
+  data: { version: 2, groups: [], pins: [], saved: [], windows: [], workspaces: [] },
   path: null,
   undoStack: [],
   _listeners: new Set(),
@@ -46,7 +50,7 @@ BetterTabs.Groups = {
   },
 
   sanitize(input) {
-    const out = { version: 2, groups: [], pins: [], saved: [], windows: [] };
+    const out = { version: 2, groups: [], pins: [], saved: [], windows: [], workspaces: [] };
     const oldSlots = !input || input.version !== 2;
     const list = input && Array.isArray(input.groups) ? input.groups : [];
     const ids = new Set();
@@ -102,7 +106,111 @@ BetterTabs.Groups = {
       }
     }
     out.windows = this.sanitizeWindows(input && input.windows);
+    out.workspaces = this.sanitizeWorkspaces(input && input.workspaces);
     return out;
+  },
+
+  /** S2: workspaces with valid keys; groups keep only keys that are tabs of the workspace. */
+  sanitizeWorkspaces(list) {
+    const isKey = k => typeof k === "string" && /^\d+\/\w+$/.test(k);
+    const out = [];
+    const ids = new Set();
+    for (const w of (Array.isArray(list) ? list : []).slice(0, 100)) {
+      if (!w || typeof w.id !== "string" || ids.has(w.id)) {
+        continue;
+      }
+      const tabs = [...new Set((Array.isArray(w.tabs) ? w.tabs : []).filter(isKey))];
+      if (!tabs.length) {
+        continue;
+      }
+      ids.add(w.id);
+      out.push({
+        id: w.id.slice(0, 60),
+        name: String(w.name || "").slice(0, 120) || "?",
+        savedAt: Number(w.savedAt) || Date.now(),
+        tabs,
+        pinnedKeys: (Array.isArray(w.pinnedKeys) ? w.pinnedKeys : []).filter(k => tabs.includes(k)),
+        groups: (Array.isArray(w.groups) ? w.groups : []).map(g => ({
+          name: String((g && g.name) || "").slice(0, 120),
+          color: g && (typeof g.color === "number" || typeof g.color === "string") ? g.color : 0,
+          collapsed: !!(g && g.collapsed),
+          pinned: !!(g && g.pinned),
+          members: [...new Set((g && Array.isArray(g.members) ? g.members : []).filter(k => tabs.includes(k)))],
+        })).filter(g => g.members.length),
+      });
+    }
+    return out;
+  },
+
+  // --- Workspaces (S2) ----------------------------------------------------------
+
+  getWorkspace(id) {
+    return (this.data.workspaces || []).find(w => w.id === id) || null;
+  },
+
+  /** Store a workspace (new, or in place of one with this id); returns it. */
+  putWorkspace(ws) {
+    const list = (this.data.workspaces || []).filter(w => w.id !== ws.id);
+    const i = (this.data.workspaces || []).findIndex(w => w.id === ws.id);
+    list.splice(i < 0 ? list.length : i, 0, ws);
+    this.data.workspaces = this.sanitizeWorkspaces(list);
+    this.save();
+    this.emit();
+    return this.getWorkspace(ws.id);
+  },
+
+  renameWorkspace(id, name) {
+    const w = this.getWorkspace(id);
+    name = String(name || "").trim();
+    if (w && name && name !== w.name) {
+      w.name = name.slice(0, 120);
+      this.save();
+      this.emit();
+    }
+  },
+
+  deleteWorkspace(id) {
+    const before = (this.data.workspaces || []).length;
+    this.data.workspaces = (this.data.workspaces || []).filter(w => w.id !== id);
+    if (this.data.workspaces.length !== before) {
+      this.save();
+      this.emit();
+    }
+  },
+
+  /**
+   * Groups and pins of a workspace (or of a closed group) for open tabs (one
+   * undo step): a group of the same name takes the keys, otherwise a new one
+   * with the stored color.
+   */
+  applyLayout(groups, pinnedKeys = []) {
+    groups = (groups || []).filter(g => g.members && g.members.length);
+    if (!groups.length && !pinnedKeys.length) {
+      return;
+    }
+    this.snapshot("undoWorkspace");
+    for (const lg of groups) {
+      this._detach(lg.members);
+      this._unpinKeys(lg.members);
+      let g = this.data.groups.find(x => x.name === lg.name);
+      if (g) {
+        g.members.push(...lg.members.filter(k => !g.members.includes(k)));
+      }
+      else {
+        g = { id: this.SB.uid("g"), name: lg.name || this._newName(), color: lg.color ?? this._newColor(), collapsed: !!lg.collapsed, members: lg.members.slice() };
+        this.data.groups.push(g);
+      }
+      if (lg.pinned && !this.isPinnedGroup(g.id)) {
+        this.data.pins.push({ kind: "group", id: g.id });
+      }
+    }
+    for (const key of pinnedKeys) {
+      if (!this.groupOfKey(key) && !this.isPinnedKey(key)) {
+        this.data.pins.push({ kind: "tab", key });
+      }
+    }
+    this.save();
+    this.emit();
   },
 
   /** W2: window groups with at least two documents, each document in one group only. */
@@ -326,10 +434,12 @@ BetterTabs.Groups = {
     if (top.extra && top.extra.reopen && win) {
       this.SB.TabsAPI.undoClose(win);
     }
-    // Window groups follow the open windows, not the undo steps
+    // Window groups follow the open windows, workspaces are kept by hand: neither is undone
     const windows = this.data.windows;
+    const workspaces = this.data.workspaces;
     this.data = this.sanitize(JSON.parse(top.state));
     this.data.windows = windows || [];
+    this.data.workspaces = workspaces || [];
     this.save();
     this.emit();
   },

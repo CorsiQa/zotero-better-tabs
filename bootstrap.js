@@ -34,7 +34,7 @@ async function startup({ id, version, rootURI }, reason) {
         Zotero.logError(e); // missing language: English is used instead
       }
     }
-    for (const file of ["design-tokens", "tabs-api", "document-api", "titles", "groups", "marks", "shortcuts", "menu-style", "group-panel", "overview", "popout", "hover-preview", "menus", "integrations", "auto-group", "tabbar", "windows", "conflicts", "prefs-style", "prefs-ui", "prefs-pages", "preview"]) {
+    for (const file of ["design-tokens", "tabs-api", "document-api", "titles", "groups", "marks", "shortcuts", "menu-style", "group-panel", "overview", "popout", "hover-preview", "menus", "integrations", "auto-group", "search", "sessions", "progress", "tabbar", "windows", "conflicts", "prefs-style", "prefs-ui", "prefs-pages", "preview"]) {
       Services.scriptloader.loadSubScript(rootURI + "content/" + file + ".js");
     }
     await BetterTabs.startup({ id, version, rootURI });
