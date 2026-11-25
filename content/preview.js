@@ -101,6 +101,9 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
 .btabs-pvframe .btabs-pv-z-pdf { background-image: url("chrome://zotero/skin/item-type/16/light/attachment-pdf.svg"); }
 .btabs-pvframe .btabs-pv-z-collection { background-image: url("chrome://zotero/skin/collection-tree/16/light/collection.svg"); }
 .btabs-pvframe .btabs-pv-z-article { background-image: url("chrome://zotero/skin/item-type/16/light/journal-article.svg"); }
+/* Color of the icons (setting): the library icon recolored as in the tab bar */
+.btabs-pvframe .btabs-bar:not([data-icon-color="zotero"]) .btabs-lib .btabs-pv-z-collection { background: var(--btabs-icon-color) !important;
+  mask: url("chrome://zotero/skin/collection-tree/16/light/collection.svg") center / contain no-repeat; }
 /* Space before the library tab as in Zotero's tab bar */
 #btabs-root .btabs-pvframe .btabs-fixed { padding-inline-start: 6px; }
 @media (prefers-color-scheme: dark) {
@@ -236,7 +239,7 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
 
   /** Zotero's own icon: kind "pdf" or "collection". */
   zicon(kind, cls = "tab-icon") {
-    if (kind === "pdf" && this.s.itemTypeIcon) {
+    if (kind === "pdf" && this.s.tabIcon === "itemType") {
       kind = "article"; // icon of the item type (journal article) instead of the file type
     }
     return this.pane.h("span", { class: cls + " btabs-pv-zicon btabs-pv-z-" + kind, "aria-hidden": "true" });
@@ -257,7 +260,7 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
       icon = BetterTabs.Icons.make(this.pane.doc, "documentFilled", 16);
       icon.setAttribute("class", "tab-icon btabs-tint-icon");
     }
-    else if (pinned && !s.showIcon) {
+    else if (pinned && s.tabIcon === "none") {
       icon = this.h("span", "tab-icon btabs-pin-ph");
     }
     else {
@@ -380,7 +383,8 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
       pop.append(icon.cloneNode(true), this.h("span", "btabs-libpop-text", path.join(" › ")));
       el.append(pop);
     }
-    this.target(el, "tabs:secLibraryTab");
+    // The square unfolds on hover: its card is under “Pop-ups”
+    s.libMode === "square" ? this.target(el, "tabs:secLibraryTab", "popups:secUnfold") : this.target(el, "tabs:secLibraryTab");
     return el;
   }
 
@@ -395,7 +399,9 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
     const start = s.overviewPosition === "start";
     const search = s.overviewSearch;
     const b = this.h("span", "btabs-ov" + (start && !search ? " btabs-ov-start" : ""));
-    b.append(this.h("span", "btabs-ov-count", n > 50 ? "xD" : String(n)), BetterTabs.Icons.make(this.pane.doc, "chevron", 8));
+    const stack = BetterTabs.Icons.make(this.pane.doc, "gStack", 14);
+    stack.classList.add("btabs-ov-stack");
+    b.append(stack, this.h("span", "btabs-ov-count", n > 50 ? "xD" : String(n)), BetterTabs.Icons.make(this.pane.doc, "chevron", 8));
     if (!search) {
       return this.target(b, "tabs:secOverview");
     }
@@ -432,7 +438,7 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
     // The same classes as the real bar after applySettings()
     const bar = this.h("div", "btabs-bar btabs-pvbar");
     const cls = {
-      "btabs-noicon": !s.showIcon, "btabs-two": s.twoLines, "btabs-end": s.tabAlign === "end",
+      "btabs-noicon": s.tabIcon === "none", "btabs-two": s.twoLines, "btabs-end": s.tabAlign === "end",
       "btabs-sep-lib": s.separatorLibrary, "btabs-sep-pin": s.separatorPinned, "btabs-lib-square": s.libMode === "square",
       "btabs-lib-expand": s.libMode === "square" && s.libHoverExpand, "btabs-spacing": s.groupSpacing && s.groupsEnabled,
       "btabs-pins-end": s.pinAlign === "end", "btabs-pin-expand": s.pinHoverExpand,
@@ -448,6 +454,7 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
     bar.classList.toggle("btabs-strongfill", BetterTabs.Marks.values(marks).strongFill);
     bar.style.setProperty("--btabs-anim", s.animationDuration + "ms");
     bar.dataset.libWidth = s.libWidthMode;
+    bar.dataset.iconColor = s.iconColor;
     bar.dataset.size = s.tabTextSize;
     this.bar = this.fakeBar(bar);
     this.heads = [];

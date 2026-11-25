@@ -254,6 +254,43 @@ BetterTabs.TabsAPI = {
     win.Zotero_Tabs.close(ids);
   },
 
+  /**
+   * Unload documents that are not shown (Zotero's own unloading: the tab
+   * stays, the document loads again when the tab is selected). Returns the
+   * number of tabs unloaded.
+   */
+  unloadInactive(win) {
+    const tabs = win.Zotero_Tabs;
+    let n = 0;
+    for (const tab of tabs._tabs.slice()) {
+      if (tab.id === tabs.selectedID || tab.id === "zotero-pane") {
+        continue;
+      }
+      let loaded = false;
+      try {
+        loaded = tabs.parseTabType(tab.type).tabState !== "unloaded" && typeof tabs.canUnload === "function" && tabs.canUnload(tab.id);
+      }
+      catch (e) {}
+      if (loaded) {
+        tabs.unload(tab.id);
+        n++;
+      }
+    }
+    return n;
+  },
+
+  /** Number of tabs that unloadInactive would unload. */
+  countUnloadable(win) {
+    const tabs = win.Zotero_Tabs;
+    try {
+      return tabs._tabs.filter(tab => tab.id !== tabs.selectedID && tab.id !== "zotero-pane"
+        && tabs.parseTabType(tab.type).tabState !== "unloaded" && typeof tabs.canUnload === "function" && tabs.canUnload(tab.id)).length;
+    }
+    catch (e) {
+      return 0;
+    }
+  },
+
   /** index as in Zotero: position before the tab that has this index now (1 … number of tabs). */
   move(win, id, index) {
     win.Zotero_Tabs.move(id, index);

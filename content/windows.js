@@ -622,6 +622,28 @@ BetterTabs.Windows = {
     }
   },
 
+  /** Zotero 10: number of open document windows (hidden ones of window groups included). */
+  countDocWindows() {
+    return this.API.features.readerWindows ? this.API.readerWindows().length : 0;
+  },
+
+  /** Zotero 10: every document window goes back into the main window as a tab (action of the button). */
+  async allToMain() {
+    const main = this.API.mainWindow();
+    if (!main) {
+      return;
+    }
+    for (const w of this.API.readerWindows()) {
+      try {
+        await this.API.readerWindowToTab(w, main);
+      }
+      catch (e) {
+        this.SB.logError(e);
+      }
+    }
+    main.focus();
+  },
+
   // -------------------------------------------------------------------
   // Dragging across windows (W1, W3)
   // -------------------------------------------------------------------
@@ -1025,7 +1047,7 @@ BetterTabs.DocBar = class {
       return;
     }
     this.style.textContent = this.css();
-    this.bar.classList.toggle("btabs-noicon", !this.setting("showIcon"));
+    this.bar.classList.toggle("btabs-noicon", this.setting("tabIcon") === "none");
     this.bar.classList.toggle("btabs-two", !!this.setting("twoLines"));
     this.render();
   }
@@ -1094,7 +1116,7 @@ ${size.icon !== 1 ? `.btabs-docbar .tab-icon { zoom: ${size.icon}; }` : ""}
     const tab = this.h("div", "tab" + (selected ? " selected" : ""),
       { draggable: "true", role: "tab", "aria-selected": String(selected), tabindex: "-1" });
     const icon = this.h("span", "icon icon-css icon-item-type tab-icon");
-    const type = (this.setting("itemTypeIcon") && this.API.parentItemType(itemID)) || this.API.itemIconName(itemID);
+    const type = (this.setting("tabIcon") === "itemType" && this.API.parentItemType(itemID)) || this.API.itemIconName(itemID);
     if (type) {
       icon.dataset.itemType = type;
     }

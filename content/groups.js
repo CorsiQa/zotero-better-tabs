@@ -569,6 +569,45 @@ BetterTabs.Groups = {
     this.emit();
   },
 
+  /**
+   * Group many tabs at once (action “Group by”): [{ name, keys }]. A group
+   * with the same name that exists already takes the keys; one undo step.
+   * Returns the number of groups made or filled.
+   */
+  groupBy(assignments) {
+    const list = assignments.map(a => ({ name: a.name, keys: a.keys.filter(Boolean) })).filter(a => a.keys.length);
+    if (!list.length) {
+      return 0;
+    }
+    this.snapshot("undoGroupBy");
+    for (const { name, keys } of list) {
+      this._detach(keys);
+      this._unpinKeys(keys);
+      const same = this.data.groups.find(g => g.name === name);
+      if (same) {
+        same.members.push(...keys.filter(k => !same.members.includes(k)));
+      }
+      else {
+        this.data.groups.push({ id: this.SB.uid("g"), name, color: this._newColor(), collapsed: false, members: keys.slice() });
+      }
+    }
+    this.save();
+    this.emit();
+    return list.length;
+  },
+
+  /** Dissolve all groups; the tabs stay open (one undo step). Saved groups stay. */
+  ungroupAll() {
+    if (!this.data.groups.length) {
+      return;
+    }
+    this.snapshot("undoUngroupAll");
+    this.data.groups = [];
+    this.data.pins = this.data.pins.filter(p => p.kind !== "group");
+    this.save();
+    this.emit();
+  },
+
   ungroup(groupID) {
     if (!this.get(groupID)) {
       return;

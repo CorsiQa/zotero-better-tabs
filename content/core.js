@@ -39,9 +39,9 @@ var BetterTabs = {
     titleParts: { def: ["year", "title"], type: "list", values: ["author", "year", "title", "shortTitle", "publication"] },
     titleSeparator: { def: "dot", type: "enum", values: ["dot", "dash", "comma", "space"], advanced: true },
     citationLength: { def: "short", type: "enum", values: ["short", "long"] },
-    showIcon: { def: true, type: "bool" },
-    // Icon of the item type (journal article, report, …) instead of the file type (PDF, EPUB)
-    itemTypeIcon: { def: true, type: "bool", advanced: true },
+    // Icon of the tabs: the item type (journal article, report, …), the file type (PDF, EPUB) or none
+    // (until the fifteenth iteration two switches: showIcon and itemTypeIcon)
+    tabIcon: { def: "itemType", type: "enum", values: ["itemType", "document", "none"] },
     // Card “Size and Shape”
     tabTextSize: { def: "normal", type: "enum", values: ["small", "normal", "large"] },
     tabMinWidth: { def: 100, type: "int", min: 40, max: 600 },
@@ -66,9 +66,8 @@ var BetterTabs = {
     libMode: { def: "tab", type: "enum", values: ["tab", "square"] },
     libWidthMode: { def: "flexible", type: "enum", values: ["flexible", "fixed", "fit"], advanced: true },
     libWidth: { def: 180, type: "int", min: 40, max: 600, advanced: true },
-    libPath: { def: false, type: "bool" },
-    libHoverExpand: { def: true, type: "bool", advanced: true },
-    libUnfold: { def: "push", type: "enum", values: ["push", "overlay"], advanced: true },
+    // The path of the collection (Library › Collection › Subcollection) instead of the name of the collection
+    libPath: { def: true, type: "bool" },
     // Card “Button with Open Tabs”
     overviewEnabled: { def: true, type: "bool" },
     overviewPosition: { def: "end", type: "enum", values: ["end", "start"] },
@@ -132,7 +131,7 @@ var BetterTabs = {
     tooltipLine2: { def: ["author", "year", "publication"], type: "list", values: ["author", "year", "title", "shortTitle", "publication", "citation"] },
     tooltipDelay: { def: 0, type: "int", min: 0, max: 500, advanced: true },
     // The preview on hover appears together with the tooltip (after the tooltip's delay)
-    previewWithTooltip: { def: false, type: "bool", advanced: true },
+    previewWithTooltip: { def: true, type: "bool", advanced: true },
     tooltipAuthors: { def: "long", type: "enum", values: ["short", "long"], advanced: true },
     // Card “Preview on Hover”: a part from the title down (width and height) or a whole page (width; the height follows the page)
     hoverPreview: { def: false, type: "bool" },
@@ -150,7 +149,10 @@ var BetterTabs = {
     popoutWidth: { def: 280, type: "int", min: 160, max: 600, advanced: true },
     popoutOverflow: { def: "scroll", type: "enum", values: ["scroll", "matrix"], advanced: true },
     popoutTooltip: { def: true, type: "bool", advanced: true },
-    // Card “Unfold on Hover”: unfolding pushes the other tabs aside or covers them; the unfolded group shows its number of tabs
+    // Card “Unfold on Hover”: the square library tab shows its whole label; pinned tabs and groups their full size.
+    // Unfolding pushes the other tabs aside or covers them; the unfolded group shows its number of tabs
+    libHoverExpand: { def: true, type: "bool" },
+    libUnfold: { def: "push", type: "enum", values: ["push", "overlay"], advanced: true },
     pinHoverExpand: { def: true, type: "bool" },
     pinUnfold: { def: "push", type: "enum", values: ["push", "overlay"], advanced: true },
     pinUnfoldCount: { def: true, type: "bool", advanced: true },
@@ -160,6 +162,8 @@ var BetterTabs = {
     // Accent color of Better Tabs' own highlights (dragging, marked tabs)
     accentMode: { def: "teal", type: "enum", values: ["teal", "zotero", "custom"], advanced: true },
     accentColor: { def: "#027b6f", type: "color", advanced: true },
+    // Color of the library icon and of the stack on the button with the open tabs: Zotero's blue, Tab Teal, or gray like the other icons
+    iconColor: { def: "zotero", type: "enum", values: ["zotero", "teal", "none"] },
     // Keyboard shortcuts: action → "accel+shift+E" or "" (none)
     shortcuts: { def: {}, type: "shortcuts" },
     undoSteps: { def: 30, type: "int", min: 5, max: 200, advanced: true },
@@ -480,8 +484,8 @@ var BetterTabs = {
     };
     const onPopup = (e) => {
       const t = e.target;
-      // Popups of the plugin itself and submenus inside the panel do not count
-      if (t && !inside(t) && !(t.closest && t.closest("[id^='btabs-']"))) {
+      // Popups of the plugin itself, submenus inside the panel and tooltips do not count
+      if (t && t.localName !== "tooltip" && !inside(t) && !(t.closest && t.closest("[id^='btabs-']"))) {
         close();
       }
     };
@@ -1005,6 +1009,15 @@ BetterTabs.Store = {
         if (s[k] === v) {
           delete s[k];
         }
+      }
+    }
+    // Fifteenth iteration: one setting with three values for the icon of the tabs
+    if (s.tabIcon === undefined && ("showIcon" in s || "itemTypeIcon" in s)) {
+      if (s.showIcon === false) {
+        s.tabIcon = "none";
+      }
+      else if (s.itemTypeIcon === false) {
+        s.tabIcon = "document";
       }
     }
     // Data from before the fifth iteration still has the old keys of the markings

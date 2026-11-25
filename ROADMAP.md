@@ -1,6 +1,6 @@
 # Roadmap Better Tabs
 
-Verbindliche Funktionsliste mit Status, Kategorie (Ort in den Einstellungen) und Standardwert nach der Installation. Sie wird bei jeder Änderung aktualisiert. Stand: 25.11.2026 (fünfzehnte Iteration).
+Verbindliche Funktionsliste mit Status, Kategorie (Ort in den Einstellungen) und Standardwert nach der Installation. Sie wird bei jeder Änderung aktualisiert. Stand: 25.11.2026 (sechzehnte Iteration).
 
 ## Rahmen
 
@@ -46,6 +46,8 @@ Gliederung (vereinbart am 24.11.2026, elfte Iteration; als Muster für alle Plug
 
 Änderung vom 24.11.2026 (vierzehnte Iteration, auf Wunsch): Der Bibliotheks-Tab springt beim Schmalziehen unter seine kleinste Breite zum Quadrat und als Quadrat beim Breiterziehen zurück zu „Fest“ (T8). Neue erweiterte Funktion O6 in der Karte „Button mit offenen Tabs“: ein Suchfeld, das sich aus dem Button herausziehen lässt.
 
+Änderung vom 25.11.2026 (sechzehnte Iteration, abgestimmt): Der Button mit offenen Tabs öffnet die Liste beim Hovern; ein Klick öffnet das Aktionsmenü (O7). Das Symbol der Tabs ist eine Einstellung mit drei Werten (Eintragsart, Dokument, kein). Neue Einstellung „Symbole“ (Farbe von Bibliothekssymbol und Stapel) in der Karte „Farben“ (bisher „Akzentfarbe“). Das Aufklappen des Bibliotheks-Tabs steht jetzt mit dem der angepinnten Tabs in der Karte „Aufklappen beim Hovern“ unter „Einblendungen“, weil dort alles steht, was beim Hovern erscheint. Neue Standards: Pfad der Sammlung an, Vorschau zusammen mit dem Tooltip an.
+
 Die Vorschau (WYSIWYG) zeigt alle visuellen Einstellungen sofort und bewegt sich wie die Tableiste: Ein Klick auf einen Gruppen-Tab klappt die Gruppe mit derselben Animation ein und aus, angepinnte Tabs und Gruppen klappen beim Hovern auf. Jede neue visuelle Funktion erweitert sie.
 
 ## Optionen: Standardwert und Ebene
@@ -58,8 +60,7 @@ Alle Einstellungen in der Reihenfolge der Einstellungsseite. Die Tabelle erzeugt
 | Tabs | Beschriftung | Bausteine | titleParts | Jahr, Titel | Basis |
 | Tabs | Beschriftung | Trennzeichen | titleSeparator | · | Erweitert |
 | Tabs | Beschriftung | Autoren | citationLength | Kurz | Basis |
-| Tabs | Beschriftung | Symbol anzeigen | showIcon | an | Basis |
-| Tabs | Beschriftung | Symbol der Eintragsart statt des Dateityps | itemTypeIcon | an | Erweitert |
+| Tabs | Beschriftung | Symbol | tabIcon | Eintragsart | Basis |
 | Tabs | Größe und Form | Textgröße | tabTextSize | Normal | Basis |
 | Tabs | Größe und Form | Breite der Tabs (min.) | tabMinWidth | 100 px | Basis |
 | Tabs | Größe und Form | Breite der Tabs (max.) | tabMaxWidth | 200 px | Basis |
@@ -76,9 +77,7 @@ Alle Einstellungen in der Reihenfolge der Einstellungsseite. Die Tabelle erzeugt
 | Tabs | Bibliotheks-Tab | Darstellung | libMode | Tab | Basis |
 | Tabs | Bibliotheks-Tab | Breite | libWidthMode | Flexibel | Erweitert |
 | Tabs | Bibliotheks-Tab | Breite | libWidth | 180 px | Erweitert |
-| Tabs | Bibliotheks-Tab | Pfad der Sammlung anzeigen (Bibliothek › Sammlung › Untersammlung) | libPath | aus | Basis |
-| Tabs | Bibliotheks-Tab | Beim Überfahren kurz vergrößern und die Beschriftung zeigen | libHoverExpand | an | Erweitert |
-| Tabs | Bibliotheks-Tab | Beim Aufklappen | libUnfold | Tabs verschieben | Erweitert |
+| Tabs | Bibliotheks-Tab | Pfad der Sammlung anzeigen (Bibliothek › Sammlung › Untersammlung) | libPath | an | Basis |
 | Tabs | Button mit offenen Tabs | Button | overviewEnabled | Button von Better Tabs | Basis |
 | Tabs | Button mit offenen Tabs | Position | overviewPosition | Rechts | Basis |
 | Tabs | Button mit offenen Tabs | Breite | overviewWidth | 380 px | Erweitert |
@@ -119,7 +118,7 @@ Alle Einstellungen in der Reihenfolge der Einstellungsseite. Die Tabelle erzeugt
 | Einblendungen | Tooltip | Zeile 1 (fett) | tooltipLine1 | Titel | Basis |
 | Einblendungen | Tooltip | Zeile 2 | tooltipLine2 | Autoren, Jahr, Publikation | Basis |
 | Einblendungen | Tooltip | Verzögerung | tooltipDelay | 0 ms | Erweitert |
-| Einblendungen | Tooltip | Vorschau zusammen mit dem Tooltip zeigen | previewWithTooltip | aus | Erweitert |
+| Einblendungen | Tooltip | Vorschau zusammen mit dem Tooltip zeigen | previewWithTooltip | an | Erweitert |
 | Einblendungen | Tooltip | Autoren | tooltipAuthors | Lang | Erweitert |
 | Einblendungen | Vorschau beim Hovern | Schalter der Karte | hoverPreview | aus | Basis |
 | Einblendungen | Vorschau beim Hovern | Größe | hoverPreviewSize | Ausschnitt | Basis |
@@ -134,12 +133,15 @@ Alle Einstellungen in der Reihenfolge der Einstellungsseite. Die Tabelle erzeugt
 | Einblendungen | Vertikale Tabs | Feste Breite | popoutWidth | 280 px | Erweitert |
 | Einblendungen | Vertikale Tabs | Viele Tabs | popoutOverflow | Scrollen | Erweitert |
 | Einblendungen | Vertikale Tabs | Tooltip in der Liste zeigen | popoutTooltip | an | Erweitert |
-| Einblendungen | Aufklappen beim Hovern | Schalter der Karte | pinHoverExpand | an | Basis |
-| Einblendungen | Aufklappen beim Hovern | Beim Aufklappen | pinUnfold | Tabs verschieben | Erweitert |
+| Einblendungen | Aufklappen beim Hovern | Bibliotheks-Tab als Quadrat | libHoverExpand | an | Basis |
+| Einblendungen | Aufklappen beim Hovern | Bibliotheks-Tab beim Aufklappen | libUnfold | Tabs verschieben | Erweitert |
+| Einblendungen | Aufklappen beim Hovern | Angepinnte Tabs und Gruppen | pinHoverExpand | an | Basis |
+| Einblendungen | Aufklappen beim Hovern | Angepinnte beim Aufklappen | pinUnfold | Tabs verschieben | Erweitert |
 | Einblendungen | Aufklappen beim Hovern | Anzahl der Tabs zeigen, wenn eine Gruppe aufklappt | pinUnfoldCount | an | Erweitert |
 | Einblendungen | Aufklappen beim Hovern | Aufklappen nach | pinnedNameDelay | 250 ms | Erweitert |
-| Allgemein | Akzentfarbe | Farbe | accentMode | Tab Teal | Erweitert |
-| Allgemein | Akzentfarbe | Eigene Farbe | accentColor | #027b6f | Erweitert |
+| Allgemein | Farben | Farbe | accentMode | Tab Teal | Erweitert |
+| Allgemein | Farben | Eigene Farbe | accentColor | #027b6f | Erweitert |
+| Allgemein | Farben | Symbole | iconColor | Zotero-Blau | Basis |
 | Allgemein | Tastenkürzel | Tastenkürzel | shortcuts | siehe K1 | Basis |
 | Allgemein | Rückgängig | Schritte, die sich rückgängig machen lassen | undoSteps | 30 | Erweitert |
 | Allgemein | Tableiste von Better Tabs | Tableiste von Better Tabs verwenden | customTabBar | an | Basis |
@@ -160,14 +162,14 @@ Alle Einstellungen in der Reihenfolge der Einstellungsseite. Die Tabelle erzeugt
 |---|---|---|---|---|---|---|---|
 | T1 | Beschriftung: wie in Zotero, Bausteine (Autoren, Jahr, Titel, Kurztitel, Publikation) in wählbarer Reihenfolge mit Trennzeichen, oder narrative Zitation nach APA 7 (kurz: „et al.“ ab drei Autoren; lang: alle Autoren; Baustein heißt „Autoren und Jahr“). Trennzeichen „·“ fett. Gilt nur für die Tableiste und die vertikale Liste | Tabs | wie in Zotero (Bausteine: Jahr, Titel) | F3 | M | niedrig | im Test |
 | T2 | Breite der Tabs: ein Schieberegler mit zwei Griffen für Mindest- und Höchstbreite (Regler 60–300 px), Werte in den Feldern 40–600 px | Tabs | 100 / 200 px | F3 | S | niedrig | im Test |
-| T3 | Symbol ausblenden (Karte Beschriftung); statt des Dateityps (PDF, EPUB) das Symbol der Eintragsart des übergeordneten Eintrags, abschaltbar; gilt in Tableiste, vertikaler Liste und Liste der offenen Tabs; Größe des Symbols folgt der Textgröße | Tabs | sichtbar; Eintragsart an | F3 | S | niedrig | im Test |
+| T3 | Symbol der Tabs (Karte Beschriftung), eine Einstellung mit drei Werten: Eintragsart des übergeordneten Eintrags (ohne ihn der Dateityp), Dokument (Dateityp: PDF, EPUB, Schnappschuss) oder keins; gilt in Tableiste, vertikaler Liste, Liste der offenen Tabs und Dokumentfenstern; Größe des Symbols folgt der Textgröße. Ersetzt die Schalter „Symbol anzeigen“ und „Symbol der Eintragsart“ (alte Werte werden übernommen) | Tabs | Eintragsart | F3 | S | niedrig | im Test |
 | T4 | Zweizeiliger Text, etwas kleinere Schrift | Tabs | aus | F3 | S | mittel | im Test |
 | T5 | Lauftext (beim Hovern oder immer) | Tabs | – | F3 | S | niedrig | entfällt (22.11., ersetzt durch T10) |
 | T6 | Tableiste links- oder rechtsbündig (Bibliotheks-Tab bleibt links) | Tabs | links | F3 | S | niedrig | im Test |
 | T7 | Trennlinie zwischen Bibliothek und Dokument-Tabs | Tabs | aus | F3 | S | niedrig | im Test |
-| T8 | Bibliotheks-Tab: Breite flexibel (so viel von der Beschriftung, wie Platz ist, ohne dass die Dokument-Tabs scrollen müssen; gemessen nach jedem Layout), fest (Wert in px) oder passend (immer die ganze Beschriftung); Symbol wie in Zoteros Tableiste; Pfad der Sammlung wie ein Dateipfad (Bibliothek › Sammlung › Untersammlung) mit eigenem, größerem Bereich; alternativ quadratischer Button ohne Beschriftung, der sich beim Hovern kurz vergrößert und den Pfad zeigt. Gleiche Höhe wie die Tabs bei jeder Textgröße Breite auch per Ziehen am rechten Rand (stellt „Fest“ ein; kleinste Breite beim Ziehen Tabhöhe + 24 px, darunter springt der Tab zum Quadrat; ein Quadrat springt beim Breiterziehen zurück zu „Fest“); als Quadrat beim Hovern Nachbarn verschieben oder überlagern | Tabs | Tab; flexibel (mindestens 90 px, mit Pfad 140 px); Pfad aus; Quadrat vergrößert sich beim Hovern | F3 | S | niedrig | im Test |
+| T8 | Bibliotheks-Tab: Breite flexibel (so viel von der Beschriftung, wie Platz ist, ohne dass die Dokument-Tabs scrollen müssen; gemessen nach jedem Layout), fest (Wert in px) oder passend (immer die ganze Beschriftung); Symbol wie in Zoteros Tableiste; Pfad der Sammlung wie ein Dateipfad (Bibliothek › Sammlung › Untersammlung) mit eigenem, größerem Bereich; alternativ quadratischer Button ohne Beschriftung, der sich beim Hovern kurz vergrößert und den Pfad zeigt. Gleiche Höhe wie die Tabs bei jeder Textgröße Aufklappen des Quadrats unter „Einblendungen“ → „Aufklappen beim Hovern“, es zeigt immer den ganzen Pfad (bis zum Fensterrand); Symbol in der Farbe der Einstellung „Symbole“ (Zotero-Blau, Tab Teal, grau); Breite auch per Ziehen am rechten Rand (stellt „Fest“ ein; kleinste Breite beim Ziehen Tabhöhe + 24 px, darunter springt der Tab zum Quadrat; ein Quadrat springt beim Breiterziehen zurück zu „Fest“); als Quadrat beim Hovern Nachbarn verschieben oder überlagern | Tabs | Tab; flexibel (mindestens 90 px, mit Pfad 140 px); Pfad aus; Quadrat vergrößert sich beim Hovern | F3 | S | niedrig | im Test |
 | T9 | Textgröße und damit Höhe der Tabs: klein, normal, groß | Tabs | normal | F3 | S | niedrig | im Test |
-| T10 | Tooltip eines Tabs: eigener Tooltip mit einstellbarer Verzögerung (0–500 ms), Vorschau wahlweise gleichzeitig (Tooltip und Vorschau erscheinen zusammen in endgültiger Größe) (wie die Labels in Better Annotations) oder der von Zotero; zwei Zeilen mit je eigenen Bausteinen (Autoren, Jahr, Titel, Kurztitel, Publikation, Zitation), Autoren kurz oder lang; gilt für beide Tooltips | Einblendungen | Better Tabs; Zeile 1 Titel, Zeile 2 Autoren · Jahr · Publikation; Autoren lang | F3 | S | niedrig | im Test |
+| T10 | Tooltip eines Tabs: eigener Tooltip mit einstellbarer Verzögerung (0–500 ms), Vorschau standardmäßig gleichzeitig (Tooltip sofort mit einem Rahmen in der Größe der Vorschau, das Bild blendet sich ein, sobald es fertig ist; liegt es im Speicher, kommt es gleich mit) (wie die Labels in Better Annotations) oder der von Zotero; zwei Zeilen mit je eigenen Bausteinen (Autoren, Jahr, Titel, Kurztitel, Publikation, Zitation), Autoren kurz oder lang; gilt für beide Tooltips | Einblendungen | Better Tabs; Zeile 1 Titel, Zeile 2 Autoren · Jahr · Publikation; Autoren lang | F3 | S | niedrig | im Test |
 | T11 | Weiches Scrollen der Tableiste mit Mausrad und Pfeilen | – | – | F3 | S | niedrig | im Test |
 | T12 | Mehrfachauswahl: Strg/Cmd+Klick markiert einzelne Tabs (der ausgewählte gehört dazu), Umschalt+Klick einen Bereich, Klick ohne Taste oder Esc hebt auf. Markierte Tabs werden zusammen verschoben, gruppiert und geschlossen | – | – | F3 | M | mittel | im Test |
 | T13 | Akzentfarbe für Hervorhebungen außerhalb von Gruppen (markierte Tabs mit Umriss am äußeren Rand, Linie und Ziel beim Ziehen): Tab Teal, Zotero-Blau oder eigene Farbe aus dem Farbwähler des Plugins | Allgemein | Tab Teal | F3 | S | niedrig | im Test |
@@ -209,7 +211,7 @@ Alle Einstellungen in der Reihenfolge der Einstellungsseite. Die Tabelle erzeugt
 | V1 | Hovern über eingeklappte Gruppe öffnet die vertikale Liste darunter; Tooltip der Tabs neben der Liste (abschaltbar, Standard an); Verzögerung (0–500 ms) mit Schieberegler; Breite passend (längster Tab mit Schließen-Button, 180–480 px) oder fest (Schieberegler oder Ziehen am rechten Rand der Liste, stellt „Fest“ ein), Größe normal/klein; übernimmt die Tab-Einstellungen; bleibt im Bildschirm | Einblendungen | an; 400 ms; passend (fest 280 px); normal | G1, D1 | M | mittel | im Test |
 | V2 | Viele Tabs: scrollen oder Spalten | Einblendungen | scrollen | V1 | S | niedrig | im Test |
 | V3 | Ziehen innerhalb der Liste, in andere Gruppen und zwischen Gruppen | Einblendungen | – | V1, G3 | M | hoch | im Test |
-| V4 | Aufklappen beim Hovern: angepinnter Tab auf normale Größe mit Tooltip, angepinnte Gruppe auf ihren Gruppen-Tab mit Liste der Tabs (ersetzt die zwei Stufen); wählbar: das aufklappende Element schiebt die übrigen Tabs zur Seite oder überlagert sie; Anzahl der Tabs beim Aufklappen einer Gruppe abschaltbar | Einblendungen | an; nach 250 ms; verschieben; Anzahl an | V1, P2 | S | mittel | im Test |
+| V4 | Aufklappen beim Hovern (Karte mit dem Bibliotheks-Tab als Quadrat): angepinnter Tab auf normale Größe mit Tooltip, angepinnte Gruppe auf ihren Gruppen-Tab mit Liste der Tabs (ersetzt die zwei Stufen); wählbar: das aufklappende Element schiebt die übrigen Tabs zur Seite oder überlagert sie; Anzahl der Tabs beim Aufklappen einer Gruppe abschaltbar | Einblendungen | an; nach 250 ms; verschieben; Anzahl an | V1, P2 | S | mittel | im Test |
 
 ## Phase 6 – Vorschau beim Hovern
 
@@ -223,12 +225,13 @@ Alle Einstellungen in der Reihenfolge der Einstellungsseite. Die Tabelle erzeugt
 | ID | Funktion | Kategorie | Standard | Abhängig von | Aufwand | Risiko | Status |
 |---|---|---|---|---|---|---|---|
 | O1 | Button mit Zahl der offenen Dokumente (Breite der Liste 300–720 px, per Einstellung oder Ziehen am freien Rand) und Andeutung eines Drop-downs, flach wie ein nicht ausgewählter Tab und beim Hovern hervorgehoben, so hoch wie die Tabs; Position rechts oder links vor der Bibliothek. Ersetzt Zoteros „Alle Tabs auflisten“ (Zoteros Kürzel öffnet die Liste von Better Tabs); alternativ Zoteros Button statt des Buttons von Better Tabs (Auswahl in der Karte); Ziehen am Rand ohne Flackern (Ebene über dem Fenster, eine Änderung je Bild), die Liste bleibt danach offen; schließt bei jeder Aktion außerhalb (wie G2); ein Klick in die Liste nimmt dem Suchfeld den Fokus | Tabs | Button von Better Tabs; rechts | F3 | S | niedrig | im Test |
-| O2 | Klick: Liste aller Tabs in ihrer Reihenfolge mit Gruppen als Überschriften und Suchfeld mit Lupe in einem Rahmen (Titel, Autoren, Jahr, Publikation, Gruppe); Tabs markieren (Strg/Cmd, Umschalt, Leertaste) → neue oder vorhandene Gruppe, gemeinsam schließen | Tabs | – | O1, G1 | M | niedrig | im Test |
+| O2 | Hovern über den Button (300 ms): Liste aller Tabs; sie schließt sich 350 ms nach dem Verlassen von Button und Liste, außer sie wird benutzt (Klick, Taste oder Fokus in ihr; dann schließt ein Klick außerhalb). Zoteros Kürzel und das Kürzel „Tabs durchsuchen“ öffnen sie zur Benutzung. Liste aller Tabs in ihrer Reihenfolge mit Gruppen als Überschriften und Suchfeld mit Lupe in einem Rahmen (Titel, Autoren, Jahr, Publikation, Gruppe); Tabs markieren (Strg/Cmd, Umschalt, Leertaste) → neue oder vorhandene Gruppe, gemeinsam schließen | Tabs | – | O1, G1 | M | niedrig | im Test |
 | O3 | Sortieren neben dem Suchfeld der Liste: Titel, Autor, Jahr, zuletzt verwendet, Reihenfolge des Öffnens, Anzahl der Annotationen, Lesezeit (O5), Ranking je Datenbank (O5); auf- und absteigend (Erläuterung als Tooltip); „Sortierung aufheben“ stellt die Reihenfolge vor dem ersten Sortieren wieder her. Ändert die Reihenfolge; Gruppen bleiben an ihrem Platz und werden in sich sortiert, angepinnte Tabs bleiben; Rückgängig auch in der Fußzeile | Tabs | – | O1 | M | niedrig | im Test |
 | O4 | Filtern neben dem Suchfeld: Tabs in der Tableiste ausblenden nach Gruppe, Sammlung, Annotationen (keine, 1–9, 10+), Lesezeit (O5), Eintragsart (Zeitschriftenartikel, Preprint, Bericht, Konferenzbeitrag, Buch/Buchteil), zuletzt Tag und Ranking (O5) als je eine aufklappbare Zeile (Tags mit Suchfeld und den acht häufigsten, gewählte bleiben sichtbar), und Suchtext; ausgeblendete Tabs und Gruppen in der Liste blass (innerhalb einer Art „oder“, zwischen Arten „und“); der ausgewählte Tab bleibt sichtbar; Punkt am Button bei aktivem Filter; gilt bis zum Neustart | Tabs | – | O1 | M | mittel | im Test |
 | S1 | Gespeicherte Gruppen wie Lesezeichenordner: speichern im Gruppenmenü, auf Wunsch beim Schließen; oben in der Liste des Buttons; Klick öffnet (oder springt zur offenen Gruppe), Kontextmenü aktualisiert, benennt um, löscht; in groups.json | Gruppen | an; beim Schließen speichern an | O1, F4 | M | niedrig | im Test |
 | O5 | Lesezeit und Ranking aus anderen Plugins (integrations.js): Lesezeit aus Ethereal Style (zoterostyle@polygon.org, Aufzeichnung in Notizen oder Datei; ohne das Plugin ausgegraut mit Hinweis), Ranking aus Publication Rankings (Spalte über Zotero.ItemTreeManager; je Datenbank der Spalte ein Sortiereintrag, Filter nach Klasse wie „SJR Q1“, „VHB A“). Sortieren und Filtern. Erscheint in den Menüs erst nach dem Einschalten in der Karte „Button mit offenen Tabs“ (ohne das Plugin dort ausgegraut mit Hinweis). FT50 zählt als Klasse „FT50“ | Tabs | aus | O3, O4 | M | mittel | im Test |
-| O6 | Suchfeld aus dem Button ziehen (erweiterte Funktion): Griff am freien Rand des Buttons (rechts: links, links: rechts); Ziehen nach außen um ein Drittel der kleinsten Breite lässt das Suchfeld mit einem Sprung auf seine kleinste Breite herausspringen, danach Breite 140–300 px; ein Drittel unter der kleinsten Breite springt es zurück in den Button (beide Sprünge animiert, zwischen zwei Sprüngen ein Drittel Weg, damit nichts flattert). Suchfeld und Button bilden ein Element in Tabhöhe: ohne Fokus in der Farbe der Tableiste mit Kontur, mit Cursor im Feld in der Farbe des gewählten Bibliotheks-Tabs mit blauem Rand. Tippen oder ein Klick auf den Button öffnet die Liste aus dem Feld heraus (animiert): Suchzeile über dem Suchfeld, Breite mindestens kleinste Feldbreite plus Sortieren, Filter und Zahl, sonst wie Suchfeld und Button; sie deckt beide ganz ab und wächst vom Button weg; neben dem Filter die Zahl der Tabs; beim Schließen schrumpft sie zurück ins Feld; Klick außerhalb, Esc oder Fokus außerhalb schließen und leeren das Feld. Tastenkürzel „Tabs durchsuchen“ setzt den Cursor ins Feld. Griff und Herausziehen nur mit eingeschalteter Funktion; beim ersten Einschalten ist das Suchfeld herausgezogen | Tabs | aus; herausgezogen; 180 px | O1, O2 | M | niedrig | im Test |
+| O6 | Suchfeld aus dem Button ziehen (erweiterte Funktion): Griff am freien Rand des Buttons (rechts: links, links: rechts); Ziehen nach außen um ein Drittel der kleinsten Breite lässt das Suchfeld mit einem Sprung auf seine kleinste Breite herausspringen, danach Breite 140–300 px; ein Drittel unter der kleinsten Breite springt es zurück in den Button (beide Sprünge animiert, zwischen zwei Sprüngen ein Drittel Weg, damit nichts flattert). Suchfeld und Button bilden ein Element in Tabhöhe: ohne Fokus in der Farbe der Tableiste mit Kontur, mit Cursor im Feld in der Farbe des gewählten Bibliotheks-Tabs mit blauem Rand. Tippen oder Hovern über den Button öffnet die Liste aus dem Feld heraus (animiert): Suchfeld der Liste beginnt genau am Rand des Suchfelds der Tableiste (die Liste ragt um ihren Innenabstand über Suchfeld und Button hinaus), Breite mindestens kleinste Feldbreite plus Sortieren, Filter und Zahl, sonst wie Suchfeld und Button; sie deckt beide ganz ab und wächst vom Button weg; neben dem Filter die Zahl der Tabs (ihr Klick öffnet das Aktionsmenü); Kontur 1 px; beim Schließen schrumpft sie zurück ins Feld; Klick außerhalb, Esc oder Fokus außerhalb schließen und leeren das Feld. Tastenkürzel „Tabs durchsuchen“ setzt den Cursor ins Feld. Griff und Herausziehen nur mit eingeschalteter Funktion; beim ersten Einschalten ist das Suchfeld herausgezogen | Tabs | aus; herausgezogen; 180 px | O1, O2 | M | niedrig | im Test |
+| O7 | Klick auf den Button (oder auf die Zahl in der Liste aus dem Suchfeld): Aktionsmenü im Stil von Zotero: alle Gruppen einklappen, alle ausklappen, Tabs gruppieren nach ▸ Sammlung, Untersammlung, häufigstem gemeinsamen Tag (Tab in die Gruppe des Tags, den die meisten offenen Tabs teilen; keine Gruppe aus einem Tab), Eintragsart (nur Tabs ohne Gruppe und nicht angepinnt; gleichnamige Gruppe nimmt sie auf; ein Rückgängig-Schritt), alle Gruppen auflösen, Tabs sortieren nach ▸ (wie in der Liste, mit „Sortierung aufheben“), inaktive Tabs entladen (Zoteros Entladen), alle Dokumentfenster ins Hauptfenster (Zotero 10), alle Tabs schließen (außer angepinnten; Rückgängig öffnet sie mit ihren Gruppen wieder). Nicht mögliche Einträge sind ausgegraut. Der Button zeigt vor der Zahl einen Stapel in der Farbe der Einstellung „Symbole“ | Tabs | – | O1, G1, O3 | M | niedrig | im Test |
 
 ## Phase 8 – Sammlungen und Automatik
 

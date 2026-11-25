@@ -258,7 +258,8 @@ BetterTabs.TabBar = class {
     const s = k => this.setting(k);
     this.style.textContent = this.css();
     const bar = this.bar;
-    bar.classList.toggle("btabs-noicon", !s("showIcon"));
+    bar.classList.toggle("btabs-noicon", s("tabIcon") === "none");
+    bar.dataset.iconColor = s("iconColor");
     bar.classList.toggle("btabs-two", !!s("twoLines"));
     bar.classList.toggle("btabs-end", s("tabAlign") === "end");
     bar.classList.toggle("btabs-sep-lib", !!s("separatorLibrary"));
@@ -369,7 +370,7 @@ ${size.icon !== 1 ? `.btabs-bar .tab-icon, .btabs-bar .btabs-pin-icon, .btabs-ov
 .btabs-lib-square .tab.btabs-lib .tab-name { display: none; }
 .btabs-libpop { display: none; }
 .btabs-lib-expand .tab.btabs-lib .btabs-libpop { display: flex; align-items: center; gap: 4px; position: absolute; inset-inline-start: 0; top: 0; height: 100%;
-  box-sizing: border-box; padding: 0 10px 0 6px; width: max-content; max-width: 420px; border-radius: 5px; white-space: nowrap; overflow: hidden;
+  box-sizing: border-box; padding: 0 10px 0 6px; width: max-content; max-width: calc(100vw - 16px); border-radius: 5px; white-space: nowrap; overflow: hidden;
   background: var(--material-button); box-shadow: 0 0 0 .5px rgba(0,0,0,.05), 0 .5px 2.5px rgba(0,0,0,.3); z-index: 5; pointer-events: none;
   opacity: 0; transform: scaleX(.85); transform-origin: left center; transition: opacity calc(var(--btabs-anim, 240ms) * .6) ease-out 0s, transform calc(var(--btabs-anim, 240ms) * .6) ease-out 0s;
   color: var(--fill-primary); font-weight: 600; }
@@ -407,6 +408,15 @@ ${size.icon !== 1 ? `.btabs-bar .tab-icon, .btabs-bar .btabs-pin-icon, .btabs-ov
 .btabs-pin-group .btabs-pinpop { font-weight: 600; gap: 5px; }
 .btabs-pin-group .btabs-pinpop .btabs-count { font-weight: 400; }
 .btabs-libpop .btabs-libpop-text { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* Color of the library icon and of the stack on the button with the open tabs: Zotero's blue (Zotero's own icon),
+   Tab Teal, or gray like the other icons. Zotero's library icon is a colored picture: recolored through a mask. */
+.btabs-bar { --btabs-icon-color: var(--accent-blue, #4072e5); }
+.btabs-bar[data-icon-color="teal"] { --btabs-icon-color: ${this.SB.Design && this.SB.Design.color ? this.SB.Design.color("brand", "light") || "#027b6f" : "#027b6f"}; }
+@media (prefers-color-scheme: dark) { .btabs-bar[data-icon-color="teal"] { --btabs-icon-color: ${this.SB.Design && this.SB.Design.color ? this.SB.Design.color("brand", "dark") || "#39c5b3" : "#39c5b3"}; } }
+.btabs-bar[data-icon-color="none"] { --btabs-icon-color: var(--fill-secondary); }
+${["library", "library-group", "collection", "unfiled", "duplicates", "trash", "trash-full", "publications", "search", "feed", "feed-library", "retracted", "groups"]
+    .map(n => `.btabs-bar:not([data-icon-color="zotero"]) .tab.btabs-lib .icon-css.icon-${n} { background: var(--btabs-icon-color) !important;
+  mask: url("chrome://zotero/skin/collection-tree/16/light/${n}.svg") center / contain no-repeat; }`).join("\n")}
 .btabs-pinpop > svg, .btabs-pinpop > .tab-icon, .btabs-pinpop > .btabs-pin-folder, .btabs-pinpop > .btabs-count { flex: none; }
 /* P1, P2: pinned tabs (squares) and pinned groups (squares with the initial, or with the name) */
 .btabs-bar .tab.btabs-pin { position: relative; flex: none; width: var(--btabs-h); min-width: 0; max-width: none; padding: 0; justify-content: center; }
@@ -1258,7 +1268,7 @@ ${BetterTabs.PreviewPicker.CSS}
   labelSettings() {
     const out = {};
     for (const k of ["titleFormat", "titleParts", "titleSeparator", "citationLength", "libPath", "libMode", "libHoverExpand",
-      "instantTooltip", "tooltipLine1", "tooltipLine2", "tooltipAuthors", "memberStyle", "showIcon", "pinHoverExpand"]) {
+      "instantTooltip", "tooltipLine1", "tooltipLine2", "tooltipAuthors", "memberStyle", "tabIcon", "pinHoverExpand"]) {
       out[k] = this.setting(k);
     }
     return out;
@@ -1324,6 +1334,10 @@ ${BetterTabs.PreviewPicker.CSS}
       { "data-id": t.id, tabindex: "-1", draggable: t.library ? "false" : "true" });
     if (t.library) {
       tab.append(this.libGrip(tab));
+      if (settings.libMode === "square" && settings.libHoverExpand) {
+        // The label may have changed since the last layout (another collection): measure again before it unfolds
+        tab.addEventListener("mouseenter", () => BetterTabs.TabBar.measureOne(tab, k => this.setting(k)));
+      }
     }
     tab.btabsKey = fixed ? null : this.signature(t, settings);
     const g = this.groupOfTab.get(t.id);
@@ -1333,7 +1347,7 @@ ${BetterTabs.PreviewPicker.CSS}
       icon = this.SB.Icons.make(this.doc, "documentFilled", 16);
       icon.setAttribute("class", "tab-icon btabs-tint-icon");
     }
-    else if (pinned && !settings.showIcon) {
+    else if (pinned && settings.tabIcon === "none") {
       // Without document icons a pinned tab shows a small gray square instead
       icon = this.h("span", "tab-icon btabs-pin-ph");
     }
@@ -1697,7 +1711,9 @@ ${BetterTabs.PreviewPicker.CSS}
       const natural = Math.ceil(parseFloat(el.ownerDocument.defaultView.getComputedStyle(pop).width) + 0.5) + (el.offsetWidth - el.clientWidth);
       pop.style.removeProperty("inset-inline-end");
       pop.style.removeProperty("width");
-      const w = lib ? Math.min(Math.max(natural, el.offsetWidth), 420)
+      // The library tab shows its whole path, as far as the window reaches
+      const room = Math.max(el.offsetWidth, el.ownerDocument.defaultView.innerWidth - el.getBoundingClientRect().left - 8);
+      const w = lib ? Math.min(Math.max(natural, el.offsetWidth), room)
         : el.classList.contains("tab") ? Math.max(min, Math.min(max, natural)) : Math.min(Math.max(natural, el.offsetWidth), 320);
       el.style.setProperty("--btabs-unfold", w + "px");
     }
@@ -2115,6 +2131,104 @@ ${BetterTabs.PreviewPicker.CSS}
   // -------------------------------------------------------------------
   // Actions for shortcuts (K1)
   // -------------------------------------------------------------------
+  // --- Actions for all tabs (menu of the button with the open tabs) ---
+
+  /** Collapse or expand all groups (not the pinned ones); the selected tab leaves collapsing groups. */
+  setAllCollapsed(collapsed) {
+    const G = this.G;
+    const groups = G.data.groups.filter(g => !G.isPinnedGroup(g.id) && !!g.collapsed !== collapsed);
+    if (!groups.length) {
+      return;
+    }
+    if (collapsed) {
+      this.selectOutside(groups.map(g => g.id));
+    }
+    for (const g of groups) {
+      G.setCollapsed(g.id, collapsed);
+    }
+  }
+
+  /**
+   * Group the tabs that are in no group and not pinned (one undo step):
+   * by collection, subcollection (as “Group Automatically”), item type, or
+   * tag: each tab goes to the tag that the most of these tabs share; a tab
+   * without a shared tag stays alone. A group of the same name takes its
+   * tabs.
+   */
+  groupAllBy(mode) {
+    const G = this.G;
+    if (!this.setting("groupsEnabled")) {
+      return;
+    }
+    const free = this.API.tabsForBar(this.win).filter((t) => {
+      const k = !t.library && t.itemID && G.keyOf(t.itemID);
+      return k && !G.groupOfKey(k) && !G.isPinnedKey(k);
+    });
+    const topOf = (t) => {
+      const att = Zotero.Items.get(t.itemID);
+      return att && (att.parentItem || att);
+    };
+    const byName = new Map();
+    const add = (name, key) => {
+      if (!name || !key) {
+        return;
+      }
+      byName.has(name) || byName.set(name, []);
+      byName.get(name).includes(key) || byName.get(name).push(key);
+    };
+    if (mode === "tags") {
+      const tagsOf = new Map();
+      const count = new Map();
+      for (const t of free) {
+        const top = topOf(t);
+        const tags = top ? [...new Set(top.getTags().map(x => x.tag))] : [];
+        tagsOf.set(t, tags);
+        tags.forEach(tag => count.set(tag, (count.get(tag) || 0) + 1));
+      }
+      const collator = new Intl.Collator(Zotero.locale || undefined, { sensitivity: "base" });
+      for (const t of free) {
+        const best = tagsOf.get(t).filter(tag => count.get(tag) > 1)
+          .sort((a, b) => count.get(b) - count.get(a) || collator.compare(a, b))[0];
+        add(best, G.keyOf(t.itemID));
+      }
+    }
+    else if (mode === "itemType") {
+      for (const t of free) {
+        const top = topOf(t);
+        let name = null;
+        try {
+          name = top && Zotero.ItemTypes.getLocalizedString(top.itemTypeID);
+        }
+        catch (e) {}
+        add(name, G.keyOf(t.itemID));
+      }
+    }
+    else {
+      for (const t of free) {
+        const target = this.SB.AutoGroup.targetOf(this.win, t.itemID, mode);
+        add(target && target.name, G.keyOf(t.itemID));
+      }
+    }
+    // A tag shared by others may leave a tab alone in its group: no group of one for tags
+    const list = [...byName].map(([name, keys]) => ({ name, keys })).filter(a => mode !== "tags" || a.keys.length > 1);
+    const n = G.groupBy(list);
+    this.SB.log("group by " + mode + ": " + n + " group(s)");
+  }
+
+  /** Close all tabs except the pinned ones; Undo brings them back with their groups. */
+  closeAllTabs() {
+    const G = this.G;
+    const ids = this.API.tabsForBar(this.win).filter((t) => {
+      const k = t.itemID && G.keyOf(t.itemID);
+      return !t.library && !(k && G.isPinnedKey(k)) && !(k && (G.groupOfKey(k) && G.isPinnedGroup(G.groupOfKey(k).id)));
+    }).map(t => t.id);
+    if (!ids.length) {
+      return;
+    }
+    G.snapshot("undoCloseAll", { reopen: true });
+    this.API.close(this.win, ids);
+  }
+
   runAction(action) {
     const G = this.G;
     const tabs = this.API.tabsForBar(this.win);
@@ -2189,13 +2303,7 @@ ${BetterTabs.PreviewPicker.CSS}
       case "toggleAllGroups": {
         // Collapse all if any group is open, else expand all
         const groups = G.data.groups.filter(g => !G.isPinnedGroup(g.id));
-        const anyOpen = groups.some(g => !g.collapsed);
-        if (anyOpen) {
-          this.selectOutside(groups.map(g => g.id));
-        }
-        for (const g of groups) {
-          G.setCollapsed(g.id, anyOpen);
-        }
+        this.setAllCollapsed(groups.some(g => !g.collapsed));
         break;
       }
       case "undo":
@@ -2204,13 +2312,6 @@ ${BetterTabs.PreviewPicker.CSS}
     }
   }
 
-  // -------------------------------------------------------------------
-  // Tooltip without delay (T10)
-  // -------------------------------------------------------------------
-  /**
-   * Grip at the right edge of the library tab: dragging changes its width,
-   * switches “Width” to “Fixed” and stores the width (40–600 px).
-   */
   /**
    * Grip at the right edge of the library tab (T8): dragging sets a fixed
    * width. Below the smallest width the tab snaps to a square; a square
@@ -2290,7 +2391,7 @@ ${BetterTabs.PreviewPicker.CSS}
   }
 
   iconType(t) {
-    return (this.setting("itemTypeIcon") && t.parentType) || t.icon;
+    return (this.setting("tabIcon") === "itemType" && t.parentType) || t.icon;
   }
 
   /** Better Tabs' tooltip after the delay of the settings (0: at once). */
@@ -2319,32 +2420,55 @@ ${BetterTabs.PreviewPicker.CSS}
   }
 
   /**
-   * Tooltip and preview in one go: the tooltip waits for the picture (at most
-   * half a second, e.g. while a page is rendered for the first time) and
-   * appears with its final size. A picture that takes longer is added later.
+   * Tooltip and preview in one go (default). A picture that is ready within
+   * a moment (in memory) comes with the tooltip. Otherwise the tooltip comes
+   * at once with an empty frame in the size of the picture, and the picture
+   * fades in when it is ready (the first rendering of a page can take a
+   * second); without a picture the frame goes again.
    */
   async showTipWithPreview(anchor, t, settings, placement) {
     const token = this.tipToken = {};
     const late = Symbol("late");
-    const pic = await Promise.race([this.SB.Previews.get(t.itemID), new Promise(r => this.win.setTimeout(() => r(late), 500))]);
+    const job = this.SB.Previews.get(t.itemID);
+    const pic = await Promise.race([job, new Promise(r => this.win.setTimeout(() => r(late), 80))]);
     if (this.tipToken !== token || !anchor.isConnected) {
       return;
     }
-    if (pic === late) {
-      this.showTip(anchor, t, settings, placement);
-      this.hover.follow(anchor, t.itemID, placement);
+    if (pic !== late) {
+      let fig = null;
+      if (pic) {
+        fig = this.hover.figure(pic);
+        const img = fig.fig.querySelector("img");
+        await Promise.race([img.decode().catch(() => {}), new Promise(r => this.win.setTimeout(r, 150))]);
+        if (this.tipToken !== token || !anchor.isConnected) {
+          return;
+        }
+      }
+      this.showTip(anchor, t, settings, placement, fig);
       return;
     }
-    let fig = null;
-    if (pic) {
-      fig = this.hover.figure(pic);
-      const img = fig.fig.querySelector("img");
-      await Promise.race([img.decode().catch(() => {}), new Promise(r => this.win.setTimeout(r, 200))]);
-      if (this.tipToken !== token || !anchor.isConnected) {
+    const frame = this.hover.placeholder(t.itemID);
+    this.showTip(anchor, t, settings, placement, frame);
+    const tip = this.tip;
+    const final = await job;
+    if (this.tipToken !== token || !tip || !tip.isConnected || tip !== this.tip) {
+      return;
+    }
+    if (!final) {
+      frame.fig.remove();
+      tip.classList.remove("btabs-tip-hp");
+      if (!tip.childNodes.length) {
+        this.hideTip();
         return;
       }
     }
-    this.showTip(anchor, t, settings, placement, fig);
+    else {
+      const fig = this.hover.figure(final);
+      fig.fig.classList.add("btabs-hp-in");
+      frame.fig.replaceWith(fig.fig);
+      tip.style.setProperty("--btabs-hp-w", fig.w + "px");
+    }
+    this.placeTip(tip, anchor, placement);
   }
 
   showTip(tab, t, settings, placement = "below", fig = null) {

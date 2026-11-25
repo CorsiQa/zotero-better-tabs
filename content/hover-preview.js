@@ -78,6 +78,17 @@ BetterTabs.Previews = {
   // --- Getting a picture ---------------------------------------------------
 
   /** Picture of an item, made if needed; null without a preview. */
+  /** The picture in memory, if there is one (without checking whether the file changed). */
+  peek(itemID) {
+    try {
+      const item = this.API.pdfItem(itemID);
+      return (item && this._mem.get(item.libraryID + "/" + item.key)) || null;
+    }
+    catch (e) {
+      return null;
+    }
+  },
+
   get(itemID) {
     const item = this.API.pdfItem(itemID);
     const libKey = item && item.libraryID + "/" + item.key;
@@ -346,6 +357,12 @@ BetterTabs.HoverPreview = class {
 .btabs-hp-fig.btabs-hp-contain > img { position: static; width: 100%; height: 100%; object-fit: contain; }
 .btabs-tip.btabs-tip-hp { width: var(--btabs-hp-w); box-sizing: content-box; max-width: none; }
 .btabs-tip .btabs-hp-fig { margin-top: 5px; }
+/* Frame in the size of the picture while it is made; the picture fades in */
+.btabs-hp-fig.btabs-hp-ph { background: var(--fill-quinary, rgba(127,127,127,.12)); animation: btabs-hp-wait 1.2s ease-in-out infinite; }
+@keyframes btabs-hp-wait { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+.btabs-hp-fig.btabs-hp-in { animation: btabs-hp-fade .18s ease-out; }
+@keyframes btabs-hp-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .btabs-hp-fig.btabs-hp-ph, .btabs-hp-fig.btabs-hp-in { animation: none; } }
 `;
   }
 
@@ -388,6 +405,31 @@ BetterTabs.HoverPreview = class {
       img.style.top = Math.max(-(pageH - h), -t.top * pageH) + "px";
     }
     fig.append(img);
+    return { fig, w, h };
+  }
+
+  /**
+   * An empty frame in the size the picture will have: exact for a part in
+   * its own size; for a whole page with the shape of the picture made last
+   * time (or of an A4 page).
+   */
+  placeholder(itemID) {
+    const SB = this.SB;
+    let w;
+    let h;
+    if (SB.setting("hoverPreviewSize") === "custom") {
+      w = SB.setting("hoverPreviewWidth");
+      h = SB.setting("hoverPreviewHeight");
+    }
+    else {
+      w = SB.setting("hoverPreviewPageWidth");
+      const known = SB.Previews.peek(itemID);
+      const ratio = known ? (known.custom ? known.custom.ratio : known.ratio) : 1.414;
+      h = Math.round(w * ratio);
+    }
+    const fig = this.bar.h("div", "btabs-hp-fig btabs-hp-ph");
+    fig.style.width = w + "px";
+    fig.style.height = h + "px";
     return { fig, w, h };
   }
 

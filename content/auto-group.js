@@ -247,10 +247,9 @@ BetterTabs.AutoGroup = {
     }
   },
 
-  /** { id, name } of the group a document belongs to, by the setting “Group by”. */
-  targetOf(win, attachmentID) {
+  /** { id, name } of the group a document belongs to, by the setting “Group by” (or the mode given). */
+  targetOf(win, attachmentID, mode = this.SB.setting("autoGroup")) {
     const SB = this.SB;
-    const mode = SB.setting("autoGroup");
     const att = Zotero.Items.get(attachmentID);
     const top = att && (att.parentItem || att);
     if (!top) {

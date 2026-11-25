@@ -136,10 +136,8 @@ Object.assign(BetterTabs.PaneController.prototype, {
     else if (format === "citation") {
       labelRows.push(this.field(S("optCitationLength"), this.seg("citationLength", SB.SCHEMA.citationLength.values, "citeLength_", { tooltips: true })));
     }
-    labelRows.push(this.h("div", { class: "btabs-checks" }, this.check("showIcon", "optShowIcon", { rerender: true })));
-    if (SB.setting("showIcon")) {
-      labelAdv.push(this.h("div", { class: "btabs-checks" }, this.check("itemTypeIcon", "optItemTypeIcon", { info: S("infoItemTypeIcon") })));
-    }
+    // Icon of the tabs: item type, file type or none (one setting instead of two switches)
+    labelRows.push(this.field(S("optTabIcon"), this.seg("tabIcon", SB.SCHEMA.tabIcon.values, "tabIcon_", { tooltips: true }), S("infoTabIcon")));
 
     // Layout (T6, T7, P3): alignment and all separators; those of pinned tabs only while pinning is on
     const layoutAdv = [];
@@ -160,13 +158,7 @@ Object.assign(BetterTabs.PaneController.prototype, {
     // Library tab (T8): its own size, the path of the collection, or a square button
     const libSquare = SB.setting("libMode") === "square";
     const libAdv = [];
-    if (libSquare) {
-      libAdv.push(this.h("div", { class: "btabs-checks" }, this.check("libHoverExpand", "optLibHoverExpand", { rerender: true })));
-      if (SB.setting("libHoverExpand")) {
-        libAdv.push(this.field(S("optLibUnfold"), this.seg("libUnfold", SB.SCHEMA.libUnfold.values, "pinUnfold_", { tooltips: true })));
-      }
-    }
-    else {
+    if (!libSquare) {
       libAdv.push(this.field(S("optLibWidthMode"), this.seg("libWidthMode", SB.SCHEMA.libWidthMode.values, "libWidth_", { rerender: true, tooltips: true }), S("infoLibWidthMode")));
       if (SB.setting("libWidthMode") === "fixed") {
         libAdv.push(this.field(S("optLibWidth"), this.rangeSingle("libWidth", { step: 10, unit: "px" })));
@@ -177,7 +169,7 @@ Object.assign(BetterTabs.PaneController.prototype, {
     panel.append(
       this.previewCard(),
       this.featureCard({ title: S("secLabels"), info: S("infoLabels"), desc: S("cardLabels"),
-        keys: ["titleFormat", "titleParts", "titleSeparator", "citationLength", "showIcon", "itemTypeIcon"] },
+        keys: ["titleFormat", "titleParts", "titleSeparator", "citationLength", "tabIcon"] },
       ...labelRows, this.advanced(labelAdv)),
       this.featureCard({ title: S("secShape"), info: S("infoShape"), desc: S("cardShape"),
         keys: ["tabMinWidth", "tabMaxWidth", "tabTextSize", "twoLines"] },
@@ -195,8 +187,10 @@ Object.assign(BetterTabs.PaneController.prototype, {
       this.field(S("optPinnedGroupShape"), this.seg("pinnedGroupShape", SB.SCHEMA.pinnedGroupShape.values, "pinShape_", { rerender: true })),
       this.advanced(pinAdv)),
       this.featureCard({ title: S("secLibraryTab"), info: S("infoLibraryTab"), desc: S("cardLibraryTab"),
-        keys: ["libMode", "libWidthMode", "libWidth", "libPath", "libHoverExpand", "libUnfold"] },
+        keys: ["libMode", "libWidthMode", "libWidth", "libPath"] },
       this.field(S("optLibMode"), this.seg("libMode", SB.SCHEMA.libMode.values, "libMode_", { rerender: true })),
+      // Unfolding on hover is with the other pop-ups
+      libSquare ? this.hint(S("hintLibUnfold")) : null,
       this.h("div", { class: "btabs-checks" }, this.check("libPath", "optLibPath", { rerender: true })), this.hint(S("hintLibPath")),
       this.advanced(libAdv)),
       this.overviewCard(),
@@ -347,7 +341,10 @@ Object.assign(BetterTabs.PaneController.prototype, {
       swatch.classList.add("btabs-accent-swatch");
       rows.push(this.field(S("optAccentColor"), swatch), box);
     }
-    return this.featureCard({ title: S("secAccent"), info: S("infoAccent"), desc: S("cardAccent"), keys: ["accentMode", "accentColor"] }, this.advanced(rows));
+    // Color of the library icon and of the stack on the button (Zotero's blue by default)
+    return this.featureCard({ title: S("secAccent"), info: S("infoAccent"), desc: S("cardAccent"), keys: ["iconColor", "accentMode", "accentColor"] },
+      this.field(S("optIconColor"), this.seg("iconColor", SB.SCHEMA.iconColor.values, "iconColor_", { tooltips: true }), S("infoIconColor")),
+      this.advanced(rows));
   },
 
   // --- Tab “Groups” --------------------------------------------------------
@@ -628,15 +625,30 @@ Object.assign(BetterTabs.PaneController.prototype, {
     }
     tipAdv.push(this.field(S("optTooltipAuthors"), this.seg("tooltipAuthors", SB.SCHEMA.tooltipAuthors.values, "citeLength_", { tooltips: true })));
 
-    // Unfolding on hover (V4): pinned tabs and pinned groups
-    const unfoldRows = [];
-    if (!SB.setting("pinEnabled")) {
+    // Unfolding on hover (T8, V4): the square library tab, pinned tabs and pinned groups, in one card
+    const libUnfold = SB.setting("libHoverExpand");
+    const pinUnfold = SB.setting("pinHoverExpand");
+    const unfoldRows = [this.h("div", { class: "btabs-checks" },
+      this.check("libHoverExpand", "optUnfoldLibrary", { rerender: true }),
+      this.check("pinHoverExpand", "optUnfoldPinned", { rerender: true }))];
+    if (libUnfold && SB.setting("libMode") !== "square") {
+      unfoldRows.push(this.hint(S("hintUnfoldLibSquare")));
+    }
+    if (pinUnfold && !SB.setting("pinEnabled")) {
       unfoldRows.push(this.hint(S("hintUnfoldPinOff")));
     }
-    unfoldRows.push(this.advanced(
-      this.field(S("optPinUnfold"), this.seg("pinUnfold", SB.SCHEMA.pinUnfold.values, "pinUnfold_", { tooltips: true })),
-      this.h("div", { class: "btabs-checks" }, this.check("pinUnfoldCount", "optPinUnfoldCount")),
-      this.field(S("optPinnedNameDelay"), this.rangeSingle("pinnedNameDelay", { step: 50 }))));
+    const unfoldAdv = [];
+    if (libUnfold) {
+      unfoldAdv.push(this.field(S("optLibUnfold"), this.seg("libUnfold", SB.SCHEMA.libUnfold.values, "pinUnfold_", { tooltips: true })));
+    }
+    if (pinUnfold) {
+      unfoldAdv.push(this.field(S("optPinUnfold"), this.seg("pinUnfold", SB.SCHEMA.pinUnfold.values, "pinUnfold_", { tooltips: true })),
+        this.h("div", { class: "btabs-checks" }, this.check("pinUnfoldCount", "optPinUnfoldCount")));
+    }
+    if (libUnfold || pinUnfold) {
+      unfoldAdv.push(this.field(S("optPinnedNameDelay"), this.rangeSingle("pinnedNameDelay", { step: 50 })));
+    }
+    unfoldRows.push(this.advanced(unfoldAdv));
 
     panel.append(
       this.previewCard(),
@@ -662,8 +674,8 @@ Object.assign(BetterTabs.PaneController.prototype, {
           SB.setting("popoutWidthMode") === "fixed" ? this.field(S("optPopoutWidth"), this.rangeSingle("popoutWidth", { step: 10, unit: "px" })) : null,
           this.field(S("optPopoutOverflow"), this.seg("popoutOverflow", SB.SCHEMA.popoutOverflow.values, "overflow_"), S("infoPopoutOverflow")),
           this.h("div", { class: "btabs-checks" }, this.check("popoutTooltip", "optPopoutTooltip")))),
-      this.featureCard({ title: S("secUnfold"), info: S("infoPinHoverExpand"), desc: S("cardUnfold"), switchKey: "pinHoverExpand",
-        keys: ["pinUnfold", "pinUnfoldCount", "pinnedNameDelay"] }, ...unfoldRows),
+      this.featureCard({ title: S("secUnfold"), info: S("infoPinHoverExpand"), desc: S("cardUnfold"),
+        keys: ["libHoverExpand", "libUnfold", "pinHoverExpand", "pinUnfold", "pinUnfoldCount", "pinnedNameDelay"] }, ...unfoldRows),
     );
   },
 

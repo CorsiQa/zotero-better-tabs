@@ -31,6 +31,8 @@ BetterTabs.Overview = class {
 .btabs-ovp:focus { outline: none; }
 .btabs-ov:focus-visible { outline: var(--focus-border, 2px solid var(--accent-blue)); outline-offset: 1px; }
 .btabs-ov .btabs-ov-count { display: block; min-width: 1ch; text-align: center; }
+/* Stack before the number, in the color of the library icon (setting “Color of the icons”) */
+.btabs-ov .btabs-ov-stack { color: var(--btabs-icon-color, var(--accent-blue)); }
 /* A filter hides tabs: a dot on the button */
 .btabs-ov { position: relative; }
 .btabs-filtering .btabs-ov::after { content: ""; position: absolute; top: 3px; inset-inline-end: 3px; width: 6px; height: 6px; border-radius: 50%;
@@ -61,7 +63,7 @@ BetterTabs.Overview = class {
 .btabs-ovs { position: relative; flex: none; display: flex; align-items: center; margin: 0 2px; border-radius: 5px; -moz-window-dragging: no-drag; }
 .btabs-ovs > .btabs-ov { margin: 0; }
 .btabs-ovs.btabs-ovs-start { margin-inline-end: 6px; }
-.btabs-ovs-open { box-shadow: inset 0 0 0 .5px var(--fill-quarternary, rgba(0,0,0,.12)); transition: background-color .1s ease-out, box-shadow .1s ease-out; }
+.btabs-ovs-open { box-shadow: inset 0 0 0 1px var(--fill-quarternary, rgba(0,0,0,.15)); transition: background-color .1s ease-out, box-shadow .1s ease-out; }
 /* Not active: the color of the tab bar. Cursor in the field: the color of the selected library tab and the accent ring */
 .btabs-ovs-open.btabs-ovs-active { background: var(--material-button); box-shadow: 0 0 0 2px var(--color-accent, var(--accent-blue, #4072e5)); }
 /* While the list lies over it */
@@ -130,7 +132,9 @@ BetterTabs.Overview = class {
 .btabs-ovp-rename, .btabs-ovp-rename:focus { flex: 0 1 auto; min-width: 4em; margin: 0 !important; padding: 0 !important; border: 0 !important;
   outline: none !important; box-shadow: none !important; background: transparent !important; font: inherit; font-weight: 600; color: inherit; }
 .btabs-ovp-hits { flex: none; pointer-events: none; color: var(--fill-secondary, GrayText); font-size: .9em; font-variant-numeric: tabular-nums; }
-.btabs-ovp-list { flex: 1; overflow-y: auto; scrollbar-width: thin; }
+.btabs-ovp-list { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; }
+/* No scrollbar while the list grows out of the field */
+.btabs-ovp-growing .btabs-ovp-list { overflow: hidden; }
 .btabs-ovp-row { position: relative; display: flex; align-items: center; gap: 6px; min-height: 22px; padding: 2px 24px 2px 8px; border-radius: 5px; cursor: default; }
 .btabs-ovp-row:hover, .btabs-ovp-row.btabs-active { background: var(--fill-quinary, rgba(0,0,0,.07)); }
 .btabs-ovp-row:active { background: var(--fill-quarternary, rgba(0,0,0,.12)); }
@@ -165,13 +169,16 @@ BetterTabs.Overview = class {
   /** The button with the number of open documents. */
   button() {
     const b = this.bar.h("button", "btabs-ov");
-    const S = (k, a) => this.SB.S(k, a);
-    b.title = S("ovTip");
-    b.setAttribute("aria-haspopup", "true");
+    b.setAttribute("aria-haspopup", "menu");
     this.count = this.bar.h("span", "btabs-ov-count");
-    b.append(this.count, this.SB.Icons.make(this.bar.doc, "chevron", 8));
+    const stack = this.SB.Icons.make(this.bar.doc, "gStack", 14);
+    stack.classList.add("btabs-ov-stack");
+    b.append(stack, this.count, this.SB.Icons.make(this.bar.doc, "chevron", 8));
     b.addEventListener("mousedown", e => e.stopPropagation());
-    b.addEventListener("click", () => this.toggle());
+    // Hover: the list of open tabs; click: the menu with actions
+    b.addEventListener("mouseenter", () => this.hoverEnter());
+    b.addEventListener("mouseleave", () => this.hoverLeave());
+    b.addEventListener("click", () => this.actionMenu(this.group && this.group.isConnected ? this.group : b));
     b.addEventListener("dblclick", e => e.preventDefault());
     this.btn = b;
     this.updateCount();
@@ -350,6 +357,176 @@ BetterTabs.Overview = class {
     return !!this.panel;
   }
 
+  // --- Opening on hover ---
+  // The list opens while the pointer rests on the button and closes shortly
+  // after the pointer has left button and list, unless it is in use (a click,
+  // a key or the focus inside it): then a click outside closes it.
+
+  get HOVER_OPEN() {
+    return 300;
+  }
+
+  get HOVER_CLOSE() {
+    return 350;
+  }
+
+  hoverEnter() {
+    this.cancelHoverClose();
+    if (this.panel || this.hoverTimer || this.bar.drag || this.bar.bar.classList.contains("btabs-resizing")) {
+      return;
+    }
+    this.hoverTimer = this.bar.win.setTimeout(() => {
+      this.hoverTimer = null;
+      if (!this.panel && this.btn && this.btn.matches(":hover") && !this.actionsOpen) {
+        this.open({ inline: this.inlineAvailable(), hover: true });
+      }
+    }, this.HOVER_OPEN);
+  }
+
+  hoverLeave() {
+    if (this.hoverTimer) {
+      this.bar.win.clearTimeout(this.hoverTimer);
+      this.hoverTimer = null;
+    }
+    if (!this.panel || this.engaged) {
+      return;
+    }
+    this.cancelHoverClose();
+    this.leaveTimer = this.bar.win.setTimeout(() => {
+      this.leaveTimer = null;
+      if (this.panel && !this.engaged && !this.pointerInside()) {
+        this.close();
+      }
+    }, this.HOVER_CLOSE);
+  }
+
+  cancelHoverClose() {
+    if (this.leaveTimer) {
+      this.bar.win.clearTimeout(this.leaveTimer);
+      this.leaveTimer = null;
+    }
+  }
+
+  pointerInside() {
+    const over = el => !!(el && el.isConnected && el.matches(":hover"));
+    return over(this.panel) || over(this.btn) || (this.menu && over(this.menu.el));
+  }
+
+  /** The list is in use: it no longer closes when the pointer leaves it. */
+  engage() {
+    this.engaged = true;
+    this.cancelHoverClose();
+  }
+
+  // --- Menu with actions (click on the button) ---
+
+  /**
+   * Actions for all tabs: collapse or expand all groups, group by,
+   * dissolve all groups, sort, unload inactive tabs, bring every document
+   * window back (Zotero 10), close all tabs. Zotero's own menu (XUL).
+   */
+  actionMenu(anchor) {
+    const bar = this.bar;
+    const SB = this.SB;
+    const G = SB.Groups;
+    const doc = bar.doc;
+    const S = (k, a) => SB.S(k, a);
+    if (this.hoverTimer) {
+      bar.win.clearTimeout(this.hoverTimer);
+      this.hoverTimer = null;
+    }
+    this.close();
+    bar.hideTip();
+    doc.getElementById("btabs-ov-actions")?.remove();
+    const popup = doc.createXULElement("menupopup");
+    popup.id = "btabs-ov-actions";
+    const item = (parent, label, fn, disabled = false) => {
+      const mi = doc.createXULElement("menuitem");
+      mi.setAttribute("label", label);
+      if (disabled) {
+        mi.setAttribute("disabled", "true");
+      }
+      mi.addEventListener("command", () => {
+        try {
+          fn();
+        }
+        catch (e) {
+          SB.logError(e);
+        }
+      });
+      parent.append(mi);
+      return mi;
+    };
+    const sep = parent => parent.append(doc.createXULElement("menuseparator"));
+    const sub = (label, disabled = false) => {
+      const menu = doc.createXULElement("menu");
+      menu.setAttribute("label", label);
+      if (disabled) {
+        menu.setAttribute("disabled", "true");
+      }
+      const p = doc.createXULElement("menupopup");
+      menu.append(p);
+      popup.append(menu);
+      return p;
+    };
+    const tabs = bar.API.tabsForBar(bar.win).filter(t => !t.library);
+    const keyOf = t => G.keyOf(t.itemID);
+    const groupsOn = SB.setting("groupsEnabled");
+    const groups = G.data.groups.filter(g => !G.isPinnedGroup(g.id) && tabs.some(t => g.members.includes(keyOf(t))));
+    const free = tabs.filter(t => t.itemID && keyOf(t) && !G.groupOfKey(keyOf(t)) && !G.isPinnedKey(keyOf(t)));
+
+    // Groups
+    item(popup, S("actCollapseAll"), () => bar.setAllCollapsed(true), !groupsOn || !groups.some(g => !g.collapsed));
+    item(popup, S("actExpandAll"), () => bar.setAllCollapsed(false), !groupsOn || !groups.some(g => g.collapsed));
+    const by = sub(S("actGroupBy"), !groupsOn || !free.length);
+    for (const mode of ["collection", "subcollection", "tags", "itemType"]) {
+      item(by, S("actBy_" + mode), () => bar.groupAllBy(mode));
+    }
+    item(popup, S("actUngroupAll"), () => G.ungroupAll(), !G.data.groups.length);
+    sep(popup);
+    // Order (the same sorting as in the list)
+    const sort = sub(S("ovSortBy"), tabs.length < 2);
+    const sortBy = (key) => {
+      const dir = this.sortDir || "asc";
+      const changed = bar.sortTabs(key, dir);
+      this.sortedBy = changed || bar.lastOrder ? { by: key, dir } : this.sortedBy;
+    };
+    for (const key of ["title", "author", "year", "recent", "opened", "annotations"]) {
+      item(sort, S("sort_" + key), () => sortBy(key));
+    }
+    if (SB.setting("sortReading") && SB.Integrations.Ethereal.state() === "ok") {
+      item(sort, S("sort_reading"), () => sortBy("reading"));
+    }
+    if (SB.setting("sortRanking") && SB.Integrations.Rankings.available()) {
+      this.rankingDBs().forEach(db => item(sort, S("sort_rankingOf", { db }), () => sortBy("ranking:" + db)));
+    }
+    if (bar.lastOrder) {
+      sep(sort);
+      item(sort, S("ovUndoSortMenu"), () => {
+        bar.undoSort();
+        this.sortedBy = null;
+      });
+    }
+    sep(popup);
+    // Tabs and windows
+    item(popup, S("actUnload"), () => bar.API.unloadInactive(bar.win), !bar.API.countUnloadable(bar.win));
+    if (bar.API.features.readerWindows) {
+      item(popup, S("actAllToMain"), () => SB.Windows.allToMain().catch(e => SB.logError(e)), !SB.Windows.countDocWindows());
+    }
+    item(popup, S("actCloseAll"), () => bar.closeAllTabs(), !tabs.some(t => !(keyOf(t) && G.isPinnedKey(keyOf(t)))));
+
+    (doc.getElementById("mainPopupSet") || doc.documentElement).append(popup);
+    this.actionsOpen = true;
+    popup.addEventListener("popuphidden", (e) => {
+      if (e.target === popup) {
+        this.actionsOpen = false;
+        popup.remove();
+      }
+    });
+    const start = SB.setting("overviewPosition") === "start";
+    popup.openPopup(anchor, start ? "after_start" : "after_end", 0, 2, false, false);
+  }
+
   toggle() {
     if (this.panel) {
       this.close();
@@ -365,19 +542,25 @@ BetterTabs.Overview = class {
    * list lies over the field and the button, takes over the text typed so
    * far, and shows the number of tabs beside the filter.
    */
-  open({ inline = false } = {}) {
+  open({ inline = false, hover = false } = {}) {
     const bar = this.bar;
     const SB = this.SB;
     inline = inline && this.inlineAvailable();
     this.finishClosing();
+    this.cancelHoverClose();
     if (this.panel) {
       if (!!this.inline === inline) {
-        this.search.focus();
+        if (!hover) {
+          this.engage();
+          this.search.focus();
+        }
         return;
       }
       this.close();
     }
     this.inline = inline;
+    // Opened on hover: not in use yet (closes when the pointer leaves); by typing or the keyboard: in use
+    this.engaged = !hover;
     bar.hideTip();
     SB.GroupPanel.close(true);
     const h = (tag, cls) => bar.h(tag, cls);
@@ -408,11 +591,11 @@ BetterTabs.Overview = class {
     if (inline) {
       // The content of the button: the number of open tabs; a click closes the list
       const count = h("button", "btabs-ovp-tool btabs-ovp-count");
-      count.title = SB.S("ovTip");
+      count.title = SB.S("ovActionsTip");
       this.countText = h("span", "btabs-ov-count");
       this.countText.textContent = this.count ? this.count.textContent : "";
       count.append(this.countText, SB.Icons.make(bar.doc, "chevron", 8));
-      count.addEventListener("click", () => this.close());
+      count.addEventListener("click", () => this.actionMenu(this.group && this.group.isConnected ? this.group : count));
       top.append(count);
     }
     this.list = h("div", "btabs-ovp-list");
@@ -463,6 +646,12 @@ BetterTabs.Overview = class {
       this.query = bar.filter.text;
     }
     panel.addEventListener("keydown", e => this.onKey(e));
+    // Any use keeps the list open; leaving it closes a list that is not in use
+    panel.addEventListener("mousedown", () => this.engage(), true);
+    panel.addEventListener("keydown", () => this.engage(), true);
+    panel.addEventListener("focusin", () => this.engage());
+    panel.addEventListener("mouseenter", () => this.cancelHoverClose());
+    panel.addEventListener("mouseleave", () => this.hoverLeave());
     this.renderList();
     if (inline && !this.reducedMotion()) {
       // It grows out of the field: from the size of field and button to its own
@@ -470,14 +659,17 @@ BetterTabs.Overview = class {
       panel.classList.add("btabs-ovp-enter");
       Object.assign(panel.style, { left: g.from.left + "px", width: g.from.width + "px", top: g.top + "px" });
       panel.getBoundingClientRect();
-      panel.classList.add("btabs-ovp-anim");
+      panel.classList.add("btabs-ovp-anim", "btabs-ovp-growing");
       panel.classList.remove("btabs-ovp-enter");
+      bar.win.setTimeout(() => panel.classList.remove("btabs-ovp-growing"), 200);
     }
     this.position();
-    this.search.focus();
+    if (!hover) {
+      this.search.focus();
+    }
     if (inline) {
       const end = this.search.value.length;
-      this.search.setSelectionRange(end, end);
+      !hover && this.search.setSelectionRange(end, end);
       // The focus leaves the list (Tab key): back to the field in the tab bar
       panel.addEventListener("focusout", (e) => {
         if (e.relatedTarget && !panel.contains(e.relatedTarget)) {
@@ -527,6 +719,8 @@ BetterTabs.Overview = class {
     const panel = this.panel;
     this.panel = null;
     this.countText = null;
+    this.engaged = false;
+    this.cancelHoverClose();
     this.btn && this.btn.classList.remove("btabs-open");
     if (!this.inline) {
       panel.remove();
@@ -584,7 +778,8 @@ BetterTabs.Overview = class {
   inlineGeometry() {
     const win = this.bar.win;
     const r = this.group.getBoundingClientRect();
-    const EXT = 3;
+    // The search box of the list starts where the field of the tab bar starts: padding and border of the list lie outside
+    const EXT = 9;
     const start = this.SB.setting("overviewPosition") === "start";
     const from = { left: Math.round(r.left - EXT), width: Math.round(r.width + 2 * EXT) };
     const width = Math.max(from.width, this.inlineMinWidth || 0);
