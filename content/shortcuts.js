@@ -36,7 +36,8 @@ BetterTabs.Shortcuts = {
     unloadInactive: { label: "actUnload", def: "" },
     allToMain: { label: "actAllToMain", def: "" },
     closeAllTabs: { label: "actCloseAll", def: "" },
-    undo: { label: "scUndo", def: "" },
+    // Ctrl/Cmd+Z: only outside text fields and only while there is something to undo (Zotero's undo of text stays)
+    undo: { label: "scUndo", def: "accel+Z", shared: true },
   },
 
   _defaults: null,
@@ -234,7 +235,32 @@ BetterTabs.Shortcuts = {
         return "Better Tabs: " + this.SB.S(this.ACTIONS[other].label);
       }
     }
+    // An action that shares its shortcut with Zotero (undo: Zotero's undo in text fields) is no conflict
+    if (this.ACTIONS[action] && this.ACTIONS[action].shared && combo === this.defaultOf(action)) {
+      return null;
+    }
     return this.zoteroShortcuts(win).get(combo) || null;
+  },
+
+  /** Ctrl/Cmd+Z belongs to Better Tabs only outside text fields and while there is a step to undo. */
+  undoApplies(e) {
+    const t = e.target;
+    if (!this.SB.Groups.canUndo()) {
+      return false;
+    }
+    if (!t || t.nodeType !== 1) {
+      return true;
+    }
+    const name = t.localName;
+    if (["input", "textarea", "browser", "iframe", "editor", "html:input", "html:textarea", "search-textbox"].includes(name) || t.isContentEditable) {
+      return false;
+    }
+    const doc = t.ownerDocument;
+    const active = doc && doc.activeElement;
+    if (active && active !== doc.documentElement && (["input", "textarea", "browser", "iframe"].includes(active.localName) || active.isContentEditable)) {
+      return false;
+    }
+    return true;
   },
 
   async set(action, combo) {
@@ -369,6 +395,9 @@ BetterTabs.Shortcuts = {
     }
     const bar = this.SB.TabBars.bars.get(win);
     if (!bar) {
+      return;
+    }
+    if (action === "undo" && !this.undoApplies(e)) {
       return;
     }
     e.preventDefault();

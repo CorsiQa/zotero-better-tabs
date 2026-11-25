@@ -203,6 +203,10 @@ BetterTabs.Closed = {
     if (!items.length) {
       return;
     }
+    // Zotero gives a reader tab its title only after loading: the title comes from the item
+    for (const x of items) {
+      x.title = this.titleOf(x.itemID) || x.title || "…";
+    }
     this.entries.unshift({
       kind: group ? "group" : items.length > 1 ? "tabs" : "tab",
       items,
@@ -211,6 +215,18 @@ BetterTabs.Closed = {
       closedAt: Date.now(),
     });
     this.entries.length = Math.min(this.entries.length, this.MAX);
+  },
+
+  /** Title of the parent item (or of the attachment), as Zotero names the tab. */
+  titleOf(itemID) {
+    try {
+      const item = Zotero.Items.get(itemID);
+      const top = item && (item.parentItem || item);
+      return top ? String(top.getDisplayTitle() || "").trim() : "";
+    }
+    catch (e) {
+      return "";
+    }
   },
 
   label(entry) {

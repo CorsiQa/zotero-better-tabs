@@ -88,13 +88,17 @@ Changes for the next release are collected here. The section is renamed to the v
 - **Filter by tags of annotations and notes:** the “Tag” row of the filter menu opens a side menu with item tags, annotation tags and note tags.
 - **Workspaces:** save all open tabs with their groups, order and pins under a name, and open, update, rename or delete them from their own section in the list of open tabs or from the action menu.
 - **Recently closed:** the last 20 closed tabs and groups can be reopened from the action menu or with a shortcut, at the same reading position; groups keep name and color.
-- **Reading progress** as a thin line at the top of a tab (PDF and snapshot), default on.
+- **Reading progress** (advanced, off by default) in its own card: a bar, a dot, the visible part of the document on the line, or a tint of the whole tab (progress or visible part); top or bottom, gray track optional, accent or custom color, opacity, smallest size of the visible part. Also in the vertical list and in the preview of the settings.
+- **Pin button on hover:** over the icon of a group tab a pin appears (pins the group), on pinned tabs and groups “Unpin”; resting on it turns it into a red close button. Can be switched off; the waiting time is an advanced setting.
+- **Ctrl/Cmd+Z** undoes the last change to groups and pins, outside text fields.
+- The list opened from the search field in the tab bar can be resized at its free edge.
 - **Action menu:** entries for recently closed items, saved groups and workspaces; shortcuts are shown on the right as in Zotero's menus.
 - **New shortcuts** for collapsing all, expanding all, ungrouping all, reopening, saving a workspace, unloading inactive tabs, moving all to the main window and closing all tabs. Switching between groups and collapsing or expanding all have defaults (Ctrl/Cmd+Alt+arrows, or the first alternative not used by Zotero).
 - **Dragging a tab out of the window** shows a normal pointer and a hint “Open in new window” instead of a forbidden sign.
 
 ### Changed
 - Saved groups and workspaces are listed below the open tabs in the list.
+- “Tab label” stands first in the menu of the search scope, set apart by a separator.
 - **Settings page reorganized:** the tabs are now Tabs, Groups, Pop-ups, General and About. Library tab and button with open tabs moved to Tabs; the new tab Pop-ups gathers the tooltip, the preview on hover, the vertical tabs and unfolding pinned tabs on hover (now a card of its own). Advanced is now General and holds only settings that belong to no single function. Every setting has one place: delays, durations, limits and widths moved from Advanced into the card of their function, at its end in a block “Advanced” with fine values and rare variants. All separators and the alignment of pinned tabs are under Layout; the card Behavior under Groups is now called Groups; the number of undo steps has its own card Undo.
 - Every setting has a level (basic or advanced) in the schema; a later version hides advanced settings until “Show advanced settings” is turned on. `scripts/options-table.mjs` prints all settings with default and level for the roadmap.
 - The settings page “Organize” is now “Buttons” (library tab, button with the open tabs and its list); saved groups and automatic grouping moved to “Groups”.
@@ -134,6 +138,8 @@ Changes for the next release are collected here. The section is renamed to the v
 - The count badge is larger (it grows inwards and downwards), becomes a pill for two digits and stays above an unfolding pinned group.
 ### Fixed
 
+- “Recently closed” showed empty entries: the titles now come from the items.
+- A click on the magnifier of the search field in the tab bar opens only the menu of the search scope, not the list; the magnifier has no gray hover background.
 - Menus and lists of Better Tabs scrolled although there was room up to the edge of the window.
 - The list of open tabs closed after a moment when a tooltip appeared over it.
 - The list opened from the search field showed a scrollbar, and its search box was narrower than the field in the tab bar.

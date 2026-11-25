@@ -286,6 +286,12 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
     const close = this.h("div", "tab-close");
     close.append(this.h("span", "btabs-pv-x"));
     el.append(close);
+    // T14: reading progress with a sample position per document
+    if (s.readingProgress) {
+      const n = [...String(doc.title || "")].reduce((x, c) => (x * 31 + c.charCodeAt(0)) % 997, 7);
+      const p = 0.15 + (n % 70) / 100;
+      BetterTabs.Progress.place((tag, cls) => this.h(tag, cls), el, BetterTabs.Progress.look(k => s[k]), { p, a: Math.max(0, p - 0.08), b: Math.min(1, p + 0.04) });
+    }
     if (group) {
       this.bar.styleMember(el, group, { first, last, inner, style: s.memberStyle });
       this.members.push({ el, group });
@@ -298,6 +304,9 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
     }
     else {
       this.target(el, "tabs:secLabels", "tabs:secShape", "popups:secTooltip");
+    }
+    if (s.readingProgress) {
+      el.dataset.targets += "|tabs:secProgress";
     }
     return el;
   }

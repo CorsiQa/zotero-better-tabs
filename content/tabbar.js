@@ -412,11 +412,43 @@ ${size.icon !== 1 ? `.btabs-bar .tab-icon, .btabs-bar .btabs-pin-icon, .btabs-ov
 /* Search (O8): the words in the accent color; a hit in the item (fields, annotations, text) marks the whole tab */
 .btabs-hl { background: color-mix(in srgb, var(--btabs-accent, #027b6f) 26%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--btabs-accent, #027b6f) 45%, transparent);
   border-radius: 2px; color: inherit; }
-/* T11: reading progress as a thin line at the top of the tab (the bottom edge belongs to the group markings) */
-.btabs-bar .tab.btabs-hasprog { position: relative; }
-.btabs-bar .tab > .btabs-progress { position: absolute; top: 1px; inset-inline: 7px; height: 2px; border-radius: 1px; pointer-events: none;
-  background: linear-gradient(to right, var(--btabs-accent, #027b6f) calc(var(--btabs-p, 0) * 100%), color-mix(in srgb, var(--fill-primary, #000) 10%, transparent) 0); }
+/* Hover button over the icon of a group tab or a pinned element: pin, unpin; resting on it turns it into a red close button */
+.btabs-hb-host { position: relative; }
+.btabs-hbtn { position: absolute; top: 50%; width: 18px; height: 18px; margin-top: -9px; z-index: 7; box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center; border-radius: 4px; cursor: default;
+  color: var(--btabs-accent, #027b6f); background: color-mix(in srgb, var(--btabs-accent, #027b6f) 16%, var(--material-tabbar, #f2f2f2));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--btabs-accent, #027b6f) 35%, transparent);
+  animation: btabs-hb-in .14s ease-out; }
+.btabs-hbtn > svg { display: block; flex: none; }
+.btabs-hbtn:hover { background: color-mix(in srgb, var(--btabs-accent, #027b6f) 28%, var(--material-tabbar, #f2f2f2)); }
+.btabs-hbtn.btabs-hbtn-close { border-radius: 50%; background: var(--accent-red, #db2c3a); box-shadow: none; color: #fff; animation: btabs-hb-pop .18s ease-out; }
+.btabs-hbtn.btabs-hbtn-close .icon { -moz-context-properties: fill, fill-opacity; fill: #fff; fill-opacity: 1; color: #fff; }
+@keyframes btabs-hb-in { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+@keyframes btabs-hb-pop { 0% { transform: scale(.7); } 60% { transform: scale(1.15); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .btabs-hbtn, .btabs-hbtn.btabs-hbtn-close { animation: none; } }
+/* T14: reading progress. A line (bar, dot, visible part) at the top or bottom edge with rounded ends, over a gray
+   track; or a tint of the whole tab under its content. --btabs-p progress, --btabs-a/-b visible part (0–1),
+   --btabs-pc color, --btabs-po opacity, --btabs-pm smallest size of the visible part. */
+.btabs-bar .tab.btabs-hasprog, .btabs-pop-row.btabs-hasprog { position: relative; }
+.btabs-hasprog.btabs-prog-tint { isolation: isolate; }
+.btabs-progress { position: absolute; inset-inline: 7px; height: 3px; border-radius: 1.5px; pointer-events: none; opacity: var(--btabs-po, 1); }
 .btabs-bar .tab.btabs-pin > .btabs-progress { inset-inline: 4px; }
+.btabs-progress.btabs-pp-top { top: 1px; }
+.btabs-progress.btabs-pp-bottom { bottom: 1px; }
+.btabs-progress.btabs-ps-dot.btabs-pp-top { top: 3px; }
+.btabs-progress.btabs-ps-dot.btabs-pp-bottom { bottom: 3px; }
+.btabs-progress.btabs-ptrack { background: color-mix(in srgb, var(--fill-primary, #000) 12%, transparent); }
+.btabs-pmark { position: absolute; top: 0; bottom: 0; border-radius: 1.5px; background: var(--btabs-pc, #027b6f); }
+.btabs-ps-bar > .btabs-pmark { inset-inline-start: 0; width: max(3px, calc(var(--btabs-p, 0) * 100%)); }
+.btabs-ps-dot > .btabs-pmark { top: -2px; bottom: auto; width: 7px; height: 7px; border-radius: 50%;
+  inset-inline-start: calc(var(--btabs-p, 0) * (100% - 7px)); }
+.btabs-ps-segment > .btabs-pmark, .btabs-pf-window > .btabs-pmark {
+  width: max(var(--btabs-pm, 6px), calc((var(--btabs-b, 0) - var(--btabs-a, 0)) * 100%));
+  inset-inline-start: min(calc(var(--btabs-a, 0) * 100%), calc(100% - max(var(--btabs-pm, 6px), calc((var(--btabs-b, 0) - var(--btabs-a, 0)) * 100%)))); }
+/* Tinted tab: under the label, with the corners of the tab */
+.btabs-progress.btabs-ps-fill { inset: 0; height: auto; z-index: -1; border-radius: inherit; overflow: hidden; }
+.btabs-ps-fill > .btabs-pmark { border-radius: 0; background: color-mix(in srgb, var(--btabs-pc, #027b6f) 24%, transparent); }
+.btabs-pf-progress > .btabs-pmark { inset-inline-start: 0; width: calc(var(--btabs-p, 0) * 100%); }
 .btabs-bar .tab.btabs-hit { box-shadow: inset 0 0 0 1.5px var(--btabs-accent, #027b6f); background-color: color-mix(in srgb, var(--btabs-accent, #027b6f) 12%, transparent); }
 /* Color of the library icon and of the stack on the button with the open tabs: Zotero's blue (Zotero's own icon),
    Tab Teal, or gray like the other icons. Zotero's library icon is a colored picture: recolored through a mask. */
@@ -1291,6 +1323,138 @@ ${BetterTabs.PreviewPicker.CSS}
     this.appendCount(el, count);
     this.decorateHead(el, group, style);
     return el;
+  }
+
+  /**
+   * Hover button at the place of the icon: on a group tab a pin (pins the
+   * group), on a pinned tab or group “Unpin”. While the pointer rests on it
+   * (pinHoverCloseDelay), it turns into a red close button for the group or
+   * the pinned tab. Tabs that are not pinned close as before.
+   */
+  hoverBtnOver(e) {
+    if (!this.setting("pinHoverButton") || !this.setting("pinEnabled") || this.drag) {
+      this.hoverBtnHide();
+      return;
+    }
+    const host = e.target.closest && e.target.closest(".btabs-head, .tab.btabs-pin");
+    if (!host || !this.inner.contains(host) || host.classList.contains("btabs-editing") || host.querySelector(".btabs-head-input")) {
+      if (!(this.hb && this.hb.btn.contains(e.target))) {
+        this.hoverBtnHide();
+      }
+      return;
+    }
+    if (this.hb && this.hb.host === host && this.hb.btn.isConnected) {
+      return;
+    }
+    this.hoverBtnHide();
+    this.hoverBtnShow(host);
+  }
+
+  hoverBtnShow(host) {
+    const SB = this.SB;
+    const S = k => SB.S(k);
+    const pinnedTab = host.matches(".tab.btabs-pin");
+    const pinnedGroup = host.dataset.pin === "group";
+    const groupID = host.dataset.group || null;
+    const tabID = pinnedTab ? host.dataset.id : null;
+    if (!pinnedTab && !groupID) {
+      return;
+    }
+    const pinned = pinnedTab || pinnedGroup;
+    const btn = this.h("div", "btabs-hbtn btabs-hbtn-" + (pinned ? "unpin" : "pin"), { role: "button", "aria-label": S(pinned ? "hoverUnpinTip" : "hoverPinTip") });
+    btn.title = S(pinned ? "hoverUnpinTip" : "hoverPinTip");
+    const pinIcon = SB.Icons.make(this.doc, pinned ? "unpin" : "pin", 14);
+    btn.append(pinIcon);
+    // Place: over the icon of the element (a group tab without its icon: at the start of the name, on a background)
+    let x;
+    if (pinned) {
+      x = 4;
+    }
+    else {
+      const icon = host.querySelector(":scope > .btabs-head-icon");
+      const hr = host.getBoundingClientRect();
+      if (icon) {
+        const ir = icon.getBoundingClientRect();
+        x = Math.round(ir.left - hr.left + ir.width / 2 - 9);
+      }
+      else {
+        x = Math.max(2, (parseFloat(this.win.getComputedStyle(host).paddingInlineStart) || 8) - 3);
+        btn.classList.add("btabs-hbtn-solid");
+      }
+    }
+    btn.style.insetInlineStart = x + "px";
+    host.classList.add("btabs-hb-host");
+    const hb = { host, btn, state: "pin", timer: null };
+    const toClose = () => {
+      hb.timer = null;
+      hb.state = "close";
+      btn.className = "btabs-hbtn btabs-hbtn-close";
+      btn.title = S(groupID ? "hoverCloseGroupTip" : "hoverCloseTip");
+      btn.setAttribute("aria-label", btn.title);
+      btn.replaceChildren(this.cssIcon("x-8", "icon-16"));
+    };
+    const toPin = () => {
+      hb.state = "pin";
+      btn.className = "btabs-hbtn btabs-hbtn-" + (pinned ? "unpin" : "pin") + (btn.dataset.solid ? " btabs-hbtn-solid" : "");
+      btn.title = S(pinned ? "hoverUnpinTip" : "hoverPinTip");
+      btn.setAttribute("aria-label", btn.title);
+      btn.replaceChildren(pinIcon);
+    };
+    btn.classList.contains("btabs-hbtn-solid") && (btn.dataset.solid = "1");
+    btn.addEventListener("mouseenter", () => {
+      this.win.clearTimeout(hb.timer);
+      hb.timer = this.win.setTimeout(toClose, this.setting("pinHoverCloseDelay"));
+    });
+    btn.addEventListener("mouseleave", () => {
+      this.win.clearTimeout(hb.timer);
+      hb.timer = null;
+      hb.state === "close" && toPin();
+    });
+    btn.addEventListener("mousedown", (e) => {
+      // No drag of the element, no selection
+      e.preventDefault();
+      e.stopPropagation();
+    });
+    btn.addEventListener("dblclick", e => e.stopPropagation());
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.button !== 0) {
+        return;
+      }
+      const close = hb.state === "close";
+      this.hoverBtnHide();
+      this.popout.close(true);
+      const G = this.G;
+      try {
+        if (close) {
+          groupID ? this.closeGroup(groupID) : this.API.close(this.win, tabID);
+        }
+        else if (groupID) {
+          G.setPinnedGroup(groupID, !pinnedGroup);
+        }
+        else {
+          const t = this.API.tabsForBar(this.win).find(x => x.id === tabID);
+          t && t.itemID && G.setPinnedTabs([G.keyOf(t.itemID)], false);
+        }
+      }
+      catch (err) {
+        SB.logError(err);
+      }
+    });
+    host.append(btn);
+    this.hb = hb;
+  }
+
+  hoverBtnHide() {
+    const hb = this.hb;
+    if (!hb) {
+      return;
+    }
+    this.hb = null;
+    this.win.clearTimeout(hb.timer);
+    hb.btn.remove();
+    hb.host.classList.remove("btabs-hb-host");
   }
 
   sepNode() {
@@ -2637,6 +2801,9 @@ ${BetterTabs.PreviewPicker.CSS}
   }
 
   listen() {
+    // Pin button on hover over the icon of a group tab, unpin on pinned tabs and groups
+    this.inner.addEventListener("mouseover", e => this.hoverBtnOver(e));
+    this.inner.addEventListener("mouseleave", () => this.hoverBtnHide());
     this.strip.addEventListener("scroll", () => {
       this.updateArrows();
       this.popout.close(true);
@@ -2773,6 +2940,7 @@ ${BetterTabs.PreviewPicker.CSS}
   // -------------------------------------------------------------------
 
   onDragStart(e, id, el, groupID, pin = null) {
+    this.hoverBtnHide();
     this.hideTip();
     this.popout.close(true);
     this.pendingClear = false;
@@ -3342,7 +3510,8 @@ BetterTabs.TabBars = {
   IGNORED: ["uiTab", "recentColors", "conflictDismissed", "conflictWarned", "undoSteps", "shortcuts", "dragDwell",
     "popoutDelay", "hoverPreviewDelay", "tooltipDelay", "previewWithTooltip", "hoverPreviewSize", "hoverPreviewWidth",
     "hoverPreviewHeight", "hoverPreviewPageWidth", "collectionOpenLimit", "collectionSubcollections", "autoGroupTags",
-    "popoutWidth", "popoutWidthMode", "sortReading", "sortRanking", "windowTearOff", "windowTabBar"],
+    "popoutWidth", "popoutWidthMode", "sortReading", "sortRanking", "windowTearOff", "windowTabBar", "overviewInlineWidth",
+    "pinHoverButton", "pinHoverCloseDelay"],
 
   onSettings(key) {
     // The width of the list of open tabs: an open list takes it at once and stays open

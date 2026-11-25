@@ -43,7 +43,20 @@ var BetterTabs = {
     // (until the fifteenth iteration two switches: showIcon and itemTypeIcon)
     tabIcon: { def: "itemType", type: "enum", values: ["itemType", "document", "none"] },
     // T11: a thin line at the top of a document tab shows how far it is read
-    readingProgress: { def: true, type: "bool" },
+    // T14: reading progress in the tab (an advanced function, off by default)
+    readingProgress: { def: false, type: "bool", advanced: true },
+    // bar: progress from the start; dot: a dot at the position; segment: the visible part of the document; fill: the tab is tinted
+    progressStyle: { def: "bar", type: "enum", values: ["bar", "dot", "segment", "fill"], advanced: true },
+    // Tinted tab: progress from the start, or the visible part
+    progressFill: { def: "progress", type: "enum", values: ["progress", "window"], advanced: true },
+    progressPosition: { def: "top", type: "enum", values: ["top", "bottom"], advanced: true },
+    // The gray line under bar, dot and segment
+    progressTrack: { def: true, type: "bool", advanced: true },
+    progressColorMode: { def: "accent", type: "enum", values: ["accent", "custom"], advanced: true },
+    progressColor: { def: "#027b6f", type: "color", advanced: true },
+    progressOpacity: { def: 100, type: "int", min: 10, max: 100, advanced: true },
+    // Smallest size of the visible part (segment, tinted part), so long documents still show it
+    progressMinSize: { def: 6, type: "int", min: 2, max: 40, advanced: true },
     // Card “Size and Shape”
     tabTextSize: { def: "normal", type: "enum", values: ["small", "normal", "large"] },
     tabMinWidth: { def: 100, type: "int", min: 40, max: 600 },
@@ -64,6 +77,9 @@ var BetterTabs = {
     pinGroupIcon: { def: "folder", type: "enum", values: ["folder", "initial", "count", "none"], advanced: true },
     // Outline around the pinned group that holds the selected tab
     pinActiveMark: { def: false, type: "bool", advanced: true },
+    // Pin button on hover over the icon of a group tab (unpin on pinned tabs and groups); resting turns it into a close button
+    pinHoverButton: { def: true, type: "bool" },
+    pinHoverCloseDelay: { def: 1000, type: "int", min: 300, max: 3000, advanced: true },
     // Card “Library Tab”
     libMode: { def: "tab", type: "enum", values: ["tab", "square"] },
     libWidthMode: { def: "flexible", type: "enum", values: ["flexible", "fixed", "fit"], advanced: true },
@@ -80,6 +96,8 @@ var BetterTabs = {
     // The field is pulled out (true) or pushed back into the button (false); set by dragging
     overviewSearchOpen: { def: true, type: "bool", advanced: true },
     overviewSearchWidth: { def: 180, type: "int", min: 140, max: 300, advanced: true },
+    // Width of the list opened from the search field, set by dragging its free edge (0: as small as possible)
+    overviewInlineWidth: { def: 0, type: "int", min: 0, max: 720, advanced: true },
     // O8: where the search of the list looks (chosen with the magnifier, as in Zotero's search field)
     searchScope: { def: "label", type: "enum", values: ["label", "titleCreator", "fields", "notes", "fulltext", "all"] },
     // O5: sorting and filtering by data of other plugins, only when switched on
@@ -792,6 +810,13 @@ BetterTabs.Icons = {
       case "trash":
         // Bin with lid: deleting a list (custom palette)
         line("M2.5 4.5h11M6 4.5V3a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1.5M4 4.5l.7 8.6a1 1 0 0 0 1 .9h4.6a1 1 0 0 0 1-.9l.7-8.6M6.75 7v4.5M9.25 7v4.5");
+        break;
+      case "pin":
+        // A pushpin: head, body, needle
+        line("M5.5 1.5h5M6.5 1.5v4L4 8.5h8L9.5 5.5v-4M8 8.5v6");
+        break;
+      case "unpin":
+        line("M5.5 1.5h5M6.5 1.5v4L4 8.5h8L9.5 5.5v-4M8 8.5v6M2.5 2.5l11 11");
         break;
       case "search":
         line("M7 2.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM10.3 10.3l3.7 3.7");

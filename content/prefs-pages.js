@@ -138,8 +138,6 @@ Object.assign(BetterTabs.PaneController.prototype, {
     }
     // Icon of the tabs: item type, file type or none (one setting instead of two switches)
     labelRows.push(this.field(S("optTabIcon"), this.seg("tabIcon", SB.SCHEMA.tabIcon.values, "tabIcon_", { tooltips: true }), S("infoTabIcon")));
-    // T11: reading progress as a thin line in the tab
-    labelRows.push(this.h("div", { class: "btabs-checks" }, this.check("readingProgress", "optReadingProgress", { info: S("infoReadingProgress") })));
 
     // Layout (T6, T7, P3): alignment and all separators; those of pinned tabs only while pinning is on
     const layoutAdv = [];
@@ -156,6 +154,9 @@ Object.assign(BetterTabs.PaneController.prototype, {
       pinAdv.push(this.field(S("optPinGroupIcon"), this.seg("pinGroupIcon", SB.SCHEMA.pinGroupIcon.values, "pinIcon_")));
     }
     pinAdv.push(this.h("div", { class: "btabs-checks" }, this.check("pinActiveMark", "optPinActiveMark", { info: S("infoPinActiveMark") })));
+    if (SB.setting("pinHoverButton")) {
+      pinAdv.push(this.field(S("optPinHoverCloseDelay"), this.rangeSingle("pinHoverCloseDelay", { step: 100, unit: "ms" })));
+    }
 
     // Library tab (T8): its own size, the path of the collection, or a square button
     const libSquare = SB.setting("libMode") === "square";
@@ -171,7 +172,7 @@ Object.assign(BetterTabs.PaneController.prototype, {
     panel.append(
       this.previewCard(),
       this.featureCard({ title: S("secLabels"), info: S("infoLabels"), desc: S("cardLabels"),
-        keys: ["titleFormat", "titleParts", "titleSeparator", "citationLength", "tabIcon", "readingProgress"] },
+        keys: ["titleFormat", "titleParts", "titleSeparator", "citationLength", "tabIcon"] },
       ...labelRows, this.advanced(labelAdv)),
       this.featureCard({ title: S("secShape"), info: S("infoShape"), desc: S("cardShape"),
         keys: ["tabMinWidth", "tabMaxWidth", "tabTextSize", "twoLines"] },
@@ -185,8 +186,9 @@ Object.assign(BetterTabs.PaneController.prototype, {
       pinOn ? this.h("div", { class: "btabs-checks" }, this.check("separatorPinned", "optSeparatorPinned")) : null,
       this.advanced(layoutAdv)),
       this.featureCard({ title: S("secPinned"), info: S("infoPinned"), desc: S("cardPinned"), switchKey: "pinEnabled",
-        keys: ["pinnedGroupShape", "pinGroupIcon", "pinActiveMark"] },
+        keys: ["pinnedGroupShape", "pinGroupIcon", "pinActiveMark", "pinHoverButton", "pinHoverCloseDelay"] },
       this.field(S("optPinnedGroupShape"), this.seg("pinnedGroupShape", SB.SCHEMA.pinnedGroupShape.values, "pinShape_", { rerender: true })),
+      this.h("div", { class: "btabs-checks" }, this.check("pinHoverButton", "optPinHoverButton", { rerender: true, info: S("infoPinHoverButton") })),
       this.advanced(pinAdv)),
       this.featureCard({ title: S("secLibraryTab"), info: S("infoLibraryTab"), desc: S("cardLibraryTab"),
         keys: ["libMode", "libWidthMode", "libWidth", "libPath"] },
@@ -202,7 +204,68 @@ Object.assign(BetterTabs.PaneController.prototype, {
         this.check("windowTearOff", "optWindowTearOff"),
         this.check("windowTabBar", "optWindowTabBar")),
       this.hint(S("hintWindowTabBar"))),
+      this.progressCard(),
     );
+  },
+
+  /**
+   * T14 (advanced function): reading progress in the tab as a bar, a dot,
+   * the visible part on the line, or a tint of the tab.
+   */
+  progressCard() {
+    const S = (k, a) => this.S(k, a);
+    const SB = this.SB;
+    const style = SB.setting("progressStyle");
+    const tint = style === "fill";
+    const rows = [this.field(S("optProgressStyle"), this.seg("progressStyle", SB.SCHEMA.progressStyle.values, "progStyle_", { rerender: true, tooltips: true }))];
+    if (tint) {
+      rows.push(this.field(S("optProgressFill"), this.seg("progressFill", SB.SCHEMA.progressFill.values, "progFill_", { rerender: true, tooltips: true })));
+    }
+    else {
+      rows.push(this.field(S("optProgressPosition"), this.seg("progressPosition", SB.SCHEMA.progressPosition.values, "progPos_")),
+        this.h("div", { class: "btabs-checks" }, this.check("progressTrack", "optProgressTrack")));
+    }
+    rows.push(this.field(S("optProgressColor"), this.seg("progressColorMode", SB.SCHEMA.progressColorMode.values, "progColor_", { rerender: true })));
+    if (SB.setting("progressColorMode") === "custom") {
+      rows.push(...this.colorRow("progressColor", S("optProgressColorPick")));
+    }
+    rows.push(this.field(S("optProgressOpacity"), this.rangeSingle("progressOpacity", { step: 5, unit: "%" })));
+    // The visible part (on the line or in the tab) has a smallest size
+    if (style === "segment" || (tint && SB.setting("progressFill") === "window")) {
+      rows.push(this.field(S("optProgressMinSize"), this.rangeSingle("progressMinSize", { step: 1, unit: "px" }), S("infoProgressMinSize")));
+    }
+    return this.featureCard({ title: S("secProgress"), info: S("infoReadingProgress"), desc: S("cardProgress"), switchKey: "readingProgress",
+      keys: ["progressStyle", "progressFill", "progressPosition", "progressTrack", "progressColorMode", "progressColor", "progressOpacity", "progressMinSize"] },
+    ...rows);
+  },
+
+  /** A swatch for a color setting that opens the color picker of the plugin below it. */
+  colorRow(key, label) {
+    const SB = this.SB;
+    const S = (k, a) => this.S(k, a);
+    const h = (tag, cls) => this.h(tag, cls ? { class: cls } : {});
+    const box = this.h("div", { class: "btabs-accent-picker" });
+    const swatch = BetterTabs.Swatches.make(h, this.doc, SB.setting(key), {
+      label,
+      onPick: () => {
+        if (box.firstChild) {
+          box.replaceChildren();
+          return;
+        }
+        const picker = new BetterTabs.ColorPicker({ h, S, doc: this.doc }, {
+          color: SB.setting(key),
+          onInput: (c) => {
+            swatch.style.setProperty("--c", c);
+            this.win.clearTimeout(this._colorTimer);
+            this._colorTimer = this.win.setTimeout(() => this.set(key, c), 80);
+          },
+          onDone: () => box.replaceChildren(),
+        });
+        box.append(picker.el);
+      },
+    });
+    swatch.classList.add("btabs-accent-swatch");
+    return [this.field(label, swatch), box];
   },
 
   /** Better Tabs' button with the list of open tabs (O1–O5), or Zotero's “List All Tabs” in its place. */
@@ -220,7 +283,7 @@ Object.assign(BetterTabs.PaneController.prototype, {
         : null,
     ] : [];
     return this.featureCard({ title: S("secOverview"), info: S("infoOverview"), desc: S("cardOverview"),
-      keys: ["overviewEnabled", "overviewPosition", "overviewWidth", "sortReading", "sortRanking", "searchScope", "overviewSearch", "overviewSearchOpen", "overviewSearchWidth"] },
+      keys: ["overviewEnabled", "overviewPosition", "overviewWidth", "sortReading", "sortRanking", "searchScope", "overviewSearch", "overviewSearchOpen", "overviewSearchWidth", "overviewInlineWidth"] },
     this.field(S("optOverviewButton"), this.segments([
       { value: "plugin", label: S("ovBtn_plugin"), tooltip: S("ovBtn_pluginTip") },
       { value: "zotero", label: S("ovBtn_zotero"), tooltip: S("ovBtn_zoteroTip") },

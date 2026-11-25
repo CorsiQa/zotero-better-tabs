@@ -247,6 +247,13 @@ BetterTabs.Popout = class {
     this.line = bar.h("div", "btabs-pop-line");
     this.line.hidden = true;
     el.append(this.line);
+    // T14: reading progress in the rows as in the tabs
+    try {
+      SB.Progress.apply(bar, el);
+    }
+    catch (e) {
+      SB.logError(e);
+    }
     // “Fitting”: as wide as the longest row with its label and the close button, at most FIT_MAX
     let width = SB.setting("popoutWidth");
     if (fit) {

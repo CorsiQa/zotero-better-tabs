@@ -57,7 +57,7 @@ BetterTabs.Overview = class {
 /* Magnifier with a small arrow: the menu of the search scope (as in Zotero's search field, without a separator) */
 .btabs-scope { appearance: none; -moz-appearance: none; flex: none; display: flex; align-items: center; gap: 1px; height: 20px; margin: 0 0 0 -3px; padding: 0 3px;
   border: 0; border-radius: 4px; background: transparent; color: var(--fill-secondary, GrayText); cursor: default; }
-.btabs-scope:hover { background: var(--fill-quinary, rgba(0,0,0,.07)); color: var(--fill-primary); }
+.btabs-scope:hover { color: var(--fill-primary); }
 .btabs-scope > svg { display: block; flex: none; }
 .btabs-ovp-row.btabs-hit { box-shadow: inset 0 0 0 1.5px var(--btabs-accent, #027b6f); }
 #btabs-ov-filter, #btabs-ov-filter:focus, #btabs-ov-filter:focus-visible, #btabs-ov-filter:hover {
@@ -230,11 +230,8 @@ BetterTabs.Overview = class {
     input.setAttribute("no-native", "true");
     input.placeholder = this.scopeLabel();
     input.setAttribute("aria-label", SB.S("ovSearch"));
-    // The magnifier opens the list from the field, with the menu of the search scope
-    const scope = this.scopeButton(() => {
-      this.open({ inline: true });
-      this.panel && this.scopeBtn && this.toggleMenu("scope", this.scopeBtn);
-    });
+    // The magnifier opens only the menu of the search scope (the list opens on hover over the button or by typing)
+    const scope = this.scopeButton(b => this.scopePopup(b));
     field.append(scope, input);
     // Clicks and keys stay in the field: no selection of a tab, no window dragging, no tab navigation of Zotero
     field.addEventListener("mousedown", e => e.stopPropagation());
@@ -658,7 +655,7 @@ BetterTabs.Overview = class {
     this.foot = h("div", "btabs-ovp-foot");
     if (inline) {
       panel.classList.add("btabs-ovp-inline");
-      panel.append(top, this.list, this.foot);
+      panel.append(top, this.list, this.foot, this.widthGrip(panel, true));
     }
     else {
       panel.append(top, this.list, this.foot, this.widthGrip(panel));
@@ -837,7 +834,8 @@ BetterTabs.Overview = class {
     const EXT = 9;
     const start = this.SB.setting("overviewPosition") === "start";
     const from = { left: Math.round(r.left - EXT), width: Math.round(r.width + 2 * EXT) };
-    const width = Math.max(from.width, this.inlineMinWidth || 0);
+    // Width: at least field and button and the smallest width; wider after dragging its free edge
+    const width = Math.min(win.innerWidth - 8, Math.max(from.width, this.inlineMinWidth || 0, this.SB.setting("overviewInlineWidth") || 0));
     let left = start ? from.left : from.left + from.width - width;
     left = Math.max(4, Math.min(left, win.innerWidth - width - 4));
     // The search row lies over the field
@@ -869,9 +867,11 @@ BetterTabs.Overview = class {
   /**
    * Grip on the free edge of the list (left if the list hangs from the
    * button at the right end): dragging changes its width within the limits
-   * of the setting “Width of the list” and stores it.
+   * of the setting “Width of the list” and stores it. inline: the list
+   * opened from the search field (O6); its width is stored separately and
+   * never gets smaller than field and button.
    */
-  widthGrip(panel) {
+  widthGrip(panel, inline = false) {
     const SB = this.SB;
     const atEnd = SB.setting("overviewPosition") !== "start";
     const grip = this.bar.h("div", "btabs-ovp-grip " + (atEnd ? "btabs-grip-start" : "btabs-grip-end"));
@@ -884,6 +884,8 @@ BetterTabs.Overview = class {
       e.stopPropagation();
       const rule = SB.SCHEMA.overviewWidth;
       const startW = panel.getBoundingClientRect().width;
+      const min = inline ? Math.max(this.inlineGeometry().from.width, this.inlineMinWidth || 0) : rule.min;
+      inline && panel.classList.remove("btabs-ovp-anim");
       // The list keeps its anchored edge: only its width changes, without moving it each time
       const r = panel.getBoundingClientRect();
       const win = this.bar.win;
@@ -894,15 +896,16 @@ BetterTabs.Overview = class {
       let w = startW;
       SB.dragEdge(e, this.bar.bar, {
         onMove: (dx) => {
-          w = Math.round(Math.max(rule.min, Math.min(rule.max, startW + dx * (atEnd ? -1 : 1))));
+          w = Math.round(Math.max(min, Math.min(rule.max, startW + dx * (atEnd ? -1 : 1))));
           panel.style.width = w + "px";
         },
         onEnd: () => {
           panel.style.right = "";
-          this.position();
           if (w !== startW) {
-            SB.Store.setSetting("overviewWidth", w);
+            SB.Store.setSetting(inline ? "overviewInlineWidth" : "overviewWidth", w);
           }
+          this.panel === panel && this.position();
+          inline && panel.classList.add("btabs-ovp-anim");
         },
       });
     });
@@ -956,23 +959,64 @@ BetterTabs.Overview = class {
     return this.SB.S("scope_" + this.SB.TabSearch.scope());
   }
 
+  /** A new scope: placeholders of both fields; an open list searches again. */
+  setScope(scope) {
+    const SB = this.SB;
+    return SB.Store.setSetting("searchScope", scope).then(() => {
+      this.search && (this.search.placeholder = this.scopeLabel());
+      this.inlineInput && (this.inlineInput.placeholder = this.scopeLabel());
+      this.panel && this.renderList();
+    });
+  }
+
+  /**
+   * Menu of the search scope for the field in the tab bar, as Zotero's menu
+   * of its search field (XUL): the list itself does not open.
+   */
+  scopePopup(anchor) {
+    const SB = this.SB;
+    const doc = this.bar.doc;
+    doc.getElementById("btabs-scope-menu")?.remove();
+    const popup = doc.createXULElement("menupopup");
+    popup.id = "btabs-scope-menu";
+    const current = SB.TabSearch.scope();
+    SB.TabSearch.SCOPES.forEach((scope, i) => {
+      const mi = doc.createXULElement("menuitem");
+      mi.setAttribute("type", "radio");
+      mi.setAttribute("label", SB.S("scope_" + scope));
+      scope === current && mi.setAttribute("checked", "true");
+      mi.addEventListener("command", () => {
+        this.setScope(scope).catch(e => SB.logError(e));
+      });
+      popup.append(mi);
+      // The label of the tab stands apart, as “All Fields & Tags” in Zotero's menu
+      i === 0 && popup.append(doc.createXULElement("menuseparator"));
+    });
+    (doc.getElementById("mainPopupSet") || doc.documentElement).append(popup);
+    popup.addEventListener("popuphidden", (e) => {
+      if (e.target === popup) {
+        popup.remove();
+      }
+    });
+    popup.openPopup(anchor, "after_start", 0, 2, false, false);
+  }
+
   fillScopeMenu(el) {
     const SB = this.SB;
     const current = SB.TabSearch.scope();
-    for (const scope of SB.TabSearch.SCOPES) {
+    SB.TabSearch.SCOPES.forEach((scope, i) => {
+      i === 1 && el.append(this.bar.h("div", "btabs-msep"));
       this.menuItem(el, SB.S("scope_" + scope), {
         checked: scope === current,
         radio: true,
         onClick: () => {
-          SB.Store.setSetting("searchScope", scope).then(() => {
-            this.search && (this.search.placeholder = this.scopeLabel());
-            this.inlineInput && (this.inlineInput.placeholder = this.scopeLabel());
+          this.setScope(scope).then(() => {
             this.closeMenu();
             this.search && this.search.focus();
           });
         },
       });
-    }
+    });
   }
 
   /** Rows in the order of the tab bar, with group headings; the list is rebuilt after every change. */

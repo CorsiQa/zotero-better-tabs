@@ -1,19 +1,24 @@
-/* Better Tabs – reading progress in the tab (roadmap T11)
+/* Better Tabs – reading progress in the tab (roadmap T14)
  *
- * A thin line at the top of a document tab shows how far down the
- * document is read. An open PDF: the scroll position of its view (every
- * few seconds and when a tab is drawn). A tab that is not loaded: the
- * last page Zotero stored for the attachment and the number of pages
- * (known from an earlier view, or from Zotero's full-text index); a
- * snapshot: its stored scroll position. EPUB files store a position Zotero
- * gives no page number for: no line.
+ * Shows in a tab (and in the rows of the vertical list) how far a document
+ * is read: a bar from the start, a dot at the position, the visible part of
+ * the document as a segment of the bar, or a tint of the whole tab (from
+ * the start or the visible part). Sources: an open PDF the scroll position
+ * of its view (every few seconds and when a tab is drawn); a tab that is not
+ * loaded the last page Zotero stored for the attachment and the number of
+ * pages (known from an earlier view, or from Zotero's full-text index); a
+ * snapshot its scroll position. EPUB files store a position Zotero gives no
+ * page number for: nothing is shown.
+ *
+ * A value is { p, a, b }: p the progress 0–1 (0 at the top, 1 at the end),
+ * a and b the start and end of the visible part (0–1).
  */
 
 /* global Zotero, BetterTabs */
 
 BetterTabs.Progress = {
   INTERVAL: 3000,
-  _value: new Map(), // itemID → fraction 0–1 (open view)
+  _value: new Map(), // itemID → { p, a, b } (open view)
   _pages: new Map(), // itemID → number of pages
   _asked: new Set(),
 
@@ -60,13 +65,22 @@ BetterTabs.Progress = {
         continue;
       }
       const f = this.measure(t);
-      if (f !== null) {
+      if (f) {
         this._value.set(t.itemID, f);
       }
     }
   },
 
-  /** Scroll position of the view of an open document (0 at the top, 1 at the end), or null. */
+  /** Position of a scrolling element: progress and visible part. */
+  fromScroll(el) {
+    const H = el.scrollHeight;
+    const h = el.clientHeight;
+    const top = Math.max(0, el.scrollTop);
+    const clamp = x => Math.max(0, Math.min(1, x));
+    return { p: clamp(top / (H - h)), a: clamp(top / H), b: clamp((top + h) / H) };
+  },
+
+  /** Position of the view of an open document as { p, a, b }, or null. */
   measure(t) {
     try {
       const reader = Zotero.Reader.getByTabID(t.id);
@@ -80,23 +94,25 @@ BetterTabs.Progress = {
         this._pages.set(t.itemID, viewer.pagesCount);
         const c = viewer.container;
         if (c && c.scrollHeight > c.clientHeight) {
-          return Math.max(0, Math.min(1, c.scrollTop / (c.scrollHeight - c.clientHeight)));
+          return this.fromScroll(c);
         }
-        return viewer.pagesCount > 1 ? (viewer.currentPageNumber - 1) / (viewer.pagesCount - 1) : 1;
+        const n = viewer.pagesCount;
+        const cur = viewer.currentPageNumber || 1;
+        return { p: n > 1 ? (cur - 1) / (n - 1) : 1, a: (cur - 1) / n, b: cur / n };
       }
       // Snapshot: the scrolling document of the view
       const view = reader._internalReader && reader._internalReader._primaryView;
       const doc = view && view._iframeWindow && view._iframeWindow.document;
       const el = doc && doc.scrollingElement;
       if (el && el.scrollHeight > el.clientHeight * 1.2 && !(reader._type === "epub")) {
-        return Math.max(0, Math.min(1, el.scrollTop / (el.scrollHeight - el.clientHeight)));
+        return this.fromScroll(el);
       }
     }
     catch (e) {}
     return null;
   },
 
-  /** Progress of a tab, or null. */
+  /** Progress of a tab as { p, a, b }, or null. */
   value(t) {
     if (!t.itemID || t.library || t.contentType !== "reader") {
       return null;
@@ -114,11 +130,13 @@ BetterTabs.Progress = {
         return null;
       }
       if (item.isSnapshotAttachment && item.isSnapshotAttachment()) {
-        return Math.max(0, Math.min(1, last / 100));
+        const p = Math.max(0, Math.min(1, last / 100));
+        return { p, a: p, b: p };
       }
       const pages = this._pages.get(t.itemID);
       if (pages) {
-        return pages > 1 ? Math.min(1, last / (pages - 1)) : 1;
+        // The stored page is the visible part
+        return { p: pages > 1 ? Math.min(1, last / (pages - 1)) : 1, a: Math.min(1, last / pages), b: Math.min(1, (last + 1) / pages) };
       }
       this.askPages(t.itemID);
     }
@@ -144,28 +162,74 @@ BetterTabs.Progress = {
     }).catch(() => {});
   },
 
-  /** Draw the lines into the tabs of a tab bar (outside the drawing of the tabs, which keeps unchanged tabs). */
-  apply(bar) {
-    if (!bar.strip) {
+  /** Look of the display from the settings (the same for all tabs of a bar). */
+  look(get = k => this.SB.setting(k)) {
+    const look = {
+      style: get("progressStyle"),
+      fill: get("progressFill"),
+      pos: get("progressPosition"),
+      track: !!get("progressTrack"),
+      color: get("progressColorMode") === "custom" ? get("progressColor") : "var(--btabs-accent, #027b6f)",
+      opacity: get("progressOpacity") / 100,
+      min: get("progressMinSize"),
+    };
+    look.sig = [look.style, look.fill, look.pos, look.track, look.color, look.opacity, look.min].join("|");
+    return look;
+  },
+
+  /** The element of the display for a look (h: the element maker of a tab bar or of the preview). */
+  build(h, look) {
+    const kind = look.style;
+    const line = h("div", "btabs-progress btabs-ps-" + kind + " btabs-pp-" + look.pos
+      + (look.track && kind !== "fill" ? " btabs-ptrack" : "")
+      + (kind === "fill" ? " btabs-pf-" + look.fill : ""));
+    line.dataset.sig = look.sig;
+    line.append(h("i", "btabs-pmark"));
+    line.style.setProperty("--btabs-pc", look.color);
+    line.style.setProperty("--btabs-po", String(look.opacity));
+    line.style.setProperty("--btabs-pm", look.min + "px");
+    return line;
+  },
+
+  /** Put a display into a tab (or a row of the vertical list) and give it a value { p, a, b }. */
+  place(h, el, look, v) {
+    let line = el.querySelector(":scope > .btabs-progress");
+    if (!line || line.dataset.sig !== look.sig) {
+      line && line.remove();
+      line = this.build(h, look);
+      el.append(line);
+      el.classList.add("btabs-hasprog");
+      el.classList.toggle("btabs-prog-tint", look.style === "fill");
+    }
+    const r = x => String(Math.round(x * 1000) / 1000);
+    line.style.setProperty("--btabs-p", r(v.p));
+    line.style.setProperty("--btabs-a", r(v.a));
+    line.style.setProperty("--btabs-b", r(Math.max(v.a, v.b)));
+    return line;
+  },
+
+  /**
+   * Draw the display into the tabs of a tab bar and the rows of its vertical
+   * list (outside the drawing of the tabs, which keeps unchanged tabs).
+   * root: only the elements below it (a vertical list that just opened).
+   */
+  apply(bar, root = null) {
+    if (!bar.bar) {
       return;
     }
     const on = this.on();
+    const look = on ? this.look() : null;
     const tabs = new Map(bar.API.tabsForBar(bar.win).map(t => [t.id, t]));
-    for (const el of bar.strip.querySelectorAll(".tab[data-id]")) {
+    const h = (tag, cls) => bar.h(tag, cls);
+    for (const el of (root || bar.bar).querySelectorAll(".tab[data-id], .btabs-pop-row[data-id]")) {
       const t = tabs.get(el.dataset.id);
       const v = on && t ? this.value(t) : null;
-      let line = el.querySelector(":scope > .btabs-progress");
-      if (v === null) {
-        line && line.remove();
-        el.classList.remove("btabs-hasprog");
+      if (!v) {
+        el.querySelector(":scope > .btabs-progress")?.remove();
+        el.classList.remove("btabs-hasprog", "btabs-prog-tint");
         continue;
       }
-      if (!line) {
-        line = bar.h("div", "btabs-progress");
-        el.append(line);
-        el.classList.add("btabs-hasprog");
-      }
-      line.style.setProperty("--btabs-p", String(Math.round(v * 1000) / 1000));
+      this.place(h, el, look, v);
     }
   },
 };
