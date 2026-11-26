@@ -45,6 +45,28 @@ export function note(msg) {
   }
 }
 
+/** Bring the window of the test runner to the front (it then runs at full speed). */
+export function runnerToFront() {
+  try {
+    // eslint-disable-next-line no-undef
+    window.focus();
+  }
+  catch (e) {}
+}
+
+/** Resident memory of Zotero's processes in MB, or null. */
+export async function memoryMB() {
+  try {
+    // eslint-disable-next-line no-undef
+    const info = await ChromeUtils.requestProcInfo();
+    const all = [info, ...(info.children || [])];
+    return Math.round(all.reduce((sum, p) => sum + (Number(p.memory) || 0), 0) / 1048576);
+  }
+  catch (e) {
+    return null;
+  }
+}
+
 export function sleep(ms) {
   return new Promise(r => setTimeout(r, ms));
 }
@@ -336,6 +358,8 @@ export async function drag(source, zone, point, { rest = 0, overs = 3 } = {}) {
   if (!windowOf(source).closed) {
     dragEvent("dragend", source, dt, source.isConnected ? at(source) : point);
   }
+  // Better Tabs focuses the main window after a drag: the runner comes to the front again
+  runnerToFront();
   return drop;
 }
 

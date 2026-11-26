@@ -2,7 +2,7 @@
 
 /* global describe, it, before, afterEach, assert, Zotero */
 
-import { SB, bar, win, reset, readData, dataPath, waitFor, note } from "./helpers.js";
+import { SB, bar, win, reset, readData, dataPath, waitFor, note, memoryMB, runnerToFront } from "./helpers.js";
 
 // For all spec files (hooks at the top level belong to Mocha's root suite):
 // the last log lines and errors of Better Tabs are kept in a small ring
@@ -30,11 +30,17 @@ before(function () {
   };
 });
 
-afterEach(function () {
-  if (this.currentTest && this.currentTest.state === "failed") {
-    note("log of Better Tabs before the failure of “" + this.currentTest.title + "”:\n  " + (ring.join("\n  ") || "(nothing)"));
+afterEach(async function () {
+  const t = this.currentTest;
+  if (t && t.state === "failed") {
+    note("log of Better Tabs before the failure of “" + t.title + "”:\n  " + (ring.join("\n  ") || "(nothing)"));
   }
   ring.length = 0;
+  // A slow test: how much memory Zotero uses (the test machines have a few GB)
+  if (t && (t.state === "failed" || t.duration > 8000)) {
+    note("memory after “" + t.title + "”: " + (await memoryMB()) + " MB");
+  }
+  runnerToFront();
 });
 
 describe("Startup", function () {

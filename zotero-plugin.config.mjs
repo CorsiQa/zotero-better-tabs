@@ -53,6 +53,11 @@ export default defineConfig({
       // slows the run down and fills the memory of the test machine
       "extensions.zotero.debug.log": false,
       "extensions.zotero.debug.time": false,
+      // The runner's window is in the background whenever the plugin focuses the main
+      // window (after a drag, for instance); timers in background windows are slowed
+      // down more and more, and every wait of the tests with them
+      "dom.min_background_timeout_value": 4,
+      "dom.timeout.enable_budget_throttling": false,
       // Windows throttles a covered or occluded window, and timers in it then stall.
       "widget.windows.window_occlusion_tracking.enabled": false,
       "widget.windows.window_occlusion_tracking_display_state.enabled": false,
