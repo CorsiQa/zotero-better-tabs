@@ -407,17 +407,34 @@ BetterTabs.Groups = {
 
   // --- Undo -----------------------------------------------------------------
 
-  /** Store the state before a change. label: string key of the action (“undoCreate” …). extra: data for special undo steps. */
+  /**
+   * Store the state before a change. label: string key of the action (“undoCreate” …). extra: data for special undo steps.
+   * Every step has an increasing id (for Zotero's undo history) and its time (to compare with the reader's own undo).
+   */
   snapshot(label, extra) {
-    this.undoStack.push({ label, state: JSON.stringify(this.data), extra: extra || null });
+    this._stepID = (this._stepID || 0) + 1;
+    this.undoStack.push({ id: this._stepID, time: Date.now(), label, state: JSON.stringify(this.data), extra: extra || null });
     const max = this.SB.setting("undoSteps");
     while (this.undoStack.length > max) {
       this.undoStack.shift();
     }
+    this.SB.UndoBridge && this.SB.UndoBridge.sync();
+  },
+
+  /** Time of the newest step that can be undone, or 0. */
+  lastStepTime() {
+    const top = this.undoStack[this.undoStack.length - 1];
+    return top ? top.time : 0;
   },
 
   canUndo() {
     return this.undoStack.length > 0;
+  },
+
+  /** Forget all steps (also in Zotero's undo history). */
+  clearUndo() {
+    this.undoStack.length = 0;
+    this.SB.UndoBridge && this.SB.UndoBridge.sync();
   },
 
   undoLabel() {
@@ -429,7 +446,7 @@ BetterTabs.Groups = {
   undo(win) {
     const top = this.undoStack.pop();
     if (!top) {
-      return;
+      return false;
     }
     if (top.extra && top.extra.reopen && win) {
       this.SB.TabsAPI.undoClose(win);
@@ -442,6 +459,9 @@ BetterTabs.Groups = {
     this.data.workspaces = workspaces || [];
     this.save();
     this.emit();
+    // Zotero's undo history learns of the step that is gone once it has moved it to its redo list
+    this.SB.UndoBridge && this.SB.UndoBridge.sync({ later: true });
+    return true;
   },
 
   // --- Changes ----------------------------------------------------------------
@@ -749,5 +769,114 @@ BetterTabs.Groups = {
       this.save();
       this.emit();
     }
+  },
+};
+
+/**
+ * Ctrl/Cmd+Z for the changes of Better Tabs, together with Zotero's own undo.
+ *
+ * Zotero 11 has an undo history for the whole program (Zotero.UndoHistory,
+ * Edit → Undo, Ctrl/Cmd+Z) that other parts join as providers, as the
+ * reader does with its annotations. Better Tabs joins it as well: its steps
+ * stand between Zotero's in the order they happened, the Edit menu names
+ * them (“Undo Close Group”), and Zotero decides when a text field keeps its
+ * own undo. Better Tabs then does not handle Ctrl/Cmd+Z itself.
+ *
+ * Zotero 10 has no such history: there the keydown listener of Better Tabs
+ * handles the shortcut (see Shortcuts.undoApplies).
+ */
+BetterTabs.UndoBridge = {
+  ID: "better-tabs",
+  active: false,
+  revision: 1,
+
+  get SB() {
+    return BetterTabs;
+  },
+
+  init() {
+    const H = typeof Zotero !== "undefined" && Zotero.UndoHistory;
+    if (!H || typeof H.registerProvider !== "function" || typeof H.setProviderSteps !== "function"
+      || !(typeof H.isEnabled !== "function" || H.isEnabled())) {
+      return;
+    }
+    // The Edit menu names a step with a Fluent message: Better Tabs' file joins Zotero's messages
+    try {
+      Zotero.ftl.addResourceIds(["better-tabs.ftl"]);
+      this.ftlAdded = true;
+      if (Zotero.ftl.formatValueSync("better-tabs-undo-action", { action: "x" }) !== "x") {
+        throw new Error("better-tabs-undo-action not found");
+      }
+    }
+    catch (e) {
+      this.SB.log("undo: Zotero's undo history is not used (" + e.message + ")");
+      this.shutdown();
+      return;
+    }
+    H.registerProvider(this.ID, {
+      libraryID: Zotero.Libraries.userLibraryID,
+      undo: () => this.SB.Groups.undo(Zotero.getMainWindow()),
+      // Better Tabs has no redo: Zotero drops the declined step; the other steps are reported again
+      redo: () => {
+        Zotero.Promise.delay(0).then(() => this.sync({ renew: true }));
+        return false;
+      },
+    });
+    this.active = true;
+    this.sync();
+    this.SB.log("undo: steps join Zotero's undo history");
+  },
+
+  /**
+   * Report the steps to Zotero's undo history (oldest first). renew: report
+   * them as changed, so that Zotero takes back steps it has dropped. later:
+   * after the current undo of Zotero has finished.
+   */
+  sync({ renew = false, later = false } = {}) {
+    if (!this.active) {
+      return;
+    }
+    if (later) {
+      Zotero.Promise.delay(0).then(() => this.sync());
+      return;
+    }
+    renew && this.revision++;
+    try {
+      const S = this.SB.S.bind(this.SB);
+      Zotero.UndoHistory.setProviderSteps(this.ID, {
+        undoSteps: this.SB.Groups.undoStack.map(st => ({
+          id: st.id,
+          revision: this.revision,
+          action: "better-tabs-undo-action",
+          actionArgs: { action: S(st.label) },
+        })),
+        redoSteps: [],
+      });
+    }
+    catch (e) {
+      this.SB.logError(e);
+    }
+  },
+
+  /** Zotero handles this shortcut itself (its undo history with Better Tabs' steps). */
+  handlesCombo(combo) {
+    return this.active && combo === "accel+Z";
+  },
+
+  shutdown() {
+    if (this.active) {
+      try {
+        Zotero.UndoHistory.unregisterProvider(this.ID);
+      }
+      catch (e) {}
+    }
+    if (this.ftlAdded) {
+      try {
+        Zotero.ftl.removeResourceIds(["better-tabs.ftl"]);
+      }
+      catch (e) {}
+    }
+    this.active = false;
+    this.ftlAdded = false;
   },
 };

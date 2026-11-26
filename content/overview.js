@@ -21,24 +21,28 @@ BetterTabs.Overview = class {
 
   static get CSS() {
     return `
-/* Button with the open tabs: always in the look of the selected library tab (raised, the color of
-   Zotero's buttons); hover, click and an open list or menu do not change it. It has two parts with
-   a line between them: the stack opens the actions, the number with the arrow opens the list.
-   Each part shows a gray box on hover, inset by --btabs-ov-inset on every side. */
-.btabs-ov { --btabs-ov-inset: 3px; --btabs-ov-part: calc(var(--btabs-h) - 2 * var(--btabs-ov-inset));
+/* Tab overview button: in the color of Zotero's buttons (as the selected library tab), but flat; the
+   shadow of the selected tab comes only while the pointer is over it. Click, focus and an open list or
+   menu change nothing. Two parts with a line from top to bottom between them: the stack opens the
+   actions, the number with the arrow opens the list. The gray box of a part on hover has the size of the
+   tools in the list (26 px, at most the height of the tabs less 2 px) and the same distance to the top,
+   the bottom and the line (--btabs-ov-inset). */
+.btabs-ov { --btabs-ov-box: min(26px, calc(var(--btabs-h) - 2px)); --btabs-ov-inset: calc((var(--btabs-h) - var(--btabs-ov-box)) / 2);
   position: relative; flex: none; display: inline-flex; align-items: center; box-sizing: border-box; height: var(--btabs-h);
   margin: 0 2px; padding: 0 var(--btabs-ov-inset); border-radius: 5px;
   font: inherit; font-weight: 400; line-height: 1; font-variant-numeric: tabular-nums; color: var(--fill-secondary);
-  background: var(--material-button); box-shadow: 0 0 0 .5px rgba(0,0,0,.05), 0 .5px 2.5px rgba(0,0,0,.3); -moz-window-dragging: no-drag; }
+  background: var(--material-button); box-shadow: none; transition: box-shadow .1s ease-out; -moz-window-dragging: no-drag; }
+.btabs-ov:hover, .btabs-ovs-open:hover { box-shadow: 0 0 0 .5px rgba(0,0,0,.05), 0 .5px 2.5px rgba(0,0,0,.3); }
 .btabs-ov-part { appearance: none; -moz-appearance: none; flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
-  box-sizing: border-box; height: var(--btabs-ov-part); min-width: var(--btabs-ov-part); margin: 0; padding: 0; border: 0; border-radius: 4px;
+  box-sizing: border-box; height: var(--btabs-ov-box); min-width: 26px; margin: 0; padding: 0; border: 0; border-radius: 5px;
   font: inherit; color: inherit; background: transparent; box-shadow: none; cursor: default; }
+.btabs-ov-part.btabs-ov-actions { width: 26px; }
 .btabs-ov-part.btabs-ov-list { padding: 0 6px; }
 .btabs-ov-part:hover { background: var(--fill-quinary, rgba(0,0,0,.07)); }
 .btabs-ov-part:focus { outline: none; }
 .btabs-ov-part:focus-visible { outline: var(--focus-border, 2px solid var(--accent-blue)); outline-offset: -1px; }
-/* The line between the parts: half the height of the tabs, the same distance to both gray boxes */
-.btabs-ov-sep { flex: none; width: 1px; height: calc(var(--btabs-h) / 2); margin: 0 2px; background: var(--fill-quarternary, rgba(0,0,0,.15)); }
+/* The line between the parts: from top to bottom as the line between field and button */
+.btabs-ov-sep { flex: none; align-self: stretch; width: 1px; margin: 0 var(--btabs-ov-inset); background: var(--fill-quarternary, rgba(0,0,0,.15)); }
 .btabs-ovp:focus { outline: none; }
 .btabs-ov .btabs-ov-count { display: block; min-width: 1ch; text-align: center; }
 /* Stack in the color of the library icon (setting “Color of the icons”) */
@@ -81,17 +85,18 @@ BetterTabs.Overview = class {
 .btabs-ovs { position: relative; flex: none; display: flex; align-items: center; margin: 0 2px; border-radius: 5px; -moz-window-dragging: no-drag; }
 .btabs-ovs > .btabs-ov { margin: 0; }
 .btabs-ovs.btabs-ovs-start { margin-inline-end: 6px; }
-/* Field and button pulled apart: one element in the look of the selected library tab, as the button alone.
+/* Field and button pulled apart: one element in the look of the button alone (shadow only on hover).
    The cursor in the field changes nothing. */
-.btabs-ovs-open { background: var(--material-button); box-shadow: 0 0 0 .5px rgba(0,0,0,.05), 0 .5px 2.5px rgba(0,0,0,.3); }
-.btabs-ovs-open > .btabs-ov { background: transparent; box-shadow: none; }
+.btabs-ovs-open { background: var(--material-button); box-shadow: none; transition: box-shadow .1s ease-out; }
+.btabs-ovs-open > .btabs-ov, .btabs-ovs-open > .btabs-ov:hover { background: transparent; box-shadow: none; }
 /* While the list lies over it */
 .btabs-ovs-covered { visibility: hidden; }
+.btabs-ovs { --btabs-ov-box: min(26px, calc(var(--btabs-h) - 2px)); --btabs-ov-inset: calc((var(--btabs-h) - var(--btabs-ov-box)) / 2); }
 .btabs-ovs-field { flex: none; display: flex; align-items: center; gap: 5px; box-sizing: border-box; height: var(--btabs-h); min-width: 0;
-  padding: 0; padding-inline: 3px 6px; cursor: text; color: var(--fill-primary, FieldText); }
-/* The magnifier in the field of the tab bar: its gray box has the inset of the parts of the button (3 px all around) */
-.btabs-ovs-field > .btabs-scope { height: calc(var(--btabs-h) - 6px); margin: 0; }
-.btabs-ovs-field.btabs-ovs-collapsed { width: 0 !important; padding-inline: 0; border-inline-width: 0 !important; overflow: hidden; }
+  padding: 0; padding-inline: var(--btabs-ov-inset) 6px; cursor: text; color: var(--fill-primary, FieldText); }
+/* The magnifier in the field of the tab bar: its gray box has the height and inset of the parts of the button */
+.btabs-ovs-field > .btabs-scope { height: var(--btabs-ov-box); margin: 0; border-radius: 5px; }
+.btabs-ovs-field.btabs-ovs-collapsed { width: 0 !important; min-width: 0 !important; padding-inline: 0; border-inline-width: 0 !important; overflow: hidden; }
 /* Snapping out and in is animated; following the pointer is not */
 .btabs-ovs-anim > .btabs-ovs-field { transition: width .15s ease-out, padding .15s ease-out; }
 .btabs-ovs-field > svg { flex: none; display: block; color: var(--fill-secondary, GrayText); }
@@ -119,8 +124,6 @@ BetterTabs.Overview = class {
   .btabs-ovs-anim > .btabs-ovs-field, .btabs-ovp-inline.btabs-ovp-anim, .btabs-ovp-inline > .btabs-ovp-list, .btabs-ovp-inline > .btabs-ovp-foot { transition: none !important; }
 }
 .btabs-ovp-tool.btabs-ovp-count { width: auto; min-width: 26px; gap: 4px; padding: 0 6px; font-variant-numeric: tabular-nums; }
-/* The two parts of the button in the list opened from the field, with the same line between them */
-.btabs-ovp-tsep { flex: none; width: 1px; height: 14px; margin: 0 -2px; background: var(--fill-quarternary, rgba(0,0,0,.15)); }
 .btabs-ovp-count svg { display: block; flex: none; }
 .btabs-ovp-grip { position: absolute; top: 8px; bottom: 8px; width: 7px; cursor: ew-resize; z-index: 4; }
 .btabs-ovp-grip.btabs-grip-start { inset-inline-start: -3px; }
@@ -254,7 +257,9 @@ BetterTabs.Overview = class {
     const start = SB.setting("overviewPosition") === "start";
     const open = SB.setting("overviewSearchOpen");
     const group = bar.h("div", "btabs-ovs" + (open ? " btabs-ovs-open" : "") + (start ? " btabs-ovs-start" : ""));
-    const field = bar.h("label", "btabs-ovs-field");
+    // A div, not a label: a label passes its hover on to the first button inside (the magnifier would
+    // turn gray whenever the pointer is anywhere over the field)
+    const field = bar.h("div", "btabs-ovs-field");
     field.style.width = SB.setting("overviewSearchWidth") + "px";
     field.classList.toggle("btabs-ovs-collapsed", !open);
     const input = bar.h("input", "btabs-ovs-input");
@@ -268,7 +273,10 @@ BetterTabs.Overview = class {
     const scope = this.scopeButton(b => this.scopePopup(b));
     field.append(scope, input);
     // Clicks and keys stay in the field: no selection of a tab, no window dragging, no tab navigation of Zotero
-    field.addEventListener("mousedown", e => e.stopPropagation());
+    field.addEventListener("mousedown", (e) => {
+      e.stopPropagation();
+      this.focusFromFrame(e, input);
+    });
     input.addEventListener("keydown", (e) => {
       e.stopPropagation();
       if (e.key === "ArrowDown") {
@@ -305,6 +313,64 @@ BetterTabs.Overview = class {
     return group;
   }
 
+  /**
+   * Width of a text in the font of el (a hidden span inside it).
+   */
+  textWidth(el, text) {
+    const span = this.bar.h("span");
+    span.textContent = text;
+    span.style.cssText = "position: absolute; visibility: hidden; white-space: pre; pointer-events: none;";
+    el.append(span);
+    const w = span.getBoundingClientRect().width;
+    span.remove();
+    return w;
+  }
+
+  /** The placeholder that sets the smallest width of the search fields: “Tab label”. */
+  get minText() {
+    return this.SB.S("scope_label");
+  }
+
+  /**
+   * Smallest width of the field in the tab bar: the placeholder “Tab label”
+   * fits whole beside the magnifier. Called once the field is in the window
+   * (also while it is pushed into the button, for the drag that pulls it out).
+   */
+  fitField() {
+    const field = this.inlineField;
+    if (!field) {
+      return;
+    }
+    if (!field.isConnected) {
+      // The tab bar is not in the window yet: measure in the next frame
+      this.bar.win.requestAnimationFrame(() => field.isConnected && field === this.inlineField && this.fitField());
+      return;
+    }
+    // Measured with the look of the field pulled out, also while it is pushed into the button
+    const collapsed = field.classList.contains("btabs-ovs-collapsed");
+    collapsed && field.classList.remove("btabs-ovs-collapsed");
+    const cs = this.bar.win.getComputedStyle(field);
+    const scope = field.querySelector(".btabs-scope");
+    const px = v => parseFloat(v) || 0;
+    // Padding and border of the field, the magnifier, the gap and 2 px for the cursor
+    this.fieldMin = Math.ceil(px(cs.paddingInlineStart) + px(cs.paddingInlineEnd) + px(cs.borderInlineStartWidth) + px(cs.borderInlineEndWidth)
+      + (scope ? scope.getBoundingClientRect().width : 0) + px(cs.columnGap) + this.textWidth(field, this.minText) + 2);
+    collapsed && field.classList.add("btabs-ovs-collapsed");
+    field.style.minWidth = this.fieldMin + "px";
+    this.bar.updateArrows && this.bar.updateArrows();
+  }
+
+  /** The same for the search box of the list (the count of hits stays outside, it shows only while searching). */
+  fitBox(box) {
+    const cs = this.bar.win.getComputedStyle(box);
+    const px = v => parseFloat(v) || 0;
+    const scope = box.querySelector(".btabs-scope");
+    const w = Math.ceil(px(cs.paddingInlineStart) + px(cs.paddingInlineEnd) + (scope ? scope.getBoundingClientRect().width + px(scope.style.marginInlineStart || this.bar.win.getComputedStyle(scope).marginInlineStart) : 0)
+      + px(cs.columnGap) + this.textWidth(box, this.minText) + 2);
+    box.style.minWidth = w + "px";
+    return w;
+  }
+
   /** The search field of the tab bar can take the keyboard (shortcut “Search tabs”). */
   focusInline() {
     if (this.inlineAvailable()) {
@@ -338,15 +404,17 @@ BetterTabs.Overview = class {
     const SB = this.SB;
     const bar = this.bar;
     const rule = SB.SCHEMA.overviewSearchWidth;
+    // Smallest width: the setting's limit, or more where the placeholder “Tab label” needs it
+    const minW = Math.max(rule.min, this.fieldMin || 0);
     const start = SB.setting("overviewPosition") === "start";
     const rtl = bar.win.getComputedStyle(group).direction === "rtl";
     // At the right end the field grows to the left, before the library tab to the right
     const dir = (start ? 1 : -1) * (rtl ? -1 : 1);
     const wasOpen = SB.setting("overviewSearchOpen");
-    const startW = wasOpen ? SB.setting("overviewSearchWidth") : 0;
-    const third = Math.round(rule.min / 3);
+    const startW = wasOpen ? Math.max(minW, SB.setting("overviewSearchWidth")) : 0;
+    const third = Math.round(minW / 3);
     let open = wasOpen;
-    let w = wasOpen ? startW : rule.min;
+    let w = wasOpen ? startW : minW;
     let openedAt = wasOpen ? startW : null;
     let closedAt = wasOpen ? null : 0;
     let animTimer = null;
@@ -371,7 +439,7 @@ BetterTabs.Overview = class {
     SB.dragEdge(e, bar.bar, {
       onMove: (dx) => {
         const p = startW + dx * dir;
-        if (open && p < Math.min(rule.min - third, openedAt - third)) {
+        if (open && p < Math.min(minW - third, openedAt - third)) {
           open = false;
           closedAt = p;
           snap();
@@ -382,7 +450,7 @@ BetterTabs.Overview = class {
           snap();
         }
         if (open) {
-          w = Math.round(Math.max(rule.min, Math.min(rule.max, p)));
+          w = Math.round(Math.max(minW, Math.min(rule.max, p)));
         }
         show();
       },
@@ -502,9 +570,27 @@ BetterTabs.Overview = class {
     // S3: recently closed tabs and groups (the newest one with the shortcut)
     const closed = SB.Closed.entries;
     const rc = sub(S("actRecentlyClosed"), !closed.length);
+    // Entries named and drawn as the tabs were (label, icon of the item type), with the tooltip and preview on hover
+    const tabSettings = bar.labelSettings();
     closed.forEach((entry, i) => {
-      const mi = item(rc, SB.Closed.label(entry), () => SB.Closed.reopen(bar.win, entry), false, i === 0 ? "reopenClosed" : null);
-      entry.kind === "group" && dot(mi, G.colorOf({ color: entry.color }));
+      const mi = item(rc, this.closedLabel(entry, tabSettings), () => SB.Closed.reopen(bar.win, entry), false, i === 0 ? "reopenClosed" : null);
+      if (entry.kind === "group") {
+        dot(mi, G.colorOf({ color: entry.color }));
+      }
+      else {
+        const src = tabSettings.tabIcon !== "none" && this.itemIconURL(entry.items[0].itemID, tabSettings);
+        if (src) {
+          mi.classList.add("menuitem-iconic");
+          mi.setAttribute("image", src);
+        }
+      }
+      this.closedTip(mi, entry, tabSettings);
+    });
+    rc.addEventListener("popuphidden", (e) => {
+      if (e.target === rc) {
+        bar.hideTip();
+        bar.hover.cancel();
+      }
     });
     // S1: saved groups
     if (SB.setting("savedGroupsEnabled")) {
@@ -543,6 +629,129 @@ BetterTabs.Overview = class {
     popup.openPopup(anchor, start ? "after_start" : "after_end", 0, 2, false, false);
   }
 
+  // --- Recently closed: entries as the tabs were ---
+
+  /** A closed tab as its tab, in Better Tabs' label: the format of the tab bar, or Zotero's title. */
+  closedTabLabel(x, settings) {
+    const d = this.bar.itemData({ itemID: x.itemID });
+    return (d && this.SB.Titles.format(d, x.title, settings)) || x.title;
+  }
+
+  closedLabel(entry, settings) {
+    const SB = this.SB;
+    if (entry.kind === "tab") {
+      return this.closedTabLabel(entry.items[0], settings);
+    }
+    if (entry.kind === "tabs") {
+      return SB.S("closedTabs", { n: entry.items.length, title: this.closedTabLabel(entry.items[0], settings) });
+    }
+    return SB.Closed.label(entry);
+  }
+
+  /**
+   * Picture of the icon a tab of this item shows (item type of the parent or
+   * the document, after the setting “Icon”), for a XUL menu item: Zotero's
+   * CSS icon is drawn once, hidden, and its picture read from the style.
+   */
+  itemIconURL(itemID, settings) {
+    const bar = this.bar;
+    try {
+      const item = Zotero.Items.get(itemID);
+      if (!item) {
+        return null;
+      }
+      const type = settings.tabIcon === "itemType" && this.SB.TabsAPI.parentItemType(itemID) || item.getItemTypeIconName(true);
+      const probe = bar.cssIcon("item-type");
+      probe.dataset.itemType = type;
+      probe.style.cssText = "position: fixed; visibility: hidden; pointer-events: none;";
+      bar.bar.append(probe);
+      const bg = bar.win.getComputedStyle(probe).backgroundImage;
+      probe.remove();
+      const m = /url\(["']?([^"')]+)["']?\)/.exec(bg || "");
+      return m ? m[1] : null;
+    }
+    catch (e) {
+      return null;
+    }
+  }
+
+  /**
+   * Better Tabs' tooltip (with the preview, if it is on) beside the menu
+   * while the pointer is on an entry. A closed tab shows the tooltip of its
+   * tab; several tabs or a group list their labels. The menu lies above
+   * the window, so the tooltip goes beside all open menus, never under them.
+   */
+  closedTip(mi, entry, settings) {
+    const bar = this.bar;
+    const SB = this.SB;
+    if (!settings.instantTooltip) {
+      // Zotero's tooltip with the same lines
+      const lines = entry.kind === "tab"
+        ? bar.tipLines({ itemID: entry.items[0].itemID, title: entry.items[0].title }, settings)
+        : entry.items.map(x => this.closedTabLabel(x, settings));
+      mi.setAttribute("tooltiptext", lines.filter(Boolean).join("\n"));
+      return;
+    }
+    const anchor = this.menuAnchor(mi);
+    mi.addEventListener("DOMMenuItemActive", () => {
+      if (entry.kind === "tab") {
+        const x = entry.items[0];
+        const t = { itemID: x.itemID, title: x.title };
+        bar.scheduleTip(anchor, t, settings, "side");
+        bar.hover.schedule(anchor, x.itemID, "side");
+      }
+      else {
+        bar.hideTip();
+        bar.showLinesTip(anchor, entry.items.map(x => this.closedTabLabel(x, settings)), "side");
+      }
+    });
+    mi.addEventListener("DOMMenuItemInactive", () => {
+      bar.hideTip();
+      bar.hover.cancel();
+    });
+  }
+
+  /**
+   * Something to place a tooltip at, for an item of a XUL menu: its height,
+   * and the width of all open menus of the chain (in window coordinates).
+   */
+  menuAnchor(mi) {
+    const win = this.bar.win;
+    const rectOf = (popup) => {
+      try {
+        const r = popup.getOuterScreenRect();
+        return { left: r.x - win.mozInnerScreenX, top: r.y - win.mozInnerScreenY, width: r.width, height: r.height };
+      }
+      catch (e) {
+        const r = popup.getBoundingClientRect();
+        return { left: r.left, top: r.top, width: r.width, height: r.height };
+      }
+    };
+    return {
+      getBoundingClientRect() {
+        const popup = mi.parentNode;
+        const own = rectOf(popup);
+        const ir = mi.getBoundingClientRect();
+        const pb = popup.getBoundingClientRect();
+        const top = own.top + (ir.top - pb.top);
+        let left = own.left;
+        let right = own.left + own.width;
+        for (let p = popup.parentNode && popup.parentNode.closest && popup.parentNode.closest("menupopup"); p; p = p.parentNode && p.parentNode.closest && p.parentNode.closest("menupopup")) {
+          const r = rectOf(p);
+          left = Math.min(left, r.left);
+          right = Math.max(right, r.left + r.width);
+        }
+        return { left, right, top, bottom: top + ir.height, width: right - left, height: ir.height, x: left, y: top };
+      },
+      get isConnected() {
+        return mi.isConnected && mi.parentNode && mi.parentNode.state === "open";
+      },
+      matches() {
+        return mi.hasAttribute("_moz-menuactive");
+      },
+    };
+  }
+
   toggle() {
     if (this.panel) {
       this.close();
@@ -577,7 +786,8 @@ BetterTabs.Overview = class {
     const panel = h("div", "btabs-ovp");
     panel.setAttribute("role", "dialog");
     panel.setAttribute("aria-label", SB.S("ovTip"));
-    const box = h("label", "btabs-ovp-search");
+    // A div for the same reason as the field in the tab bar (hover of the magnifier only on the magnifier)
+    const box = h("div", "btabs-ovp-search");
     this.search = h("input");
     this.search.id = "btabs-ov-filter";
     this.search.type = "text";
@@ -596,6 +806,7 @@ BetterTabs.Overview = class {
     this.search.addEventListener("blur", () => box.classList.remove("btabs-focus"));
     this.scopeBtn = this.scopeButton(btn => this.toggleMenu("scope", btn));
     box.append(this.scopeBtn, this.search, this.hits);
+    box.addEventListener("mousedown", e => this.focusFromFrame(e, this.search));
     // O3, O4: sort and filter beside the search field
     const top = h("div", "btabs-ovp-top");
     this.sortBtn = this.toolButton("sort", SB.S("ovSort"), e => this.toggleMenu("sort", e.currentTarget));
@@ -612,15 +823,13 @@ BetterTabs.Overview = class {
       stack.classList.add("btabs-ov-stack");
       actions.append(stack);
       actions.addEventListener("click", () => this.actionMenu(this.group && this.group.isConnected ? this.group : actions));
-      const sep = h("span", "btabs-ovp-tsep");
-      sep.setAttribute("aria-hidden", "true");
       const count = h("button", "btabs-ovp-tool btabs-ovp-count");
       count.title = SB.S("ovCloseListTip");
       this.countText = h("span", "btabs-ov-count");
       this.countText.textContent = this.count ? this.count.textContent : "";
       count.append(this.countText, SB.Icons.make(bar.doc, "chevron", 8));
       count.addEventListener("click", () => this.close());
-      top.append(actions, sep, count);
+      top.append(actions, count);
     }
     this.list = h("div", "btabs-ovp-list");
     this.list.setAttribute("role", "listbox");
@@ -636,16 +845,18 @@ BetterTabs.Overview = class {
     }
     this.panel = panel;
     bar.bar.append(panel);
+    inline || this.fitBox(box);
     if (inline) {
-      // Smallest width: the smallest width of the field in the tab bar, and beside it sort, filter and both
-      // parts of the button with the line between them (measured from the first to the last tool)
+      // Smallest width: the search box as wide as the placeholder “Tab label” needs, and beside it sort,
+      // filter and both parts of the button (measured from the first to the last tool)
       const win = bar.win;
+      const boxMin = this.fitBox(box);
       const tools = [...top.children].filter(c => c !== box).map(c => c.getBoundingClientRect());
       const gap = parseFloat(win.getComputedStyle(top).columnGap) || 4;
       const boxGap = parseFloat(win.getComputedStyle(box).marginInlineEnd) || 0;
       const toolsW = Math.max(...tools.map(r => r.right)) - Math.min(...tools.map(r => r.left));
       // 18: padding (2 × 8 px) and border (2 × 1 px) of the list
-      this.inlineMinWidth = Math.ceil(SB.SCHEMA.overviewSearchWidth.min + boxGap + gap + toolsW + 18);
+      this.inlineMinWidth = Math.ceil(Math.max(SB.SCHEMA.overviewSearchWidth.min, boxMin) + boxGap + gap + toolsW + 18);
       this.group.classList.add("btabs-ovs-covered");
     }
 
@@ -890,6 +1101,21 @@ BetterTabs.Overview = class {
     const hit = this.SB.TabSearch.match(this.bar, t, group, this.query);
     this.hitOf && this.hitOf.set(t.id, hit);
     return !!hit;
+  }
+
+  /**
+   * A press on the frame of a search field outside the text and the
+   * magnifier puts the cursor into the text field (what a label would do).
+   */
+  focusFromFrame(e, input) {
+    if (e.button !== 0 || !input || input.disabled || e.target === input
+      || (e.target.closest && e.target.closest("button"))) {
+      return;
+    }
+    e.preventDefault();
+    input.focus();
+    const end = input.value.length;
+    input.setSelectionRange(end, end);
   }
 
   /**

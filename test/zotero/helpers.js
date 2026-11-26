@@ -165,7 +165,7 @@ export async function reset({ animations = false } = {}) {
   await closeAllDocs();
   const g = G();
   g.data = g.sanitize(null);
-  g.undoStack.length = 0;
+  g.clearUndo();
   g.emit();
   await g.flush();
   const Store = SB().Store;
@@ -211,8 +211,7 @@ export const tabNode = id => bar().strip.querySelector(`.tab[data-id="${id}"]`);
 export const headNode = groupID => bar().strip.querySelector(`.btabs-head[data-group="${groupID}"]`);
 
 /** Keydown as the keyboard sends it; combo like "accel+shift+U" (accel: Cmd on macOS, else Ctrl). */
-export function press(combo, target) {
-  const w = win();
+export function press(combo, target, w = win()) {
   const parts = combo.split("+");
   const key = parts.pop();
   const has = m => parts.includes(m);

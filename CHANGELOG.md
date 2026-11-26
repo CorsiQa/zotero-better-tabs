@@ -95,7 +95,9 @@ Changes for the next release are collected here. The section is renamed to the v
 - **Action menu:** entries for recently closed items, saved groups and workspaces; shortcuts are shown on the right as in Zotero's menus.
 - **New shortcuts** for collapsing all, expanding all, ungrouping all, reopening, saving a workspace, unloading inactive tabs, moving all to the main window and closing all tabs. Switching between groups and collapsing or expanding all have defaults (Ctrl/Cmd+Alt+arrows, or the first alternative not used by Zotero).
 - **Dragging a tab out of the window** shows a normal pointer and a hint “Open in new window” instead of a forbidden sign.
-- **Button with the open tabs in two parts:** a click on the number with the arrow opens the list, a click on the stack opens the actions; hovering no longer opens the list. Button and pulled-out search field always have the look of the selected library tab, and clicking, the cursor in the field or an open list does not change it. The magnifier shows a gray box on hover again, with the same distance to all edges. The list opened from the search field shows both parts of the button beside the filter (the number closes the list), and its smallest width includes them.
+- **Button with the open tabs in two parts:** a click on the number with the arrow opens the list, a click on the stack opens the actions; hovering no longer opens the list. Button and pulled-out search field have the color of Zotero's buttons (see “Changed” for the details), and clicking, the cursor in the field or an open list does not change it. The magnifier shows a gray box on hover again, with the same distance to all edges. The list opened from the search field shows both parts of the button beside the filter (the number closes the list), and its smallest width includes them.
+- **Undo in Zotero 11:** the steps of Better Tabs join Zotero's undo history (Edit → Undo names them, e.g. “Undo Close Group”), in order with Zotero's own steps.
+- **Recently closed** entries look and are named as their tabs were (label format and icon of the item type) and show the tooltip, with the preview if it is on; entries with several tabs list them in the tooltip.
 
 ### Changed
 - Saved groups and workspaces are listed below the open tabs in the list.
@@ -137,6 +139,12 @@ Changes for the next release are collected here. The section is renamed to the v
 - The explanation of the sort menu is a tooltip of the sort button and the directions.
 - Library tab “Flexible” shows as much of its label as fits without making the document tabs scroll; “Fit” always shows the whole label.
 - The count badge is larger (it grows inwards and downwards), becomes a pill for two digits and stays above an unfolding pinned group.
+- The card “Button with Open Tabs” is now called **Tab Overview**.
+- Tab overview: the button is flat in the color of Zotero's buttons and gets its shadow only on hover; the gray box of each part has the size of the tools in the list (26 px); the line between the parts runs from top to bottom; in the list opened from the search field the two parts stand without a line.
+- The gray box of the magnifier appears only while the pointer is over the magnifier, not over the whole field (also in the list).
+- The search fields are never narrower than their placeholder “Tab label” (smallest width of the field in the tab bar 170 px).
+- New defaults: the close button appears after 1000 ms (was 3000 ms), animations take 120 ms (was 160 ms), the number of tabs is not shown when a group unfolds.
+- Settings preview: drawn smaller (down to 70 %) when the bar does not fit, so that no element covers another; hovering an element names every card that changes it, with the tab of the settings and the part of the card.
 ### Fixed
 
 - The icon of a group tab now has the same distance to the edge as the icon of a tab; the icon of an unfolding pinned tab stays where it is in the square.
@@ -160,5 +168,6 @@ Changes for the next release are collected here. The section is renamed to the v
 - A click into the list of open tabs left the focus in its search field.
 - An unfolded pinned group showed its number twice when the count was set to the badge.
 - Rankings of FT50 were missing in the filter.
+- **Ctrl/Cmd+Z** works with the focus in a document (reader, note editor), e.g. to reopen a closed group; in a reader, the newer change wins between Better Tabs' steps and the reader's own undo of annotations.
 ### Development
 - **Automatic tests:** fast Node tests of the settings store (validation, migration, only changed values), the data model of the groups, undo, labels, search and shortcuts, and tests in a real Zotero with zotero-plugin-scaffold, Mocha and Chai that open PDFs and check the tab bar (groups, collapsing, pinning, closing, undo, shortcuts, labels, search) in the DOM, in `groups.json` and in `settings.json`. GitHub Actions runs them on every push on Linux with Zotero's release and beta channel, and weekly or by hand on Windows. Node and the test tools are development tools only; the `.xpi` is unchanged.

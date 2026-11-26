@@ -242,25 +242,116 @@ BetterTabs.Shortcuts = {
     return this.zoteroShortcuts(win).get(combo) || null;
   },
 
-  /** Ctrl/Cmd+Z belongs to Better Tabs only outside text fields and while there is a step to undo. */
-  undoApplies(e) {
-    const t = e.target;
+  /**
+   * Ctrl/Cmd+Z belongs to Better Tabs (Zotero 10) while there is a step to
+   * undo and no text field has the focus, also inside a document (reader,
+   * note editor). In a reader with annotation changes of its own, the newer
+   * change is undone: the reader's, if an annotation changed after the last
+   * step of Better Tabs.
+   */
+  undoApplies(win, e) {
     if (!this.SB.Groups.canUndo()) {
       return false;
     }
-    if (!t || t.nodeType !== 1) {
-      return true;
-    }
-    const name = t.localName;
-    if (["input", "textarea", "browser", "iframe", "editor", "html:input", "html:textarea", "search-textbox"].includes(name) || t.isContentEditable) {
+    const focused = this.deepFocus(win);
+    const target = e.composedTarget || e.originalTarget || e.target;
+    if ([focused, target].some(el => this.isTextField(el))) {
       return false;
     }
-    const doc = t.ownerDocument;
-    const active = doc && doc.activeElement;
-    if (active && active !== doc.documentElement && (["input", "textarea", "browser", "iframe"].includes(active.localName) || active.isContentEditable)) {
-      return false;
+    const reader = this.readerOf(focused || target);
+    if (reader) {
+      try {
+        const internal = reader._internalReader;
+        if (internal && !internal._externalUndoHistory && internal.canUndo
+          && this.lastAnnotationChange > this.SB.Groups.lastStepTime()) {
+          return false;
+        }
+      }
+      catch (err) {}
     }
     return true;
+  },
+
+  /** The focused element, followed into frames (reader, note editor, documents of tabs). */
+  deepFocus(win) {
+    try {
+      let el = win.document.activeElement;
+      for (let i = 0; i < 8 && el && ["iframe", "browser"].includes(el.localName); i++) {
+        const doc = el.contentDocument;
+        if (!doc || !doc.activeElement) {
+          break;
+        }
+        el = doc.activeElement;
+      }
+      return el;
+    }
+    catch (e) {
+      return null;
+    }
+  },
+
+  /** A field that takes text, where Ctrl/Cmd+Z is the undo of the typing. */
+  isTextField(el) {
+    if (!el || el.nodeType !== 1) {
+      return false;
+    }
+    try {
+      const name = el.localName.replace(/^html:/, "");
+      if (name === "textarea" || el.isContentEditable || (el.ownerDocument && el.ownerDocument.designMode === "on")) {
+        return true;
+      }
+      if (name === "input") {
+        return !["button", "checkbox", "radio", "range", "color", "file", "image", "reset", "submit"].includes((el.type || "text").toLowerCase());
+      }
+      return !!(el.closest && el.closest("search-textbox, editable-text, [contenteditable='true']"));
+    }
+    catch (e) {
+      return false;
+    }
+  },
+
+  /** The reader (Zotero.Reader) whose document holds el, or null. */
+  readerOf(el) {
+    try {
+      const readers = Zotero.Reader && Zotero.Reader._readers;
+      if (!el || !readers || !readers.length) {
+        return null;
+      }
+      const frames = [];
+      for (let w = el.ownerDocument && el.ownerDocument.defaultView; w && !frames.includes(w); w = w.parent) {
+        frames.push(w);
+      }
+      return readers.find(r => r._iframeWindow && frames.includes(r._iframeWindow)) || null;
+    }
+    catch (e) {
+      return null;
+    }
+  },
+
+  /** Time of the last change to an annotation (the reader's own undo compares with it). */
+  lastAnnotationChange: 0,
+
+  watchAnnotations() {
+    if (this._annotationObserver || typeof Zotero === "undefined" || !Zotero.Notifier) {
+      return;
+    }
+    try {
+      this._annotationObserver = Zotero.Notifier.registerObserver({
+        notify: (event, type, ids) => {
+          if (!["add", "modify", "trash", "delete"].includes(event)) {
+            return;
+          }
+          // Deleted items are gone already: a deletion counts as an annotation change
+          const items = event === "delete" ? null : Zotero.Items.get(ids);
+          if (!items || items.some(it => it && it.isAnnotation && it.isAnnotation())) {
+            this.lastAnnotationChange = Date.now();
+          }
+        },
+      }, ["item"], "betterTabsUndo");
+    }
+    catch (e) {
+      this.SB.logError(e);
+    }
   },
 
   async set(action, combo) {
@@ -282,8 +373,12 @@ BetterTabs.Shortcuts = {
       return;
     }
     const fn = e => this.onKeyDown(win, e);
-    win.document.addEventListener("keydown", fn, true);
-    this.listeners.set(win, fn);
+    // On the window root: keys pressed in the documents of the tabs (reader, note editor) arrive here
+    // as well, not only those of the window's own document
+    const target = win.windowRoot || win.document;
+    target.addEventListener("keydown", fn, true);
+    this.listeners.set(win, { fn, target });
+    this.watchAnnotations();
     if (!this._unlisten) {
       this._unlisten = this.SB.Store.onChange((what, key) => {
         if (what === "settings" && (key === "shortcuts" || key === null)) {
@@ -360,10 +455,10 @@ BetterTabs.Shortcuts = {
   },
 
   detach(win) {
-    const fn = this.listeners.get(win);
-    if (fn) {
+    const entry = this.listeners.get(win);
+    if (entry) {
       try {
-        win.document.removeEventListener("keydown", fn, true);
+        entry.target.removeEventListener("keydown", entry.fn, true);
         win.document.getElementById("btabs-keyset")?.remove();
       }
       catch (e) {}
@@ -377,6 +472,13 @@ BetterTabs.Shortcuts = {
     }
     this._unlisten && this._unlisten();
     this._unlisten = null;
+    if (this._annotationObserver) {
+      try {
+        Zotero.Notifier.unregisterObserver(this._annotationObserver);
+      }
+      catch (e) {}
+      this._annotationObserver = null;
+    }
     this._defaults = null;
   },
 
@@ -397,7 +499,7 @@ BetterTabs.Shortcuts = {
     if (!bar) {
       return;
     }
-    if (action === "undo" && !this.undoApplies(e)) {
+    if (action === "undo" && (this.SB.UndoBridge.handlesCombo(combo) || !this.undoApplies(win, e))) {
       return;
     }
     e.preventDefault();

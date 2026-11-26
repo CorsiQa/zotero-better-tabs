@@ -170,3 +170,61 @@ describe("Groups: undo", function () {
     assert.lengthOf(G.data.workspaces, 1);
   });
 });
+
+describe("Groups: steps in Zotero's undo history (Zotero 11)", function () {
+  /** A stand-in for Zotero.UndoHistory that keeps only what the provider reports. */
+  function fakeHistory(Zotero) {
+    const H = {
+      providers: new Map(),
+      steps: [],
+      isEnabled: () => true,
+      registerProvider(id, p) {
+        this.providers.set(id, p);
+      },
+      unregisterProvider(id) {
+        this.providers.delete(id);
+      },
+      setProviderSteps(id, { undoSteps }) {
+        this.steps = undoSteps.map(s => ({ ...s }));
+      },
+    };
+    Zotero.UndoHistory = H;
+    Zotero.Libraries = { userLibraryID: 1 };
+    const added = [];
+    Zotero.ftl = {
+      addResourceIds: ids => added.push(...ids),
+      removeResourceIds: () => {},
+      formatValueSync: (id, args) => (id === "better-tabs-undo-action" && added.includes("better-tabs.ftl") ? args.action : null),
+    };
+    Zotero.getMainWindow = () => null;
+    return H;
+  }
+
+  it("reports every step with its name and takes the undo from Zotero", async function () {
+    const { SB, Zotero, G } = await groupsEnv();
+    const H = fakeHistory(Zotero);
+    SB.UndoBridge.init();
+    assert.isTrue(SB.UndoBridge.active);
+    assert.isTrue(SB.UndoBridge.handlesCombo("accel+Z"), "Zotero answers Ctrl/Cmd+Z");
+    assert.isFalse(SB.UndoBridge.handlesCombo("accel+alt+Z"), "a shortcut of one's own stays with Better Tabs");
+    const g = G.create(["1/AAAA0000", "1/BBBB0000"], { name: "First" });
+    G.rename(g.id, "Second");
+    assert.deepEqual(H.steps.map(s => s.actionArgs.action), [SB.S("undoCreate"), SB.S("undoRename")]);
+    assert.isBelow(H.steps[0].id, H.steps[1].id, "ids increase");
+    assert.isTrue(H.providers.get("better-tabs").undo(), "the provider undoes the newest step");
+    assert.equal(G.get(g.id).name, "First");
+    await new Promise(r => setTimeout(r, 5));
+    assert.lengthOf(H.steps, 1, "the undone step is no longer reported");
+    SB.UndoBridge.shutdown();
+    assert.isFalse(SB.UndoBridge.active);
+    assert.isFalse(H.providers.has("better-tabs"));
+  });
+
+  it("stays with its own shortcut when Zotero has no undo history", async function () {
+    const { SB, G } = await groupsEnv();
+    SB.UndoBridge.init();
+    assert.isFalse(SB.UndoBridge.active);
+    G.create(["1/AAAA0000"], { name: "Own" });
+    assert.isTrue(G.canUndo());
+  });
+});

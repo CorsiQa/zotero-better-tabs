@@ -5,6 +5,25 @@
 
 import { SB, G, bar, win, reset, openDocs, waitFor, waitForGroupsFile, headNode, tabNode, press, mouseDown, settle } from "./helpers.js";
 
+/**
+ * Ctrl/Cmd+Z as the user presses it. Zotero 11: the steps of Better Tabs are
+ * part of Zotero's undo history, whose Edit → Undo answers the key (a key
+ * event made by a script does not run Zotero's <key>, so its command runs
+ * here); Better Tabs leaves the key alone. Zotero 10: Better Tabs handles it.
+ */
+async function undoKey(target, w) {
+  const e = press("accel+Z", target, w);
+  if (SB().UndoBridge.active) {
+    assert.isFalse(e.defaultPrevented, "Zotero's undo history answers Ctrl/Cmd+Z");
+    assert.isTrue(Zotero.UndoHistory.canUndo(), "the step is in Zotero's undo history");
+    assert.isTrue(await Zotero.UndoHistory.undo(), "Zotero's undo history undoes the step");
+  }
+  else {
+    assert.isTrue(e.defaultPrevented, "Better Tabs handles the shortcut");
+  }
+  return e;
+}
+
 describe("Undo and shortcuts", function () {
   beforeEach(async function () {
     await reset();
@@ -24,14 +43,41 @@ describe("Undo and shortcuts", function () {
     await waitFor(() => win().Zotero_Tabs.selectedID === "zotero-pane", "the library tab");
     await settle(300);
     headNode(g.id).focus();
-    const first = press("accel+Z", headNode(g.id));
-    assert.isTrue(first.defaultPrevented, "Better Tabs handles the shortcut");
-    assert.equal(G().get(g.id).name, "Undo me");
-    press("accel+Z", headNode(g.id));
+    await undoKey(headNode(g.id));
+    await waitFor(() => G().get(g.id) && G().get(g.id).name === "Undo me", "the old name");
+    await undoKey(headNode(g.id));
     await waitFor(() => !headNode(g.id), "the group tab to go");
     assert.lengthOf(G().data.groups, 0);
     await waitForGroupsFile(d => d.groups.length === 0, "no group after undo");
   });
+
+  it("Ctrl/Cmd+Z in a document reopens a closed group with its tabs", async function () {
+    const docs = await openDocs(3);
+    const g = G().create([docs[0].key, docs[1].key], { name: "Closed" });
+    await waitFor(() => headNode(g.id), "the group tab");
+    win().Zotero_Tabs.select(docs[2].id);
+    const reader = await waitFor(() => {
+      const r = Zotero.Reader.getByTabID(docs[2].id);
+      return r && r._iframeWindow && r._iframeWindow.document.readyState === "complete" ? r : null;
+    }, "the reader of the third document");
+    bar().closeGroup(g.id);
+    await waitFor(() => win().Zotero_Tabs._tabs.length === 2, "the tabs of the group to close");
+    // The key comes from the reader's document, where the focus is while reading
+    const doc = reader._iframeWindow.document;
+    await undoKey(doc.body || doc.documentElement, reader._iframeWindow);
+    await waitFor(() => G().get(g.id) && win().Zotero_Tabs._tabs.length === 4, "the group and its two tabs back");
+  });
+
+  if (Zotero.UndoHistory && typeof Zotero.UndoHistory.registerProvider === "function") {
+    it("Zotero's Edit menu names the step of Better Tabs (Zotero 11)", async function () {
+      const docs = await openDocs(2);
+      G().create([docs[0].key, docs[1].key], { name: "Named" });
+      assert.isTrue(SB().UndoBridge.active, "Better Tabs joins Zotero's undo history");
+      const action = Zotero.UndoHistory.getUndoAction();
+      assert.equal(action && action.action, "better-tabs-undo-action");
+      assert.equal(Zotero.ftl.formatValueSync(action.action, action.actionArgs), SB().S("undoCreate"));
+    });
+  }
 
   it("leaves Ctrl/Cmd+Z to Zotero in text fields and when there is nothing to undo", async function () {
     const docs = await openDocs(2);

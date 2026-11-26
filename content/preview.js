@@ -175,8 +175,8 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
           this.toggleGroup(toggle);
           return;
         }
-        const [tab, key] = targets[0].split(":");
-        p.goToCard(tab, key);
+        const [tab, path] = targets[0].split(":");
+        p.goToCard(tab, path.split(">")[0]);
       });
     }
   }
@@ -296,14 +296,15 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
       this.bar.styleMember(el, group, { first, last, inner, style: s.memberStyle });
       this.members.push({ el, group });
     }
+    // Every card whose settings change this tab (in the order of relevance); “card>subsection” names a part of a card
     if (pinned) {
-      this.target(el, "tabs:secPinned", "popups:secUnfold", "tabs:secLabels");
+      this.target(el, "tabs:secPinned", "popups:secUnfold", "tabs:secLabels", "tabs:secLayout", "popups:secTooltip");
     }
     else if (group) {
-      this.target(el, "groups:secGroupLook", "tabs:secLabels", "tabs:secShape");
+      this.target(el, "groups:secGroupLook", "tabs:secLabels", "tabs:secShape", "popups:secTooltip");
     }
     else {
-      this.target(el, "tabs:secLabels", "tabs:secShape", "popups:secTooltip");
+      this.target(el, "tabs:secLabels", "tabs:secShape", "tabs:secLayout", "popups:secTooltip");
     }
     if (s.readingProgress) {
       el.dataset.targets += "|tabs:secProgress";
@@ -320,7 +321,8 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
     el.append(this.h("span", "btabs-head-name", group.name));
     this.bar.appendCount(el, count);
     this.bar.decorateHead(el, group, BetterTabs.Marks.headStyle(k => s[k], group.collapsed));
-    this.target(el, "groups:secGroupLook", "groups:secGroupColors", "groups:secGroupCount");
+    this.target(el, "groups:secGroupLook", "groups:secGroupLook>secGroupColors", "groups:secGroupLook>secGroupCount",
+      "groups:secGroupLook>subGroupIcon", "groups:secGroupBehavior", "popups:secPopout");
     el.dataset.toggle = group.id;
     this.heads.push({ el, group });
     return el;
@@ -366,7 +368,7 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
       this.bar.appendCount(el, count);
     }
     this.bar.decorateHead(el, group, style, { pinnedSquare: square });
-    this.target(el, "tabs:secPinned", "groups:secGroupLook", "popups:secUnfold");
+    this.target(el, "tabs:secPinned", "groups:secGroupLook", "groups:secGroupLook>subGroupIcon", "popups:secUnfold", "popups:secPopout");
     return el;
   }
 
@@ -393,14 +395,17 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
       el.append(pop);
     }
     // The square unfolds on hover: its card is under “Pop-ups”
-    s.libMode === "square" ? this.target(el, "tabs:secLibraryTab", "popups:secUnfold") : this.target(el, "tabs:secLibraryTab");
+    // The color of its icon is under General → Colors, the line after it under Layout
+    s.libMode === "square"
+      ? this.target(el, "tabs:secLibraryTab", "popups:secUnfold", "general:secAccent", "tabs:secLayout")
+      : this.target(el, "tabs:secLibraryTab", "general:secAccent", "tabs:secLayout");
     return el;
   }
 
   sep() {
     const el = this.h("div", "btabs-sep");
     el.setAttribute("aria-hidden", "true");
-    return el;
+    return this.target(el, "tabs:secLayout");
   }
 
   overviewButton(n) {
@@ -418,7 +423,7 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
     list.append(this.h("span", "btabs-ov-count", n > 50 ? "xD" : String(n)), BetterTabs.Icons.make(doc, "chevron", 8));
     b.append(actions, this.h("span", "btabs-ov-sep"), list);
     if (!search) {
-      return this.target(b, "tabs:secOverview");
+      return this.target(b, "tabs:secOverview", "general:secAccent");
     }
     // O6: the search field pulled out of the button
     const group = this.h("span", "btabs-ovs" + (s.overviewSearchOpen ? " btabs-ovs-open" : "") + (start ? " btabs-ovs-start" : ""));
@@ -435,7 +440,7 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
     else {
       group.append(field, b);
     }
-    return this.target(group, "tabs:secOverview");
+    return this.target(group, "tabs:secOverview", "general:secAccent");
   }
 
   powerButton() {
@@ -555,10 +560,64 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
     return frame;
   }
 
-  /** After the layout: fading long names and the styles that span a whole group. */
+  /**
+   * The preview is much narrower than Zotero's window. Its parts of fixed
+   * width (library tab, pinned tabs, the tab overview with its search field,
+   * power button) would leave the tabs no room or run over each other: the
+   * bar is drawn smaller (down to 70 %), so that the tabs keep at least
+   * STRIP_MIN; what is still too wide is the library tab, which shrinks.
+   */
+  fitToFrame() {
+    const frame = this.frame;
+    const bar = frame && frame.querySelector(".btabs-pvbar");
+    if (!bar) {
+      return;
+    }
+    const STRIP_MIN = 260;
+    const MIN_ZOOM = 0.7;
+    frame.style.zoom = "";
+    const lib = bar.querySelector(".btabs-fixed > .tab.btabs-lib");
+    lib && lib.style.removeProperty("max-width");
+    const frameW = frame.clientWidth;
+    if (!frameW) {
+      return;
+    }
+    const width = el => (el ? el.getBoundingClientRect().width : 0);
+    // As in the tab bar, the search field is never narrower than its placeholder “Tab label”
+    const field = bar.querySelector(".btabs-ovs-field:not(.btabs-ovs-collapsed)");
+    const ph = field && field.querySelector(".btabs-ovs-ph");
+    if (ph) {
+      const cs = this.pane.win.getComputedStyle(field);
+      const px = v => parseFloat(v) || 0;
+      field.style.minWidth = Math.ceil(px(cs.paddingInlineStart) + px(cs.paddingInlineEnd) + px(cs.borderInlineEndWidth) + px(cs.borderInlineStartWidth)
+        + width(field.querySelector(".btabs-scope")) + px(cs.columnGap) + ph.scrollWidth + 2) + "px";
+    }
+    const fixed = [".btabs-tools-start", ".btabs-fixed", ".btabs-pins", ".btabs-tools:not(.btabs-tools-start)"]
+      .reduce((sum, sel) => sum + width(bar.querySelector(sel)), 0);
+    const zoom = Math.max(MIN_ZOOM, Math.min(1, frameW / (fixed + STRIP_MIN)));
+    if (zoom < 1) {
+      frame.style.zoom = String(Math.floor(zoom * 100) / 100);
+    }
+    // Still too wide at the smallest zoom: the library tab gives up room (its label fades out)
+    const inner = frameW / (zoom < 1 ? Math.floor(zoom * 100) / 100 : 1);
+    const over = fixed + STRIP_MIN - inner;
+    if (over > 0 && lib) {
+      lib.style.maxWidth = Math.max(lib.classList.contains("btabs-lib") && this.s.libMode === "square" ? 0 : 90, width(lib) - over) + "px";
+      lib.style.minWidth = "0";
+    }
+  }
+
+  /** After the layout: fitting the bar into the preview, fading long names and the styles that span a whole group. */
   afterLayout() {
     if (!this.frame || !this.frame.isConnected) {
       return;
+    }
+    if (!this.animating) {
+      this.fitToFrame();
+    }
+    if (!this._resizeBound) {
+      this._resizeBound = true;
+      this.pane.win.addEventListener("resize", () => this.frame && this.frame.isConnected && !this.animating && this.afterLayout());
     }
     for (const name of this.frame.querySelectorAll(".tab-name")) {
       name.classList.toggle("overflowing", name.scrollWidth > name.clientWidth + 1);
@@ -658,6 +717,9 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
     pop.addEventListener("mouseleave", () => this.leavePop());
     this.frame.append(pop);
     pop.classList.add("btabs-pv-target");
+    const popTargets = ["popups:secPopout", "tabs:secLabels", "groups:secGroupLook"];
+    pop.addEventListener("mouseenter", () => this.pane.showPvTip(pop, popTargets));
+    pop.addEventListener("mouseleave", () => this.pane.hidePvTip());
     pop.addEventListener("click", () => this.pane.goToCard("popups", "secPopout"));
     this.pop = pop;
     this.popGroup = group.id;

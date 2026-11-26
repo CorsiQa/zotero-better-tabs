@@ -83,7 +83,7 @@ var BetterTabs = {
     libWidth: { def: 180, type: "int", min: 40, max: 600, advanced: true },
     // The path of the collection (Library › Collection › Subcollection) instead of the name of the collection
     libPath: { def: true, type: "bool" },
-    // Card “Button with Open Tabs”
+    // Card “Tab Overview” (until the twenty-second iteration “Button with Open Tabs”)
     overviewEnabled: { def: true, type: "bool" },
     overviewPosition: { def: "end", type: "enum", values: ["end", "start"] },
     // Width of the list of open tabs; also changed by dragging its edge
@@ -92,7 +92,8 @@ var BetterTabs = {
     overviewSearch: { def: false, type: "bool", advanced: true },
     // The field is pulled out (true) or pushed back into the button (false); set by dragging
     overviewSearchOpen: { def: true, type: "bool", advanced: true },
-    overviewSearchWidth: { def: 180, type: "int", min: 140, max: 300, advanced: true },
+    // Smallest width 170 px: room for the placeholder “Tab label” (“Beschriftung der Tabs”); a larger font widens it further
+    overviewSearchWidth: { def: 180, type: "int", min: 170, max: 300, advanced: true },
     // Width of the list opened from the search field, set by dragging its free edge (0: as small as possible)
     overviewInlineWidth: { def: 0, type: "int", min: 0, max: 720, advanced: true },
     // O8: where the search of the list looks (chosen with the magnifier, as in Zotero's search field)
@@ -108,13 +109,13 @@ var BetterTabs = {
     groupsEnabled: { def: true, type: "bool" },
     // Close button after dwelling on a group tab or a pinned element, with a question before closing
     dwellClose: { def: true, type: "bool" },
-    dwellCloseDelay: { def: 3000, type: "int", min: 500, max: 10000 },
+    dwellCloseDelay: { def: 1000, type: "int", min: 500, max: 10000 },
     dwellCloseConfirm: { def: true, type: "bool" },
     dragToGroup: { def: true, type: "bool" },
     dragDwell: { def: 300, type: "int", min: 100, max: 500, advanced: true },
     animations: { def: true, type: "bool" },
     // Duration of animations (collapsing and expanding groups, unfolding pinned tabs)
-    animationDuration: { def: 160, type: "int", min: 50, max: 300, advanced: true },
+    animationDuration: { def: 120, type: "int", min: 50, max: 300, advanced: true },
     // Animate even if the system asks for reduced motion
     ignoreReducedMotion: { def: false, type: "bool" },
     // Card “Look”: one style for the group tab (optionally another one while collapsed) and one for its member tabs
@@ -178,14 +179,14 @@ var BetterTabs = {
     libUnfold: { def: "push", type: "enum", values: ["push", "overlay"], advanced: true },
     pinHoverExpand: { def: true, type: "bool" },
     pinUnfold: { def: "push", type: "enum", values: ["push", "overlay"], advanced: true },
-    pinUnfoldCount: { def: true, type: "bool", advanced: true },
+    pinUnfoldCount: { def: false, type: "bool", advanced: true },
     pinnedNameDelay: { def: 250, type: "int", min: 0, max: 500, advanced: true },
 
     // Tab “General”
     // Accent color of Better Tabs' own highlights (dragging, marked tabs)
     accentMode: { def: "teal", type: "enum", values: ["teal", "zotero", "custom"], advanced: true },
     accentColor: { def: "#027b6f", type: "color", advanced: true },
-    // Color of the library icon and of the stack on the button with the open tabs: Zotero's blue, Tab Teal, or gray like the other icons
+    // Color of the library icon and of the stack in the tab overview: Zotero's blue, Tab Teal, or gray like the other icons
     iconColor: { def: "zotero", type: "enum", values: ["zotero", "teal", "none"] },
     // Keyboard shortcuts: action → "accel+shift+E" or "" (none)
     shortcuts: { def: {}, type: "shortcuts" },
@@ -359,6 +360,12 @@ var BetterTabs = {
     catch (e) {
       this.logError(e);
     }
+    try {
+      this.UndoBridge.init();
+    }
+    catch (e) {
+      this.logError(e);
+    }
     for (const part of [this.Menus, this.CollectionOpen, this.AutoGroup]) {
       try {
         part.init();
@@ -449,7 +456,7 @@ var BetterTabs = {
   },
 
   shutdown() {
-    for (const part of [this.AutoGroup, this.CollectionOpen, this.Menus, this.Shortcuts, this.Progress, this.Closed, this.Windows, this.TabBars, this.Groups, this.Conflicts, this.TabsAPI, this.Previews]) {
+    for (const part of [this.AutoGroup, this.CollectionOpen, this.Menus, this.Shortcuts, this.Progress, this.Closed, this.Windows, this.TabBars, this.UndoBridge, this.Groups, this.Conflicts, this.TabsAPI, this.Previews]) {
       try {
         part && part.shutdown && part.shutdown();
       }

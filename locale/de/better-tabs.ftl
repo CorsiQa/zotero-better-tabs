@@ -6,3 +6,5 @@ better-tabs-menuitem =
     .label = { $label }
 better-tabs-tooltip =
     .tooltiptext = { $label }
+# Name of a step of Better Tabs in Zotero's Edit menu (Zotero 11: “Undo Close Group”); the text comes from content/locale/*.js
+better-tabs-undo-action = { $action }

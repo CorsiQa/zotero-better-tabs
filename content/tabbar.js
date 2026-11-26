@@ -555,6 +555,7 @@ ${BetterTabs.PreviewPicker.CSS}
   border: var(--material-border-quarternary, 1px solid rgba(127,127,127,.35)); box-shadow: 0 4px 12px rgba(0,0,0,.18); }
 .btabs-tip-line1 { font-weight: 600; }
 .btabs-tip-line2 { color: var(--fill-secondary, GrayText); }
+.btabs-tip-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 `;
   }
 
@@ -576,6 +577,7 @@ ${BetterTabs.PreviewPicker.CSS}
       else {
         this.tools.append(b);
       }
+      b !== btn && this.overview.fitField();
     }
     if (this.setting("emergencyButton")) {
       const b = this.h("button", "btabs-tool btabs-power", {
@@ -2760,6 +2762,34 @@ ${BetterTabs.PreviewPicker.CSS}
     tip.btabsAnchor = tab;
     this.tip = tip;
     this.placeTip(tip, tab, placement);
+  }
+
+  /** Better Tabs' tooltip with lines of text (e.g. the tabs of a closed group); at most twelve. */
+  showLinesTip(anchor, lines, placement = "side") {
+    this.tip?.remove();
+    this.tip = null;
+    const list = lines.filter(Boolean);
+    if (!list.length || this.drag) {
+      return;
+    }
+    const tip = this.h("div", "btabs-tip");
+    const MAX = 12;
+    for (const text of list.slice(0, MAX)) {
+      const l = this.h("span", "btabs-tip-line");
+      l.textContent = text;
+      tip.append(l);
+    }
+    if (list.length > MAX) {
+      const l = this.h("span", "btabs-tip-line2");
+      l.textContent = "+ " + (list.length - MAX);
+      tip.append(l);
+    }
+    tip.style.left = "0px";
+    tip.style.top = "0px";
+    this.bar.append(tip);
+    tip.btabsAnchor = anchor;
+    this.tip = tip;
+    this.placeTip(tip, anchor, placement);
   }
 
   /** Below a tab, or beside a row of the vertical list (left of it if there is no room). */

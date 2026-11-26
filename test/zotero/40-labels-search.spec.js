@@ -50,6 +50,21 @@ describe("Labels and search", function () {
     await waitFor(() => label(id) === "Kahneman und Tversky (1979)", "the citation in German");
   });
 
+  it("names a recently closed tab as its tab, with the icon of the item type", async function () {
+    const id = await openDoc(att);
+    await SB().Store.setSetting("titleFormat", "citation");
+    await waitFor(() => label(id) === "Kahneman and Tversky (1979)", "the citation");
+    win().Zotero_Tabs.close(id);
+    const entry = await waitFor(() => SB().Closed.entries.find(e => e.items[0].itemID === att.id), "the entry under “Recently closed”");
+    const ov = bar().overview;
+    const settings = bar().labelSettings();
+    assert.equal(ov.closedLabel(entry, settings), "Kahneman and Tversky (1979)");
+    const src = ov.itemIconURL(att.id, settings);
+    assert.match(src || "", /^(chrome|resource|data):/, "the picture of Zotero's icon of the item type");
+    const anchor = ov.menuAnchor(win().document.createXULElement("menuitem"));
+    assert.isFalse(anchor.isConnected, "a menu item that is not shown is no place for a tooltip");
+  });
+
   it("finds a tab by its label and by the name of its group", async function () {
     const id = await openDoc(att);
     const [other] = await openDocs(1, "Unrelated");

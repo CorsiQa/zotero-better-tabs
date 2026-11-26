@@ -868,7 +868,21 @@ BetterTabs.PaneController = class {
   showPvTip(el, targets, hintKey = "pvTipClick") {
     this.hidePvTip();
     const S = k => this.S(k);
-    const names = targets.map(t => S(t.split(":")[1]));
+    // “tab:card” or “tab:card>subsection”: parts of one card stand together (“Look › Colors, Number of Tabs”);
+    // a card on another tab of the settings names its tab
+    const tabNames = new Map(this.TABS);
+    const cards = new Map();
+    for (const t of targets) {
+      const [tab, path] = t.split(":");
+      const [card, sub] = path.split(">");
+      const id = tab + ":" + card;
+      cards.has(id) || cards.set(id, { tab, card, subs: [] });
+      sub && cards.get(id).subs.push(S(sub));
+    }
+    const names = [...cards.values()].map(({ tab, card, subs }) => {
+      const name = S(card) + (subs.length ? " › " + subs.join(", ") : "");
+      return tab === this.tab ? name : this.S("pvTipOnTab", { name, tab: S(tabNames.get(tab)) });
+    });
     const tip = this.h("div", { class: "btabs-pvtip" },
       this.h("div", { class: "btabs-pvtip-title", text: S("pvTipTitle") }),
       this.h("div", { text: names.join(" · ") }),
