@@ -63,7 +63,7 @@ npm test               # both
 There are two kinds of tests:
 
 - `test/node/*.test.mjs` load the logic files (`core.js`, `groups.js`, `titles.js`, `search.js`, `shortcuts.js`) into a Node sandbox with a small stand-in for Zotero. They cover the settings store (validation, migration, only changed values in `settings.json`), the data model of the groups (`groups.json`), undo, labels, search and shortcuts.
-- `test/zotero/*.spec.js` run with [zotero-plugin-scaffold](https://github.com/northword/zotero-plugin-scaffold), Mocha and Chai in a real Zotero with a temporary profile (`.scaffold/`). They open PDFs in the main window and check the tab bar (groups, collapsing, pinning, closing, labels, search, shortcuts) in the DOM and in the files on disk. `test/zotero/helpers.js` has the shared helpers.
+- `test/zotero/*.spec.js` run with [zotero-plugin-scaffold](https://github.com/northword/zotero-plugin-scaffold), Mocha and Chai in a real Zotero with a temporary profile (`.scaffold/`). They open PDFs in the main window and check the tab bar (groups, collapsing, pinning, closing, labels, search, shortcuts, dragging) and the document windows (Zotero 10: reader windows and window groups; Zotero 11: several main windows) in the DOM and in the files on disk. Dragging is tested with the drag events that the mouse produces, so the code of Better Tabs runs as with a real drag; the drag of the operating system itself is not part of it. Tests for one Zotero version only are marked pending on the other. `test/zotero/helpers.js` has the shared helpers.
 
 For `npm run test:zotero` on your own computer, point the variable `ZOTERO_PLUGIN_ZOTERO_BIN_PATH` to a Zotero program that is not your everyday one (the run opens its own window and quits at the end):
 
