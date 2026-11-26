@@ -4,7 +4,7 @@
 /* global describe, it, beforeEach, after, assert */
 
 import {
-  G, bar, win, reset, openDocs, waitFor, waitForGroupsFile, stripOrder, tabNode, headNode, mouseDown, settle,
+  SB, G, bar, win, reset, openDocs, waitFor, waitForGroupsFile, stripOrder, tabNode, headNode, mouseDown, settle, sleep,
 } from "./helpers.js";
 
 const zoteroOrder = () => win().Zotero_Tabs._tabs.map(t => t.id);
@@ -150,5 +150,38 @@ describe("Tab bar and groups", function () {
     await waitFor(() => bar().pinZone.querySelector(`.tab.btabs-pin[data-id="${docs[2].id}"]`), "the pinned tab to come back");
     assert.equal(G().get(g.id).name, "Kept");
     await settle();
+  });
+
+  it("shows the close button only after resting on a group tab, over its icon, and closes the group with it", async function () {
+    await SB().Store.setSettings({ dwellCloseDelay: 500, dwellCloseConfirm: false, groupHeadIcon: true });
+    const docs = await openDocs(3);
+    win().Zotero_Tabs.select(docs[2].id);
+    const g = G().create([docs[0].key, docs[1].key], { name: "Rest" });
+    const head = await waitFor(() => headNode(g.id), "the group tab");
+    assert.isTrue(head.classList.contains("btabs-head-wicon"), "a group tab with its icon starts like a tab");
+    head.dispatchEvent(new win().MouseEvent("mouseover", { bubbles: true }));
+    await sleep(200);
+    assert.isNull(head.querySelector(".btabs-hclose"), "no button before the time is up");
+    const btn = await waitFor(() => headNode(g.id).querySelector(".btabs-hclose"), "the close button");
+    assert.isTrue(headNode(g.id).classList.contains("btabs-hb-on"));
+    btn.click();
+    await waitFor(() => !tabNode(docs[0].id) && !tabNode(docs[1].id), "the tabs of the group to close");
+    assert.isOk(tabNode(docs[2].id), "the other tab stays");
+  });
+
+  it("centers the close button in a pinned square and hides it when the pointer leaves", async function () {
+    await SB().Store.setSettings({ dwellCloseDelay: 500 });
+    const docs = await openDocs(2);
+    win().Zotero_Tabs.select(docs[1].id);
+    G().setPinnedTabs([docs[0].key], true);
+    const node = await waitFor(() => bar().pinZone.querySelector(`.tab.btabs-pin[data-id="${docs[0].id}"]`), "the pinned tab");
+    node.dispatchEvent(new win().MouseEvent("mouseover", { bubbles: true }));
+    const btn = await waitFor(() => node.querySelector(".btabs-hclose"), "the close button");
+    assert.isTrue(btn.classList.contains("btabs-hclose-sq"));
+    const nr = node.getBoundingClientRect();
+    const br = btn.getBoundingClientRect();
+    assert.closeTo(br.left + br.width / 2, nr.left + nr.width / 2, 1.5, "centered in the square");
+    bar().inner.dispatchEvent(new win().MouseEvent("mouseleave"));
+    await waitFor(() => !node.querySelector(".btabs-hclose"), "the button to go");
   });
 });

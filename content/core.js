@@ -77,9 +77,6 @@ var BetterTabs = {
     pinGroupIcon: { def: "folder", type: "enum", values: ["folder", "initial", "count", "none"], advanced: true },
     // Outline around the pinned group that holds the selected tab
     pinActiveMark: { def: false, type: "bool", advanced: true },
-    // Pin button on hover over the icon of a group tab (unpin on pinned tabs and groups); resting turns it into a close button
-    pinHoverButton: { def: true, type: "bool" },
-    pinHoverCloseDelay: { def: 1000, type: "int", min: 300, max: 3000, advanced: true },
     // Card “Library Tab”
     libMode: { def: "tab", type: "enum", values: ["tab", "square"] },
     libWidthMode: { def: "flexible", type: "enum", values: ["flexible", "fixed", "fit"], advanced: true },
@@ -109,6 +106,10 @@ var BetterTabs = {
 
     // Tab “Groups”, card “Groups”
     groupsEnabled: { def: true, type: "bool" },
+    // Close button after dwelling on a group tab or a pinned element, with a question before closing
+    dwellClose: { def: true, type: "bool" },
+    dwellCloseDelay: { def: 3000, type: "int", min: 500, max: 10000 },
+    dwellCloseConfirm: { def: true, type: "bool" },
     dragToGroup: { def: true, type: "bool" },
     dragDwell: { def: 300, type: "int", min: 100, max: 500, advanced: true },
     animations: { def: true, type: "bool" },
@@ -810,13 +811,6 @@ BetterTabs.Icons = {
       case "trash":
         // Bin with lid: deleting a list (custom palette)
         line("M2.5 4.5h11M6 4.5V3a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1.5M4 4.5l.7 8.6a1 1 0 0 0 1 .9h4.6a1 1 0 0 0 1-.9l.7-8.6M6.75 7v4.5M9.25 7v4.5");
-        break;
-      case "pin":
-        // A pushpin: head, body, needle
-        line("M5.5 1.5h5M6.5 1.5v4L4 8.5h8L9.5 5.5v-4M8 8.5v6");
-        break;
-      case "unpin":
-        line("M5.5 1.5h5M6.5 1.5v4L4 8.5h8L9.5 5.5v-4M8 8.5v6M2.5 2.5l11 11");
         break;
       case "search":
         line("M7 2.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM10.3 10.3l3.7 3.7");

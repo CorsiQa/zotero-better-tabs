@@ -1,6 +1,6 @@
 # Roadmap Better Tabs
 
-Verbindliche Funktionsliste mit Status, Kategorie (Ort in den Einstellungen) und Standardwert nach der Installation. Sie wird bei jeder Änderung aktualisiert. Stand: 26.11.2026 (neunzehnte Iteration).
+Verbindliche Funktionsliste mit Status, Kategorie (Ort in den Einstellungen) und Standardwert nach der Installation. Sie wird bei jeder Änderung aktualisiert. Stand: 26.11.2026 (zwanzigste Iteration).
 
 ## Rahmen
 
@@ -17,7 +17,7 @@ Verbindliche Funktionsliste mit Status, Kategorie (Ort in den Einstellungen) und
 | Reiter | Karten (nach Relevanz) |
 |---|---|
 | Tabs | Vorschau, Beschriftung, Größe und Form, Anordnung (Ausrichtung und alle Trennlinien), Angepinnte Tabs, Bibliotheks-Tab, Button mit offenen Tabs (mit Unterabschnitt Liste), Fenster, Lesefortschritt |
-| Gruppen | Vorschau, Gruppen (Schalter, Ziehen, Animation), Darstellung (Unterabschnitte Symbol, Farben, Anzahl der Tabs), Sammlungen öffnen, Automatisch gruppieren, Gespeicherte Gruppen |
+| Gruppen | Vorschau, Gruppen (Schalter, Ziehen, Animation, Unterabschnitt Schließen-Button beim Verweilen), Darstellung (Unterabschnitte Symbol, Farben, Anzahl der Tabs), Sammlungen öffnen, Automatisch gruppieren, Gespeicherte Gruppen |
 | Einblendungen | Vorschau, Tooltip, Vorschau beim Hovern, Vertikale Tabs, Aufklappen beim Hovern |
 | Allgemein | Akzentfarbe, Tastenkürzel, Rückgängig, Tableiste von Better Tabs (Not-Aus), Einstellungen sichern, Einstellungen zurücksetzen |
 | Über | Über Better Tabs, Hilfe und Links, Danksagung, Daten und Speicherort |
@@ -54,6 +54,8 @@ Die Vorschau (WYSIWYG) zeigt alle visuellen Einstellungen sofort und bewegt sich
 
 Änderung vom 25.11.2026 (achtzehnte Iteration, abgestimmt): Der Lesefortschritt (T14) ist eine erweiterte Funktion mit eigener Karte „Lesefortschritt“ unter „Tabs“, standardmäßig aus. Neuer Schalter „Anpinnen beim Hovern über das Symbol“ in der Karte „Angepinnte Tabs“ (Standard an), die Wartezeit bis zum Schließen-Button steht im Bereich „Erweitert“. Rückgängig hat das Standardkürzel Strg/Cmd+Z.
 
+Änderung vom 26.11.2026 (zwanzigste Iteration, abgestimmt): Der Pin-Button beim Hovern (P4) entfällt. An seiner Stelle erscheint nach einer Verweilzeit (Standard 3 s) nur noch Zoteros Schließen-Button, mit Rückfrage vor dem Schließen (Standard an). Die Einstellungen stehen im neuen Unterabschnitt „Schließen-Button beim Verweilen“ der Karte „Gruppen“ statt in „Angepinnte Tabs“. Das Symbol im Gruppen-Tab hat denselben Abstand zum Rand wie in Tabs.
+
 ## Optionen: Standardwert und Ebene
 
 Alle Einstellungen in der Reihenfolge der Einstellungsseite. Die Tabelle erzeugt `node scripts/options-table.mjs` aus dem SCHEMA (content/core.js) und den Karten (content/prefs-pages.js); nach jeder Änderung neu erzeugen. „Schalter der Karte“ ist der Schalter im Kartenkopf. Ebene Basis: immer sichtbar; Erweitert: im Bereich „Erweitert“ der Karte, später nur mit „Erweiterte Einstellungen anzeigen“.
@@ -87,8 +89,6 @@ Alle Einstellungen in der Reihenfolge der Einstellungsseite. Die Tabelle erzeugt
 | Tabs | Angepinnte Tabs | Angepinnte Gruppen | pinnedGroupShape | Quadrat | Basis |
 | Tabs | Angepinnte Tabs | Im Quadrat | pinGroupIcon | Gruppensymbol | Erweitert |
 | Tabs | Angepinnte Tabs | Angepinnte Gruppe des ausgewählten Tabs umranden | pinActiveMark | aus | Erweitert |
-| Tabs | Angepinnte Tabs | Anpinnen beim Hovern über das Symbol | pinHoverButton | an | Basis |
-| Tabs | Angepinnte Tabs | Zeit bis zum Schließen-Button | pinHoverCloseDelay | 1000 ms | Erweitert |
 | Tabs | Bibliotheks-Tab | Darstellung | libMode | Tab | Basis |
 | Tabs | Bibliotheks-Tab | Breite | libWidthMode | Flexibel | Erweitert |
 | Tabs | Bibliotheks-Tab | Breite | libWidth | 180 px | Erweitert |
@@ -106,6 +106,9 @@ Alle Einstellungen in der Reihenfolge der Einstellungsseite. Die Tabelle erzeugt
 | Tabs | Fenster | Dokument in neuem Fenster öffnen, wenn sein Tab aus der Tableiste gezogen wird | windowTearOff | aus | Basis |
 | Tabs | Fenster | Tableiste in Dokumentfenstern anzeigen | windowTabBar | aus | Basis |
 | Gruppen | Gruppen | Schalter der Karte | groupsEnabled | an | Basis |
+| Gruppen | Gruppen | Schließen-Button nach Verweilen anzeigen | dwellClose | an | Basis |
+| Gruppen | Gruppen | Zeit bis zum Button | dwellCloseDelay | 3000 ms | Basis |
+| Gruppen | Gruppen | Vor dem Schließen nachfragen | dwellCloseConfirm | an | Basis |
 | Gruppen | Gruppen | Tabs durch Ziehen gruppieren | dragToGroup | an | Basis |
 | Gruppen | Gruppen | Wartezeit vor dem Gruppieren beim Ziehen | dragDwell | 300 ms | Erweitert |
 | Gruppen | Gruppen | Ein- und Ausklappen animieren | animations | an | Basis |
@@ -221,7 +224,7 @@ Alle Einstellungen in der Reihenfolge der Einstellungsseite. Die Tabelle erzeugt
 |---|---|---|---|---|---|---|---|
 | P1 | Tabs und Gruppen anpinnen (Kontextmenü, Gruppenmenü, Kürzel, Ziehen in den Pin-Bereich), als abgerundete Quadrate, Reihenfolge des Anpinnens, per Ziehen änderbar; Herausziehen löst. Zoteros Reihenfolge folgt den Pins. In Zotero 11 auf Zoteros Anpinnen aufbauen (noch nicht umgesetzt, folgt mit Z1) | Tabs | an | G1, D1 | M | mittel | im Test |
 | P2 | Angepinnte Gruppen als Quadrat (Gruppensymbol, Anfangsbuchstabe, Anzahl der Tabs oder nichts) oder mit Namen; Klick öffnet die Liste. Punkt und Quadrat werden im Quadrat zur Färbung des Symbols. Rahmen um die angepinnte Gruppe mit dem ausgewählten Tab, abschaltbar | Tabs | Quadrat mit Gruppensymbol; Rahmen aus | P1 | S | niedrig | im Test |
-| P4 | Hovern über das Symbol eines Gruppen-Tabs zeigt dort eine Pinnadel (Klick pinnt die Gruppe an), bei angepinnten Tabs und Gruppen „Lösen“ (unabhängig von der Kennzeichnung); bleibt der Mauszeiger auf dem Button, wird er nach der Wartezeit zum roten, runden Schließen-Button (schließt die Gruppe bzw. den angepinnten Tab). Erscheinen animiert und in der Akzentfarbe hervorgehoben, Wechsel zum Schließen mit kurzem Aufspringen; ohne Gruppensymbol liegt der Button am Anfang des Namens. Nicht angepinnte Tabs schließen wie bisher | Tabs (Angepinnte Tabs) | an; 1000 ms (300–3000 ms) | P1 | S | mittel | im Test |
+| P4 | Schließen-Button beim Verweilen: Bleibt der Mauszeiger auf einem Gruppen-Tab, einem angepinnten Tab oder einer angepinnten Gruppe, erscheint nach der Verweilzeit (500–10 000 ms) an der Stelle des Symbols Zoteros Schließen-Button von Tabs in seinem Hover-Aussehen (Quadrat mit X), in angepinnten Quadraten mittig; ohne Gruppensymbol am Anfang des Namens. Ein Klick schließt die Gruppe (mit Rückgängig und „Zuletzt geschlossen“) oder den angepinnten Tab („Zuletzt geschlossen“). Vorher eine Rückfrage mit Hinweis auf Rückgängig, „Zuletzt geschlossen“ und die Einstellungen, mit „Nicht mehr fragen“. Nicht angepinnte Tabs schließen wie bisher | Gruppen (Gruppen, Unterabschnitt Schließen-Button beim Verweilen) | an; 3000 ms; Rückfrage an | P1, G1, S3 | S | mittel | im Test |
 | P3 | Trennlinien: Bibliotheks-Tab/angepinnte (nur wenn angepinnte Tabs vorne stehen) und angepinnte/übrige, je abschaltbar; ohne angepinnte Tabs gilt nur die Linie nach dem Bibliotheks-Tab (T7); angepinnte Tabs separat links- oder rechtsbündig; ohne Dokumentsymbol ein graues Quadrat | Tabs (Anordnung) | Bibliothek/angepinnte aus; angepinnte/übrige an; links | P1, T6 | S | niedrig | im Test |
 
 ## Phase 5 – Vertikale Tabs

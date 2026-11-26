@@ -154,9 +154,6 @@ Object.assign(BetterTabs.PaneController.prototype, {
       pinAdv.push(this.field(S("optPinGroupIcon"), this.seg("pinGroupIcon", SB.SCHEMA.pinGroupIcon.values, "pinIcon_")));
     }
     pinAdv.push(this.h("div", { class: "btabs-checks" }, this.check("pinActiveMark", "optPinActiveMark", { info: S("infoPinActiveMark") })));
-    if (SB.setting("pinHoverButton")) {
-      pinAdv.push(this.field(S("optPinHoverCloseDelay"), this.rangeSingle("pinHoverCloseDelay", { step: 100, unit: "ms" })));
-    }
 
     // Library tab (T8): its own size, the path of the collection, or a square button
     const libSquare = SB.setting("libMode") === "square";
@@ -186,9 +183,8 @@ Object.assign(BetterTabs.PaneController.prototype, {
       pinOn ? this.h("div", { class: "btabs-checks" }, this.check("separatorPinned", "optSeparatorPinned")) : null,
       this.advanced(layoutAdv)),
       this.featureCard({ title: S("secPinned"), info: S("infoPinned"), desc: S("cardPinned"), switchKey: "pinEnabled",
-        keys: ["pinnedGroupShape", "pinGroupIcon", "pinActiveMark", "pinHoverButton", "pinHoverCloseDelay"] },
+        keys: ["pinnedGroupShape", "pinGroupIcon", "pinActiveMark"] },
       this.field(S("optPinnedGroupShape"), this.seg("pinnedGroupShape", SB.SCHEMA.pinnedGroupShape.values, "pinShape_", { rerender: true })),
-      this.h("div", { class: "btabs-checks" }, this.check("pinHoverButton", "optPinHoverButton", { rerender: true, info: S("infoPinHoverButton") })),
       this.advanced(pinAdv)),
       this.featureCard({ title: S("secLibraryTab"), info: S("infoLibraryTab"), desc: S("cardLibraryTab"),
         keys: ["libMode", "libWidthMode", "libWidth", "libPath"] },
@@ -452,6 +448,13 @@ Object.assign(BetterTabs.PaneController.prototype, {
       countRows.push(this.advanced(this.field(S("optGroupCountPosition"), this.seg("groupCountPosition", SB.SCHEMA.groupCountPosition.values, "count_"))));
     }
 
+    // Close button after dwelling on a group tab or a pinned element
+    const dwellRows = [this.h("div", { class: "btabs-checks" }, this.check("dwellClose", "optDwellClose", { rerender: true }))];
+    if (SB.setting("dwellClose")) {
+      dwellRows.push(this.field(S("optDwellCloseDelay"), this.rangeSingle("dwellCloseDelay", { step: 250, unit: "ms" })),
+        this.h("div", { class: "btabs-checks" }, this.check("dwellCloseConfirm", "optDwellCloseConfirm", { info: S("infoDwellCloseConfirm") })));
+    }
+
     const behaviorAdv = [];
     if (SB.setting("dragToGroup")) {
       behaviorAdv.push(this.field(S("optDragDwell"), this.rangeSingle("dragDwell", { step: 50 })));
@@ -464,7 +467,7 @@ Object.assign(BetterTabs.PaneController.prototype, {
       this.previewCard(),
       // Groups: the switch for all of groups, how groups are made and how they move (G1, G3, D3)
       this.featureCard({ title: S("secGroupBehavior"), info: S("infoGroups"), desc: S("cardGroupBehavior"), switchKey: "groupsEnabled",
-        keys: ["dragToGroup", "dragDwell", "animations", "animationDuration", "ignoreReducedMotion"] },
+        keys: ["dragToGroup", "dragDwell", "animations", "animationDuration", "ignoreReducedMotion", "dwellClose", "dwellCloseDelay", "dwellCloseConfirm"] },
         this.h("div", { class: "btabs-checks" },
           this.check("dragToGroup", "optDragToGroup", { info: S("hintDragToGroup"), rerender: true }),
           this.check("animations", "optAnimations", { info: S("infoAnimations"), rerender: true })),
@@ -473,7 +476,8 @@ Object.assign(BetterTabs.PaneController.prototype, {
           ? this.h("div", { class: "btabs-notice" }, S("hintReducedMotion"),
             this.h("div", { class: "btabs-checks btabs-notice-check" }, this.check("ignoreReducedMotion", "optIgnoreReducedMotion")))
           : null,
-        this.advanced(behaviorAdv)),
+        this.advanced(behaviorAdv),
+        this.subsection([S("subDwellClose"), S("infoDwellClose")], ...dwellRows)),
       // Look: markings, icon, colors, number of tabs
       this.featureCard({ title: S("secGroupLook"), info: S("infoGroupLook"), desc: S("cardGroupLook"),
         keys: ["headStyle", "headCollapsedDiffers", "headStyleCollapsed", "memberStyle", "markSize", "markOpacity", "groupSpacing",

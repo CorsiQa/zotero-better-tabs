@@ -392,7 +392,7 @@ ${size.icon !== 1 ? `.btabs-bar .tab-icon, .btabs-bar .btabs-pin-icon, .btabs-ov
    “Overlay”: the label lies over the neighbors, the element keeps its size. */
 .btabs-pinpop { display: none; }
 .btabs-pin-expand .btabs-pinpop { display: flex; align-items: center; gap: 4px; position: absolute; box-sizing: border-box;
-  padding: 0 10px 0 6px; border-radius: 5px; white-space: nowrap; overflow: hidden; z-index: 5; pointer-events: none;
+  padding: 0 10px 0 calc((var(--btabs-h) - 16px) / 2); border-radius: 5px; white-space: nowrap; overflow: hidden; z-index: 5; pointer-events: none;
   background: var(--material-button); box-shadow: 0 0 0 .5px rgba(0,0,0,.05), 0 .5px 2.5px rgba(0,0,0,.3); color: var(--fill-primary); font-weight: 400;
   opacity: 0; transition: opacity calc(var(--btabs-anim, 240ms) * .4) ease-out 0s; }
 .btabs-pin-push .btabs-pinpop { inset: 0; }
@@ -412,20 +412,23 @@ ${size.icon !== 1 ? `.btabs-bar .tab-icon, .btabs-bar .btabs-pin-icon, .btabs-ov
 /* Search (O8): the words in the accent color; a hit in the item (fields, annotations, text) marks the whole tab */
 .btabs-hl { background: color-mix(in srgb, var(--btabs-accent, #027b6f) 26%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--btabs-accent, #027b6f) 45%, transparent);
   border-radius: 2px; color: inherit; }
-/* Hover button over the icon of a group tab or a pinned element: pin, unpin; resting on it turns it into a red close button */
+/* Close button after dwelling on a group tab or a pinned element: Zotero's close button of tabs in its hover look,
+   at the place of the icon (which it hides); centered in a pinned square */
 .btabs-hb-host { position: relative; }
-.btabs-hbtn { position: absolute; top: 50%; width: 18px; height: 18px; margin-top: -9px; z-index: 7; box-sizing: border-box;
+.btabs-hclose { position: absolute; top: 50%; width: 16px; height: 16px; margin-top: -8px; z-index: 7; box-sizing: border-box;
   display: flex; align-items: center; justify-content: center; border-radius: 4px; cursor: default;
-  color: var(--btabs-accent, #027b6f); background: color-mix(in srgb, var(--btabs-accent, #027b6f) 16%, var(--material-tabbar, #f2f2f2));
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--btabs-accent, #027b6f) 35%, transparent);
-  animation: btabs-hb-in .14s ease-out; }
-.btabs-hbtn > svg { display: block; flex: none; }
-.btabs-hbtn:hover { background: color-mix(in srgb, var(--btabs-accent, #027b6f) 28%, var(--material-tabbar, #f2f2f2)); }
-.btabs-hbtn.btabs-hbtn-close { border-radius: 50%; background: var(--accent-red, #db2c3a); box-shadow: none; color: #fff; animation: btabs-hb-pop .18s ease-out; }
-.btabs-hbtn.btabs-hbtn-close .icon { -moz-context-properties: fill, fill-opacity; fill: #fff; fill-opacity: 1; color: #fff; }
-@keyframes btabs-hb-in { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
-@keyframes btabs-hb-pop { 0% { transform: scale(.7); } 60% { transform: scale(1.15); } 100% { transform: none; } }
-@media (prefers-reduced-motion: reduce) { .btabs-hbtn, .btabs-hbtn.btabs-hbtn-close { animation: none; } }
+  background-color: var(--fill-quinary, rgba(0,0,0,.06)); animation: btabs-hb-in .12s ease-out; }
+.btabs-hclose:hover { background-color: var(--fill-quarternary, rgba(0,0,0,.1)); }
+.btabs-hclose:active { background-color: var(--fill-tertiary, rgba(0,0,0,.16)); }
+.btabs-hclose .icon { -moz-context-properties: fill, fill-opacity; fill: var(--fill-secondary); }
+.btabs-hclose.btabs-hclose-sq { inset-inline-start: calc(var(--btabs-h) / 2 - 8px); }
+.btabs-hclose.btabs-hclose-solid { background-image: linear-gradient(var(--fill-quinary, rgba(0,0,0,.06)), var(--fill-quinary, rgba(0,0,0,.06)));
+  background-color: var(--material-tabbar, #f2f2f2); }
+.btabs-hb-on > .btabs-head-icon, .btabs-hb-on > .tab-icon, .btabs-hb-on > .btabs-pin-folder, .btabs-hb-on > .btabs-pin-initial,
+.btabs-bar:not(.btabs-pins-end) .btabs-hb-on > .btabs-pinpop > .tab-icon, .btabs-bar:not(.btabs-pins-end) .btabs-hb-on > .btabs-pinpop > .btabs-pin-folder,
+.btabs-bar:not(.btabs-pins-end) .btabs-hb-on > .btabs-pinpop > svg:first-child { visibility: hidden; }
+@keyframes btabs-hb-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .btabs-hclose { animation: none; } }
 /* T14: reading progress. A line (bar, dot, visible part) at the top or bottom edge with rounded ends, over a gray
    track; or a tint of the whole tab under its content. --btabs-p progress, --btabs-a/-b visible part (0–1),
    --btabs-pc color, --btabs-po opacity, --btabs-pm smallest size of the visible part. */
@@ -482,6 +485,8 @@ ${["library", "library-group", "collection", "unfiled", "duplicates", "trash", "
   padding: 0 8px; border-radius: 5px; line-height: 16px; color: var(--fill-primary); font-weight: 600; cursor: default;
   -moz-window-dragging: no-drag; transition: background-color .1s ease-out; }
 .btabs-head:hover { background-color: var(--fill-quinary); }
+/* With its icon a group tab starts like a tab: the icon as far from the edge as the icon of a tab (Zotero: 6px) */
+.btabs-head.btabs-head-wicon { padding-inline-start: 6px; }
 .btabs-head .btabs-head-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .btabs-count { flex: none; font-weight: 400; color: var(--fill-secondary); font-variant-numeric: tabular-nums; }
 /* Count as a small badge: scales with the text size. Its top and outer edge stay where they were; it grew to the
@@ -1326,13 +1331,15 @@ ${BetterTabs.PreviewPicker.CSS}
   }
 
   /**
-   * Hover button at the place of the icon: on a group tab a pin (pins the
-   * group), on a pinned tab or group “Unpin”. While the pointer rests on it
-   * (pinHoverCloseDelay), it turns into a red close button for the group or
-   * the pinned tab. Tabs that are not pinned close as before.
+   * Close button after dwelling (setting dwellClose): resting the pointer on
+   * a group tab, a pinned tab or a pinned group for dwellCloseDelay shows
+   * Zotero's close button of tabs (in its hover look) at the place of the
+   * icon; in a pinned square it is centered. A click closes the group or the
+   * pinned tab, after a question (dwellCloseConfirm). Tabs that are not
+   * pinned keep Zotero's close button.
    */
   hoverBtnOver(e) {
-    if (!this.setting("pinHoverButton") || !this.setting("pinEnabled") || this.drag) {
+    if (!this.setting("dwellClose") || this.drag) {
       this.hoverBtnHide();
       return;
     }
@@ -1343,73 +1350,49 @@ ${BetterTabs.PreviewPicker.CSS}
       }
       return;
     }
-    if (this.hb && this.hb.host === host && this.hb.btn.isConnected) {
+    if (this.hb && this.hb.host === host && (this.hb.timer || this.hb.btn.isConnected)) {
       return;
     }
     this.hoverBtnHide();
-    this.hoverBtnShow(host);
+    const hb = { host, btn: null, timer: null };
+    hb.timer = this.win.setTimeout(() => {
+      hb.timer = null;
+      this.hb === hb && host.isConnected && this.hoverBtnShow(hb);
+    }, this.setting("dwellCloseDelay"));
+    this.hb = hb;
   }
 
-  hoverBtnShow(host) {
+  hoverBtnShow(hb) {
     const SB = this.SB;
-    const S = k => SB.S(k);
+    const host = hb.host;
     const pinnedTab = host.matches(".tab.btabs-pin");
-    const pinnedGroup = host.dataset.pin === "group";
     const groupID = host.dataset.group || null;
     const tabID = pinnedTab ? host.dataset.id : null;
     if (!pinnedTab && !groupID) {
       return;
     }
-    const pinned = pinnedTab || pinnedGroup;
-    const btn = this.h("div", "btabs-hbtn btabs-hbtn-" + (pinned ? "unpin" : "pin"), { role: "button", "aria-label": S(pinned ? "hoverUnpinTip" : "hoverPinTip") });
-    btn.title = S(pinned ? "hoverUnpinTip" : "hoverPinTip");
-    const pinIcon = SB.Icons.make(this.doc, pinned ? "unpin" : "pin", 14);
-    btn.append(pinIcon);
-    // Place: over the icon of the element (a group tab without its icon: at the start of the name, on a background)
-    let x;
-    if (pinned) {
-      x = 4;
+    const square = pinnedTab || host.classList.contains("btabs-pin-square");
+    const btn = this.h("div", "btabs-hclose", { role: "button" });
+    btn.title = SB.S(groupID ? "hoverCloseGroupTip" : "hoverCloseTip");
+    btn.setAttribute("aria-label", btn.title);
+    btn.append(this.cssIcon("x-8", "icon-16"));
+    // Place: centered in a pinned square (and over the icon when it unfolds), else over the group icon,
+    // without it at the start of the name (on the background of the tab bar)
+    if (square) {
+      btn.classList.add("btabs-hclose-sq");
     }
     else {
       const icon = host.querySelector(":scope > .btabs-head-icon");
       const hr = host.getBoundingClientRect();
       if (icon) {
         const ir = icon.getBoundingClientRect();
-        x = Math.round(ir.left - hr.left + ir.width / 2 - 9);
+        btn.style.insetInlineStart = Math.round(ir.left - hr.left + ir.width / 2 - 8) + "px";
       }
       else {
-        x = Math.max(2, (parseFloat(this.win.getComputedStyle(host).paddingInlineStart) || 8) - 3);
-        btn.classList.add("btabs-hbtn-solid");
+        btn.style.insetInlineStart = (parseFloat(this.win.getComputedStyle(host).paddingInlineStart) || 6) + "px";
+        btn.classList.add("btabs-hclose-solid");
       }
     }
-    btn.style.insetInlineStart = x + "px";
-    host.classList.add("btabs-hb-host");
-    const hb = { host, btn, state: "pin", timer: null };
-    const toClose = () => {
-      hb.timer = null;
-      hb.state = "close";
-      btn.className = "btabs-hbtn btabs-hbtn-close";
-      btn.title = S(groupID ? "hoverCloseGroupTip" : "hoverCloseTip");
-      btn.setAttribute("aria-label", btn.title);
-      btn.replaceChildren(this.cssIcon("x-8", "icon-16"));
-    };
-    const toPin = () => {
-      hb.state = "pin";
-      btn.className = "btabs-hbtn btabs-hbtn-" + (pinned ? "unpin" : "pin") + (btn.dataset.solid ? " btabs-hbtn-solid" : "");
-      btn.title = S(pinned ? "hoverUnpinTip" : "hoverPinTip");
-      btn.setAttribute("aria-label", btn.title);
-      btn.replaceChildren(pinIcon);
-    };
-    btn.classList.contains("btabs-hbtn-solid") && (btn.dataset.solid = "1");
-    btn.addEventListener("mouseenter", () => {
-      this.win.clearTimeout(hb.timer);
-      hb.timer = this.win.setTimeout(toClose, this.setting("pinHoverCloseDelay"));
-    });
-    btn.addEventListener("mouseleave", () => {
-      this.win.clearTimeout(hb.timer);
-      hb.timer = null;
-      hb.state === "close" && toPin();
-    });
     btn.addEventListener("mousedown", (e) => {
       // No drag of the element, no selection
       e.preventDefault();
@@ -1422,28 +1405,65 @@ ${BetterTabs.PreviewPicker.CSS}
       if (e.button !== 0) {
         return;
       }
-      const close = hb.state === "close";
       this.hoverBtnHide();
       this.popout.close(true);
-      const G = this.G;
       try {
-        if (close) {
-          groupID ? this.closeGroup(groupID) : this.API.close(this.win, tabID);
+        if (!this.confirmDwellClose(groupID, tabID)) {
+          return;
         }
-        else if (groupID) {
-          G.setPinnedGroup(groupID, !pinnedGroup);
-        }
-        else {
-          const t = this.API.tabsForBar(this.win).find(x => x.id === tabID);
-          t && t.itemID && G.setPinnedTabs([G.keyOf(t.itemID)], false);
-        }
+        groupID ? this.closeGroup(groupID) : this.API.close(this.win, tabID);
       }
       catch (err) {
         SB.logError(err);
       }
     });
+    host.classList.add("btabs-hb-host", "btabs-hb-on");
     host.append(btn);
-    this.hb = hb;
+    hb.btn = btn;
+  }
+
+  /**
+   * The question before closing with the close button after dwelling, with
+   * the ways back (undo, “Recently closed”) and where to switch it off.
+   * “Don't ask again” switches the question off. True: close.
+   */
+  confirmDwellClose(groupID, tabID) {
+    const SB = this.SB;
+    if (!this.setting("dwellCloseConfirm")) {
+      return true;
+    }
+    let title;
+    let text;
+    const back = [];
+    if (groupID) {
+      const g = this.G.get(groupID);
+      if (!g) {
+        return false;
+      }
+      const n = this.API.tabsForBar(this.win).filter(t => !t.library && g.members.includes(this.G.keyOf(t.itemID))).length;
+      title = SB.S("dwellCloseGroupTitle");
+      text = SB.S(n === 1 ? "dwellCloseGroupText1" : "dwellCloseGroupText", { name: g.name || "…", n });
+      const undo = SB.Shortcuts ? SB.Shortcuts.format(SB.Shortcuts.get("undo")) : "";
+      undo && back.push(SB.S("dwellCloseUndo", { key: undo }));
+    }
+    else {
+      const t = this.API.tabsForBar(this.win).find(x => x.id === tabID);
+      title = SB.S("dwellCloseTabTitle");
+      text = SB.S("dwellCloseTabText", { name: (t && t.title) || "…" });
+    }
+    back.push(SB.S("dwellCloseRecent"));
+    const msg = [text, back.join(" "), SB.S("dwellCloseSettings")].join("\n\n");
+    const ps = Services.prompt;
+    const flags = ps.BUTTON_POS_0 * ps.BUTTON_TITLE_IS_STRING + ps.BUTTON_POS_1 * ps.BUTTON_TITLE_CANCEL + ps.BUTTON_POS_1_DEFAULT;
+    const check = { value: false };
+    const answer = ps.confirmEx(this.win, title, msg, flags, SB.S("dwellCloseButton"), null, null, SB.S("dwellCloseDontAsk"), check);
+    if (answer !== 0) {
+      return false;
+    }
+    if (check.value) {
+      SB.Store.setSetting("dwellCloseConfirm", false).catch(e => SB.logError(e));
+    }
+    return true;
   }
 
   hoverBtnHide() {
@@ -1453,8 +1473,8 @@ ${BetterTabs.PreviewPicker.CSS}
     }
     this.hb = null;
     this.win.clearTimeout(hb.timer);
-    hb.btn.remove();
-    hb.host.classList.remove("btabs-hb-host");
+    hb.btn && hb.btn.remove();
+    hb.host.classList.remove("btabs-hb-host", "btabs-hb-on");
   }
 
   sepNode() {
@@ -1761,6 +1781,7 @@ ${BetterTabs.PreviewPicker.CSS}
     const Marks = this.SB.Marks;
     const strong = this.bar.classList.contains("btabs-strongfill");
     head.querySelector(":scope > .btabs-head-icon")?.remove();
+    head.classList.remove("btabs-head-wicon");
     // In a pinned square there is no room for a dot or a square: the icon (or initial) takes the color instead
     const squareTint = pinnedSquare && (style === "dot" || style === "square" || style === "icon" || style === "tintText");
     Marks.decorate(head, squareTint ? null : style, (tag, cls) => this.h(tag, cls), { head: true, strongFill: strong });
@@ -1769,6 +1790,7 @@ ${BetterTabs.PreviewPicker.CSS}
     if ((style === "icon" || this.setting("groupHeadIcon")) && !pinnedSquare) {
       const icon = this.SB.Icons.group(this.doc, 16, this.setting("groupIcon"));
       icon.setAttribute("class", "btabs-head-icon" + (style === "icon" ? " btabs-tinted" : ""));
+      head.classList.add("btabs-head-wicon");
       head.insertBefore(icon, head.querySelector(":scope > .btabs-head-name, :scope > .btabs-head-input") || head.firstChild);
     }
     const memberStyle = this.setting("memberStyle");
@@ -3511,7 +3533,7 @@ BetterTabs.TabBars = {
     "popoutDelay", "hoverPreviewDelay", "tooltipDelay", "previewWithTooltip", "hoverPreviewSize", "hoverPreviewWidth",
     "hoverPreviewHeight", "hoverPreviewPageWidth", "collectionOpenLimit", "collectionSubcollections", "autoGroupTags",
     "popoutWidth", "popoutWidthMode", "sortReading", "sortRanking", "windowTearOff", "windowTabBar", "overviewInlineWidth",
-    "pinHoverButton", "pinHoverCloseDelay"],
+    "dwellClose", "dwellCloseDelay", "dwellCloseConfirm"],
 
   onSettings(key) {
     // The width of the list of open tabs: an open list takes it at once and stays open

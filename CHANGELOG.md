@@ -89,7 +89,7 @@ Changes for the next release are collected here. The section is renamed to the v
 - **Workspaces:** save all open tabs with their groups, order and pins under a name, and open, update, rename or delete them from their own section in the list of open tabs or from the action menu.
 - **Recently closed:** the last 20 closed tabs and groups can be reopened from the action menu or with a shortcut, at the same reading position; groups keep name and color.
 - **Reading progress** (advanced, off by default) in its own card: a bar, a dot, the visible part of the document on the line, or a tint of the whole tab (progress or visible part); top or bottom, gray track optional, accent or custom color, opacity, smallest size of the visible part. Also in the vertical list and in the preview of the settings.
-- **Pin button on hover:** over the icon of a group tab a pin appears (pins the group), on pinned tabs and groups “Unpin”; resting on it turns it into a red close button. Can be switched off; the waiting time is an advanced setting.
+- **Close button after resting** on a group tab, a pinned tab or a pinned group: after 3 s (adjustable) Zotero's close button of tabs appears at the place of the icon, centered in pinned squares. A question before closing points to undo, “Recently closed” and the settings and offers “Don't ask again”. Settings in the new subsection of the card Groups.
 - **Ctrl/Cmd+Z** undoes the last change to groups and pins, outside text fields.
 - The list opened from the search field in the tab bar can be resized at its free edge.
 - **Action menu:** entries for recently closed items, saved groups and workspaces; shortcuts are shown on the right as in Zotero's menus.
@@ -138,6 +138,7 @@ Changes for the next release are collected here. The section is renamed to the v
 - The count badge is larger (it grows inwards and downwards), becomes a pill for two digits and stays above an unfolding pinned group.
 ### Fixed
 
+- The icon of a group tab now has the same distance to the edge as the icon of a tab; the icon of an unfolding pinned tab stays where it is in the square.
 - “Recently closed” showed empty entries: the titles now come from the items.
 - A click on the magnifier of the search field in the tab bar opens only the menu of the search scope, not the list; the magnifier has no gray hover background.
 - Menus and lists of Better Tabs scrolled although there was room up to the edge of the window.
