@@ -135,8 +135,9 @@ describe("Markings, menus and the settings window", function () {
       const scr = pw.screen;
       assert.isAtLeast(pw.outerHeight, Math.min(scr.availHeight, Math.round(scr.availHeight * 2 / 3)) - 2);
       const r = pw.document.getElementById("btabs-root").getBoundingClientRect();
-      if (scr.availWidth >= 1200) {
-        assert.isAtLeast(Math.round(r.width), 818, "the page at its full width");
+      const full = SB().Prefs.current.pageMaxWidth();
+      if (scr.availWidth >= r.left + full + 60) {
+        assert.isAtLeast(Math.round(r.width), Math.floor(full) - 2, "the page at its full width (" + full + " px)");
       }
     }
     finally {

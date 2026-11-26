@@ -806,7 +806,7 @@ BetterTabs.PaneController = class {
         return;
       }
       const r = this.root.getBoundingClientRect();
-      const maxW = parseFloat(win.getComputedStyle(this.root).maxWidth) || 820;
+      const maxW = this.pageMaxWidth();
       // Room right of the page: padding of Zotero's pane and the scrollbar
       const right = Math.max(24, win.innerWidth - r.right);
       const needInner = Math.ceil(r.left + maxW + right);
@@ -831,6 +831,26 @@ BetterTabs.PaneController = class {
     catch (e) {
       this.SB.logError(e);
     }
+  }
+
+  /**
+   * The widest the page can be: its own max-width, or less if one of Zotero's
+   * containers around it is limited (Zotero's pane content has a max-width).
+   */
+  pageMaxWidth() {
+    const win = this.win;
+    let max = parseFloat(win.getComputedStyle(this.root).maxWidth) || 820;
+    let inner = 0; // margins and paddings between a limited container and the page
+    for (let el = this.root.parentElement; el && el !== this.doc.documentElement; el = el.parentElement) {
+      const cs = win.getComputedStyle(el);
+      const lim = parseFloat(cs.maxWidth);
+      if (lim > 0) {
+        const pad = cs.boxSizing === "border-box" ? (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0) : 0;
+        max = Math.min(max, lim - pad - inner);
+      }
+      inner += (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+    }
+    return Math.max(200, max);
   }
 
   /** The tabs of the settings page, in this order (agreed structure, see ROADMAP.md). */

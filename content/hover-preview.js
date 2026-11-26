@@ -229,8 +229,14 @@ BetterTabs.Previews = {
     try {
       const file = await this.API.fileInfo(item);
       if (file) {
-        // About 600 points is the width of an A4 or Letter page
-        const png = await this.API.renderArea(file.path, pageIndex, [0, 0, 100000, 100000], Math.max(.3, Math.min(4, px / 600)));
+        // About 600 points is the width of an A4 or Letter page; a page of another width is rendered again in the right scale
+        let scale = Math.max(.3, Math.min(4, px / 600));
+        let png = await this.API.renderArea(file.path, pageIndex, [0, 0, 100000, 100000], scale);
+        const got = png && this.pngWidth(png);
+        if (got && Math.abs(got - px) / px > 0.15) {
+          scale = Math.max(.3, Math.min(6, scale * px / got));
+          png = (await this.API.renderArea(file.path, pageIndex, [0, 0, 100000, 100000], scale)) || png;
+        }
         if (png) {
           const win = Zotero.getMainWindow();
           url = win.URL.createObjectURL(new win.Blob([png], { type: "image/png" }));
@@ -255,6 +261,17 @@ BetterTabs.Previews = {
       }
     }
     return url;
+  },
+
+  /** Width of a PNG from its header (IHDR), or 0. */
+  pngWidth(buf) {
+    try {
+      const b = ArrayBuffer.isView(buf) ? new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength) : new Uint8Array(buf);
+      return b.length > 20 ? ((b[16] << 24) | (b[17] << 16) | (b[18] << 8) | b[19]) >>> 0 : 0;
+    }
+    catch (e) {
+      return 0;
+    }
   },
 
   /** Number of pages from Zotero's full-text index, or 0 if it does not know it. */
