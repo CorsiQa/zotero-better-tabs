@@ -21,22 +21,31 @@ BetterTabs.Overview = class {
 
   static get CSS() {
     return `
-.btabs-ov { appearance: none; -moz-appearance: none; flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
-  box-sizing: border-box; height: var(--btabs-h); min-width: var(--btabs-h); margin: 0 2px; padding: 0 7px; border: 0; border-radius: 5px;
+/* Button with the open tabs: always in the look of the selected library tab (raised, the color of
+   Zotero's buttons); hover, click and an open list or menu do not change it. It has two parts with
+   a line between them: the stack opens the actions, the number with the arrow opens the list.
+   Each part shows a gray box on hover, inset by --btabs-ov-inset on every side. */
+.btabs-ov { --btabs-ov-inset: 3px; --btabs-ov-part: calc(var(--btabs-h) - 2 * var(--btabs-ov-inset));
+  position: relative; flex: none; display: inline-flex; align-items: center; box-sizing: border-box; height: var(--btabs-h);
+  margin: 0 2px; padding: 0 var(--btabs-ov-inset); border-radius: 5px;
   font: inherit; font-weight: 400; line-height: 1; font-variant-numeric: tabular-nums; color: var(--fill-secondary);
-  background: transparent; box-shadow: none; transition: background-color .1s ease-out, box-shadow .1s ease-out; -moz-window-dragging: no-drag; }
-/* Flat like a tab that is not selected; raised like the selected tab on hover and while its list is open */
-.btabs-ov:hover, .btabs-ov.btabs-open { background: var(--material-button); box-shadow: 0 0 0 .5px rgba(0,0,0,.05), 0 .5px 2.5px rgba(0,0,0,.3); }
-.btabs-ov:active { background: var(--fill-quinary); box-shadow: none; }
+  background: var(--material-button); box-shadow: 0 0 0 .5px rgba(0,0,0,.05), 0 .5px 2.5px rgba(0,0,0,.3); -moz-window-dragging: no-drag; }
+.btabs-ov-part { appearance: none; -moz-appearance: none; flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  box-sizing: border-box; height: var(--btabs-ov-part); min-width: var(--btabs-ov-part); margin: 0; padding: 0; border: 0; border-radius: 4px;
+  font: inherit; color: inherit; background: transparent; box-shadow: none; cursor: default; }
+.btabs-ov-part.btabs-ov-list { padding: 0 6px; }
+.btabs-ov-part:hover { background: var(--fill-quinary, rgba(0,0,0,.07)); }
+.btabs-ov-part:focus { outline: none; }
+.btabs-ov-part:focus-visible { outline: var(--focus-border, 2px solid var(--accent-blue)); outline-offset: -1px; }
+/* The line between the parts: half the height of the tabs, the same distance to both gray boxes */
+.btabs-ov-sep { flex: none; width: 1px; height: calc(var(--btabs-h) / 2); margin: 0 2px; background: var(--fill-quarternary, rgba(0,0,0,.15)); }
 .btabs-ovp:focus { outline: none; }
-.btabs-ov:focus-visible { outline: var(--focus-border, 2px solid var(--accent-blue)); outline-offset: 1px; }
 .btabs-ov .btabs-ov-count { display: block; min-width: 1ch; text-align: center; }
-/* Stack before the number, in the color of the library icon (setting “Color of the icons”) */
-.btabs-ov .btabs-ov-stack { color: var(--btabs-icon-color, var(--accent-blue)); }
+/* Stack in the color of the library icon (setting “Color of the icons”) */
+.btabs-ov .btabs-ov-stack, .btabs-ovp-tool .btabs-ov-stack { color: var(--btabs-icon-color, var(--accent-blue)); }
 /* A filter hides tabs: a dot on the button */
-.btabs-ov { position: relative; }
-.btabs-filtering .btabs-ov::after { content: ""; position: absolute; top: 3px; inset-inline-end: 3px; width: 6px; height: 6px; border-radius: 50%;
-  background: var(--btabs-accent); box-shadow: 0 0 0 1.5px var(--material-tabbar); }
+.btabs-filtering .btabs-ov::after { content: ""; position: absolute; top: 2px; inset-inline-end: 2px; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--btabs-accent); box-shadow: 0 0 0 1.5px var(--material-button); }
 .btabs-ov svg { display: block; flex: none; }
 .btabs-ov-start { margin-inline-end: 6px; }
 /* The list, in the style of Zotero's “List All Tabs” */
@@ -54,10 +63,13 @@ BetterTabs.Overview = class {
 .btabs-ovp-search:focus-within, .btabs-ovp-search.btabs-focus { outline: none;
   box-shadow: 0 0 0 2px var(--color-accent, var(--accent-blue, #4072e5)); }
 .btabs-ovp-search > svg { flex: none; display: block; color: var(--fill-secondary, GrayText); }
-/* Magnifier with a small arrow: the menu of the search scope (as in Zotero's search field, without a separator) */
-.btabs-scope { appearance: none; -moz-appearance: none; flex: none; display: flex; align-items: center; gap: 1px; height: 20px; margin: 0 0 0 -3px; padding: 0 3px;
+/* Magnifier with a small arrow: the menu of the search scope (as in Zotero's search field, without a separator).
+   On hover a gray box with the same distance to the left edge as to the top and bottom edge of the field
+   (search field of the list: 26 px high, box 20 px, 3 px all around) */
+.btabs-scope { appearance: none; -moz-appearance: none; flex: none; display: flex; align-items: center; justify-content: center; gap: 1px;
+  box-sizing: border-box; height: 20px; margin: 0; margin-inline-start: -4px; padding: 0 4px;
   border: 0; border-radius: 4px; background: transparent; color: var(--fill-secondary, GrayText); cursor: default; }
-.btabs-scope:hover { color: var(--fill-primary); }
+.btabs-scope:hover { background: var(--fill-quinary, rgba(0,0,0,.07)); color: var(--fill-primary); }
 .btabs-scope > svg { display: block; flex: none; }
 .btabs-ovp-row.btabs-hit { box-shadow: inset 0 0 0 1.5px var(--btabs-accent, #027b6f); }
 #btabs-ov-filter, #btabs-ov-filter:focus, #btabs-ov-filter:focus-visible, #btabs-ov-filter:hover {
@@ -69,13 +81,16 @@ BetterTabs.Overview = class {
 .btabs-ovs { position: relative; flex: none; display: flex; align-items: center; margin: 0 2px; border-radius: 5px; -moz-window-dragging: no-drag; }
 .btabs-ovs > .btabs-ov { margin: 0; }
 .btabs-ovs.btabs-ovs-start { margin-inline-end: 6px; }
-.btabs-ovs-open { box-shadow: inset 0 0 0 1px var(--fill-quarternary, rgba(0,0,0,.15)); transition: background-color .1s ease-out, box-shadow .1s ease-out; }
-/* Not active: the color of the tab bar. Cursor in the field: the color of the selected library tab and the accent ring */
-.btabs-ovs-open.btabs-ovs-active { background: var(--material-button); box-shadow: 0 0 0 2px var(--color-accent, var(--accent-blue, #4072e5)); }
+/* Field and button pulled apart: one element in the look of the selected library tab, as the button alone.
+   The cursor in the field changes nothing. */
+.btabs-ovs-open { background: var(--material-button); box-shadow: 0 0 0 .5px rgba(0,0,0,.05), 0 .5px 2.5px rgba(0,0,0,.3); }
+.btabs-ovs-open > .btabs-ov { background: transparent; box-shadow: none; }
 /* While the list lies over it */
 .btabs-ovs-covered { visibility: hidden; }
 .btabs-ovs-field { flex: none; display: flex; align-items: center; gap: 5px; box-sizing: border-box; height: var(--btabs-h); min-width: 0;
-  padding: 0 6px 0 8px; cursor: text; color: var(--fill-primary, FieldText); }
+  padding: 0; padding-inline: 3px 6px; cursor: text; color: var(--fill-primary, FieldText); }
+/* The magnifier in the field of the tab bar: its gray box has the inset of the parts of the button (3 px all around) */
+.btabs-ovs-field > .btabs-scope { height: calc(var(--btabs-h) - 6px); margin: 0; }
 .btabs-ovs-field.btabs-ovs-collapsed { width: 0 !important; padding-inline: 0; border-inline-width: 0 !important; overflow: hidden; }
 /* Snapping out and in is animated; following the pointer is not */
 .btabs-ovs-anim > .btabs-ovs-field { transition: width .15s ease-out, padding .15s ease-out; }
@@ -103,7 +118,9 @@ BetterTabs.Overview = class {
 @media (prefers-reduced-motion: reduce) {
   .btabs-ovs-anim > .btabs-ovs-field, .btabs-ovp-inline.btabs-ovp-anim, .btabs-ovp-inline > .btabs-ovp-list, .btabs-ovp-inline > .btabs-ovp-foot { transition: none !important; }
 }
-.btabs-ovp-tool.btabs-ovp-count { width: auto; min-width: 26px; gap: 3px; padding: 0 6px; font-variant-numeric: tabular-nums; }
+.btabs-ovp-tool.btabs-ovp-count { width: auto; min-width: 26px; gap: 4px; padding: 0 6px; font-variant-numeric: tabular-nums; }
+/* The two parts of the button in the list opened from the field, with the same line between them */
+.btabs-ovp-tsep { flex: none; width: 1px; height: 14px; margin: 0 -2px; background: var(--fill-quarternary, rgba(0,0,0,.15)); }
 .btabs-ovp-count svg { display: block; flex: none; }
 .btabs-ovp-grip { position: absolute; top: 8px; bottom: 8px; width: 7px; cursor: ew-resize; z-index: 4; }
 .btabs-ovp-grip.btabs-grip-start { inset-inline-start: -3px; }
@@ -176,21 +193,38 @@ BetterTabs.Overview = class {
 `;
   }
 
-  /** The button with the number of open documents. */
+  /**
+   * The button with the number of open documents, in two parts: the stack
+   * opens the menu with actions, the number with the arrow opens the list.
+   * Hovering opens nothing.
+   */
   button() {
-    const b = this.bar.h("button", "btabs-ov");
-    b.setAttribute("aria-haspopup", "menu");
-    this.count = this.bar.h("span", "btabs-ov-count");
-    const stack = this.SB.Icons.make(this.bar.doc, "gStack", 16);
+    const bar = this.bar;
+    const SB = this.SB;
+    const b = bar.h("div", "btabs-ov");
+    b.setAttribute("role", "group");
+    b.setAttribute("aria-label", SB.S("ovTip"));
+    const actions = bar.h("button", "btabs-ov-part btabs-ov-actions");
+    actions.title = SB.S("ovActionsTip");
+    actions.setAttribute("aria-label", SB.S("ovActionsTip"));
+    actions.setAttribute("aria-haspopup", "menu");
+    const stack = SB.Icons.make(bar.doc, "gStack", 16);
     stack.classList.add("btabs-ov-stack");
-    b.append(stack, this.count, this.SB.Icons.make(this.bar.doc, "chevron", 8));
+    actions.append(stack);
+    actions.addEventListener("click", () => this.actionMenu(this.group && this.group.isConnected ? this.group : b));
+    const list = bar.h("button", "btabs-ov-part btabs-ov-list");
+    list.title = SB.S("ovListTip");
+    list.setAttribute("aria-haspopup", "dialog");
+    this.count = bar.h("span", "btabs-ov-count");
+    list.append(this.count, SB.Icons.make(bar.doc, "chevron", 8));
+    list.addEventListener("click", () => this.toggle());
+    const sep = bar.h("span", "btabs-ov-sep");
+    sep.setAttribute("aria-hidden", "true");
+    b.append(actions, sep, list);
     b.addEventListener("mousedown", e => e.stopPropagation());
-    // Hover: the list of open tabs; click: the menu with actions
-    b.addEventListener("mouseenter", () => this.hoverEnter());
-    b.addEventListener("mouseleave", () => this.hoverLeave());
-    b.addEventListener("click", () => this.actionMenu(this.group && this.group.isConnected ? this.group : b));
     b.addEventListener("dblclick", e => e.preventDefault());
     this.btn = b;
+    this.listBtn = list;
     this.updateCount();
     return b;
   }
@@ -202,7 +236,7 @@ BetterTabs.Overview = class {
     const n = this.bar.API.tabsForBar(this.bar.win).filter(t => !t.library).length;
     // A small joke for very many tabs
     this.count.textContent = n > 50 ? "xD" : String(n);
-    this.btn.setAttribute("aria-label", this.SB.S("ovTip") + " (" + n + ")");
+    this.listBtn && this.listBtn.setAttribute("aria-label", this.SB.S("ovListTip") + " (" + n + ")");
     if (this.countText) {
       this.countText.textContent = this.count.textContent;
     }
@@ -230,7 +264,7 @@ BetterTabs.Overview = class {
     input.setAttribute("no-native", "true");
     input.placeholder = this.scopeLabel();
     input.setAttribute("aria-label", SB.S("ovSearch"));
-    // The magnifier opens only the menu of the search scope (the list opens on hover over the button or by typing)
+    // The magnifier opens only the menu of the search scope (the list opens with the number on the button or by typing)
     const scope = this.scopeButton(b => this.scopePopup(b));
     field.append(scope, input);
     // Clicks and keys stay in the field: no selection of a tab, no window dragging, no tab navigation of Zotero
@@ -369,67 +403,6 @@ BetterTabs.Overview = class {
     return !!this.panel;
   }
 
-  // --- Opening on hover ---
-  // The list opens while the pointer rests on the button and closes shortly
-  // after the pointer has left button and list, unless it is in use (a click,
-  // a key or the focus inside it): then a click outside closes it.
-
-  get HOVER_OPEN() {
-    return 300;
-  }
-
-  get HOVER_CLOSE() {
-    return 350;
-  }
-
-  hoverEnter() {
-    this.cancelHoverClose();
-    if (this.panel || this.hoverTimer || this.bar.drag || this.bar.bar.classList.contains("btabs-resizing")) {
-      return;
-    }
-    this.hoverTimer = this.bar.win.setTimeout(() => {
-      this.hoverTimer = null;
-      if (!this.panel && this.btn && this.btn.matches(":hover") && !this.actionsOpen) {
-        this.open({ inline: this.inlineAvailable(), hover: true });
-      }
-    }, this.HOVER_OPEN);
-  }
-
-  hoverLeave() {
-    if (this.hoverTimer) {
-      this.bar.win.clearTimeout(this.hoverTimer);
-      this.hoverTimer = null;
-    }
-    if (!this.panel || this.engaged) {
-      return;
-    }
-    this.cancelHoverClose();
-    this.leaveTimer = this.bar.win.setTimeout(() => {
-      this.leaveTimer = null;
-      if (this.panel && !this.engaged && !this.pointerInside()) {
-        this.close();
-      }
-    }, this.HOVER_CLOSE);
-  }
-
-  cancelHoverClose() {
-    if (this.leaveTimer) {
-      this.bar.win.clearTimeout(this.leaveTimer);
-      this.leaveTimer = null;
-    }
-  }
-
-  pointerInside() {
-    const over = el => !!(el && el.isConnected && el.matches(":hover"));
-    return over(this.panel) || over(this.btn) || (this.menu && (over(this.menu.el) || over(this.menu.flyout)));
-  }
-
-  /** The list is in use: it no longer closes when the pointer leaves it. */
-  engage() {
-    this.engaged = true;
-    this.cancelHoverClose();
-  }
-
   // --- Menu with actions (click on the button) ---
 
   /**
@@ -443,10 +416,6 @@ BetterTabs.Overview = class {
     const G = SB.Groups;
     const doc = bar.doc;
     const S = (k, a) => SB.S(k, a);
-    if (this.hoverTimer) {
-      bar.win.clearTimeout(this.hoverTimer);
-      this.hoverTimer = null;
-    }
     this.close();
     bar.hideTip();
     doc.getElementById("btabs-ov-actions")?.remove();
@@ -589,25 +558,19 @@ BetterTabs.Overview = class {
    * list lies over the field and the button, takes over the text typed so
    * far, and shows the number of tabs beside the filter.
    */
-  open({ inline = false, hover = false } = {}) {
+  open({ inline = false } = {}) {
     const bar = this.bar;
     const SB = this.SB;
     inline = inline && this.inlineAvailable();
     this.finishClosing();
-    this.cancelHoverClose();
     if (this.panel) {
       if (!!this.inline === inline) {
-        if (!hover) {
-          this.engage();
-          this.search.focus();
-        }
+        this.search.focus();
         return;
       }
       this.close();
     }
     this.inline = inline;
-    // Opened on hover: not in use yet (closes when the pointer leaves); by typing or the keyboard: in use
-    this.engaged = !hover;
     bar.hideTip();
     SB.GroupPanel.close(true);
     const h = (tag, cls) => bar.h(tag, cls);
@@ -640,14 +603,24 @@ BetterTabs.Overview = class {
     this.filterBtn = this.toolButton("filter", SB.S("ovFilter"), e => this.toggleMenu("filter", e.currentTarget));
     top.append(box, this.sortBtn, this.filterBtn);
     if (inline) {
-      // The content of the button: the number of open tabs; a click closes the list
+      // The two parts of the button, which the list covers: the stack opens the actions, the number closes the list
+      const actions = h("button", "btabs-ovp-tool btabs-ovp-actions");
+      actions.title = SB.S("ovActionsTip");
+      actions.setAttribute("aria-label", SB.S("ovActionsTip"));
+      actions.setAttribute("aria-haspopup", "menu");
+      const stack = SB.Icons.make(bar.doc, "gStack", 16);
+      stack.classList.add("btabs-ov-stack");
+      actions.append(stack);
+      actions.addEventListener("click", () => this.actionMenu(this.group && this.group.isConnected ? this.group : actions));
+      const sep = h("span", "btabs-ovp-tsep");
+      sep.setAttribute("aria-hidden", "true");
       const count = h("button", "btabs-ovp-tool btabs-ovp-count");
-      count.title = SB.S("ovActionsTip");
+      count.title = SB.S("ovCloseListTip");
       this.countText = h("span", "btabs-ov-count");
       this.countText.textContent = this.count ? this.count.textContent : "";
       count.append(this.countText, SB.Icons.make(bar.doc, "chevron", 8));
-      count.addEventListener("click", () => this.actionMenu(this.group && this.group.isConnected ? this.group : count));
-      top.append(count);
+      count.addEventListener("click", () => this.close());
+      top.append(actions, sep, count);
     }
     this.list = h("div", "btabs-ovp-list");
     this.list.setAttribute("role", "listbox");
@@ -664,17 +637,16 @@ BetterTabs.Overview = class {
     this.panel = panel;
     bar.bar.append(panel);
     if (inline) {
-      // Smallest width: the smallest width of the field in the tab bar, and beside it sort, filter and number
+      // Smallest width: the smallest width of the field in the tab bar, and beside it sort, filter and both
+      // parts of the button with the line between them (measured from the first to the last tool)
       const win = bar.win;
-      const tools = [...top.children].filter(c => c !== box);
+      const tools = [...top.children].filter(c => c !== box).map(c => c.getBoundingClientRect());
       const gap = parseFloat(win.getComputedStyle(top).columnGap) || 4;
       const boxGap = parseFloat(win.getComputedStyle(box).marginInlineEnd) || 0;
-      const toolsW = tools.reduce((sum, c) => sum + c.getBoundingClientRect().width, 0);
-      this.inlineMinWidth = Math.ceil(SB.SCHEMA.overviewSearchWidth.min + toolsW + gap * tools.length + boxGap + 18);
+      const toolsW = Math.max(...tools.map(r => r.right)) - Math.min(...tools.map(r => r.left));
+      // 18: padding (2 × 8 px) and border (2 × 1 px) of the list
+      this.inlineMinWidth = Math.ceil(SB.SCHEMA.overviewSearchWidth.min + boxGap + gap + toolsW + 18);
       this.group.classList.add("btabs-ovs-covered");
-    }
-    else {
-      this.btn && this.btn.classList.add("btabs-open");
     }
 
     this.search.addEventListener("input", () => {
@@ -697,12 +669,6 @@ BetterTabs.Overview = class {
       this.query = bar.filter.text;
     }
     panel.addEventListener("keydown", e => this.onKey(e));
-    // Any use keeps the list open; leaving it closes a list that is not in use
-    panel.addEventListener("mousedown", () => this.engage(), true);
-    panel.addEventListener("keydown", () => this.engage(), true);
-    panel.addEventListener("focusin", () => this.engage());
-    panel.addEventListener("mouseenter", () => this.cancelHoverClose());
-    panel.addEventListener("mouseleave", () => this.hoverLeave());
     this.renderList();
     if (inline && !this.reducedMotion()) {
       // It grows out of the field: from the size of field and button to its own
@@ -715,12 +681,10 @@ BetterTabs.Overview = class {
       bar.win.setTimeout(() => panel.classList.remove("btabs-ovp-growing"), 200);
     }
     this.position();
-    if (!hover) {
-      this.search.focus();
-    }
+    this.search.focus();
     if (inline) {
       const end = this.search.value.length;
-      !hover && this.search.setSelectionRange(end, end);
+      this.search.setSelectionRange(end, end);
       // The focus leaves the list (Tab key): back to the field in the tab bar
       panel.addEventListener("focusout", (e) => {
         if (e.relatedTarget && !panel.contains(e.relatedTarget)) {
@@ -771,9 +735,6 @@ BetterTabs.Overview = class {
     const panel = this.panel;
     this.panel = null;
     this.countText = null;
-    this.engaged = false;
-    this.cancelHoverClose();
-    this.btn && this.btn.classList.remove("btabs-open");
     if (!this.inline) {
       panel.remove();
       return;

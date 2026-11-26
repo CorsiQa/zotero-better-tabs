@@ -95,6 +95,7 @@ Changes for the next release are collected here. The section is renamed to the v
 - **Action menu:** entries for recently closed items, saved groups and workspaces; shortcuts are shown on the right as in Zotero's menus.
 - **New shortcuts** for collapsing all, expanding all, ungrouping all, reopening, saving a workspace, unloading inactive tabs, moving all to the main window and closing all tabs. Switching between groups and collapsing or expanding all have defaults (Ctrl/Cmd+Alt+arrows, or the first alternative not used by Zotero).
 - **Dragging a tab out of the window** shows a normal pointer and a hint “Open in new window” instead of a forbidden sign.
+- **Button with the open tabs in two parts:** a click on the number with the arrow opens the list, a click on the stack opens the actions; hovering no longer opens the list. Button and pulled-out search field always have the look of the selected library tab, and clicking, the cursor in the field or an open list does not change it. The magnifier shows a gray box on hover again, with the same distance to all edges. The list opened from the search field shows both parts of the button beside the filter (the number closes the list), and its smallest width includes them.
 
 ### Changed
 - Saved groups and workspaces are listed below the open tabs in the list.

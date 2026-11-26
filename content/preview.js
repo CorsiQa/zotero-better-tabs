@@ -407,10 +407,16 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
     const s = this.s;
     const start = s.overviewPosition === "start";
     const search = s.overviewSearch;
+    const doc = this.pane.doc;
+    // Two parts as in the tab bar: the stack (actions) and the number with the arrow (list)
     const b = this.h("span", "btabs-ov" + (start && !search ? " btabs-ov-start" : ""));
-    const stack = BetterTabs.Icons.make(this.pane.doc, "gStack", 16);
+    const stack = BetterTabs.Icons.make(doc, "gStack", 16);
     stack.classList.add("btabs-ov-stack");
-    b.append(stack, this.h("span", "btabs-ov-count", n > 50 ? "xD" : String(n)), BetterTabs.Icons.make(this.pane.doc, "chevron", 8));
+    const actions = this.h("span", "btabs-ov-part btabs-ov-actions");
+    actions.append(stack);
+    const list = this.h("span", "btabs-ov-part btabs-ov-list");
+    list.append(this.h("span", "btabs-ov-count", n > 50 ? "xD" : String(n)), BetterTabs.Icons.make(doc, "chevron", 8));
+    b.append(actions, this.h("span", "btabs-ov-sep"), list);
     if (!search) {
       return this.target(b, "tabs:secOverview");
     }
@@ -419,7 +425,10 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
     const field = this.h("span", "btabs-ovs-field");
     field.style.width = s.overviewSearchWidth + "px";
     field.classList.toggle("btabs-ovs-collapsed", !s.overviewSearchOpen);
-    field.append(BetterTabs.Icons.make(this.pane.doc, "search", 16), BetterTabs.Icons.make(this.pane.doc, "chevron", 8), this.h("span", "btabs-ovs-ph", BetterTabs.S("scope_" + (s.searchScope || "label"))));
+    // The magnifier with its arrow in the box of the scope button, so that it stands where it stands in the tab bar
+    const scope = this.h("span", "btabs-scope");
+    scope.append(BetterTabs.Icons.make(doc, "search", 16), BetterTabs.Icons.make(doc, "chevron", 8));
+    field.append(scope, this.h("span", "btabs-ovs-ph", BetterTabs.S("scope_" + (s.searchScope || "label"))));
     if (start) {
       group.append(b, field);
     }
