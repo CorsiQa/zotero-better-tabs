@@ -252,6 +252,9 @@ export async function reset({ animations = false } = {}) {
   await closeOtherWindows();
   await closeAllDocs();
   freeMemory();
+  // Closed tabs are recorded (with a step to reopen them) 600 ms later: now, before the steps go
+  SB().Closed.flush();
+  SB().Closed.entries = [];
   const g = G();
   g.data = g.sanitize(null);
   g.clearUndo();

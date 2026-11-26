@@ -127,6 +127,7 @@ BetterTabs.Workspaces = {
 
 BetterTabs.Closed = {
   MAX: 20,
+  _pending: new Set(), // closings waiting to be recorded
   entries: [], // newest first: { kind: "tab" | "tabs" | "group", items: [{ itemID, key, title }], name, color, closedAt }
   known: new Map(), // tab id → { itemID, key, title } of the open tabs, kept by the tab bar
   _group: null,
@@ -162,6 +163,7 @@ BetterTabs.Closed = {
     this._unlisten = null;
     this.entries = [];
     this.known.clear();
+    this._pending.clear();
   },
 
   /** The open tabs, after every tab event (when a tab closes, Zotero has already removed it). */
@@ -194,7 +196,17 @@ BetterTabs.Closed = {
     // The groups before the change (a closed tab leaves its group a moment later): the state to go back to with Ctrl+Z
     const state = JSON.stringify(this.SB.Groups.data);
     // Zotero unloads a tab by closing and adding it again; W1 moves it into a window: not closed
-    this.SB.setTimeout(() => this.record(items, group, state), 600);
+    const run = () => {
+      this._pending.delete(run);
+      this.record(items, group, state);
+    };
+    this._pending.add(run);
+    this.SB.setTimeout(() => this._pending.has(run) && run(), 600);
+  },
+
+  /** Record the closings that are still waiting for their 600 ms now (the tests, before they clean up). */
+  flush() {
+    [...this._pending].forEach(run => run());
   },
 
   record(items, group, state = null) {

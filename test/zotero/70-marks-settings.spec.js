@@ -75,7 +75,7 @@ describe("Markings, menus and the settings window", function () {
       const span = bar().areas.get(g.id);
       assert.equal(span.className, "btabs-area btabs-span btabs-span-line", "a plain line");
       const sh = win().getComputedStyle(span).boxShadow;
-      assert.match(sh, /^rgba?\([^)]*\) 0px [0-9.]+px 0px 0px/, "a line below only: " + sh);
+      assert.match(sh, /^(rgba?|color)\([^)]*\) 0px [0-9.]+px 0px 0px/, "a line below only: " + sh);
     }
     // Both group tabs draw their bar on the left the same way
     const shadows = [a, b].map(g => win().getComputedStyle(headNode(g.id)).boxShadow);
