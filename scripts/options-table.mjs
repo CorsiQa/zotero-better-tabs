@@ -36,7 +36,7 @@ for(const m of src.matchAll(/(?:seg|menu)\("(\w+)", SB\.SCHEMA\.\w+\.values, "(\
 const manual={titleSeparator:L.optTitleSeparator,hoverPreviewSize:L.optHoverPreviewSize,hoverPreviewDelay:L.optHoverPreviewDelay,tabMinWidth:'Breite der Tabs (min.)',tabMaxWidth:'Breite der Tabs (max.)',instantTooltip:L.optTooltipKind,overviewEnabled:L.optOverviewButton,
  hoverPreviewWidth:'Breite (Ausschnitt)',hoverPreviewHeight:'Höhe (Ausschnitt)',hoverPreviewPageWidth:'Breite (ganze Seite)',groupPalette:L.optPalette,customPalette:'Palette „Eigene“',
  accentColor:L.optAccentColor,shortcuts:'Tastenkürzel',autoGroup:L.optAutoGroup||'Gruppieren nach',autoGroupTags:L.optAutoGroupTags||'Tags',groupIcon:L.subGroupIcon,headStyle:L.optHeadStyle,sortReading:L.optSortReading,sortRanking:L.optSortRanking,progressColor:L.optProgressColorPick,overviewInlineWidth:'Breite der Liste aus dem Suchfeld (Ziehen am Rand; 0 = kleinste)'};
-const unit={tabMinWidth:' px',tabMaxWidth:' px',libWidth:' px',overviewWidth:' px',overviewSearchWidth:' px',hoverPreviewWidth:' px',hoverPreviewHeight:' px',hoverPreviewPageWidth:' px',popoutWidth:' px',markOpacity:' %',progressOpacity:' %',progressMinSize:' px',dwellCloseDelay:' ms',
+const unit={tabMinWidth:' px',tabMaxWidth:' px',libWidth:' px',overviewWidth:' px',overviewSearchWidth:' px',hoverPreviewWidth:' px',hoverPreviewHeight:' px',hoverPreviewPageWidth:' px',popoutWidth:' px',markOpacity:' %',progressOpacity:' %',tabFrameStrength:' %',progressMinSize:' px',dwellCloseDelay:' ms',
  dragDwell:' ms',animationDuration:' ms',tooltipDelay:' ms',hoverPreviewDelay:' ms',popoutDelay:' ms',pinnedNameDelay:' ms'};
 const fmt=(k,r)=>{const v=r.def;
  if(k==='instantTooltip')return L.tipKind_plugin; if(k==='overviewEnabled')return 'Button von '+L.ovBtn_plugin;
@@ -48,7 +48,7 @@ const fmt=(k,r)=>{const v=r.def;
  if(Array.isArray(v)){if(!v.length)return 'leer';return v.map(x=>L['part_'+x]||x).join(', ');}
  if(k==='shortcuts')return 'siehe K1';
  return String(v);};
-const skip=new Set(['language','uiTab','recentColors','conflictDismissed','conflictWarned']);
+const skip=new Set(['language','uiTab','uiAdvanced','recentColors','conflictDismissed','conflictWarned']);
 const order=['Tabs','Gruppen','Einblendungen','Allgemein'];
 const rows=Object.entries(SCH).filter(([k])=>!skip.has(k)).map(([k,r])=>({k,r,re:reiter[k]||'?',ca:card[k]||'?',la:(isSwitch[k]?'Schalter der Karte':(manual[k]||label[k]||'?')).replace(/:$/,'')}));
 rows.sort((a,b)=>order.indexOf(a.re)-order.indexOf(b.re));

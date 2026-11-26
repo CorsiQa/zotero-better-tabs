@@ -1,6 +1,7 @@
 # Pictures of the tab bar and the settings page in a real Zotero, for a look
 # by eye (test/visual). Started by hand; the pictures are kept as the
-# artifact “pictures” for a week.
+# artifact “pictures” for a week and on the branch “visual-pictures” (one
+# commit, replaced by every run), so that they can be fetched with git.
 name: Visual
 
 on:
@@ -13,7 +14,7 @@ on:
         default: release
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   pictures:
@@ -62,3 +63,21 @@ jobs:
             ${{ runner.temp }}/visual.log
           if-no-files-found: warn
           retention-days: 7
+
+      - name: Put the pictures on the branch visual-pictures
+        if: always()
+        shell: bash
+        run: |
+          src="$RUNNER_TEMP/pictures"
+          test -d "$src" || exit 0
+          dir="$RUNNER_TEMP/branch"
+          mkdir -p "$dir"
+          cp "$src"/*.png "$dir"/ 2>/dev/null || true
+          cp "$RUNNER_TEMP/visual.log" "$dir"/ 2>/dev/null || true
+          cd "$dir"
+          git init -q -b visual-pictures
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Pictures of run ${{ github.run_id }} (${{ inputs.channel }}, ${{ github.sha }})"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" visual-pictures

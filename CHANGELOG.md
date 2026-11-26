@@ -99,6 +99,11 @@ Changes for the next release are collected here. The section is renamed to the v
 - **Undo in Zotero 11:** the steps of Better Tabs join Zotero's undo history (Edit → Undo names them, e.g. “Undo Close Group”), in order with Zotero's own steps.
 - **Recently closed** entries look and are named as their tabs were (label format and icon of the item type) and show the tooltip, with the preview if it is on; entries with several tabs list them in the tooltip.
 
+- **Gray frame around the tabs** (optional): in Zotero's hover color of a tab; width and strength are advanced settings. Group markings that use the edge of a tab replace it.
+- **Show advanced settings:** a switch in the header of the settings page. Without it, only the basic settings are shown; a hidden setting that differs from its default stays visible and is marked, and each card links to its further settings.
+- **Scroll through the document in the preview** (optional): the pointer can move onto the preview, and the wheel scrolls through all pages, one below the other as in the reader, with the page number below left.
+- **Menus:** the action menu ends with “Settings…”; Zotero's menu View has “Better Tabs Actions ▸” and “Better Tabs Settings…” below “Show Tabs Menu”.
+- Zotero's settings window opens wide enough for the whole page of Better Tabs and at least two thirds of the screen high.
 ### Changed
 - Saved groups and workspaces are listed below the open tabs in the list.
 - “Tab label” stands first in the menu of the search scope, set apart by a separator.
