@@ -1,8 +1,31 @@
 /* Start of the plugin in a fresh Zotero profile. */
 
-/* global describe, it, before, assert, Zotero */
+/* global describe, it, before, afterEach, assert, Zotero */
 
-import { SB, bar, win, reset, readData, dataPath, waitFor } from "./helpers.js";
+import { SB, bar, win, reset, readData, dataPath, waitFor, note } from "./helpers.js";
+
+// For all spec files (hooks at the top level belong to Mocha's root suite):
+// Zotero keeps its debug output in memory; after a failed test the lines of
+// Better Tabs and the errors go to the output of the run, then the memory
+// is cleared for the next test.
+before(function () {
+  try {
+    Zotero.Debug.setStore(true);
+  }
+  catch (e) {}
+});
+
+afterEach(async function () {
+  try {
+    if (this.currentTest && this.currentTest.state === "failed") {
+      const text = String(await Zotero.Debug.get());
+      const lines = text.split("\n").filter(l => /\[BetterTabs\]|JavaScript error|Error:|\[btabs-test\]/.test(l)).slice(-30);
+      note("debug output before the failure of “" + this.currentTest.title + "”:\n  " + (lines.join("\n  ") || "(nothing)"));
+    }
+    Zotero.Debug.clear();
+  }
+  catch (e) {}
+});
 
 describe("Startup", function () {
   before(async function () {

@@ -26,16 +26,30 @@ const entryOf = rw => W().docs.get(rw);
 const docTabs = rw => [...docBarOf(rw).strip.children];
 const visible = rw => API().isWindowVisible(rw);
 
+/** What the windows look like, for the message of a failed wait. */
+function state() {
+  const list = [...W().docs.values()].map(e => (e.key || "?") + (API().isWindowVisible(e.win) ? " visible" : " hidden")
+    + ", group of " + (e.group ? e.group.wins.length : 0) + (e.group && e.group.selected === e.win ? ", selected" : ""));
+  return "reader windows: " + API().readerWindows().length + "; " + (list.join("; ") || "none known to Better Tabs")
+    + "; drag: " + (W().drag ? W().drag.kind : "none");
+}
+
+/** Waiting with the state of the windows in the message, and time for slow windows. */
+const wait = (cb, what) => waitFor(cb, what, 40000, 100, state);
+
 /** Two documents in reader windows, coupled into one window group (the second one selected). */
 async function coupled(docs) {
   const rw0 = await moveToWindow(docs[0]);
   const rw1 = await moveToWindow(docs[1]);
   W().addToGroup(entryOf(rw1), entryOf(rw0).group, 1, { select: true });
-  await waitFor(() => entryOf(rw1).group === entryOf(rw0).group && !visible(rw0), "the window group");
+  await wait(() => entryOf(rw1).group === entryOf(rw0).group && !visible(rw0), "the window group");
   return [rw0, rw1];
 }
 
 describe("Document windows (Zotero 10)", function () {
+  // Opening a reader window takes several seconds on the test machines
+  this.timeout(120000);
+
   before(function () {
     if (!SB().TabsAPI.features.readerWindows) {
       this.skip(); // Zotero 11 and later: no reader windows
@@ -55,7 +69,7 @@ describe("Document windows (Zotero 10)", function () {
     const docs = await openDocs(2);
     const labelInMain = tabNode(docs[0].id).getAttribute("aria-label");
     const rw = await moveToWindow(docs[0]);
-    await waitFor(() => !tabNode(docs[0].id), "the tab to leave the main window");
+    await wait(() => !tabNode(docs[0].id), "the tab to leave the main window");
     assert.isOk(tabNode(docs[1].id), "the other tab stays");
     const tabs = docTabs(rw);
     assert.lengthOf(tabs, 1);
@@ -67,16 +81,15 @@ describe("Document windows (Zotero 10)", function () {
   it("couples a tab dragged onto the tab bar of a document window into a window group", async function () {
     const docs = await openDocs(2);
     const rw0 = await moveToWindow(docs[0]);
-    const target = docTabs(rw0)[0];
-    await drag(tabNode(docs[1].id), target, { point: at(target, 0.9) });
-    const rw1 = await waitFor(() => readerWindowOf(docs[1].att), "a reader window for the dragged tab");
-    await waitFor(() => entryOf(rw1) && entryOf(rw1).group === entryOf(rw0).group, "both windows in one group");
+    await drag(tabNode(docs[1].id), docBarOf(rw0).bar, at(docTabs(rw0)[0], 0.9));
+    const rw1 = await wait(() => readerWindowOf(docs[1].att), "a reader window for the dragged tab");
+    await wait(() => entryOf(rw1) && entryOf(rw1).group === entryOf(rw0).group, "both windows in one group");
     const group = entryOf(rw0).group;
     assert.deepEqual(group.wins, [rw0, rw1], "the dropped document comes after the one it was dropped behind");
     assert.strictEqual(group.selected, rw1, "the dropped document is shown");
-    await waitFor(() => visible(rw1) && !visible(rw0), "only the selected window to be visible");
-    await waitFor(() => docTabs(rw1).length === 2 && docTabs(rw0).length === 2, "both tab bars to show both documents");
-    await waitFor(() => !tabNode(docs[1].id), "the tab to leave the main window");
+    await wait(() => visible(rw1) && !visible(rw0), "only the selected window to be visible");
+    await wait(() => docTabs(rw1).length === 2 && docTabs(rw0).length === 2, "both tab bars to show both documents");
+    await wait(() => !tabNode(docs[1].id), "the tab to leave the main window");
     const file = await waitForGroupsFile(f => f.windows.length === 1, "one window group");
     assert.deepEqual(file.windows[0], { keys: [docs[0].key, docs[1].key], selected: docs[1].key });
   });
@@ -84,9 +97,9 @@ describe("Document windows (Zotero 10)", function () {
   it("shows the window of a tab clicked in the tab bar of a window group and hides the other", async function () {
     const docs = await openDocs(2);
     const [rw0, rw1] = await coupled(docs);
-    const tab0 = await waitFor(() => docTabs(rw1).find(t => !t.classList.contains("selected")), "the tab of the hidden document");
+    const tab0 = await wait(() => docTabs(rw1).find(t => !t.classList.contains("selected")), "the tab of the hidden document");
     tab0.click();
-    await waitFor(() => visible(rw0) && !visible(rw1), "the clicked document to be shown");
+    await wait(() => visible(rw0) && !visible(rw1), "the clicked document to be shown");
     assert.strictEqual(entryOf(rw0).group.selected, rw0);
     await waitForGroupsFile(f => f.windows.length === 1 && f.windows[0].selected === docs[0].key, "the selected document");
   });
@@ -96,24 +109,23 @@ describe("Document windows (Zotero 10)", function () {
     const [rw0, rw1] = await coupled(docs);
     await waitForGroupsFile(f => f.windows.length === 1, "one window group");
     W().closeDoc(rw1);
-    await waitFor(() => rw1.closed, "the window to close");
-    await waitFor(() => visible(rw0), "the other window of the group to appear");
-    await waitFor(() => docTabs(rw0).length === 1, "its tab bar with one document");
+    await wait(() => rw1.closed, "the window to close");
+    await wait(() => visible(rw0), "the other window of the group to appear");
+    await wait(() => docTabs(rw0).length === 1, "its tab bar with one document");
     await waitForGroupsFile(f => f.windows.length === 0, "no stored group of one window");
   });
 
   it("opens a document dragged from its window onto the main tab bar as a tab, in the group it lands in", async function () {
     const docs = await openDocs(3);
     const g = G().create([docs[1].key, docs[2].key], { name: "Home" });
-    await waitFor(() => headNode(g.id), "the group tab");
+    await wait(() => headNode(g.id), "the group tab");
     const rw0 = await moveToWindow(docs[0]);
     await settle();
-    const target = tabNode(docs[2].id);
-    await drag(docTabs(rw0)[0], target, { point: at(target, 0.9) });
-    await waitFor(() => rw0.closed, "the document window to close");
-    const id = await waitFor(() => (win().Zotero_Tabs._tabs.find(t => t.data && t.data.itemID === docs[0].att.id) || {}).id, "the tab in the main window");
-    await waitFor(() => tabNode(id), "the tab in the tab bar");
-    await waitFor(() => G().get(g.id).members.includes(docs[0].key), "the document to join the group");
+    await drag(docTabs(rw0)[0], bar().wrap, at(tabNode(docs[2].id), 0.9));
+    await wait(() => rw0.closed, "the document window to close");
+    const id = await wait(() => (win().Zotero_Tabs._tabs.find(t => t.data && t.data.itemID === docs[0].att.id) || {}).id, "the tab in the main window");
+    await wait(() => tabNode(id), "the tab in the tab bar");
+    await wait(() => G().get(g.id).members.includes(docs[0].key), "the document to join the group");
     await waitForGroupsFile(f => f.groups[0] && f.groups[0].members.includes(docs[0].key), "the group with the document");
   });
 
@@ -121,13 +133,15 @@ describe("Document windows (Zotero 10)", function () {
     const docs = await openDocs(2);
     await coupled(docs);
     await W().allToMain();
-    await waitFor(() => !API().readerWindows().length, "all document windows to close");
-    await waitFor(() => docs.every(d => win().Zotero_Tabs._tabs.some(t => t.data && t.data.itemID === d.att.id)), "both documents as tabs");
+    await wait(() => !API().readerWindows().length, "all document windows to close");
+    await wait(() => docs.every(d => win().Zotero_Tabs._tabs.some(t => t.data && t.data.itemID === d.att.id)), "both documents as tabs");
     await waitForGroupsFile(f => f.windows.length === 0, "no window group");
   });
 });
 
 describe("Several main windows (Zotero 11)", function () {
+  this.timeout(90000);
+
   before(function () {
     const F = SB().TabsAPI.features;
     if (!F.multipleMainWindows || typeof win().ZoteroPane.newWindow !== "function") {

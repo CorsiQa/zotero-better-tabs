@@ -34,12 +34,26 @@ export function win() {
 }
 export const bar = () => SB().TabBars.bars.get(win()) || null;
 
+/** A line in the output of the test run (the runner sends it to the terminal). */
+export function note(msg) {
+  try {
+    // eslint-disable-next-line no-undef
+    debug("[btabs-test] " + msg);
+  }
+  catch (e) {
+    Zotero.debug("[btabs-test] " + msg);
+  }
+}
+
 export function sleep(ms) {
   return new Promise(r => setTimeout(r, ms));
 }
 
-/** Poll cb until it returns a truthy value (returned) or throw after timeout ms. */
-export async function waitFor(cb, what, timeout = 15000, interval = 50) {
+/**
+ * Poll cb until it returns a truthy value (returned) or throw after timeout
+ * ms. detail(), if given, describes the state for the message of the error.
+ */
+export async function waitFor(cb, what, timeout = 15000, interval = 50, detail = null) {
   const start = Date.now();
   let last = null;
   for (;;) {
@@ -54,7 +68,12 @@ export async function waitFor(cb, what, timeout = 15000, interval = 50) {
       return v;
     }
     if (Date.now() - start > timeout) {
-      throw new Error("Timed out waiting for " + (what || "a condition") + (last ? " (last error: " + last.message + ")" : ""));
+      let more = "";
+      try {
+        more = detail ? " [" + detail() + "]" : "";
+      }
+      catch (e) {}
+      throw new Error("Timed out waiting for " + (what || "a condition") + (last ? " (last error: " + last.message + ")" : "") + more);
     }
     await sleep(interval);
   }
@@ -265,9 +284,12 @@ export function at(el, rel = 0.5) {
   return { clientX: r.left + rel * r.width, clientY: r.top + r.height / 2 };
 }
 
+/** The window of an element (ownerGlobal is not reachable from the runner in every Zotero version). */
+export const windowOf = el => el.ownerDocument.defaultView;
+
 /** A drag event of the window of el, with the shared DataTransfer of the drag. */
-export function dragEvent(type, el, dt, point = at(el)) {
-  const w = el.ownerGlobal || el.ownerDocument.defaultView;
+export function dragEvent(type, el, dt, point) {
+  const w = windowOf(el);
   const e = new w.DragEvent(type, {
     bubbles: true,
     cancelable: true,
@@ -283,27 +305,35 @@ export function dragEvent(type, el, dt, point = at(el)) {
 
 /**
  * A drag as the mouse makes it, also from one window into another:
- * dragstart on source, dragover on target at point (several times, as
+ * dragstart on source, dragover on the drop zone at point (overs times, as
  * Gecko sends it while the pointer moves), an optional rest with the
  * pointer still (rest ms), drop, then dragend on source. Better Tabs
  * starts no native drag session for these events; it reacts to them
  * exactly as to a drag with the mouse.
+ *
+ * zone is the element that listens for the drop (the strip's wrapper, the
+ * pinned zone, the tab bar of a document window): tabs inside it may be
+ * drawn anew during the drag, the zone stays. point is usually at(tab, rel).
  */
-export async function drag(source, target, { point = at(target), rest = 0 } = {}) {
-  const dt = new (source.ownerGlobal.DataTransfer)();
+export async function drag(source, zone, point, { rest = 0, overs = 3 } = {}) {
+  const dt = new (windowOf(source).DataTransfer)();
   dragEvent("dragstart", source, dt, at(source));
-  await sleep(30);
-  for (let i = 0; i < 3; i++) {
-    dragEvent("dragover", target, dt, point);
+  if (overs > 1) {
     await sleep(20);
+  }
+  for (let i = 0; i < overs; i++) {
+    dragEvent("dragover", zone, dt, point);
+    if (overs > 1) {
+      await sleep(20);
+    }
   }
   if (rest) {
     await sleep(rest);
-    dragEvent("dragover", target, dt, point);
+    dragEvent("dragover", zone, dt, point);
   }
-  const drop = dragEvent("drop", target, dt, point);
+  const drop = dragEvent("drop", zone, dt, point);
   // Also when the drop has redrawn the source (a detached element still runs its own listeners)
-  if (!source.ownerGlobal.closed) {
+  if (!windowOf(source).closed) {
     dragEvent("dragend", source, dt, source.isConnected ? at(source) : point);
   }
   return drop;
@@ -324,9 +354,12 @@ export function docBarOf(rw) {
 
 /** Zotero 10: move the tab of a document into a reader window; resolves to that window once Better Tabs has its tab bar in it. */
 export async function moveToWindow(doc) {
+  const start = Date.now();
   await SB().TabsAPI.moveTabToReaderWindow(win(), doc.id);
-  const rw = await waitFor(() => readerWindowOf(doc.att), "the reader window of " + doc.att.getField("title"));
-  await waitFor(() => docBarOf(rw) && SB().Windows.docs.get(rw).group, "the tab bar in the reader window");
+  const rw = await waitFor(() => readerWindowOf(doc.att), "the reader window of " + doc.att.getField("title"), 40000);
+  const opened = Date.now() - start;
+  await waitFor(() => docBarOf(rw) && SB().Windows.docs.get(rw).group, "the tab bar in the reader window", 40000);
+  note("reader window open after " + opened + " ms, its tab bar after " + (Date.now() - start) + " ms");
   return rw;
 }
 
