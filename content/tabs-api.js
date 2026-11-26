@@ -720,16 +720,31 @@ BetterTabs.TabsAPI = {
   },
 
   /**
+   * Windows that Better Tabs has hidden. Gecko cannot say whether a window
+   * is hidden: nsIBaseWindow.visibility of a top-level window always reads
+   * true (AppWindow::GetVisibility, Mozilla bug 306245), so the state is
+   * kept here.
+   */
+  _hidden: new WeakSet(),
+
+  /**
    * Show or hide a window completely (hidden: no entry in the taskbar); used
    * for the windows of a window group. If the native window cannot be hidden,
    * it is minimized instead. Returns false in that case.
    */
   setWindowVisible(win, visible) {
+    const wasVisible = this.isWindowVisible(win);
+    if (visible) {
+      this._hidden.delete(win);
+    }
+    else {
+      this._hidden.add(win);
+    }
+    if (wasVisible === visible) {
+      return true;
+    }
     try {
-      const base = this.baseWindow(win);
-      if (base.visibility !== visible) {
-        base.visibility = visible;
-      }
+      this.baseWindow(win).visibility = visible;
       return true;
     }
     catch (e) {
@@ -747,13 +762,17 @@ BetterTabs.TabsAPI = {
     }
   },
 
+  /** Whether a window is shown: not hidden by Better Tabs (see _hidden). */
   isWindowVisible(win) {
     try {
-      return this.baseWindow(win).visibility;
+      if (!win || win.closed) {
+        return false;
+      }
     }
     catch (e) {
-      return true;
+      return false;
     }
+    return !this._hidden.has(win);
   },
 
   /** Position, size and state of a window. */

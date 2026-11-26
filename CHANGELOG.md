@@ -146,6 +146,7 @@ Changes for the next release are collected here. The section is renamed to the v
 - New defaults: the close button appears after 1000 ms (was 3000 ms), animations take 120 ms (was 160 ms), the number of tabs is not shown when a group unfolds.
 - Settings preview: drawn smaller (down to 70 %) when the bar does not fit, so that no element covers another; hovering an element names every card that changes it, with the tab of the settings and the part of the card.
 ### Fixed
+- Window groups (Zotero 10): switching to another document of a group, closing the visible one and turning off the tab bar of document windows showed no window again, because Zotero always reports a window as visible. Better Tabs now keeps track of the windows it hides itself.
 
 - The icon of a group tab now has the same distance to the edge as the icon of a tab; the icon of an unfolding pinned tab stays where it is in the square.
 - “Recently closed” showed empty entries: the titles now come from the items.
@@ -171,3 +172,4 @@ Changes for the next release are collected here. The section is renamed to the v
 - **Ctrl/Cmd+Z** works with the focus in a document (reader, note editor), e.g. to reopen a closed group; in a reader, the newer change wins between Better Tabs' steps and the reader's own undo of annotations.
 ### Development
 - **Automatic tests:** fast Node tests of the settings store (validation, migration, only changed values), the data model of the groups, undo, labels, search and shortcuts, and tests in a real Zotero with zotero-plugin-scaffold, Mocha and Chai that open PDFs and check the tab bar (groups, collapsing, pinning, closing, undo, shortcuts, labels, search) in the DOM, in `groups.json` and in `settings.json`. GitHub Actions runs them on every push on Linux with Zotero's release and beta channel, and weekly or by hand on Windows. Node and the test tools are development tools only; the `.xpi` is unchanged.
+- **Automatic tests, second stage:** dragging in the tab bar (reorder, into and out of groups, grouping by resting on a tab, whole groups, marked tabs, pin and unpin) and document windows (Zotero 10: tab bar in reader windows, window groups by dragging, switching, closing, dragging back onto the main tab bar; Zotero 11: a second main window). The test runner collects garbage between tests and keeps the last log lines of Better Tabs for failed tests.
