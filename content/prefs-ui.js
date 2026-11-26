@@ -219,7 +219,7 @@ BetterTabs.PaneController = class {
       return;
     }
     const defs = SB.DEFAULT_SETTINGS;
-    const changed = k => JSON.stringify(SB.setting(k)) !== JSON.stringify(defs[k]);
+    const changed = k => JSON.stringify(SB.rawSetting(k)) !== JSON.stringify(defs[k]);
     const advKey = k => !!(SB.SCHEMA[k] && SB.SCHEMA[k].advanced);
     const hide = el => el.classList.add("btabs-adv-hidden");
     for (const card of panel.querySelectorAll(".btabs-card")) {

@@ -66,10 +66,10 @@ describe("Pictures of the tab bar", function () {
   }
 
   for (const [head, member] of [["border", "barBottom"], ["barLeft", "line"], ["dot", "border"]]) {
-    for (const strength of [100, 250]) {
+    for (const strength of [10, 30]) {
       it(`gray frame ${strength} % with ${head} / ${member}`, async function () {
         G().ungroupAll();
-        await SB().Store.setSettings({ headStyle: head, memberStyle: member, markSize: 3, tabFrame: true, tabFrameStrength: strength, tabFrameWidth: "1" });
+        await SB().Store.setSettings({ headStyle: head, memberStyle: member, markSize: 3, tabFrame: true, tabFrameStrength: strength, tabFrameWidth: 1 });
         G().create([docs[0].key, docs[1].key], { name: "Group 2" });
         await sleep(1200);
         await shot(`20-frame-${strength}-${head}-${member}`, barRect());

@@ -72,10 +72,10 @@ BetterTabs.Progress = {
   },
 
   /** Position of a scrolling element: progress and visible part. */
-  fromScroll(el) {
-    const H = el.scrollHeight;
-    const h = el.clientHeight;
-    const top = Math.max(0, el.scrollTop);
+  fromScroll(el, horizontal = false) {
+    const H = horizontal ? el.scrollWidth : el.scrollHeight;
+    const h = horizontal ? el.clientWidth : el.clientHeight;
+    const top = Math.max(0, horizontal ? Math.abs(el.scrollLeft) : el.scrollTop);
     const clamp = x => Math.max(0, Math.min(1, x));
     return { p: clamp(top / (H - h)), a: clamp(top / H), b: clamp((top + h) / H) };
   },
@@ -93,12 +93,24 @@ BetterTabs.Progress = {
       if (viewer && viewer.pagesCount) {
         this._pages.set(t.itemID, viewer.pagesCount);
         const c = viewer.container;
-        if (c && c.scrollHeight > c.clientHeight) {
-          return this.fromScroll(c);
-        }
         const n = viewer.pagesCount;
         const cur = viewer.currentPageNumber || 1;
-        return { p: n > 1 ? (cur - 1) / (n - 1) : 1, a: (cur - 1) / n, b: cur / n };
+        // pdf.js scroll modes: 0 vertical, 1 horizontal, 2 wrapped (rows of pages, scrolls vertically), 3 one page at a time
+        const mode = viewer.scrollMode;
+        if (c && mode === 1 && c.scrollWidth > c.clientWidth) {
+          return this.fromScroll(c, true);
+        }
+        if (c && mode !== 3 && c.scrollHeight > c.clientHeight) {
+          return this.fromScroll(c);
+        }
+        // One page at a time (or everything visible): the page, and the part of it in view
+        const within = c && c.scrollHeight > c.clientHeight ? this.fromScroll(c) : { p: 0, a: 0, b: 1 };
+        const clamp = x => Math.max(0, Math.min(1, x));
+        return {
+          p: clamp((cur - 1 + within.p) / n),
+          a: clamp((cur - 1 + within.a) / n),
+          b: clamp((cur - 1 + within.b) / n),
+        };
       }
       // Snapshot: the scrolling document of the view
       const view = reader._internalReader && reader._internalReader._primaryView;
@@ -169,11 +181,13 @@ BetterTabs.Progress = {
       fill: get("progressFill"),
       pos: get("progressPosition"),
       track: !!get("progressTrack"),
-      color: get("progressColorMode") === "custom" ? get("progressColor") : "var(--btabs-accent, #027b6f)",
+      color: { custom: get("progressColor"), gray: "var(--fill-quinary, rgba(0, 0, 0, .05))" }[get("progressColorMode")] || "var(--btabs-accent, #027b6f)",
+      gray: get("progressColorMode") === "gray",
+      thick: get("progressThickness"),
       opacity: get("progressOpacity") / 100,
       min: get("progressMinSize"),
     };
-    look.sig = [look.style, look.fill, look.pos, look.track, look.color, look.opacity, look.min].join("|");
+    look.sig = [look.style, look.fill, look.pos, look.track, look.color, look.opacity, look.min, look.thick].join("|");
     return look;
   },
 
@@ -182,12 +196,14 @@ BetterTabs.Progress = {
     const kind = look.style;
     const line = h("div", "btabs-progress btabs-ps-" + kind + " btabs-pp-" + look.pos
       + (look.track && kind !== "fill" ? " btabs-ptrack" : "")
-      + (kind === "fill" ? " btabs-pf-" + look.fill : ""));
+      + (kind === "fill" ? " btabs-pf-" + look.fill : "")
+      + (look.gray ? " btabs-pgray" : ""));
     line.dataset.sig = look.sig;
     line.append(h("i", "btabs-pmark"));
     line.style.setProperty("--btabs-pc", look.color);
     line.style.setProperty("--btabs-po", String(look.opacity));
     line.style.setProperty("--btabs-pm", look.min + "px");
+    line.style.setProperty("--btabs-pt", (look.thick || 2) + "px");
     return line;
   },
 

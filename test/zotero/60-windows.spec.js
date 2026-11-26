@@ -64,7 +64,7 @@ describe("Document windows (Zotero 10)", function () {
 
   beforeEach(async function () {
     await reset();
-    await SB().Store.setSetting("windowTabBar", true);
+    await SB().Store.setSettings({ windowsEnabled: true, windowTabBar: true });
   });
 
   after(async function () {

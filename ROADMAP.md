@@ -1,6 +1,6 @@
 # Roadmap Better Tabs
 
-Verbindliche Funktionsliste mit Status, Kategorie (Ort in den Einstellungen) und Standardwert nach der Installation. Sie wird bei jeder Änderung aktualisiert. Stand: 26.11.2026 (dreiundzwanzigste Iteration).
+Verbindliche Funktionsliste mit Status, Kategorie (Ort in den Einstellungen) und Standardwert nach der Installation. Sie wird bei jeder Änderung aktualisiert. Stand: 26.11.2026 (vierundzwanzigste Iteration).
 
 ## Rahmen
 
@@ -28,7 +28,10 @@ Gliederung (vereinbart am 24.11.2026, elfte Iteration; als Muster für alle Plug
 - Jede Einstellung hat genau einen Ort. Zeiten, Grenzen und Pixelwerte stehen in der Karte der Funktion, zu der sie gehören.
 - Reihenfolge in einer Karte: Schalter im Kopf, Hauptauswahl, abhängige Optionen, am Ende der Bereich „Erweitert“ mit Feinwerten und seltenen Varianten (auch am Ende eines Unterabschnitts).
 - Ebenen: Basis oder Erweitert, festgelegt im SCHEMA (`advanced: true`) und in der Tabelle „Optionen“ unten. Schalter, die eine sichtbare Funktion ein- oder ausschalten, sind immer Basis.
-- Schalter „Erweiterte Einstellungen anzeigen“ in der Kopfzeile der Einstellungsseite (seit der dreiundzwanzigsten Iteration, Standard aus). Er ändert nur die Sichtbarkeit, nie Werte. Ein verborgener Wert, der vom Standard abweicht, bleibt sichtbar und ist mit „Erweitert“ markiert. Am Kartenende steht im Basismodus ein Link „N weitere Einstellungen anzeigen“, der den Modus einschaltet. Eine Karte, deren Einstellungen alle erweitert sind und auf dem Standard stehen, erscheint im Basismodus nicht. Ist der Schalter einer erweiterten Funktion an, zeigt ihre Karte alle Optionen.
+- Basisprofil (vereinbart am 26.11.2026, vierundzwanzigste Iteration): Nach der Installation zeigt der Basismodus eine kuratierte Fassung. Drei Stellschrauben legen sie fest, alle im SCHEMA von `content/core.js`: (1) die Ebene jeder Einstellung (`advanced: true`), (2) für Auswahlen die Varianten, die im Basismodus erscheinen (`basic: [...]`; ein gewählter Wert außerhalb davon bleibt sichtbar), (3) der Schalter jeder Funktionskarte. Eine Funktion, die an sein soll und nur erfahrene Nutzer abschalten sollen, bekommt einen erweiterten Schalter mit Standard an: Im Basismodus ist sie an und ohne Schalter. Die Tabelle „Optionen“ unten ist das Profil zum Prüfen; `scripts/options-table.mjs` erzeugt sie aus dem SCHEMA, ein Test prüft, dass die Tabelle hier mit dem Code übereinstimmt. Änderungen am Profil: Tabelle durchsehen, Abweichungen nennen, dann ändern wir das SCHEMA und erzeugen die Tabelle neu.
+- Jede Funktionskarte hat einen Schalter im Kopf (seit der vierundzwanzigsten Iteration auch Tooltip, Aufklappen beim Hovern, Automatisch gruppieren, Fenster, Tab-Übersicht, Tastenkürzel, Rückgängig, Tableiste von Better Tabs). Ausnahme: reine Darstellungskarten ohne eigene Funktion (Beschriftung, Größe und Form, Anordnung, Bibliotheks-Tab, Darstellung, Farben). Ein ausgeschalteter Kartenschalter behält die Werte der Karte.
+- Optionen sind positiv formuliert und angehakt, wenn die Sache sichtbar ist („Symbol im Gruppen-Tab“, nicht „… verbergen“). Ob eine Option im Basismodus erscheint, entscheidet ihre Ebene, nicht ihre Richtung.
+- Schalter „Erweiterte Einstellungen“ (bis zur dreiundzwanzigsten Iteration „Erweiterte Einstellungen anzeigen“) in der Kopfzeile der Einstellungsseite (seit der dreiundzwanzigsten Iteration, Standard aus). Er ändert nur die Sichtbarkeit, nie Werte. Ein verborgener Wert, der vom Standard abweicht, bleibt sichtbar und ist mit „Erweitert“ markiert. Am Kartenende steht im Basismodus ein Link „N weitere Einstellungen anzeigen“, der den Modus einschaltet. Eine Karte, deren Einstellungen alle erweitert sind und auf dem Standard stehen, erscheint im Basismodus nicht. Ist der Schalter einer erweiterten Funktion an, zeigt ihre Karte alle Optionen.
 
 Änderung vom 23.11.2026 (sechste Iteration, abgestimmt): Karten jedes Reiters nach Relevanz geordnet. Der Reiter „Vertikale Tabs“ entfällt, seine Liste steht unter „Gruppen“; das zweistufige Anzeigen angepinnter Gruppen geht im Aufklappen beim Hovern (Karte „Angepinnte Tabs“) auf. Die Karten „Gruppen-Tab eingeklappt“ und „Gruppen-Tab ausgeklappt“ werden zur Karte „Darstellung“. Akzentfarbe und Animationsdauer stehen unter „Erweitert“.
 
@@ -62,121 +65,130 @@ Die Vorschau (WYSIWYG) zeigt alle visuellen Einstellungen sofort und bewegt sich
 
 Änderung vom 26.11.2026 (dreiundzwanzigste Iteration, auf Wunsch): Leisten links und unten sowie die durchgehende Linie liegen außerhalb des Tabs und folgen seinen Rundungen; Leiste links am Gruppen-Tab und durchgehende Linie bilden zusammen eine Linie in L-Form. Neuer grauer Rahmen um die Tabs (T15). Die Wahl des Gruppensymbols ist erweitert. Neu: Schalter „Erweiterte Einstellungen anzeigen“, eine gemeinsame Vorschau in allen Reitern, Größe des Einstellungsfensters (F6), „Einstellungen…“ im Aktionsmenü und Einträge in Zoteros Menü „Ansicht“ (O9), scrollbare Vorschau (H3).
 
+Änderung vom 26.11.2026 (vierundzwanzigste Iteration, abgestimmt): Die L-Form aus Leiste links und durchgehender Linie entfällt; jede Kennzeichnung sieht in Kombination aus wie allein. Jede Funktionskarte hat einen Schalter (siehe oben). Basisprofil mit Varianten im Basismodus (siehe oben). Lesefortschritt mit Dicke, Farbe Grau und richtiger Messung im horizontalen und seitenweisen Lesemodus (T14). „Grauer Rahmen um die Tabs“ heißt „Tabs umranden“, Breite und Deckkraft mit Schiebereglern (T15). Strg/Cmd+Z öffnet auch einzeln geschlossene Tabs wieder (K1). Bezeichnungen aller Einstellungen überarbeitet (kurz, ohne „anzeigen“, „Sichtbarer“, „Mit“).
+
 ## Optionen: Standardwert und Ebene
 
 Alle Einstellungen in der Reihenfolge der Einstellungsseite. Die Tabelle erzeugt `node scripts/options-table.mjs` aus dem SCHEMA (content/core.js) und den Karten (content/prefs-pages.js); nach jeder Änderung neu erzeugen. „Schalter der Karte“ ist der Schalter im Kartenkopf. Ebene Basis: immer sichtbar; Erweitert: im Bereich „Erweitert“ der Karte, später nur mit „Erweiterte Einstellungen anzeigen“.
 
-| Reiter | Karte | Option | Schlüssel | Standard | Ebene |
-|---|---|---|---|---|---|
-| Tabs | Beschriftung | Beschriftung | titleFormat | Wie in Zotero | Basis |
-| Tabs | Beschriftung | Bausteine | titleParts | Jahr, Titel | Basis |
-| Tabs | Beschriftung | Trennzeichen | titleSeparator | · | Erweitert |
-| Tabs | Beschriftung | Autoren | citationLength | Kurz | Basis |
-| Tabs | Beschriftung | Symbol | tabIcon | Eintragsart | Basis |
-| Tabs | Lesefortschritt | Schalter der Karte | readingProgress | aus | Erweitert |
-| Tabs | Lesefortschritt | Darstellung | progressStyle | Leiste | Erweitert |
-| Tabs | Lesefortschritt | Einfärben | progressFill | Fortschritt | Erweitert |
-| Tabs | Lesefortschritt | Position | progressPosition | Oben | Erweitert |
-| Tabs | Lesefortschritt | Graue Linie unter der Anzeige | progressTrack | an | Erweitert |
-| Tabs | Lesefortschritt | Farbe | progressColorMode | Akzentfarbe | Erweitert |
-| Tabs | Lesefortschritt | Eigene Farbe | progressColor | #027b6f | Erweitert |
-| Tabs | Lesefortschritt | Deckkraft | progressOpacity | 100 % | Erweitert |
-| Tabs | Lesefortschritt | Kleinster Ausschnitt | progressMinSize | 6 px | Erweitert |
-| Tabs | Größe und Form | Textgröße | tabTextSize | Normal | Basis |
-| Tabs | Größe und Form | Breite der Tabs (min.) | tabMinWidth | 100 px | Basis |
-| Tabs | Größe und Form | Breite der Tabs (max.) | tabMaxWidth | 200 px | Basis |
-| Tabs | Größe und Form | Text zweizeilig anzeigen | twoLines | aus | Basis |
-| Tabs | Größe und Form | Grauer Rahmen um die Tabs | tabFrame | aus | Basis |
-| Tabs | Größe und Form | Breite des Rahmens | tabFrameWidth | 1 px | Erweitert |
-| Tabs | Größe und Form | Deckkraft des Rahmens | tabFrameStrength | 100 % | Erweitert |
-| Tabs | Anordnung | Tabs | tabAlign | Links | Basis |
-| Tabs | Anordnung | Position | pinAlign | Links | Erweitert |
-| Tabs | Anordnung | Linie zwischen dem Bibliotheks-Tab und den Dokument-Tabs | separatorLibrary | aus | Erweitert |
-| Tabs | Anordnung | Linie zwischen dem Bibliotheks-Tab und den angepinnten Tabs | separatorLibPinned | aus | Erweitert |
-| Tabs | Anordnung | Linie zwischen angepinnten und übrigen Tabs | separatorPinned | an | Basis |
-| Tabs | Angepinnte Tabs | Schalter der Karte | pinEnabled | an | Basis |
-| Tabs | Angepinnte Tabs | Angepinnte Gruppen | pinnedGroupShape | Quadrat | Basis |
-| Tabs | Angepinnte Tabs | Im Quadrat | pinGroupIcon | Gruppensymbol | Erweitert |
-| Tabs | Angepinnte Tabs | Angepinnte Gruppe des ausgewählten Tabs umranden | pinActiveMark | aus | Erweitert |
-| Tabs | Bibliotheks-Tab | Darstellung | libMode | Tab | Basis |
-| Tabs | Bibliotheks-Tab | Breite | libWidthMode | Flexibel | Erweitert |
-| Tabs | Bibliotheks-Tab | Breite | libWidth | 180 px | Erweitert |
-| Tabs | Bibliotheks-Tab | Pfad der Sammlung anzeigen (Bibliothek › Sammlung › Untersammlung) | libPath | an | Basis |
-| Tabs | Tab-Übersicht | Button | overviewEnabled | Button von Better Tabs | Basis |
-| Tabs | Tab-Übersicht | Position | overviewPosition | Rechts | Basis |
-| Tabs | Tab-Übersicht | Breite | overviewWidth | 380 px | Erweitert |
-| Tabs | Tab-Übersicht | Suchfeld aus dem Button herausziehen | overviewSearch | aus | Erweitert |
-| Tabs | Tab-Übersicht | Suchfeld anzeigen | overviewSearchOpen | an | Erweitert |
-| Tabs | Tab-Übersicht | Breite des Suchfelds | overviewSearchWidth | 180 px | Erweitert |
-| Tabs | Tab-Übersicht | Breite der Liste aus dem Suchfeld (Ziehen am Rand; 0 = kleinste) | overviewInlineWidth | 0 | Erweitert |
-| Tabs | Tab-Übersicht | Suchen in | searchScope | Beschriftung der Tabs | Basis |
-| Tabs | Tab-Übersicht | Nach Lesezeit sortieren und filtern | sortReading | aus | Basis |
-| Tabs | Tab-Übersicht | Nach Ranking sortieren und filtern | sortRanking | aus | Basis |
-| Tabs | Fenster | Dokument in neuem Fenster öffnen, wenn sein Tab aus der Tableiste gezogen wird | windowTearOff | aus | Basis |
-| Tabs | Fenster | Tableiste in Dokumentfenstern anzeigen | windowTabBar | aus | Basis |
-| Gruppen | Gruppen | Schalter der Karte | groupsEnabled | an | Basis |
-| Gruppen | Gruppen | Schließen-Button nach Verweilen anzeigen | dwellClose | an | Basis |
-| Gruppen | Gruppen | Zeit bis zum Button | dwellCloseDelay | 1000 ms | Basis |
-| Gruppen | Gruppen | Vor dem Schließen nachfragen | dwellCloseConfirm | an | Basis |
-| Gruppen | Gruppen | Tabs durch Ziehen gruppieren | dragToGroup | an | Basis |
-| Gruppen | Gruppen | Wartezeit vor dem Gruppieren beim Ziehen | dragDwell | 300 ms | Erweitert |
-| Gruppen | Gruppen | Ein- und Ausklappen animieren | animations | an | Basis |
-| Gruppen | Gruppen | Dauer der Animationen | animationDuration | 120 ms | Erweitert |
-| Gruppen | Gruppen | Trotzdem animieren | ignoreReducedMotion | aus | Basis |
-| Gruppen | Darstellung | Gruppen-Tab | headStyle | Rahmen innen | Basis |
-| Gruppen | Darstellung | Tabs der Gruppe | memberStyle | Leiste unten | Basis |
-| Gruppen | Darstellung | Eingeklappt anders darstellen | headCollapsedDiffers | aus | Erweitert |
-| Gruppen | Darstellung | Gruppen-Tab eingeklappt | headStyleCollapsed | Gefüllt | Erweitert |
-| Gruppen | Darstellung | Stärke | markSize | 3 | Erweitert |
-| Gruppen | Darstellung | Deckkraft | markOpacity | 100 % | Erweitert |
-| Gruppen | Darstellung | Gruppen durch Abstände absetzen | groupSpacing | an | Erweitert |
-| Gruppen | Darstellung | Symbol | groupIcon | Stapel | Erweitert |
-| Gruppen | Darstellung | Symbol im Gruppen-Tab zeigen | groupHeadIcon | an | Erweitert |
-| Gruppen | Darstellung | Palette | groupPalette | Better Tabs | Basis |
-| Gruppen | Darstellung | Palette „Eigene“ | customPalette | leer | Basis |
-| Gruppen | Darstellung | Anzahl der Tabs zeigen | groupCount | an | Basis |
-| Gruppen | Darstellung | Position | groupCountPosition | Nach dem Namen | Erweitert |
-| Gruppen | Sammlungen öffnen | Schalter der Karte | collectionMenu | an | Basis |
-| Gruppen | Sammlungen öffnen | Untersammlungen einbeziehen | collectionSubcollections | aus | Basis |
-| Gruppen | Sammlungen öffnen | Nachfragen, bevor mehr Dokumente öffnen als | collectionOpenLimit | 20 | Erweitert |
-| Gruppen | Automatisch gruppieren | Gruppieren nach | autoGroup | Aus | Basis |
-| Gruppen | Automatisch gruppieren | Tags | autoGroupTags | leer | Basis |
-| Gruppen | Gespeicherte Gruppen | Schalter der Karte | savedGroupsEnabled | an | Basis |
-| Gruppen | Gespeicherte Gruppen | „Gruppe schließen“ speichert die Gruppe | saveOnClose | an | Basis |
-| Einblendungen | Tooltip | Anzeige | instantTooltip | Better Tabs | Basis |
-| Einblendungen | Tooltip | Zeile 1 (fett) | tooltipLine1 | Titel | Basis |
-| Einblendungen | Tooltip | Zeile 2 | tooltipLine2 | Autoren, Jahr, Publikation | Basis |
-| Einblendungen | Tooltip | Verzögerung | tooltipDelay | 0 ms | Erweitert |
-| Einblendungen | Tooltip | Vorschau zusammen mit dem Tooltip zeigen | previewWithTooltip | an | Erweitert |
-| Einblendungen | Tooltip | Autoren | tooltipAuthors | Lang | Erweitert |
-| Einblendungen | Vorschau beim Hovern | Schalter der Karte | hoverPreview | aus | Basis |
-| Einblendungen | Vorschau beim Hovern | Größe | hoverPreviewSize | Ausschnitt | Basis |
-| Einblendungen | Vorschau beim Hovern | Breite (Ausschnitt) | hoverPreviewWidth | 300 px | Erweitert |
-| Einblendungen | Vorschau beim Hovern | Höhe (Ausschnitt) | hoverPreviewHeight | 150 px | Erweitert |
-| Einblendungen | Vorschau beim Hovern | Breite (ganze Seite) | hoverPreviewPageWidth | 260 px | Erweitert |
-| Einblendungen | Vorschau beim Hovern | Vorschau zeigen nach | hoverPreviewDelay | 400 ms | Erweitert |
-| Einblendungen | Vorschau beim Hovern | Im Dokument scrollen | hoverPreviewScroll | aus | Basis |
-| Einblendungen | Vorschau beim Hovern | Seitenzahl anzeigen | hoverPreviewPageNumber | an | Erweitert |
-| Einblendungen | Vertikale Tabs | Schalter der Karte | popoutEnabled | an | Basis |
-| Einblendungen | Vertikale Tabs | Größe | popoutSize | Normal | Basis |
-| Einblendungen | Vertikale Tabs | Verzögerung | popoutDelay | 400 ms | Erweitert |
-| Einblendungen | Vertikale Tabs | Breite | popoutWidthMode | Passend | Erweitert |
-| Einblendungen | Vertikale Tabs | Feste Breite | popoutWidth | 280 px | Erweitert |
-| Einblendungen | Vertikale Tabs | Viele Tabs | popoutOverflow | Scrollen | Erweitert |
-| Einblendungen | Vertikale Tabs | Tooltip in der Liste zeigen | popoutTooltip | an | Erweitert |
-| Einblendungen | Aufklappen beim Hovern | Bibliotheks-Tab als Quadrat | libHoverExpand | an | Basis |
-| Einblendungen | Aufklappen beim Hovern | Bibliotheks-Tab beim Aufklappen | libUnfold | Tabs verschieben | Erweitert |
-| Einblendungen | Aufklappen beim Hovern | Angepinnte Tabs und Gruppen | pinHoverExpand | an | Basis |
-| Einblendungen | Aufklappen beim Hovern | Angepinnte beim Aufklappen | pinUnfold | Tabs verschieben | Erweitert |
-| Einblendungen | Aufklappen beim Hovern | Anzahl der Tabs zeigen, wenn eine Gruppe aufklappt | pinUnfoldCount | aus | Erweitert |
-| Einblendungen | Aufklappen beim Hovern | Aufklappen nach | pinnedNameDelay | 250 ms | Erweitert |
-| Allgemein | Farben | Farbe | accentMode | Tab Teal | Erweitert |
-| Allgemein | Farben | Eigene Farbe | accentColor | #027b6f | Erweitert |
-| Allgemein | Farben | Symbole | iconColor | Zotero-Blau | Basis |
-| Allgemein | Tastenkürzel | Tastenkürzel | shortcuts | siehe K1 | Basis |
-| Allgemein | Rückgängig | Schritte, die sich rückgängig machen lassen | undoSteps | 30 | Erweitert |
-| Allgemein | Tableiste von Better Tabs | Tableiste von Better Tabs verwenden | customTabBar | an | Basis |
-| Allgemein | Tableiste von Better Tabs | Button mit dem Ein-/Aus-Symbol am rechten Rand der Tableiste anzeigen | emergencyButton | an | Basis |
+| Reiter | Karte | Option | Schlüssel | Standard | Ebene | Varianten im Basismodus |
+|---|---|---|---|---|---|---|
+| Tabs | Beschriftung | Beschriftung | titleFormat | Wie in Zotero | Basis | alle |
+| Tabs | Beschriftung | Bausteine | titleParts | Jahr, Titel | Basis | – |
+| Tabs | Beschriftung | Trennzeichen | titleSeparator | · | Erweitert | alle |
+| Tabs | Beschriftung | Autoren | citationLength | Kurz | Basis | alle |
+| Tabs | Beschriftung | Symbol | tabIcon | Eintragsart | Basis | alle |
+| Tabs | Lesefortschritt | Schalter der Karte | readingProgress | aus | Erweitert | – |
+| Tabs | Lesefortschritt | Darstellung | progressStyle | Leiste | Erweitert | alle |
+| Tabs | Lesefortschritt | Einfärben | progressFill | Fortschritt | Erweitert | alle |
+| Tabs | Lesefortschritt | Position | progressPosition | Oben | Erweitert | alle |
+| Tabs | Lesefortschritt | Stärke | progressThickness | 2 | Erweitert | – |
+| Tabs | Lesefortschritt | Hintergrundlinie | progressTrack | an | Erweitert | – |
+| Tabs | Lesefortschritt | Farbe | progressColorMode | Akzentfarbe | Erweitert | alle |
+| Tabs | Lesefortschritt | Eigene Farbe | progressColor | #027b6f | Erweitert | – |
+| Tabs | Lesefortschritt | Deckkraft | progressOpacity | 100 % | Erweitert | – |
+| Tabs | Lesefortschritt | Mindestgröße | progressMinSize | 6 px | Erweitert | – |
+| Tabs | Größe und Form | Textgröße | tabTextSize | Normal | Basis | alle |
+| Tabs | Größe und Form | Breite der Tabs (min.) | tabMinWidth | 100 px | Basis | – |
+| Tabs | Größe und Form | Breite der Tabs (max.) | tabMaxWidth | 200 px | Basis | – |
+| Tabs | Größe und Form | Zweizeilig | twoLines | aus | Basis | – |
+| Tabs | Größe und Form | Tabs umranden | tabFrame | aus | Basis | – |
+| Tabs | Größe und Form | Breite | tabFrameWidth | 1 | Erweitert | – |
+| Tabs | Größe und Form | Deckkraft | tabFrameStrength | 10 % | Erweitert | – |
+| Tabs | Anordnung | Tabs | tabAlign | Links | Basis | alle |
+| Tabs | Anordnung | Position | pinAlign | Links | Erweitert | alle |
+| Tabs | Anordnung | Trennlinie nach dem Bibliotheks-Tab | separatorLibrary | aus | Erweitert | – |
+| Tabs | Anordnung | Trennlinie zwischen Bibliotheks-Tab und angepinnten Tabs | separatorLibPinned | aus | Erweitert | – |
+| Tabs | Anordnung | Trennlinie nach den angepinnten Tabs | separatorPinned | an | Basis | – |
+| Tabs | Angepinnte Tabs | Schalter der Karte | pinEnabled | an | Basis | – |
+| Tabs | Angepinnte Tabs | Angepinnte Gruppen | pinnedGroupShape | Quadrat | Basis | alle |
+| Tabs | Angepinnte Tabs | Im Quadrat | pinGroupIcon | Gruppensymbol | Erweitert | alle |
+| Tabs | Angepinnte Tabs | Gruppe des ausgewählten Tabs umranden | pinActiveMark | aus | Erweitert | – |
+| Tabs | Bibliotheks-Tab | Darstellung | libMode | Tab | Basis | alle |
+| Tabs | Bibliotheks-Tab | Breite | libWidthMode | Flexibel | Erweitert | alle |
+| Tabs | Bibliotheks-Tab | Breite | libWidth | 180 px | Erweitert | – |
+| Tabs | Bibliotheks-Tab | Pfad der Sammlung | libPath | an | Basis | – |
+| Tabs | Tab-Übersicht | Schalter der Karte | overviewEnabled | an | Basis | – |
+| Tabs | Tab-Übersicht | Position | overviewPosition | Rechts | Basis | alle |
+| Tabs | Tab-Übersicht | Breite | overviewWidth | 380 px | Erweitert | – |
+| Tabs | Tab-Übersicht | Suchfeld herausziehbar | overviewSearch | aus | Erweitert | – |
+| Tabs | Tab-Übersicht | Suchfeld herausgezogen | overviewSearchOpen | an | Erweitert | – |
+| Tabs | Tab-Übersicht | Breite des Suchfelds | overviewSearchWidth | 180 px | Erweitert | – |
+| Tabs | Tab-Übersicht | Breite der Liste aus dem Suchfeld (Ziehen am Rand; 0 = kleinste) | overviewInlineWidth | 0 | Erweitert | – |
+| Tabs | Tab-Übersicht | Suchen in | searchScope | Beschriftung der Tabs | Basis | alle |
+| Tabs | Tab-Übersicht | Nach Lesezeit sortieren und filtern | sortReading | aus | Basis | – |
+| Tabs | Tab-Übersicht | Nach Ranking sortieren und filtern | sortRanking | aus | Basis | – |
+| Tabs | Fenster | Schalter der Karte | windowsEnabled | aus | Basis | – |
+| Tabs | Fenster | Herausziehen öffnet ein Fenster | windowTearOff | an | Basis | – |
+| Tabs | Fenster | Tableiste in Dokumentfenstern | windowTabBar | an | Basis | – |
+| Gruppen | Gruppen | Schalter der Karte | groupsEnabled | an | Basis | – |
+| Gruppen | Gruppen | Einblenden | dwellClose | an | Basis | – |
+| Gruppen | Gruppen | Verzögerung | dwellCloseDelay | 1000 ms | Basis | – |
+| Gruppen | Gruppen | Rückfrage | dwellCloseConfirm | an | Basis | – |
+| Gruppen | Gruppen | Gruppieren durch Ziehen | dragToGroup | an | Basis | – |
+| Gruppen | Gruppen | Wartezeit beim Ziehen | dragDwell | 300 ms | Erweitert | – |
+| Gruppen | Gruppen | Animationen | animations | an | Basis | – |
+| Gruppen | Gruppen | Dauer der Animationen | animationDuration | 120 ms | Erweitert | – |
+| Gruppen | Gruppen | Trotzdem animieren | ignoreReducedMotion | aus | Basis | – |
+| Gruppen | Darstellung | Gruppen-Tab | headStyle | Rahmen innen | Basis | Keine, Punkt, Leiste links, Leiste unten, Rahmen innen, Helle Füllung, Füllung |
+| Gruppen | Darstellung | Tabs der Gruppe | memberStyle | Leiste unten | Basis | Keine, Punkt, Leiste links, Leiste unten, Durchgehende Linie, Rahmen innen, Helle Füllung |
+| Gruppen | Darstellung | Eingeklappt anders darstellen | headCollapsedDiffers | aus | Erweitert | – |
+| Gruppen | Darstellung | Gruppen-Tab eingeklappt | headStyleCollapsed | Füllung | Erweitert | alle |
+| Gruppen | Darstellung | Stärke | markSize | 3 | Erweitert | – |
+| Gruppen | Darstellung | Deckkraft | markOpacity | 100 % | Erweitert | – |
+| Gruppen | Darstellung | Abstand zwischen Gruppen | groupSpacing | an | Erweitert | – |
+| Gruppen | Darstellung | Symbol | groupIcon | Stapel | Erweitert | alle |
+| Gruppen | Darstellung | Symbol im Gruppen-Tab | groupHeadIcon | an | Erweitert | – |
+| Gruppen | Darstellung | Palette | groupPalette | Better Tabs | Basis | – |
+| Gruppen | Darstellung | Palette „Eigene“ | customPalette | leer | Basis | – |
+| Gruppen | Darstellung | Anzahl der Tabs | groupCount | an | Basis | – |
+| Gruppen | Darstellung | Position | groupCountPosition | Nach dem Namen | Erweitert | alle |
+| Gruppen | Sammlungen öffnen | Schalter der Karte | collectionMenu | an | Basis | – |
+| Gruppen | Sammlungen öffnen | Untersammlungen einbeziehen | collectionSubcollections | aus | Basis | – |
+| Gruppen | Sammlungen öffnen | Nachfragen ab | collectionOpenLimit | 20 | Erweitert | – |
+| Gruppen | Automatisch gruppieren | Schalter der Karte | autoGroupEnabled | aus | Basis | – |
+| Gruppen | Automatisch gruppieren | Gruppieren nach | autoGroup | Sammlung | Basis | Sammlung, Untersammlung, Gewählte Tags |
+| Gruppen | Automatisch gruppieren | Tags | autoGroupTags | leer | Basis | – |
+| Gruppen | Gespeicherte Gruppen | Schalter der Karte | savedGroupsEnabled | an | Basis | – |
+| Gruppen | Gespeicherte Gruppen | Beim Schließen speichern | saveOnClose | an | Basis | – |
+| Einblendungen | Tooltip | Schalter der Karte | tooltipEnabled | an | Basis | – |
+| Einblendungen | Tooltip | Anzeige | instantTooltip | Better Tabs | Basis | – |
+| Einblendungen | Tooltip | Zeile 1 (fett) | tooltipLine1 | Titel | Basis | – |
+| Einblendungen | Tooltip | Zeile 2 | tooltipLine2 | Autoren, Jahr, Publikation | Basis | – |
+| Einblendungen | Tooltip | Verzögerung | tooltipDelay | 0 ms | Erweitert | – |
+| Einblendungen | Tooltip | Mit dem Tooltip zeigen | previewWithTooltip | an | Erweitert | – |
+| Einblendungen | Tooltip | Autoren | tooltipAuthors | Lang | Erweitert | alle |
+| Einblendungen | Vorschau beim Hovern | Schalter der Karte | hoverPreview | aus | Basis | – |
+| Einblendungen | Vorschau beim Hovern | Größe | hoverPreviewSize | Ausschnitt | Basis | alle |
+| Einblendungen | Vorschau beim Hovern | Breite (Ausschnitt) | hoverPreviewWidth | 300 px | Erweitert | – |
+| Einblendungen | Vorschau beim Hovern | Höhe (Ausschnitt) | hoverPreviewHeight | 150 px | Erweitert | – |
+| Einblendungen | Vorschau beim Hovern | Breite (ganze Seite) | hoverPreviewPageWidth | 260 px | Erweitert | – |
+| Einblendungen | Vorschau beim Hovern | Verzögerung | hoverPreviewDelay | 400 ms | Erweitert | – |
+| Einblendungen | Vorschau beim Hovern | Im Dokument scrollen | hoverPreviewScroll | aus | Basis | – |
+| Einblendungen | Vorschau beim Hovern | Seitenzahl | hoverPreviewPageNumber | an | Erweitert | – |
+| Einblendungen | Vertikale Tabs | Schalter der Karte | popoutEnabled | an | Basis | – |
+| Einblendungen | Vertikale Tabs | Größe | popoutSize | Normal | Basis | alle |
+| Einblendungen | Vertikale Tabs | Verzögerung | popoutDelay | 400 ms | Erweitert | – |
+| Einblendungen | Vertikale Tabs | Breite | popoutWidthMode | Passend | Erweitert | alle |
+| Einblendungen | Vertikale Tabs | Feste Breite | popoutWidth | 280 px | Erweitert | – |
+| Einblendungen | Vertikale Tabs | Viele Tabs | popoutOverflow | Scrollen | Erweitert | alle |
+| Einblendungen | Vertikale Tabs | Tooltips in der Liste | popoutTooltip | an | Erweitert | – |
+| Einblendungen | Aufklappen beim Hovern | Schalter der Karte | unfoldEnabled | an | Basis | – |
+| Einblendungen | Aufklappen beim Hovern | Bibliotheks-Tab als Quadrat | libHoverExpand | an | Basis | – |
+| Einblendungen | Aufklappen beim Hovern | Aufklappen | libUnfold | Verschieben | Erweitert | alle |
+| Einblendungen | Aufklappen beim Hovern | Angepinnte Tabs und Gruppen | pinHoverExpand | an | Basis | – |
+| Einblendungen | Aufklappen beim Hovern | Aufklappen | pinUnfold | Verschieben | Erweitert | alle |
+| Einblendungen | Aufklappen beim Hovern | Anzahl beim Aufklappen | pinUnfoldCount | aus | Erweitert | – |
+| Einblendungen | Aufklappen beim Hovern | Verzögerung | pinnedNameDelay | 250 ms | Erweitert | – |
+| Allgemein | Farben | Farbe | accentMode | Tab Teal | Erweitert | alle |
+| Allgemein | Farben | Eigene Farbe | accentColor | #027b6f | Erweitert | – |
+| Allgemein | Farben | Symbole | iconColor | Zotero-Blau | Basis | alle |
+| Allgemein | Tastenkürzel | Schalter der Karte | shortcutsEnabled | an | Basis | – |
+| Allgemein | Rückgängig | Schalter der Karte | undoEnabled | an | Basis | – |
+| Allgemein | Tastenkürzel | Tastenkürzel | shortcuts | siehe K1 | Basis | – |
+| Allgemein | Rückgängig | Schritte | undoSteps | 30 | Erweitert | – |
+| Allgemein | Tableiste von Better Tabs | Schalter der Karte | customTabBar | an | Basis | – |
+| Allgemein | Tableiste von Better Tabs | Ein-/Aus-Button in der Tableiste | emergencyButton | an | Basis | – |
 
 ## Phase 0 – Fundament
 
@@ -205,8 +217,8 @@ Alle Einstellungen in der Reihenfolge der Einstellungsseite. Die Tabelle erzeugt
 | T10 | Tooltip eines Tabs: eigener Tooltip mit einstellbarer Verzögerung (0–500 ms), Vorschau standardmäßig gleichzeitig (Tooltip sofort mit einem Rahmen in der Größe der Vorschau, das Bild blendet sich ein, sobald es fertig ist; liegt es im Speicher, kommt es gleich mit) (wie die Labels in Better Annotations) oder der von Zotero; zwei Zeilen mit je eigenen Bausteinen (Autoren, Jahr, Titel, Kurztitel, Publikation, Zitation), Autoren kurz oder lang; gilt für beide Tooltips | Einblendungen | Better Tabs; Zeile 1 Titel, Zeile 2 Autoren · Jahr · Publikation; Autoren lang | F3 | S | niedrig | im Test |
 | T11 | Weiches Scrollen der Tableiste mit Mausrad und Pfeilen | – | – | F3 | S | niedrig | im Test |
 | T12 | Mehrfachauswahl: Strg/Cmd+Klick markiert einzelne Tabs (der ausgewählte gehört dazu), Umschalt+Klick einen Bereich, Klick ohne Taste oder Esc hebt auf. Markierte Tabs werden zusammen verschoben, gruppiert und geschlossen | – | – | F3 | M | mittel | im Test |
-| T14 | Lesefortschritt (erweiterte Funktion, eigene Karte): Leiste ab dem Anfang, Punkt (größer als die Linie) an der Lesestelle, sichtbarer Ausschnitt als Abschnitt der Linie (Länge nach dem sichtbaren Anteil des Dokuments) oder Einfärben des ganzen Tabs (Fortschritt oder sichtbarer Ausschnitt). Linien mit runden Enden oben oder unten im Tab, graue Linie darunter abschaltbar; Farbe Akzentfarbe oder eigene (Farbwähler); Deckkraft 10–100 %; kleinster Ausschnitt 2–40 px, damit lange Dokumente sichtbar bleiben. Quellen: PDF Scrollposition im Reader, sonst zuletzt gelesene Seite; Schnappschuss Scrollposition; EPUB ohne Anzeige. Auch in der vertikalen Liste und in der Vorschau der Einstellungen; aktualisiert alle 3 s | Tabs (Lesefortschritt) | aus; Leiste; oben; graue Linie an; Akzentfarbe; 100 %; 6 px | F3 | S | mittel | im Test |
-| T15 | Grauer Rahmen um die Tabs (auch Gruppen-Tabs) in Zoteros Hover-Farbe eines Tabs; Breite 0,5–2 px und Deckkraft 25–400 % (100 % = Hover-Farbe) erweitert. Kennzeichnungen, die den Rand selbst nutzen (Rahmen innen und außen, Schein, Füllungen, zusammenhängende Tabs, ausgewählter Tab in der Gruppenfarbe, Rahmen und Füllung durchgehend), ersetzen ihn | Tabs (Form) | aus; 1 px; 100 % | D1 | S | niedrig | im Test |
+| T14 | Lesefortschritt (erweiterte Funktion, eigene Karte): Leiste ab dem Anfang, Punkt an der Lesestelle (2 px größer als die Linie, die Linie bleibt an ihrem Platz), Ausschnitt als Abschnitt der Linie (Länge nach dem sichtbaren Anteil des Dokuments) oder Einfärben des ganzen Tabs (Fortschritt oder Ausschnitt). Linien mit runden Enden oben oder unten im Tab, Dicke 1–3 px, Hintergrundlinie abschaltbar; Farbe Akzentfarbe, Grau (Zoteros Hover-Farbe, beim Hovern unsichtbar) oder eigene (Farbwähler); Deckkraft 10–100 %; Mindestgröße 2–40 px, damit lange Dokumente sichtbar bleiben. Quellen: PDF Scrollposition im Reader (vertikal, horizontal, umbrochen; seitenweise und ohne Scrollen nach Seite), sonst zuletzt gelesene Seite; Schnappschuss Scrollposition; EPUB ohne Anzeige. Auch in der vertikalen Liste und in der Vorschau der Einstellungen; aktualisiert alle 3 s | Tabs (Lesefortschritt) | aus; Leiste; oben; 2 px; Hintergrundlinie an; Akzentfarbe; 100 %; 6 px | F3 | S | mittel | im Test |
+| T15 | Tabs umranden (bis zur dreiundzwanzigsten Iteration „Grauer Rahmen um die Tabs“; auch Gruppen-Tabs) in Zoteros Hover-Farbe eines Tabs; Breite 1–3 px und Deckkraft 5–100 % mit Schiebereglern, erweitert. Kennzeichnungen, die den Rand selbst nutzen (Rahmen innen und außen, Schein, Füllungen, zusammenhängende Tabs, ausgewählter Tab in der Gruppenfarbe, Rahmen und Füllung durchgehend), ersetzen ihn | Tabs (Form) | aus; 1 px; 10 % | D1 | S | niedrig | im Test |
 | T13 | Akzentfarbe für Hervorhebungen außerhalb von Gruppen (markierte Tabs mit Umriss am äußeren Rand, Linie und Ziel beim Ziehen): Tab Teal, Zotero-Blau oder eigene Farbe aus dem Farbwähler des Plugins | Allgemein | Tab Teal | F3 | S | niedrig | im Test |
 
 ## Phase 2 – Gruppen (Kern)
@@ -223,7 +235,7 @@ Alle Einstellungen in der Reihenfolge der Einstellungsseite. Die Tabelle erzeugt
 
 | ID | Funktion | Kategorie | Standard | Abhängig von | Aufwand | Risiko | Status |
 |---|---|---|---|---|---|---|---|
-| D1 | Kennzeichnung der Gruppen: je eine Auswahl für den Gruppen-Tab und für die Tabs der Gruppe (unverändert, Punkt, Quadrat, Leiste links, Leiste unten, Rahmen innen, Rahmen außen (dünner), leicht gefüllt, gefüllt, Schein nach außen, Gruppen- bzw. Dokumentsymbol in der Gruppenfarbe; nur für Tabs der Gruppe zusätzlich durchgehende Linie, Rahmen durchgehend, gefüllt durchgehend, Fläche hinter der Gruppe; zum Testen Text in der Gruppenfarbe, ausgewählter Tab in der Gruppenfarbe, zusammenhängende Tabs). Eingeklappt gleich wie ausgeklappt, auf Wunsch eigene Auswahl. Keine Kennzeichnung ändert die Größe eines Tabs. Leisten links und unten sowie die durchgehende Linie liegen außen am Tab (Schatten der Tabform, um ihre Breite verschoben, höchstens 3,5 px): Sie folgen den Rundungen und laufen an den Ecken aus. Leiste links oder unten am Gruppen-Tab und durchgehende Linie der Tabs werden eine Linie (links und unten zusammen in L-Form). Rahmen außen liegt über den Nachbarn. Flächen über die ganze Gruppe folgen den Tabs, bis das Layout ruht (neue Gruppe, Übergänge, Größenänderungen). Schriftfarbe nach Kontrast | Gruppen | Gruppen-Tab: Rahmen; eingeklappt gleich; Tabs: Leiste unten | G1 | M | mittel | im Test |
+| D1 | Kennzeichnung der Gruppen: je eine Auswahl für den Gruppen-Tab und für die Tabs der Gruppe (unverändert, Punkt, Quadrat, Leiste links, Leiste unten, Rahmen innen, Rahmen außen (dünner), leicht gefüllt, gefüllt, Schein nach außen, Gruppen- bzw. Dokumentsymbol in der Gruppenfarbe; nur für Tabs der Gruppe zusätzlich durchgehende Linie, Rahmen durchgehend, gefüllt durchgehend, Fläche hinter der Gruppe; zum Testen Text in der Gruppenfarbe, ausgewählter Tab in der Gruppenfarbe, zusammenhängende Tabs). Eingeklappt gleich wie ausgeklappt, auf Wunsch eigene Auswahl. Keine Kennzeichnung ändert die Größe eines Tabs. Leisten links und unten sowie die durchgehende Linie liegen außen am Tab (Schatten der Tabform, um ihre Breite verschoben, höchstens 3,5 px): Sie folgen den Rundungen und laufen an den Ecken aus. Jede Kennzeichnung sieht in Kombination mit anderen so aus wie allein; alle Gruppen werden gleich gezeichnet. Im Basismodus erscheinen für den Gruppen-Tab keine, Punkt, Leiste links, Leiste unten, Rahmen innen, leicht gefüllt, gefüllt, für die Tabs keine, Punkt, Leiste links, Leiste unten, durchgehende Linie, Rahmen innen, leicht gefüllt; die übrigen Varianten erweitert. Rahmen außen liegt über den Nachbarn. Flächen über die ganze Gruppe folgen den Tabs, bis das Layout ruht (neue Gruppe, Übergänge, Größenänderungen). Schriftfarbe nach Kontrast | Gruppen | Gruppen-Tab: Rahmen; eingeklappt gleich; Tabs: Leiste unten | G1 | M | mittel | im Test |
 | D2 | Live-Vorschau für alle visuellen Einstellungen | alle Reiter | – | F1 | M | niedrig | fertig (Grundstock); wächst mit jeder Funktion |
 | D3 | Stärke aller Kennzeichnungen 1–10 (Leisten und Rahmen innen gleich dick, 0,5 px je Stufe; Rahmen außen 60 %), Deckkraft 10–100 %, Animation beim Ein- und Ausklappen wie eine Schublade, gleichmäßig von rechts nach links: der rechteste Buchstabe des rechten Tabs erscheint zuerst, der linkeste des linken zuletzt; kein Vergrößern des Gruppen-Tabs (abschaltbar, Dauer im Bereich „Erweitert“ der Karte „Gruppen“; folgt „Bewegung reduzieren“ des Systems, außer mit „Trotzdem animieren“) | Gruppen | Stärke 3; Deckkraft 100 %; Animation an, 120 ms (50–300 ms); reduzierte Bewegung beachten | D1 | S | niedrig | im Test |
 | D5 | Gruppen durch Abstände absetzen | Gruppen | an | D1 | S | niedrig | im Test |
@@ -297,7 +309,7 @@ Alle Einstellungen in der Reihenfolge der Einstellungsseite. Die Tabelle erzeugt
 | ID | Funktion | Kategorie | Standard | Abhängig von | Aufwand | Risiko | Status |
 |---|---|---|---|---|---|---|---|
 | Z1 | Test und Feinschliff unter Zotero 11 (stabil), strict_max_version prüfen | – | – | alle | M | hoch | offen |
-| K1 | Tastenkürzel unter „Allgemein“: Liste aller Aktionen, Kürzel änderbar (aufnehmen, entfernen, Standard), Hinweis bei Kürzeln, die Zotero oder Better Tabs schon belegt. Aktionen: Tabs durchsuchen, Gruppe ein-/ausklappen, neue Gruppe, aus Gruppe entfernen, nächste/vorige Gruppe, alle ein-/ausklappen (ein Kürzel), alle einklappen, alle ausklappen, alle Gruppen auflösen, Tab anpinnen/lösen, zuletzt geschlossen wieder öffnen, Arbeitsbereich speichern, inaktive Tabs entladen, alle ins Hauptfenster, alle Tabs schließen, Rückgängig. Eine Schaltfläche je Kürzel mit × zum Entfernen. Kürzel erscheinen in den Menüs von Better Tabs wie bei Zotero. Für Standardkürzel mit mehreren Kandidaten gilt der erste, den Zotero nicht belegt | Allgemein | Tabs durchsuchen Strg/Cmd+Umschalt+E, Gruppe ein-/ausklappen Strg/Cmd+Umschalt+U, alle ein-/ausklappen Strg/Cmd+Umschalt+J, nächste/vorige Gruppe Strg/Cmd+Alt+→/← (sonst Bild ab/auf), alle einklappen/ausklappen Strg/Cmd+Alt+↑/↓ (sonst Pos1/Ende), Rückgängig Strg/Cmd+Z (nur außerhalb von Textfeldern und wenn es etwas rückgängig zu machen gibt; auch mit dem Fokus im Reader, dort mit der eigenen Rückgängig-Funktion des Readers für Annotationen nach der Zeit abgewogen; unter Zotero 11 als Schritte in Zoteros Rückgängig-Verlauf, Bearbeiten → Rückgängig nennt sie), übrige ohne | G1 | M | mittel | im Test |
+| K1 | Tastenkürzel unter „Allgemein“: Liste aller Aktionen, Kürzel änderbar (aufnehmen, entfernen, Standard), Hinweis bei Kürzeln, die Zotero oder Better Tabs schon belegt. Aktionen: Tabs durchsuchen, Gruppe ein-/ausklappen, neue Gruppe, aus Gruppe entfernen, nächste/vorige Gruppe, alle ein-/ausklappen (ein Kürzel), alle einklappen, alle ausklappen, alle Gruppen auflösen, Tab anpinnen/lösen, zuletzt geschlossen wieder öffnen, Arbeitsbereich speichern, inaktive Tabs entladen, alle ins Hauptfenster, alle Tabs schließen, Rückgängig. Eine Schaltfläche je Kürzel mit × zum Entfernen. Kürzel erscheinen in den Menüs von Better Tabs wie bei Zotero. Für Standardkürzel mit mehreren Kandidaten gilt der erste, den Zotero nicht belegt | Allgemein | Tabs durchsuchen Strg/Cmd+Umschalt+E, Gruppe ein-/ausklappen Strg/Cmd+Umschalt+U, alle ein-/ausklappen Strg/Cmd+Umschalt+J, nächste/vorige Gruppe Strg/Cmd+Alt+→/← (sonst Bild ab/auf), alle einklappen/ausklappen Strg/Cmd+Alt+↑/↓ (sonst Pos1/Ende), Rückgängig Strg/Cmd+Z (nur außerhalb von Textfeldern und wenn es etwas rückgängig zu machen gibt; auch mit dem Fokus im Reader, dort mit der eigenen Rückgängig-Funktion des Readers für Annotationen nach der Zeit abgewogen; unter Zotero 11 als Schritte in Zoteros Rückgängig-Verlauf, Bearbeiten → Rückgängig nennt sie), übrige ohne. Strg/Cmd+Z öffnet auch einen einzeln geschlossenen Tab wieder, in seiner Gruppe (seit der vierundzwanzigsten Iteration); ein Tab, der so zurückkommt, verschwindet aus „Zuletzt geschlossen“. Karten „Tastenkürzel“ und „Rückgängig“ mit eigenem Schalter | G1 | M | mittel | im Test |
 | E1 | Einstellungen exportieren und importieren (JSON-Datei mit Format und Version; ohne Gruppen) | Allgemein | – | F1 | S | niedrig | im Test |
 | E2 | Zurücksetzen auf Standard je Karte (↺ im Kartenkopf, sichtbar bei geänderten Werten) und je Reiter (Button am Ende des Reiters) | alle Reiter | – | F1 | S | niedrig | im Test |
 | L1 | Logo von Better Tabs im Designsystem „Better for Zotero“ (derzeit vorläufiges Icon) | – | – | – | S | niedrig | offen |

@@ -698,7 +698,7 @@ BetterTabs.HoverPreview = class {
   /** Whether the tooltip of an item draws the preview itself (“Show the preview together with the tooltip”). */
   combinedFor(itemID) {
     const SB = this.SB;
-    return !!(SB.setting("hoverPreview") && SB.setting("previewWithTooltip") && SB.setting("instantTooltip")
+    return !!(SB.setting("hoverPreview") && SB.setting("previewWithTooltip") && SB.setting("tooltipEnabled") && SB.setting("instantTooltip")
       && itemID && SB.DocumentAPI.pdfItem(itemID));
   }
 

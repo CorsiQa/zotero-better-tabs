@@ -14,9 +14,8 @@
  * Nothing changes the size of a tab: bars, borders and glows are box
  * shadows. The bars (left, below, continuous line) lie outside the tab, as a
  * shadow of the tab's own shape moved by their width: they follow its
- * rounded corners and taper off around them. A bar on the left of the group
- * tab and a continuous line below the group join into one L-shaped line.
- * Styles that span a whole group (continuous line, continuous border, fill,
+ * rounded corners and taper off around them. Each style looks the same,
+ * whatever the other part of the group shows. Styles that span a whole group (continuous line, continuous border, fill,
  * area) are elements of their own in the strip, computed after the layout.
  *
  * An optional gray frame around every tab (tabFrame, in the color of
@@ -121,8 +120,6 @@ ${scope}[data-ms="borderGroup"] ${head}:not(.btabs-collapsed), ${scope}[data-ms=
 ${both(".btabs-st-barLeft")} { --sh-b: calc(-1 * var(--mk-wo)) 0 0 0 var(--gc); }
 ${both(".btabs-st-barLeft:dir(rtl)")} { --sh-b: var(--mk-wo) 0 0 0 var(--gc); }
 ${both(".btabs-st-barBottom")} { --sh-b: 0 var(--mk-wo) 0 0 var(--gc); }
-/* The group tab's own bar gives way to the continuous line of its group (they are one line then) */
-${h}.btabs-mk-merged { --sh-b: 0 0 #0000; }
 /* Border outside: above the neighbors, so that no tab covers it */
 ${both(".btabs-st-borderOuter")} { z-index: 2; }
 ${both(".btabs-st-borderOuter.selected")}, ${both(".btabs-st-borderOuter.btabs-pv-sel")} { z-index: 3; }
@@ -166,11 +163,8 @@ ${t}.btabs-st-joined.btabs-mb-last { border-start-end-radius: 5px; border-end-en
 ${h}.btabs-joined-head { border-start-end-radius: 0; border-end-end-radius: 0; }
 /* Styles across the whole group: elements of their own in the strip */
 ${scope} .btabs-span { position: absolute; pointer-events: none; box-sizing: border-box; --gc: color-mix(in srgb, var(--g) var(--mk-op), transparent); }
-/* Continuous line: outside below the group, the shadow of the group's outline moved down; with a bar on the left of
-   the group tab moved down and to the left too, so that bar and line are one L-shaped line around the group */
+/* Continuous line: outside below the group, the shadow of the group's outline moved down */
 ${scope} .btabs-span-line { z-index: 3; border-radius: 5px; box-shadow: 0 var(--mk-wo) 0 0 var(--gc); }
-${scope} .btabs-span-line.btabs-span-lineL { box-shadow: calc(-1 * var(--mk-wo)) var(--mk-wo) 0 0 var(--gc); }
-${scope} .btabs-span-line.btabs-span-lineL:dir(rtl) { box-shadow: var(--mk-wo) var(--mk-wo) 0 0 var(--gc); }
 ${scope} .btabs-span-borderGroup { z-index: 3; border-radius: 5px; box-shadow: inset 0 0 0 var(--mk-w) var(--gc); }
 ${scope} .btabs-span-fill { border-radius: 5px; background: var(--gc); }
 ${scope} .btabs-span-area { border-radius: 7px; background: color-mix(in srgb, var(--g) var(--mk-area), transparent); }
@@ -193,21 +187,14 @@ ${scope} .btabs-span-area { border-radius: 7px; background: color-mix(in srgb, v
     return { left, width: right - left, top, height: bottom - top };
   },
 
-  /**
-   * Put an element across a group in place, for the tab bar and the preview
-   * alike. headStyle: the style of the group tab (expanded). A bar of the
-   * group tab on the left or below joins the continuous line: the group
-   * tab's own bar is hidden, a left bar becomes part of the line (L shape).
-   */
-  placeSpan(span, style, box, head, headStyle) {
-    const joins = style === "line" && (headStyle === "barLeft" || headStyle === "barBottom");
-    span.className = "btabs-area btabs-span btabs-span-" + style + (style === "line" && headStyle === "barLeft" ? " btabs-span-lineL" : "");
+  /** Put an element across a group in place, for the tab bar and the preview alike. */
+  placeSpan(span, style, box, head) {
+    span.className = "btabs-area btabs-span btabs-span-" + style;
     span.style.setProperty("--g", head.style.getPropertyValue("--g"));
     span.style.left = box.left + "px";
     span.style.width = box.width + "px";
     span.style.top = box.top + "px";
     span.style.height = box.height + "px";
-    head.classList.toggle("btabs-mk-merged", joins);
   },
 
   /** State of a tab bar (or of the preview's) that the rules above read. get(key): a setting. */
@@ -222,19 +209,20 @@ ${scope} .btabs-span-area { border-radius: 7px; background: color-mix(in srgb, v
   },
 
   /**
-   * Color of the gray frame: Zotero's hover color of a tab (--fill-quinary),
-   * its alpha scaled by strength (100 % = the hover color itself).
+   * Color of the gray frame: Zotero's secondary gray (--fill-secondary) at
+   * the opacity of the setting; 10 % is about the gray of Zotero's hover of
+   * a tab.
    */
   frameColor(win, strength) {
     let base = "";
     try {
-      base = win.getComputedStyle(win.document.documentElement).getPropertyValue("--fill-quinary").trim();
+      base = win.getComputedStyle(win.document.documentElement).getPropertyValue("--fill-secondary").trim();
     }
     catch (e) {
       // no window: the default below
     }
-    const rgba = this.parseColor(base) || { r: 0, g: 0, b: 0, a: 0.05 };
-    const a = Math.max(0.01, Math.min(1, rgba.a * (Number(strength) || 100) / 100));
+    const rgba = this.parseColor(base) || { r: 0, g: 0, b: 0, a: 0.55 };
+    const a = Math.max(0.01, Math.min(1, rgba.a * (Number(strength) || 10) / 100));
     return `rgba(${rgba.r}, ${rgba.g}, ${rgba.b}, ${Math.round(a * 1000) / 1000})`;
   },
 

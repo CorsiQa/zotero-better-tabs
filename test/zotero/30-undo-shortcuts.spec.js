@@ -68,6 +68,29 @@ describe("Undo and shortcuts", function () {
     await waitFor(() => G().get(g.id) && win().Zotero_Tabs._tabs.length === 4, "the group and its two tabs back");
   });
 
+  it("Ctrl/Cmd+Z reopens a tab that was closed with its close button, in its group", async function () {
+    const docs = await openDocs(3);
+    const g = G().create([docs[0].key, docs[1].key], { name: "Kept" });
+    await waitFor(() => headNode(g.id), "the group tab");
+    win().Zotero_Tabs.select(docs[2].id);
+    tabNode(docs[1].id).querySelector(".tab-close").click();
+    await waitFor(() => !win().Zotero_Tabs._tabs.some(t => t.id === docs[1].id), "the tab to close");
+    await waitFor(() => (G().undoStack.at(-1) || {}).label === "undoCloseTab", "the step to reopen it", 3000);
+    await undoKey(tabNode(docs[2].id));
+    await waitFor(() => win().Zotero_Tabs._tabs.length === 4, "the tab back");
+    await waitFor(() => (G().get(g.id) || { members: [] }).members.includes(docs[1].key), "the tab back in its group");
+    assert.isFalse(SB().Closed.entries.some(e => e.items.some(x => x.key === docs[1].key)), "no longer under “Recently closed”");
+  });
+
+  it("Ctrl/Cmd+Z does nothing while Undo is switched off", async function () {
+    await SB().Store.setSettings({ undoEnabled: false });
+    const docs = await openDocs(2);
+    G().create([docs[0].key, docs[1].key], { name: "No undo" });
+    assert.isFalse(G().canUndo());
+    const e = press("accel+Z", tabNode(docs[0].id));
+    assert.isFalse(e.defaultPrevented);
+  });
+
   if (Zotero.UndoHistory && typeof Zotero.UndoHistory.registerProvider === "function") {
     it("Zotero's Edit menu names the step of Better Tabs (Zotero 11)", async function () {
       const docs = await openDocs(2);

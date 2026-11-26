@@ -441,7 +441,7 @@ BetterTabs.Shortcuts = {
 
   /** Give a XUL menu item the shortcut of an action (as Zotero's menus show theirs). */
   label(menuitem, action) {
-    const combo = action && this.get(action);
+    const combo = action && this.SB.setting("shortcutsEnabled") && this.get(action);
     if (!combo) {
       return;
     }
@@ -483,7 +483,7 @@ BetterTabs.Shortcuts = {
   },
 
   onKeyDown(win, e) {
-    if (e.defaultPrevented || e.repeat) {
+    if (e.defaultPrevented || e.repeat || !this.SB.setting("shortcutsEnabled")) {
       return;
     }
     const combo = this.fromEvent(e);

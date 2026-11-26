@@ -191,11 +191,13 @@ BetterTabs.Closed = {
     if (group) {
       this._group = null;
     }
+    // The groups before the change (a closed tab leaves its group a moment later): the state to go back to with Ctrl+Z
+    const state = JSON.stringify(this.SB.Groups.data);
     // Zotero unloads a tab by closing and adding it again; W1 moves it into a window: not closed
-    this.SB.setTimeout(() => this.record(items, group), 600);
+    this.SB.setTimeout(() => this.record(items, group, state), 600);
   },
 
-  record(items, group) {
+  record(items, group, state = null) {
     const API = this.API;
     const win = API.mainWindow();
     const open = new Set(win ? API.tabsForBar(win).map(t => t.itemID).filter(Boolean) : []);
@@ -207,14 +209,29 @@ BetterTabs.Closed = {
     for (const x of items) {
       x.title = this.titleOf(x.itemID) || x.title || "…";
     }
-    this.entries.unshift({
+    const entry = {
       kind: group ? "group" : items.length > 1 ? "tabs" : "tab",
       items,
       name: group ? group.name : null,
       color: group ? group.color : null,
       closedAt: Date.now(),
-    });
+    };
+    this.entries.unshift(entry);
     this.entries.length = Math.min(this.entries.length, this.MAX);
+    // Ctrl/Cmd+Z opens closed tabs again: a step of its own, unless the closing was one already
+    // (closing a group, closing all tabs)
+    const G = this.SB.Groups;
+    const top = G.undoStack[G.undoStack.length - 1];
+    const covered = group || (top && top.extra && top.extra.reopen && Date.now() - top.time < 2500);
+    if (!covered && state) {
+      G.pushStep(entry.kind === "tab" ? "undoCloseTab" : "undoCloseTabs", state, { reopen: true, closedEntry: entry });
+    }
+  },
+
+  /** Take an entry off the list (it was opened again in another way). */
+  forget(entry) {
+    const i = this.entries.indexOf(entry);
+    i >= 0 && this.entries.splice(i, 1);
   },
 
   /** Title of the parent item (or of the attachment), as Zotero names the tab. */

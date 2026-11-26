@@ -412,8 +412,19 @@ BetterTabs.Groups = {
    * Every step has an increasing id (for Zotero's undo history) and its time (to compare with the reader's own undo).
    */
   snapshot(label, extra) {
+    this.pushStep(label, JSON.stringify(this.data), extra);
+  },
+
+  /**
+   * A step that can be undone, with the state of the groups to go back to
+   * (taken before the change). Nothing while “Undo” is switched off.
+   */
+  pushStep(label, state, extra) {
+    if (!this.SB.setting("undoEnabled")) {
+      return;
+    }
     this._stepID = (this._stepID || 0) + 1;
-    this.undoStack.push({ id: this._stepID, time: Date.now(), label, state: JSON.stringify(this.data), extra: extra || null });
+    this.undoStack.push({ id: this._stepID, time: Date.now(), label, state, extra: extra || null });
     const max = this.SB.setting("undoSteps");
     while (this.undoStack.length > max) {
       this.undoStack.shift();
@@ -428,7 +439,7 @@ BetterTabs.Groups = {
   },
 
   canUndo() {
-    return this.undoStack.length > 0;
+    return this.undoStack.length > 0 && !!this.SB.setting("undoEnabled");
   },
 
   /** Forget all steps (also in Zotero's undo history). */
@@ -450,6 +461,8 @@ BetterTabs.Groups = {
     }
     if (top.extra && top.extra.reopen && win) {
       this.SB.TabsAPI.undoClose(win);
+      // A tab closed on its own: it leaves the list “Recently closed”
+      top.extra.closedEntry && this.SB.Closed && this.SB.Closed.forget(top.extra.closedEntry);
     }
     // Window groups follow the open windows, workspaces are kept by hand: neither is undone
     const windows = this.data.windows;

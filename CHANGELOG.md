@@ -105,6 +105,12 @@ Changes for the next release are collected here. The section is renamed to the v
 - **Menus:** the action menu ends with “Settings…”; Zotero's menu View has “Better Tabs Actions ▸” and “Better Tabs Settings…” below “Show Tabs Menu”.
 - Zotero's settings window opens wide enough for the whole page of Better Tabs and at least two thirds of the screen high.
 ### Changed
+- **Every function card has a switch** in its head: Tooltip, Unfold on hover, Automatic grouping, Windows, Tab overview, Keyboard shortcuts, Undo and the tab bar of Better Tabs. Turning a card off keeps its values. Existing settings are migrated (automatic grouping “Off” becomes the switch off; windows stay on if one of their parts was on).
+- **Basic profile:** choices show only their basic variants until “Advanced settings” is on (a chosen value outside them stays visible). The options table in the roadmap lists the variants per setting; a test checks it against the code.
+- **Reading progress:** thickness 1–3 px (default 2 px), color “Gray” (Zotero's hover gray), the dot is 2 px larger than the line and the line no longer moves when switching between bar and dot; correct position in horizontal, wrapped and page-by-page reading.
+- **Outline tabs** (formerly “Gray frame around the tabs”): width and opacity with sliders, opacity 5–100 % (default 10 %).
+- Group markings no longer join a left bar on the group tab and a continuous line into an L shape; every marking looks the same as on its own.
+- Wording of the settings reviewed (German and English): shorter labels without “show”, “visible” or “with”; “Show advanced settings” is now “Advanced settings”.
 - Saved groups and workspaces are listed below the open tabs in the list.
 - “Tab label” stands first in the menu of the search scope, set apart by a separator.
 - **Settings page reorganized:** the tabs are now Tabs, Groups, Pop-ups, General and About. Library tab and button with open tabs moved to Tabs; the new tab Pop-ups gathers the tooltip, the preview on hover, the vertical tabs and unfolding pinned tabs on hover (now a card of its own). Advanced is now General and holds only settings that belong to no single function. Every setting has one place: delays, durations, limits and widths moved from Advanced into the card of their function, at its end in a block “Advanced” with fine values and rare variants. All separators and the alignment of pinned tabs are under Layout; the card Behavior under Groups is now called Groups; the number of undo steps has its own card Undo.
@@ -151,6 +157,8 @@ Changes for the next release are collected here. The section is renamed to the v
 - New defaults: the close button appears after 1000 ms (was 3000 ms), animations take 120 ms (was 160 ms), the number of tabs is not shown when a group unfolds.
 - Settings preview: drawn smaller (down to 70 %) when the bar does not fit, so that no element covers another; hovering an element names every card that changes it, with the tab of the settings and the part of the card.
 ### Fixed
+- The tooltip with a scrollable preview did not appear at all.
+- Ctrl/Cmd+Z did nothing for settings stored before Undo had a default shortcut; it now also reopens a single closed tab in its group.
 - Window groups (Zotero 10): switching to another document of a group, closing the visible one and turning off the tab bar of document windows showed no window again, because Zotero always reports a window as visible. Better Tabs now keeps track of the windows it hides itself.
 
 - The icon of a group tab now has the same distance to the edge as the icon of a tab; the icon of an unfolding pinned tab stays where it is in the square.

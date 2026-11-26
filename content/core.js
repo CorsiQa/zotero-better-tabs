@@ -52,9 +52,12 @@ var BetterTabs = {
     // Tinted tab: progress from the start, or the visible part
     progressFill: { def: "progress", type: "enum", values: ["progress", "window"], advanced: true },
     progressPosition: { def: "top", type: "enum", values: ["top", "bottom"], advanced: true },
+    // Thickness of the line in px (the dot is 2 px larger)
+    progressThickness: { def: 2, type: "int", min: 1, max: 3, advanced: true },
     // The gray line under bar, dot and segment
     progressTrack: { def: true, type: "bool", advanced: true },
-    progressColorMode: { def: "accent", type: "enum", values: ["accent", "custom"], advanced: true },
+    // gray: Zotero's hover gray of a tab (the display disappears on a tab under the pointer)
+    progressColorMode: { def: "accent", type: "enum", values: ["accent", "gray", "custom"], advanced: true },
     progressColor: { def: "#027b6f", type: "color", advanced: true },
     progressOpacity: { def: 100, type: "int", min: 10, max: 100, advanced: true },
     // Smallest size of the visible part (segment, tinted part), so long documents still show it
@@ -66,8 +69,9 @@ var BetterTabs = {
     twoLines: { def: false, type: "bool" },
     // Gray frame around every tab in the color of Zotero's hover; width and strength (100 % = the hover color) are advanced
     tabFrame: { def: false, type: "bool" },
-    tabFrameWidth: { def: "1", type: "enum", values: ["0.5", "1", "1.5", "2"], advanced: true },
-    tabFrameStrength: { def: 100, type: "int", min: 25, max: 400, advanced: true },
+    tabFrameWidth: { def: 1, type: "int", min: 1, max: 3, advanced: true },
+    // Opacity of Zotero's secondary gray; 10 % is about the gray of the hover of a tab
+    tabFrameStrength: { def: 10, type: "int", min: 5, max: 100, advanced: true },
     // Card “Layout”: alignment and all separators
     tabAlign: { def: "start", type: "enum", values: ["start", "end"] },
     pinAlign: { def: "start", type: "enum", values: ["start", "end"], advanced: true },
@@ -107,9 +111,10 @@ var BetterTabs = {
     // O5: sorting and filtering by data of other plugins, only when switched on
     sortReading: { def: false, type: "bool" },
     sortRanking: { def: false, type: "bool" },
-    // Card “Windows” (W1–W3)
-    windowTearOff: { def: false, type: "bool" },
-    windowTabBar: { def: false, type: "bool" },
+    // Card “Windows” (W1–W3): the function and its two parts
+    windowsEnabled: { def: false, type: "bool" },
+    windowTearOff: { def: true, type: "bool" },
+    windowTabBar: { def: true, type: "bool" },
 
     // Tab “Groups”, card “Groups”
     groupsEnabled: { def: true, type: "bool" },
@@ -126,9 +131,12 @@ var BetterTabs = {
     ignoreReducedMotion: { def: false, type: "bool" },
     // Card “Look”: one style for the group tab (optionally another one while collapsed) and one for its member tabs
     // "border": border inside, "borderOuter": thinner border outside
-    headStyle: { def: "border", type: "enum", values: ["none", "dot", "square", "barLeft", "barBottom", "border", "borderOuter", "lightFill", "fill", "glow", "icon", "tintText"] },
+    // basic: the variants shown while the advanced settings are hidden (the profile of the basic version)
+    headStyle: { def: "border", type: "enum", values: ["none", "dot", "square", "barLeft", "barBottom", "border", "borderOuter", "lightFill", "fill", "glow", "icon", "tintText"],
+      basic: ["none", "dot", "barLeft", "barBottom", "border", "lightFill", "fill"] },
     memberStyle: { def: "barBottom", type: "enum", values: ["none", "dot", "square", "barLeft", "barBottom", "line", "border", "borderOuter", "borderGroup",
-      "lightFill", "fill", "area", "glow", "icon", "tintText", "selected", "joined"] },
+      "lightFill", "fill", "area", "glow", "icon", "tintText", "selected", "joined"],
+      basic: ["none", "dot", "barLeft", "barBottom", "line", "border", "lightFill"] },
     headCollapsedDiffers: { def: false, type: "bool", advanced: true },
     headStyleCollapsed: { def: "fill", type: "enum", values: ["none", "dot", "square", "barLeft", "barBottom", "border", "borderOuter", "lightFill", "fill", "glow", "icon", "tintText"], advanced: true },
     // Strength of all markings (1–10: width of bars and borders, size of dots, glow) and their opacity (10–100 %)
@@ -148,14 +156,17 @@ var BetterTabs = {
     collectionSubcollections: { def: false, type: "bool" },
     collectionOpenLimit: { def: 20, type: "int", min: 2, max: 200, advanced: true },
     // Card “Group Automatically”
-    autoGroup: { def: "off", type: "enum", values: ["off", "collection", "subcollection", "tags", "baProfile", "baLabel"] },
+    // The function and what it groups by (until the twenty-third iteration one setting with the value "off")
+    autoGroupEnabled: { def: false, type: "bool" },
+    autoGroup: { def: "collection", type: "enum", values: ["collection", "subcollection", "tags", "baProfile", "baLabel"], basic: ["collection", "subcollection", "tags"] },
     autoGroupTags: { def: [], type: "list" },
     // Card “Saved Groups”
     savedGroupsEnabled: { def: true, type: "bool" },
     // “Close Group” keeps the group as a saved group
     saveOnClose: { def: true, type: "bool" },
 
-    // Tab “Pop-ups”, card “Tooltip”: Better Tabs' own (at once) or Zotero's; two lines of parts
+    // Tab “Pop-ups”, card “Tooltip”: on or off; Better Tabs' own (at once) or Zotero's; two lines of parts
+    tooltipEnabled: { def: true, type: "bool" },
     instantTooltip: { def: true, type: "bool" },
     tooltipLine1: { def: ["title"], type: "list", values: ["author", "year", "title", "shortTitle", "publication", "citation"] },
     tooltipLine2: { def: ["author", "year", "publication"], type: "list", values: ["author", "year", "title", "shortTitle", "publication", "citation"] },
@@ -184,6 +195,7 @@ var BetterTabs = {
     popoutTooltip: { def: true, type: "bool", advanced: true },
     // Card “Unfold on Hover”: the square library tab shows its whole label; pinned tabs and groups their full size.
     // Unfolding pushes the other tabs aside or covers them; the unfolded group shows its number of tabs
+    unfoldEnabled: { def: true, type: "bool" },
     libHoverExpand: { def: true, type: "bool" },
     libUnfold: { def: "push", type: "enum", values: ["push", "overlay"], advanced: true },
     pinHoverExpand: { def: true, type: "bool" },
@@ -198,6 +210,9 @@ var BetterTabs = {
     // Color of the library icon and of the stack in the tab overview: Zotero's blue, Tab Teal, or gray like the other icons
     iconColor: { def: "zotero", type: "enum", values: ["zotero", "teal", "none"] },
     // Keyboard shortcuts: action → "accel+shift+E" or "" (none)
+    // Cards “Shortcuts” and “Undo”: switches of the functions
+    shortcutsEnabled: { def: true, type: "bool" },
+    undoEnabled: { def: true, type: "bool" },
     shortcuts: { def: {}, type: "shortcuts" },
     undoSteps: { def: 30, type: "int", min: 5, max: 200, advanced: true },
     customTabBar: { def: true, type: "bool" },
@@ -337,7 +352,29 @@ var BetterTabs = {
     return text;
   },
 
+  /**
+   * Settings that belong to a function with a switch of its own: while the
+   * function is off they act as this value (the stored value stays and
+   * comes back when the function is switched on).
+   */
+  GATES: {
+    libHoverExpand: ["unfoldEnabled", false],
+    pinHoverExpand: ["unfoldEnabled", false],
+    windowTearOff: ["windowsEnabled", false],
+    windowTabBar: ["windowsEnabled", false],
+    autoGroup: ["autoGroupEnabled", "off"],
+  },
+
+  /** The value a setting acts with (see GATES); rawSetting: the stored one. */
   setting(key) {
+    const gate = this.GATES[key];
+    if (gate && !this.rawSetting(gate[0])) {
+      return gate[1];
+    }
+    return this.rawSetting(key);
+  },
+
+  rawSetting(key) {
     const s = this.Store && this.Store.data ? this.Store.data.settings : {};
     if (key in s) {
       return s[key];
@@ -1043,7 +1080,7 @@ BetterTabs.Store = {
   /** Turn unknown or broken content into a valid data object. */
   sanitize(input) {
     const SB = this.SB;
-    const out = { version: 4, settings: SB.DEFAULT_SETTINGS };
+    const out = { version: 5, settings: SB.DEFAULT_SETTINGS };
     const s = Object.assign({}, input && typeof input === "object" && input.settings && typeof input.settings === "object" ? input.settings : {});
     // Values renamed in 1.0.0-beta.1 during development
     for (const k of ["headCollapsedMarker", "headExpandedMarker"]) {
@@ -1066,6 +1103,34 @@ BetterTabs.Store = {
       for (const [k, v] of Object.entries(old)) {
         if (s[k] === v) {
           delete s[k];
+        }
+      }
+    }
+    // Twenty-third iteration: functions got switches of their own
+    if (s.autoGroup === "off") {
+      delete s.autoGroup;
+      s.autoGroupEnabled = false;
+    }
+    else if (typeof s.autoGroup === "string" && !("autoGroupEnabled" in s)) {
+      s.autoGroupEnabled = true;
+    }
+    if (!("windowsEnabled" in s) && (s.windowTearOff === true || s.windowTabBar === true)) {
+      s.windowsEnabled = true;
+      // The parts are on by default now: a part that was off stays off
+      s.windowTearOff = s.windowTearOff === true;
+      s.windowTabBar = s.windowTabBar === true;
+    }
+    if (from < 5) {
+      // The frame got a slider and another scale
+      delete s.tabFrameWidth;
+      delete s.tabFrameStrength;
+      // A shortcut map saved while an action had no default yet holds "" for it: the default applies now
+      if (s.shortcuts && typeof s.shortcuts === "object") {
+        s.shortcuts = Object.assign({}, s.shortcuts);
+        for (const a of ["undo", "nextGroup", "previousGroup", "collapseAllGroups", "expandAllGroups", "toggleAllGroups"]) {
+          if (s.shortcuts[a] === "") {
+            delete s.shortcuts[a];
+          }
         }
       }
     }
@@ -1206,7 +1271,7 @@ BetterTabs.Store = {
       throw new Error(this.SB.S("importNotSettings"));
     }
     // An export holds the values of its time as they are: no migration of old defaults
-    const clean = this.sanitize({ version: 4, settings: obj.settings }).settings;
+    const clean = this.sanitize({ version: 5, settings: obj.settings }).settings;
     let n = 0;
     for (const key of Object.keys(obj.settings)) {
       if (key in this.SB.SCHEMA && !this.LOCAL.includes(key)) {

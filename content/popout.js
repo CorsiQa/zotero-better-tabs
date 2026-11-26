@@ -205,11 +205,12 @@ BetterTabs.Popout = class {
         text.textContent = t.title;
       }
       // Tooltip beside the row (switchable); the preview of the document (H1) appears in it
-      if (SB.setting("popoutTooltip") && SB.setting("instantTooltip")) {
+      const tips = SB.setting("tooltipEnabled") && SB.setting("popoutTooltip");
+      if (tips && SB.setting("instantTooltip")) {
         row.addEventListener("mouseenter", () => bar.scheduleTip(row, t, settings, "side"));
         row.addEventListener("mouseleave", () => bar.leaveTip());
       }
-      else if (SB.setting("popoutTooltip")) {
+      else if (tips) {
         row.title = bar.tipLines(t, settings).filter(Boolean).join("\n");
       }
       row.addEventListener("mouseenter", () => bar.hover.schedule(row, t.itemID, "side"));

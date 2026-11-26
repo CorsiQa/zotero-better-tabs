@@ -64,23 +64,27 @@ describe("Markings, menus and the settings window", function () {
     assert.isAtMost(box(bar().areas.get(a.id)).right, box(bar().areas.get(b.id)).left + 0.5);
   });
 
-  it("joins a bar on the left of the group tab and the continuous line into one line", async function () {
+  it("draws a bar on the left of the group tab and the continuous line each as on their own", async function () {
     await SB().Store.setSettings({ memberStyle: "line", headStyle: "barLeft" });
-    const docs = await openDocs(3);
-    const g = G().create([docs[0].key, docs[1].key], { name: "Joined" });
-    await waitFor(() => bar().areas.get(g.id), "the line of the group");
-    const span = bar().areas.get(g.id);
-    assert.isTrue(span.classList.contains("btabs-span-lineL"), "an L-shaped line");
-    assert.isTrue(headNode(g.id).classList.contains("btabs-mk-merged"), "the group tab's own bar gives way");
-    // Without the line, the group tab has its own bar again
-    await SB().Store.setSettings({ memberStyle: "barBottom" });
-    await waitFor(() => headNode(g.id) && !headNode(g.id).classList.contains("btabs-mk-merged"), "the bar of the group tab");
-    const sh = win().getComputedStyle(headNode(g.id)).boxShadow;
-    assert.notEqual(sh, "none");
+    const docs = await openDocs(5);
+    win().Zotero_Tabs.select(docs[4].id);
+    const a = G().create([docs[0].key, docs[1].key], { name: "Left" });
+    const b = G().create([docs[2].key, docs[3].key], { name: "Right" });
+    await waitFor(() => bar().areas.get(a.id) && bar().areas.get(b.id), "the lines of both groups");
+    for (const g of [a, b]) {
+      const span = bar().areas.get(g.id);
+      assert.equal(span.className, "btabs-area btabs-span btabs-span-line", "a plain line");
+      const sh = win().getComputedStyle(span).boxShadow;
+      assert.match(sh, /^rgba?\([^)]*\) 0px [0-9.]+px 0px 0px/, "a line below only: " + sh);
+    }
+    // Both group tabs draw their bar on the left the same way
+    const shadows = [a, b].map(g => win().getComputedStyle(headNode(g.id)).boxShadow);
+    assert.match(shadows[0], /-[0-9.]+px 0px 0px 0px/, "a bar on the left: " + shadows[0]);
+    assert.equal(shadows[0].replace(/rgba?\([^)]*\)/g, "c"), shadows[1].replace(/rgba?\([^)]*\)/g, "c"));
   });
 
   it("draws the bars outside the tab and a gray frame around the tabs when switched on", async function () {
-    await SB().Store.setSettings({ memberStyle: "barBottom", tabFrame: true, tabFrameStrength: 200 });
+    await SB().Store.setSettings({ memberStyle: "barBottom", tabFrame: true, tabFrameStrength: 40 });
     const docs = await openDocs(3);
     G().create([docs[0].key, docs[1].key], { name: "Frame" });
     await settle(200);
@@ -166,5 +170,35 @@ describe("Markings, menus and the settings window", function () {
     finally {
       fig.fig.remove();
     }
+  });
+
+  it("shows the tooltip with a preview that can be scrolled", async function () {
+    await SB().Store.setSettings({ hoverPreview: true, hoverPreviewScroll: true, previewWithTooltip: true, instantTooltip: true, hoverPreviewSize: "page" });
+    const [doc] = await openDocs(1, "Tip", { pages: 3 });
+    assert.ok(await SB().Previews.get(doc.att.id), "a preview of the document");
+    const t = SB().TabsAPI.tabsForBar(win()).find(x => x.id === doc.id);
+    await bar().showTipWithPreview(tabNode(doc.id), t, null, "below");
+    const tip = await waitFor(() => bar().tip, "the tooltip");
+    await waitFor(() => tip.querySelector(".btabs-hps-scroll"), "the pages in the tooltip");
+    assert.isTrue(tip.classList.contains("btabs-tip-live"), "the tooltip takes the pointer");
+    bar().hideTip();
+  });
+
+  it("draws the reading progress as thin as set, the dot two pixels larger, and gray on request", async function () {
+    await SB().Store.setSettings({ readingProgress: true, progressStyle: "dot", progressThickness: 1, progressColorMode: "gray" });
+    const [doc] = await openDocs(1, "Progress", { pages: 3 });
+    const show = sel => waitFor(() => {
+      SB().Progress._value.set(doc.att.id, { p: 0.5, a: 0.4, b: 0.6 });
+      SB().Progress.apply(bar());
+      return tabNode(doc.id).querySelector(sel);
+    }, "the display");
+    const line = await show(".btabs-progress.btabs-ps-dot");
+    assert.equal(Math.round(line.getBoundingClientRect().height), 1);
+    assert.equal(Math.round(line.querySelector(".btabs-pmark").getBoundingClientRect().height), 3);
+    assert.isTrue(line.classList.contains("btabs-pgray"));
+    const top = line.getBoundingClientRect().top;
+    await SB().Store.setSettings({ progressStyle: "bar" });
+    const bar2 = await show(".btabs-progress.btabs-ps-bar");
+    assert.closeTo(bar2.getBoundingClientRect().top, top, 0.5, "the line stays where it is");
   });
 });

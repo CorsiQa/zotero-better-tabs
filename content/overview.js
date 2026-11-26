@@ -696,6 +696,9 @@ BetterTabs.Overview = class {
   closedTip(mi, entry, settings) {
     const bar = this.bar;
     const SB = this.SB;
+    if (!settings.tooltipEnabled) {
+      return;
+    }
     if (!settings.instantTooltip) {
       // Zotero's tooltip with the same lines
       const lines = entry.kind === "tab"

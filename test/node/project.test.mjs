@@ -24,4 +24,10 @@ describe("Project files", function () {
     // Throws (exit code 1) when a key or a placeholder is missing
     execFileSync("node", [path.join(root, "scripts", "check-locales.mjs")], { encoding: "utf8" });
   });
+
+  it("ROADMAP.md holds the current table of all settings (the profile of the basic version)", function () {
+    const table = execFileSync(process.execPath, [path.join(root, "scripts", "options-table.mjs")], { encoding: "utf8" }).trim();
+    const roadmap = readFileSync(path.join(root, "ROADMAP.md"), "utf8");
+    assert.include(roadmap, table, "run node scripts/options-table.mjs and put the table into ROADMAP.md");
+  });
 });

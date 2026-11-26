@@ -17,7 +17,7 @@ describe("Store: validation", function () {
     assert.equal(out.settings.pinEnabled, SB.SCHEMA.pinEnabled.def);
     assert.deepEqual(plain(out.settings.titleParts), ["year"]);
     assert.strictEqual(out.settings.tabMinWidth, 120);
-    assert.equal(out.version, 4);
+    assert.equal(out.version, 5);
     // Every key of the schema has a value
     assert.sameMembers(Object.keys(out.settings), Object.keys(SB.SCHEMA));
   });
@@ -86,7 +86,7 @@ describe("Store: settings.json", function () {
     assert.lengthOf(broken, 1);
     assert.equal(env.files.get(broken[0]), "{ broken");
     assert.equal(env.SB.setting("titleFormat"), env.SB.SCHEMA.titleFormat.def);
-    assert.deepEqual(stored(env), { version: 4, settings: {} });
+    assert.deepEqual(stored(env), { version: 5, settings: {} });
   });
 
   it("resets all settings but keeps the language", async function () {
@@ -130,17 +130,58 @@ describe("Store: migration of older files", function () {
     assert.equal(SB.setting("memberStyle"), "barLeft");
     assert.equal(SB.setting("titleFormat"), "parts");
     const file = stored(env);
-    assert.equal(file.version, 4);
+    assert.equal(file.version, 5);
     assert.notProperty(file.settings, "showIcon");
     assert.notProperty(file.settings, "animationDuration");
     assert.equal(env.files.get(SETTINGS + ".bak"), raw, "the old file is kept as a backup");
   });
 
   it("does not rewrite a current file", async function () {
-    const raw = JSON.stringify({ version: 4, settings: { titleFormat: "citation" } }, null, 2);
+    const raw = JSON.stringify({ version: 5, settings: { titleFormat: "citation" } }, null, 2);
     const env = await loadWithStore({ files: { [SETTINGS]: raw } });
     assert.equal(env.files.get(SETTINGS), raw);
     assert.isFalse(env.files.has(SETTINGS + ".bak"));
+  });
+});
+
+describe("Store: functions with switches of their own (twenty-third iteration)", function () {
+  it("turns the old value “off” of the automatic grouping into the switch, other values switch it on", function () {
+    const { SB } = load();
+    const off = SB.Store.sanitize({ version: 4, settings: { autoGroup: "off" } }).settings;
+    assert.isFalse(off.autoGroupEnabled);
+    assert.equal(off.autoGroup, "collection");
+    const on = SB.Store.sanitize({ version: 4, settings: { autoGroup: "tags" } }).settings;
+    assert.isTrue(on.autoGroupEnabled);
+    assert.equal(on.autoGroup, "tags");
+  });
+
+  it("switches the windows on for whoever used one of their parts, and keeps a part that was off", function () {
+    const { SB } = load();
+    const out = SB.Store.sanitize({ version: 4, settings: { windowTabBar: true } }).settings;
+    assert.isTrue(out.windowsEnabled);
+    assert.isTrue(out.windowTabBar);
+    assert.isFalse(out.windowTearOff);
+    assert.isFalse(SB.Store.sanitize({ version: 4, settings: {} }).settings.windowsEnabled);
+  });
+
+  it("lets a function that is off act on its settings, and keeps their values", async function () {
+    const { SB } = await loadWithStore();
+    await SB.Store.setSettings({ autoGroupEnabled: false, autoGroup: "tags", unfoldEnabled: false });
+    assert.equal(SB.setting("autoGroup"), "off");
+    assert.equal(SB.rawSetting("autoGroup"), "tags");
+    assert.isFalse(SB.setting("pinHoverExpand"));
+    await SB.Store.setSettings({ autoGroupEnabled: true, unfoldEnabled: true });
+    assert.equal(SB.setting("autoGroup"), "tags");
+    assert.isTrue(SB.setting("pinHoverExpand"));
+  });
+
+  it("gives actions their default shortcut again where an old map holds an empty one", function () {
+    const { SB } = load();
+    const out = SB.Store.sanitize({ version: 4, settings: { shortcuts: { undo: "", nextGroup: "", searchTabs: "accel+shift+K", pinTab: "" } } }).settings;
+    assert.deepEqual(out.shortcuts, { searchTabs: "accel+shift+K", pinTab: "" });
+    // From version 5 on, an empty shortcut is a choice
+    const now = SB.Store.sanitize({ version: 5, settings: { shortcuts: { undo: "" } } }).settings;
+    assert.deepEqual(now.shortcuts, { undo: "" });
   });
 });
 

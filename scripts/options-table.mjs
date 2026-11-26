@@ -1,5 +1,7 @@
-// Prints the table of all settings with tab, card, label, key, default and
-// level (basic or advanced) for ROADMAP.md, section “Optionen”.
+// Prints the table of all settings with tab, card, label, key, default,
+// level (basic or advanced) and the variants of a choice that the basic
+// mode shows, for ROADMAP.md, section “Optionen”: the profile of the basic
+// version. test/node/project.test.mjs checks that ROADMAP.md holds it.
 //
 //   node scripts/options-table.mjs
 //
@@ -39,7 +41,7 @@ const manual={titleSeparator:L.optTitleSeparator,hoverPreviewSize:L.optHoverPrev
 const unit={tabMinWidth:' px',tabMaxWidth:' px',libWidth:' px',overviewWidth:' px',overviewSearchWidth:' px',hoverPreviewWidth:' px',hoverPreviewHeight:' px',hoverPreviewPageWidth:' px',popoutWidth:' px',markOpacity:' %',progressOpacity:' %',tabFrameStrength:' %',progressMinSize:' px',dwellCloseDelay:' ms',
  dragDwell:' ms',animationDuration:' ms',tooltipDelay:' ms',hoverPreviewDelay:' ms',popoutDelay:' ms',pinnedNameDelay:' ms'};
 const fmt=(k,r)=>{const v=r.def;
- if(k==='instantTooltip')return L.tipKind_plugin; if(k==='overviewEnabled')return 'Button von '+L.ovBtn_plugin;
+ if(k==='instantTooltip')return L.tipKind_plugin;
  if(['headStyle','memberStyle','headStyleCollapsed'].includes(k))return L['style_'+v]; if(k==='groupIcon')return L['gicon_'+v];
  if(r.type==='bool')return v?'an':'aus';
  if(r.type==='int')return v+(unit[k]||'');
@@ -52,8 +54,10 @@ const skip=new Set(['language','uiTab','uiAdvanced','recentColors','conflictDism
 const order=['Tabs','Gruppen','Einblendungen','Allgemein'];
 const rows=Object.entries(SCH).filter(([k])=>!skip.has(k)).map(([k,r])=>({k,r,re:reiter[k]||'?',ca:card[k]||'?',la:(isSwitch[k]?'Schalter der Karte':(manual[k]||label[k]||'?')).replace(/:$/,'')}));
 rows.sort((a,b)=>order.indexOf(a.re)-order.indexOf(b.re));
-let out='| Reiter | Karte | Option | Schlüssel | Standard | Ebene |\n|---|---|---|---|---|---|\n';
-for(const x of rows)out+=`| ${x.re} | ${x.ca} | ${x.la} | ${x.k} | ${fmt(x.k,x.r)} | ${x.r.advanced?'Erweitert':'Basis'} |\n`;
+const valueLabel=(k,v)=>{if(['headStyle','memberStyle','headStyleCollapsed'].includes(k))return L[v==='icon'?(k==='memberStyle'?'style_iconMember':'style_iconHead'):'style_'+v];const p=prefix[k];return (p&&L[p+v])||v;};
+const variants=(k,r)=>r.type!=='enum'?'–':Array.isArray(r.basic)?r.basic.map(v=>valueLabel(k,v)).join(', '):'alle';
+let out='| Reiter | Karte | Option | Schlüssel | Standard | Ebene | Varianten im Basismodus |\n|---|---|---|---|---|---|---|\n';
+for(const x of rows)out+=`| ${x.re} | ${x.ca} | ${x.la} | ${x.k} | ${fmt(x.k,x.r)} | ${x.r.advanced?'Erweitert':'Basis'} | ${variants(x.k,x.r)} |\n`;
 process.stdout.write(out);
 const open = out.split('\n').filter(l => l.includes('| ? |'));
 if (open.length) {

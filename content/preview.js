@@ -645,7 +645,7 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
       }
       const box = BetterTabs.Marks.spanBox(style, rel(el.getBoundingClientRect()), members);
       const span = this.h("div", "btabs-area btabs-span");
-      BetterTabs.Marks.placeSpan(span, style, box, el, BetterTabs.Marks.headStyle(k => this.s[k], false));
+      BetterTabs.Marks.placeSpan(span, style, box, el);
       this.strip.insertBefore(span, this.strip.firstChild);
     }
   }
