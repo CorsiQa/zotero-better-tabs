@@ -49,6 +49,35 @@ node scripts/check-locales.mjs         # all languages complete?
 node scripts/sync-design-tokens.mjs    # regenerate the token blocks from design/tokens.json
 ```
 
+### Tests
+
+The tests need Node.js 20 or later. Node and the test tools are development tools only: they are not part of the `.xpi`, and `scripts/build.mjs` does not use them.
+
+```
+npm ci                 # install the test tools (once, and after changes to package-lock.json)
+npm run test:node      # fast tests without Zotero (a few seconds)
+npm run test:zotero    # tests in a real Zotero (needs ZOTERO_PLUGIN_ZOTERO_BIN_PATH, see below)
+npm test               # both
+```
+
+There are two kinds of tests:
+
+- `test/node/*.test.mjs` load the logic files (`core.js`, `groups.js`, `titles.js`, `search.js`, `shortcuts.js`) into a Node sandbox with a small stand-in for Zotero. They cover the settings store (validation, migration, only changed values in `settings.json`), the data model of the groups (`groups.json`), undo, labels, search and shortcuts.
+- `test/zotero/*.spec.js` run with [zotero-plugin-scaffold](https://github.com/northword/zotero-plugin-scaffold), Mocha and Chai in a real Zotero with a temporary profile (`.scaffold/`). They open PDFs in the main window and check the tab bar (groups, collapsing, pinning, closing, labels, search, shortcuts) in the DOM and in the files on disk. `test/zotero/helpers.js` has the shared helpers.
+
+For `npm run test:zotero` on your own computer, point the variable `ZOTERO_PLUGIN_ZOTERO_BIN_PATH` to a Zotero program that is not your everyday one (the run opens its own window and quits at the end):
+
+```
+# Windows (PowerShell), portable Zotero unpacked to C:\zotero-test
+$env:ZOTERO_PLUGIN_ZOTERO_BIN_PATH = "C:\zotero-test\zotero.exe"; npm run test:zotero
+# macOS
+ZOTERO_PLUGIN_ZOTERO_BIN_PATH=/Applications/Zotero.app/Contents/MacOS/zotero npm run test:zotero
+# Linux
+ZOTERO_PLUGIN_ZOTERO_BIN_PATH=~/zotero-test/zotero npm run test:zotero
+```
+
+On GitHub the workflow `Test` (`.github/workflows/test.yml`) runs both kinds on every push to `main` with Zotero's release and beta channel on Linux, and once a week also on Windows. **Actions → Test → Run workflow** starts it by hand for Linux, Windows or both. The summary of each run names the Zotero version; the log of a failed run is kept for a week.
+
 Several files are adapted from [Better Annotations](https://github.com/CorsiQa/zotero-better-annotations); their headers name the source and the commit.
 
 ## Design

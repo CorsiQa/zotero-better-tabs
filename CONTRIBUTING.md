@@ -28,6 +28,8 @@ node scripts/build.mjs
 
 creates `dist/better-tabs-<version>.xpi`. Install it in a separate Zotero profile for testing (start Zotero with `-P` to create one), not in the profile with your research data.
 
+Automatic tests: `npm ci`, then `npm run test:node` (without Zotero) and `npm run test:zotero` (in a real Zotero); see [README.md](README.md#tests). Add a test for every bug you fix.
+
 ## Versions
 
 The project follows [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`.
@@ -39,7 +41,7 @@ The project follows [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PAT
 
 ## Releasing
 
-1. Raise `version` in `manifest.json` and in `CITATION.cff` (also `date-released`). In `CHANGELOG.md`, rename “Unreleased” to `## <version> – <date>` and start a new empty “Unreleased” section above it.
+1. Raise `version` in `manifest.json` and in `CITATION.cff` (also `date-released`), and run `npm version <version> --no-git-tag-version` for `package.json` and `package-lock.json` (the tests check that the versions match). In `CHANGELOG.md`, rename “Unreleased” to `## <version> – <date>` and start a new empty “Unreleased” section above it.
 2. Check `strict_min_version` and `strict_max_version` in `manifest.json`: list only Zotero versions you have tested.
 3. Merge into `main`.
 4. Until the first release, run the workflow `Publish release` by hand (Actions tab); afterwards add its push trigger again. The workflow notices the new version, checks the translations, builds the plugin and publishes the release `v<version>` with the changelog section as description. It attaches the `.xpi` file and `updates.json`. Zotero then offers the update to all users. If the changelog has no section for the version, the workflow stops without a release.

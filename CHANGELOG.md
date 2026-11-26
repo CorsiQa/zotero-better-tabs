@@ -158,3 +158,5 @@ Changes for the next release are collected here. The section is renamed to the v
 - A click into the list of open tabs left the focus in its search field.
 - An unfolded pinned group showed its number twice when the count was set to the badge.
 - Rankings of FT50 were missing in the filter.
+### Development
+- **Automatic tests:** fast Node tests of the settings store (validation, migration, only changed values), the data model of the groups, undo, labels, search and shortcuts, and tests in a real Zotero with zotero-plugin-scaffold, Mocha and Chai that open PDFs and check the tab bar (groups, collapsing, pinning, closing, undo, shortcuts, labels, search) in the DOM, in `groups.json` and in `settings.json`. GitHub Actions runs them on every push on Linux with Zotero's release and beta channel, and weekly or by hand on Windows. Node and the test tools are development tools only; the `.xpi` is unchanged.

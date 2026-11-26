@@ -1,0 +1,25 @@
+{
+  "name": "better-tabs",
+  "version": "1.0.0-beta.1",
+  "private": true,
+  "description": "Development tools of Better Tabs for Zotero (tests). The plugin itself needs no build step and no Node packages.",
+  "homepage": "https://github.com/CorsiQa/zotero-better-tabs",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/CorsiQa/zotero-better-tabs.git"
+  },
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "scripts": {
+    "test:node": "mocha \"test/node/**/*.test.mjs\"",
+    "test:zotero": "node test/prepare.mjs && zotero-plugin test --exit-on-finish",
+    "test": "npm run test:node && npm run test:zotero",
+    "check:locales": "node scripts/check-locales.mjs",
+    "build": "node scripts/build.mjs"
+  },
+  "devDependencies": {
+    "chai": "4.5.0",
+    "mocha": "^12.0.3",
+    "zotero-plugin-scaffold": "0.9.4"
+  }
+}

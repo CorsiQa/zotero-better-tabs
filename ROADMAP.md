@@ -1,6 +1,6 @@
 # Roadmap Better Tabs
 
-Verbindliche Funktionsliste mit Status, Kategorie (Ort in den Einstellungen) und Standardwert nach der Installation. Sie wird bei jeder Änderung aktualisiert. Stand: 25.11.2026 (achtzehnte Iteration).
+Verbindliche Funktionsliste mit Status, Kategorie (Ort in den Einstellungen) und Standardwert nach der Installation. Sie wird bei jeder Änderung aktualisiert. Stand: 26.11.2026 (neunzehnte Iteration).
 
 ## Rahmen
 
@@ -172,6 +172,7 @@ Alle Einstellungen in der Reihenfolge der Einstellungsseite. Die Tabelle erzeugt
 | F2 | Kapselung tabs-api.js: Zotero_Tabs, Tab-Ereignisse, Erkennung der Funktionen von Zotero 10 und 11 (natives Anpinnen, Herausziehen, mehrere Hauptfenster), MenuManager, Sammlungsauswahl im Plural | – | – | F1 | M | mittel | im Test |
 | F3 | Eigene Tableiste im Aussehen von Zotero: Auswählen, Schließen, Mittelklick, Zoteros Kontextmenü, Scrollen, Umsortieren per Ziehen, Tastatur und Fokus, Vorlese-Symbol. Not-Aus als eigener Button am äußersten Rand der eigenen Tableiste; die Wahl bleibt nach einem Neustart erhalten, zurück über Allgemein (der Button in Zoteros Werkzeugleiste ist seit 22.11. entfernt); wird zum Release gegebenenfalls entfernt | Allgemein | an; Not-Aus-Button an | F2 | L | hoch | im Test |
 | F4 | Datenmodell und Speicherung (groups.json): Gruppen und Pins an Bibliothek und Item-Schlüssel gebunden. Tableiste und alle Gruppen sind nach einem Neustart genau wie vorher. Rückgängig für alle Aktionen an Gruppen und Pins von Beginn an | Allgemein (Rückgängig) | 30 Schritte | F1 | M | mittel | im Test |
+| F5 | Automatische Tests (Ausbaustufe 1): Node-Tests ohne Zotero für Store (Prüfung, Migration, nur geänderte Werte), Datenmodell der Gruppen, Rückgängig, Beschriftungen, Suche und Tastenkürzel; Tests in einem echten Zotero (zotero-plugin-scaffold, Mocha, Chai) für Tableiste im Hauptfenster (Dokumente öffnen, gruppieren, ein- und ausklappen, anpinnen, schließen), Rückgängig, Kürzel, Beschriftungen und Suche mit Prüfung von DOM, groups.json und settings.json. GitHub Actions: Linux bei jedem Push mit Zotero 10 (Release) und Beta (Zotero 11), Windows wöchentlich und von Hand. Nur Entwicklungswerkzeuge, nicht in der .xpi | – | – | F1–F4 | M | mittel | in Arbeit |
 
 ## Phase 1 – Allgemeine Tab-Einstellungen
 

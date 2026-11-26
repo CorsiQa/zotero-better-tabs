@@ -1,0 +1,131 @@
+# Adapted from Weavero (https://github.com/mjthoraval/Weavero,
+# .github/workflows/test.yml, commit aab8fc5): smaller matrix without shards
+# and macOS, Node tests in the Linux job, Windows only weekly or by hand.
+#
+# Runs the tests of Better Tabs:
+#   - Node tests (test/node) and the check of the translations: once, in the
+#     Linux job with Zotero's release channel, before Zotero is installed.
+#   - Tests in a real Zotero (test/zotero) with zotero-plugin-scaffold.
+#
+# When:
+#   push to main      Linux with Zotero's release channel and the beta channel
+#   weekly (Sunday)   the same, plus Windows with the release channel
+#   by hand           Actions → Test → Run workflow, choose the systems
+#
+# The repository is private, so every minute counts against the free
+# minutes of the account (Windows minutes count twice): pushes that change
+# only Markdown files start no run, and a new push cancels the run of the
+# previous one.
+name: Test
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**/*.md"]
+  schedule:
+    - cron: "17 4 * * 0"
+  workflow_dispatch:
+    inputs:
+      systems:
+        description: "Systems to test on"
+        type: choice
+        options: [linux, windows, both]
+        default: both
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Zotero ${{ matrix.channel }} on ${{ matrix.label }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include: >-
+          ${{ fromJSON(
+            ((github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.systems == 'both'))
+              && '[{"os":"ubuntu-latest","label":"Linux","channel":"release"},{"os":"ubuntu-latest","label":"Linux","channel":"beta"},{"os":"windows-latest","label":"Windows","channel":"release"}]')
+            || ((github.event_name == 'workflow_dispatch' && inputs.systems == 'windows')
+              && '[{"os":"windows-latest","label":"Windows","channel":"release"}]')
+            || '[{"os":"ubuntu-latest","label":"Linux","channel":"release"},{"os":"ubuntu-latest","label":"Linux","channel":"beta"}]'
+          ) }}
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - name: Install the test tools
+        run: npm ci
+
+      # Platform-independent and fast: once per run, before the download of Zotero.
+      - name: Node tests and translations
+        if: matrix.label == 'Linux' && matrix.channel == 'release'
+        run: |
+          npm run test:node
+          npm run check:locales
+
+      - name: Install Zotero (Linux)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          dir="$RUNNER_TEMP/zotero"
+          mkdir -p "$dir"
+          curl -fsSL -o "$RUNNER_TEMP/zotero.tar" "https://www.zotero.org/download/client/dl?channel=${{ matrix.channel }}&platform=linux-x86_64"
+          tar -xf "$RUNNER_TEMP/zotero.tar" -C "$dir"
+          exe="$(find "$dir" -maxdepth 2 -type f -name zotero | head -n 1)"
+          test -n "$exe" || { echo "zotero not found in the archive"; exit 1; }
+          echo "ZOTERO_PLUGIN_ZOTERO_BIN_PATH=$exe" >> "$GITHUB_ENV"
+          echo "ZOTERO_VERSION=$(grep -m1 '^Version=' "$(dirname "$exe")/application.ini" | cut -d= -f2)" >> "$GITHUB_ENV"
+
+      - name: Install Zotero (Windows, portable ZIP)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP "zotero.zip"
+          $dir = Join-Path $env:RUNNER_TEMP "zotero"
+          Invoke-WebRequest -Uri "https://www.zotero.org/download/client/dl?channel=${{ matrix.channel }}&platform=win-x64-zip" -OutFile $zip
+          Expand-Archive -Path $zip -DestinationPath $dir
+          $exe = Get-ChildItem -Path $dir -Recurse -Filter zotero.exe | Select-Object -First 1
+          if (-not $exe) { throw "zotero.exe not found in the ZIP" }
+          $ini = Join-Path $exe.DirectoryName "application.ini"
+          $version = (Select-String -Path $ini -Pattern '^Version=(.+)$' | Select-Object -First 1).Matches[0].Groups[1].Value
+          "ZOTERO_PLUGIN_ZOTERO_BIN_PATH=$($exe.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "ZOTERO_VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          # The scaffold's headless setup (Xvfb) is for Linux only
+          "ZOTERO_SETUP_COMPLETE=1" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      # The scaffold exits with 0 whenever Zotero closes, unless a test had
+      # already failed. A run counts as passed only with its summary line and
+      # no failures, so that a Zotero that closes early cannot pass.
+      - name: Tests in Zotero ${{ env.ZOTERO_VERSION }}
+        shell: bash
+        run: |
+          set -o pipefail
+          npm run test:zotero 2>&1 | tee "$RUNNER_TEMP/btabs-test.log"
+          summary="$(grep -a -o 'Test run completed - [0-9]* passed[^[:cntrl:]]*' "$RUNNER_TEMP/btabs-test.log" | tail -n 1 || true)"
+          echo "summary: ${summary:-none}"
+          echo "Zotero $ZOTERO_VERSION (${{ matrix.channel }}) on ${{ matrix.label }}: ${summary:-no summary, Zotero closed early}" >> "$GITHUB_STEP_SUMMARY"
+          if [ -z "$summary" ]; then
+            echo "::error::The suite did not finish: Zotero closed before the end of the run."
+            exit 1
+          fi
+          case "$summary" in *failed*) echo "::error::$summary"; exit 1;; esac
+
+      - name: Keep the log of a failed run
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-log-${{ matrix.label }}-${{ matrix.channel }}
+          path: ${{ runner.temp }}/btabs-test.log
+          if-no-files-found: ignore
+          retention-days: 7
