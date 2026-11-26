@@ -43,7 +43,7 @@ jobs:
   test:
     name: Zotero ${{ matrix.channel }} on ${{ matrix.label }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    timeout-minutes: 12
     strategy:
       fail-fast: false
       matrix:

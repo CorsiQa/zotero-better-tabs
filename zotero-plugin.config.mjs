@@ -49,6 +49,10 @@ export default defineConfig({
     // One pass, then Zotero quits (also needs --exit-on-finish on the command line).
     watch: false,
     prefs: {
+      // The scaffold turns Zotero's debug output on at the highest level; it
+      // slows the run down and fills the memory of the test machine
+      "extensions.zotero.debug.log": false,
+      "extensions.zotero.debug.time": false,
       // Windows throttles a covered or occluded window, and timers in it then stall.
       "widget.windows.window_occlusion_tracking.enabled": false,
       "widget.windows.window_occlusion_tracking_display_state.enabled": false,
