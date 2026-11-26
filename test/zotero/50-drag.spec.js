@@ -14,6 +14,9 @@ const zoteroOrder = () => win().Zotero_Tabs._tabs.slice(1).map(t => t.id);
 const groupOf = doc => G().groupOfKey(doc.key);
 
 describe("Dragging in the tab bar", function () {
+  // Several documents and several waits for groups.json per test: the Windows test machines need more than 30 s at times
+  this.timeout(60000);
+
   beforeEach(async function () {
     await reset();
   });

@@ -201,6 +201,7 @@ export async function openDoc(att) {
 
 /** n new PDFs, each open in a tab: [{ att, id, key }]. */
 export async function openDocs(n, prefix = "Doc") {
+  const start = Date.now();
   const out = [];
   for (let i = 1; i <= n; i++) {
     const att = await importPDF(prefix + " " + i);
@@ -209,6 +210,9 @@ export async function openDocs(n, prefix = "Doc") {
   }
   // Every tab must be drawn by the tab bar
   await waitFor(() => out.every(d => bar() && bar().nodes.has(d.id)), "the tab bar to draw the new tabs");
+  if (Date.now() - start > 4000) {
+    note("opening " + n + " documents took " + (Date.now() - start) + " ms");
+  }
   return out;
 }
 
