@@ -21,7 +21,17 @@ export function SB() {
 }
 
 export const G = () => SB().Groups;
-export const win = () => Zotero.getMainWindow();
+/**
+ * The first main window. Zotero.getMainWindow() returns the most recent one,
+ * which in Zotero 11 may be a second main window that a test opened.
+ */
+let mainWin = null;
+export function win() {
+  if (!mainWin || mainWin.closed) {
+    mainWin = Zotero.getMainWindow();
+  }
+  return mainWin;
+}
 export const bar = () => SB().TabBars.bars.get(win()) || null;
 
 export function sleep(ms) {
@@ -162,6 +172,7 @@ export async function closeAllDocs() {
  * turns them on, so that collapsing takes effect at once.
  */
 export async function reset({ animations = false } = {}) {
+  await closeOtherWindows();
   await closeAllDocs();
   const g = G();
   g.data = g.sanitize(null);
@@ -241,4 +252,101 @@ export function mouseDown(el, { accel = false } = {}) {
     ctrlKey: accel && !Zotero.isMac,
     metaKey: accel && Zotero.isMac,
   }));
+}
+
+// --- Dragging ----------------------------------------------------------------------
+
+/**
+ * Point inside an element: rel 0 is its left edge, 1 its right edge
+ * (client coordinates of its window, vertically in the middle).
+ */
+export function at(el, rel = 0.5) {
+  const r = el.getBoundingClientRect();
+  return { clientX: r.left + rel * r.width, clientY: r.top + r.height / 2 };
+}
+
+/** A drag event of the window of el, with the shared DataTransfer of the drag. */
+export function dragEvent(type, el, dt, point = at(el)) {
+  const w = el.ownerGlobal || el.ownerDocument.defaultView;
+  const e = new w.DragEvent(type, {
+    bubbles: true,
+    cancelable: true,
+    dataTransfer: dt,
+    clientX: point.clientX,
+    clientY: point.clientY,
+    screenX: Math.round(w.mozInnerScreenX + point.clientX),
+    screenY: Math.round(w.mozInnerScreenY + point.clientY),
+  });
+  el.dispatchEvent(e);
+  return e;
+}
+
+/**
+ * A drag as the mouse makes it, also from one window into another:
+ * dragstart on source, dragover on target at point (several times, as
+ * Gecko sends it while the pointer moves), an optional rest with the
+ * pointer still (rest ms), drop, then dragend on source. Better Tabs
+ * starts no native drag session for these events; it reacts to them
+ * exactly as to a drag with the mouse.
+ */
+export async function drag(source, target, { point = at(target), rest = 0 } = {}) {
+  const dt = new (source.ownerGlobal.DataTransfer)();
+  dragEvent("dragstart", source, dt, at(source));
+  await sleep(30);
+  for (let i = 0; i < 3; i++) {
+    dragEvent("dragover", target, dt, point);
+    await sleep(20);
+  }
+  if (rest) {
+    await sleep(rest);
+    dragEvent("dragover", target, dt, point);
+  }
+  const drop = dragEvent("drop", target, dt, point);
+  // Also when the drop has redrawn the source (a detached element still runs its own listeners)
+  if (!source.ownerGlobal.closed) {
+    dragEvent("dragend", source, dt, source.isConnected ? at(source) : point);
+  }
+  return drop;
+}
+
+// --- Windows -----------------------------------------------------------------------
+
+/** Zotero 10: the reader window that shows an attachment, or null. */
+export function readerWindowOf(att) {
+  return SB().TabsAPI.readerWindowOfItem(att.id);
+}
+
+/** Zotero 10: the tab bar of Better Tabs in a reader window, once it is mounted. */
+export function docBarOf(rw) {
+  const entry = SB().Windows.docs.get(rw);
+  return entry && entry.bar && entry.bar.strip ? entry.bar : null;
+}
+
+/** Zotero 10: move the tab of a document into a reader window; resolves to that window once Better Tabs has its tab bar in it. */
+export async function moveToWindow(doc) {
+  await SB().TabsAPI.moveTabToReaderWindow(win(), doc.id);
+  const rw = await waitFor(() => readerWindowOf(doc.att), "the reader window of " + doc.att.getField("title"));
+  await waitFor(() => docBarOf(rw) && SB().Windows.docs.get(rw).group, "the tab bar in the reader window");
+  return rw;
+}
+
+/** Close every reader window (Zotero 10) and every main window but the first (Zotero 11). */
+export async function closeOtherWindows() {
+  const API = SB().TabsAPI;
+  for (const rw of API.readerWindows()) {
+    try {
+      API.closeReaderWindow(rw);
+    }
+    catch (e) {
+      rw.close();
+    }
+  }
+  const main = win();
+  for (const w of API.mainWindows()) {
+    if (w !== main) {
+      w.close();
+    }
+  }
+  await waitFor(() => !API.readerWindows().length && API.mainWindows().length <= 1, "the other windows to close");
+  SB().Windows.drag = null;
 }
