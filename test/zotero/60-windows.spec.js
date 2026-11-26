@@ -17,7 +17,7 @@
 
 import {
   SB, G, bar, win, reset, openDocs, waitFor, waitForGroupsFile, tabNode, headNode, drag, at, settle,
-  readerWindowOf, docBarOf, moveToWindow,
+  readerWindowOf, docBarOf, moveToWindow, sleep, note,
 } from "./helpers.js";
 
 const API = () => SB().TabsAPI;
@@ -25,6 +25,30 @@ const W = () => SB().Windows;
 const entryOf = rw => W().docs.get(rw);
 const docTabs = rw => [...docBarOf(rw).strip.children];
 const visible = rw => API().isWindowVisible(rw);
+
+/**
+ * Whether this system hides windows. A virtual display without a window
+ * manager (the Linux test machines) does not: there the tests check which
+ * window of a group is selected, not whether the others are hidden.
+ */
+let hiding = null;
+async function probeHiding(rw) {
+  if (hiding === null) {
+    API().setWindowVisible(rw, false);
+    await sleep(300);
+    hiding = !API().isWindowVisible(rw);
+    API().setWindowVisible(rw, true);
+    await waitFor(() => API().isWindowVisible(rw), "the window to be shown again");
+    hiding || note("this system does not hide windows: the tests check the selected window only");
+  }
+  return hiding;
+}
+
+/** The window group of sel shows sel (and, where the system hides windows, hides the others). */
+function shows(sel) {
+  const g = entryOf(sel) && entryOf(sel).group;
+  return !!g && g.selected === sel && (!hiding || g.wins.every(w => visible(w) === (w === sel)));
+}
 
 /** What the windows look like, for the message of a failed wait. */
 function state() {
@@ -40,9 +64,10 @@ const wait = (cb, what) => waitFor(cb, what, 40000, 100, state);
 /** Two documents in reader windows, coupled into one window group (the second one selected). */
 async function coupled(docs) {
   const rw0 = await moveToWindow(docs[0]);
+  await probeHiding(rw0);
   const rw1 = await moveToWindow(docs[1]);
   W().addToGroup(entryOf(rw1), entryOf(rw0).group, 1, { select: true });
-  await wait(() => entryOf(rw1).group === entryOf(rw0).group && !visible(rw0), "the window group");
+  await wait(() => entryOf(rw1).group === entryOf(rw0).group && shows(rw1), "the window group");
   return [rw0, rw1];
 }
 
@@ -81,13 +106,14 @@ describe("Document windows (Zotero 10)", function () {
   it("couples a tab dragged onto the tab bar of a document window into a window group", async function () {
     const docs = await openDocs(2);
     const rw0 = await moveToWindow(docs[0]);
+    await probeHiding(rw0);
     await drag(tabNode(docs[1].id), docBarOf(rw0).bar, at(docTabs(rw0)[0], 0.9));
     const rw1 = await wait(() => readerWindowOf(docs[1].att), "a reader window for the dragged tab");
     await wait(() => entryOf(rw1) && entryOf(rw1).group === entryOf(rw0).group, "both windows in one group");
     const group = entryOf(rw0).group;
     assert.deepEqual(group.wins, [rw0, rw1], "the dropped document comes after the one it was dropped behind");
     assert.strictEqual(group.selected, rw1, "the dropped document is shown");
-    await wait(() => visible(rw1) && !visible(rw0), "only the selected window to be visible");
+    await wait(() => shows(rw1), "only the selected window to be shown");
     await wait(() => docTabs(rw1).length === 2 && docTabs(rw0).length === 2, "both tab bars to show both documents");
     await wait(() => !tabNode(docs[1].id), "the tab to leave the main window");
     const file = await waitForGroupsFile(f => f.windows.length === 1, "one window group");
@@ -99,7 +125,7 @@ describe("Document windows (Zotero 10)", function () {
     const [rw0, rw1] = await coupled(docs);
     const tab0 = await wait(() => docTabs(rw1).find(t => !t.classList.contains("selected")), "the tab of the hidden document");
     tab0.click();
-    await wait(() => visible(rw0) && !visible(rw1), "the clicked document to be shown");
+    await wait(() => shows(rw0), "the clicked document to be shown");
     assert.strictEqual(entryOf(rw0).group.selected, rw0);
     await waitForGroupsFile(f => f.windows.length === 1 && f.windows[0].selected === docs[0].key, "the selected document");
   });
@@ -110,7 +136,7 @@ describe("Document windows (Zotero 10)", function () {
     await waitForGroupsFile(f => f.windows.length === 1, "one window group");
     W().closeDoc(rw1);
     await wait(() => rw1.closed, "the window to close");
-    await wait(() => visible(rw0), "the other window of the group to appear");
+    await wait(() => shows(rw0) && visible(rw0), "the other window of the group to appear");
     await wait(() => docTabs(rw0).length === 1, "its tab bar with one document");
     await waitForGroupsFile(f => f.windows.length === 0, "no stored group of one window");
   });

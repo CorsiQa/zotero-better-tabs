@@ -37,7 +37,7 @@ afterEach(async function () {
   }
   ring.length = 0;
   // A slow test: how much memory Zotero uses (the test machines have a few GB)
-  if (t) { // TEMP: every test, to find the growth of the memory
+  if (t && (t.state === "failed" || t.duration > 8000)) {
     note("memory after “" + t.title + "”: " + (await memoryMB()) + " MB");
   }
   runnerToFront();
