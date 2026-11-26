@@ -34,11 +34,16 @@ const visible = rw => API().isWindowVisible(rw);
 let hiding = null;
 async function probeHiding(rw) {
   if (hiding === null) {
-    API().setWindowVisible(rw, false);
+    const before = API().isWindowVisible(rw);
+    const ok = API().setWindowVisible(rw, false);
     await sleep(300);
-    hiding = !API().isWindowVisible(rw);
+    const after = API().isWindowVisible(rw);
+    const page = rw.document.visibilityState;
+    hiding = !after;
     API().setWindowVisible(rw, true);
-    await waitFor(() => API().isWindowVisible(rw), "the window to be shown again");
+    await sleep(300);
+    note("hiding a window: visible before " + before + ", setWindowVisible → " + ok + ", visible after " + after
+      + ", page " + page + ", shown again " + API().isWindowVisible(rw) + " (page " + rw.document.visibilityState + ")");
     hiding || note("this system does not hide windows: the tests check the selected window only");
   }
   return hiding;
