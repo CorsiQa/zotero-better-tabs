@@ -85,7 +85,8 @@ jobs:
           exe="$(find "$dir" -maxdepth 2 -type f -name zotero | head -n 1)"
           test -n "$exe" || { echo "zotero not found in the archive"; exit 1; }
           echo "ZOTERO_PLUGIN_ZOTERO_BIN_PATH=$exe" >> "$GITHUB_ENV"
-          echo "ZOTERO_VERSION=$(grep -m1 '^Version=' "$(dirname "$exe")/application.ini" | cut -d= -f2)" >> "$GITHUB_ENV"
+          ini="$(find "$dir" -name application.ini | head -n 1)"
+          echo "ZOTERO_VERSION=$(grep -m1 '^Version=' "$ini" | cut -d= -f2)" >> "$GITHUB_ENV"
 
       - name: Install Zotero (Windows, portable ZIP)
         if: runner.os == 'Windows'
@@ -97,8 +98,12 @@ jobs:
           Expand-Archive -Path $zip -DestinationPath $dir
           $exe = Get-ChildItem -Path $dir -Recurse -Filter zotero.exe | Select-Object -First 1
           if (-not $exe) { throw "zotero.exe not found in the ZIP" }
-          $ini = Join-Path $exe.DirectoryName "application.ini"
-          $version = (Select-String -Path $ini -Pattern '^Version=(.+)$' | Select-Object -First 1).Matches[0].Groups[1].Value
+          $ini = Get-ChildItem -Path $dir -Recurse -Filter application.ini | Select-Object -First 1
+          $version = "unknown"
+          if ($ini) {
+            $m = Select-String -Path $ini.FullName -Pattern '^Version=(.+)$' | Select-Object -First 1
+            if ($m) { $version = $m.Matches[0].Groups[1].Value }
+          }
           "ZOTERO_PLUGIN_ZOTERO_BIN_PATH=$($exe.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "ZOTERO_VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           # The scaffold's headless setup (Xvfb) is for Linux only

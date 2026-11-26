@@ -3,7 +3,7 @@
 
 /* global describe, it, beforeEach, after, assert, Zotero, IOUtils, PathUtils */
 
-import { SB, G, bar, win, reset, openDocs, waitFor, waitForGroupsFile, headNode, tabNode, press, mouseDown } from "./helpers.js";
+import { SB, G, bar, win, reset, openDocs, waitFor, waitForGroupsFile, headNode, tabNode, press, mouseDown, settle } from "./helpers.js";
 
 describe("Undo and shortcuts", function () {
   beforeEach(async function () {
@@ -19,10 +19,15 @@ describe("Undo and shortcuts", function () {
     const g = G().create([docs[0].key, docs[1].key], { name: "Undo me" });
     await waitFor(() => headNode(g.id), "the group tab");
     G().rename(g.id, "Renamed");
-    const first = press("accel+Z");
+    // In a document, Ctrl/Cmd+Z belongs to the reader: work in the library tab with the focus in the tab bar
+    win().Zotero_Tabs.select("zotero-pane");
+    await waitFor(() => win().Zotero_Tabs.selectedID === "zotero-pane", "the library tab");
+    await settle(300);
+    headNode(g.id).focus();
+    const first = press("accel+Z", headNode(g.id));
     assert.isTrue(first.defaultPrevented, "Better Tabs handles the shortcut");
     assert.equal(G().get(g.id).name, "Undo me");
-    press("accel+Z");
+    press("accel+Z", headNode(g.id));
     await waitFor(() => !headNode(g.id), "the group tab to go");
     assert.lengthOf(G().data.groups, 0);
     await waitForGroupsFile(d => d.groups.length === 0, "no group after undo");
