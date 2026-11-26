@@ -1,0 +1,64 @@
+# Pictures of the tab bar and the settings page in a real Zotero, for a look
+# by eye (test/visual). Started by hand; the pictures are kept as the
+# artifact “pictures” for a week.
+name: Visual
+
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: "Zotero channel"
+        type: choice
+        options: [release, beta]
+        default: release
+
+permissions:
+  contents: read
+
+jobs:
+  pictures:
+    name: Pictures in Zotero ${{ inputs.channel }} on Linux
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - name: Install the test tools
+        run: npm ci
+
+      - name: Install Zotero
+        shell: bash
+        run: |
+          dir="$RUNNER_TEMP/zotero"
+          mkdir -p "$dir"
+          curl -fsSL -o "$RUNNER_TEMP/zotero.tar" "https://www.zotero.org/download/client/dl?channel=${{ inputs.channel }}&platform=linux-x86_64"
+          tar -xf "$RUNNER_TEMP/zotero.tar" -C "$dir"
+          exe="$(find "$dir" -maxdepth 2 -type f -name zotero | head -n 1)"
+          test -n "$exe" || { echo "zotero not found in the archive"; exit 1; }
+          echo "ZOTERO_PLUGIN_ZOTERO_BIN_PATH=$exe" >> "$GITHUB_ENV"
+
+      - name: Take the pictures
+        shell: bash
+        env:
+          BTABS_VISUAL: "1"
+        run: |
+          set -o pipefail
+          export BTABS_SHOTS="$RUNNER_TEMP/pictures"
+          npm run test:zotero 2>&1 | tee "$RUNNER_TEMP/visual.log"
+          ls -la "$BTABS_SHOTS" || true
+
+      - name: Keep the pictures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pictures
+          path: |
+            ${{ runner.temp }}/pictures
+            ${{ runner.temp }}/visual.log
+          if-no-files-found: warn
+          retention-days: 7

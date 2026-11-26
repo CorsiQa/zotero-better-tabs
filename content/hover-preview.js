@@ -197,10 +197,80 @@ BetterTabs.Previews = {
       ratio: entry.ratio,
       title: entry.title,
       mtime: entry.mtime,
+      pageIndex: entry.pageIndex || 0,
+      libKey,
       custom: customBytes && entry.custom ? { url: url(customBytes), ratio: entry.custom.ratio } : null,
     };
     this._mem.set(libKey, value);
     return value;
+  },
+
+  // --- Further pages for the scrollable preview (H3) -----------------------
+
+  _pages: new Map(), // "lib/key|index|width" → object URL, or null for a page that does not exist
+  _pageOrder: [],
+  PAGE_CACHE: 60,
+
+  /**
+   * One page of the PDF of an item as a picture about px pixels wide, or
+   * null if there is no such page. The worker clips the rectangle to the
+   * page, so a large one renders the whole page in its own size.
+   */
+  async pageImage(itemID, pageIndex, px) {
+    const item = this.API.pdfItem(itemID);
+    if (!item) {
+      return null;
+    }
+    const key = item.libraryID + "/" + item.key + "|" + pageIndex + "|" + px;
+    if (this._pages.has(key)) {
+      return this._pages.get(key);
+    }
+    let url = null;
+    try {
+      const file = await this.API.fileInfo(item);
+      if (file) {
+        // About 600 points is the width of an A4 or Letter page
+        const png = await this.API.renderArea(file.path, pageIndex, [0, 0, 100000, 100000], Math.max(.3, Math.min(4, px / 600)));
+        if (png) {
+          const win = Zotero.getMainWindow();
+          url = win.URL.createObjectURL(new win.Blob([png], { type: "image/png" }));
+        }
+      }
+    }
+    catch (e) {
+      // A page after the last one, or a document the worker cannot read
+      url = null;
+    }
+    this._pages.set(key, url);
+    this._pageOrder.push(key);
+    while (this._pageOrder.length > this.PAGE_CACHE) {
+      const old = this._pageOrder.shift();
+      const u = this._pages.get(old);
+      this._pages.delete(old);
+      if (u) {
+        try {
+          Zotero.getMainWindow().URL.revokeObjectURL(u);
+        }
+        catch (e) {}
+      }
+    }
+    return url;
+  },
+
+  /** Number of pages from Zotero's full-text index, or 0 if it does not know it. */
+  async pageCount(itemID) {
+    const item = this.API.pdfItem(itemID);
+    const FT = Zotero.FullText || Zotero.Fulltext;
+    if (!item || !FT || typeof FT.getPages !== "function") {
+      return 0;
+    }
+    try {
+      const r = await FT.getPages(item.id);
+      return (r && (r.total || r.indexedPages)) || 0;
+    }
+    catch (e) {
+      return 0;
+    }
   },
 
   /** Make the previews of open tabs ahead of time, one after another. */
@@ -347,6 +417,17 @@ BetterTabs.HoverPreview = class {
 
   static get CSS() {
     return `
+/* H3: the preview can be scrolled: pages one below the other with a gap, as in the reader; the number of the page below left */
+.btabs-tip.btabs-tip-live, .btabs-hp.btabs-hp-live { pointer-events: auto; }
+.btabs-hp-fig.btabs-hps { background: var(--fill-quinary, #e8e8e8); }
+.btabs-hps-scroll { position: absolute; inset: 0; overflow-x: hidden; overflow-y: scroll; scrollbar-width: none; overscroll-behavior: contain; }
+.btabs-hps-track { position: relative; }
+.btabs-hps-page { position: absolute; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.08); overflow: hidden; }
+.btabs-hps-page > img { display: block; width: 100%; height: auto; }
+.btabs-hps-page.btabs-hps-wait { background: #fff linear-gradient(var(--fill-quinary, rgba(127,127,127,.12)), var(--fill-quinary, rgba(127,127,127,.12))); }
+.btabs-hps-no { position: absolute; left: 6px; bottom: 6px; z-index: 1; padding: 1px 6px; border-radius: 5px; font: message-box; font-size: 11px;
+  line-height: 16px; color: var(--fill-secondary, #666); background: color-mix(in srgb, var(--fill-primary, #000) 9%, var(--material-button, #fff));
+  pointer-events: none; font-variant-numeric: tabular-nums; }
 .btabs-hp { position: fixed; z-index: 2147483646; pointer-events: none; box-sizing: border-box; padding: 5px; border-radius: 8px;
   background-color: Canvas; background-image: linear-gradient(var(--material-menu, Canvas), var(--material-menu, Canvas));
   border: var(--material-border-quarternary, 1px solid rgba(127,127,127,.35)); box-shadow: 0 8px 24px rgba(0,0,0,.22);
@@ -405,7 +486,171 @@ BetterTabs.HoverPreview = class {
       img.style.top = Math.max(-(pageH - h), -t.top * pageH) + "px";
     }
     fig.append(img);
+    // H3: scrollable through the whole document
+    if (this.SB.setting("hoverPreviewScroll") && pic.libKey) {
+      this.live(fig, img, pic, w, h);
+    }
     return { fig, w, h };
+  }
+
+  /**
+   * H3: the picture becomes a view of the whole document. It starts exactly
+   * where the picture was (the page with the title, or the part from the
+   * title down) and scrolls without steps through the pages, which lie
+   * below each other with a small gap, as in the reader; pages are made as
+   * they come into view. Optionally the number of the page in the middle of
+   * the view below left.
+   */
+  live(fig, img, pic, w, h) {
+    const bar = this.bar;
+    const SB = this.SB;
+    const win = bar.win;
+    const GAP = 8;
+    const itemID = SB.DocumentAPI.pdfItem && this.itemOf(pic);
+    // Width of a page and its left edge: as in the picture
+    let pageW = w;
+    let left = 0;
+    let start = 0;
+    const custom = SB.setting("hoverPreviewSize") === "custom" && !pic.custom;
+    if (custom) {
+      const t = pic.title || { left: 0, right: 1, top: 0 };
+      pageW = w / Math.max(.2, t.right - t.left);
+      left = -t.left * pageW;
+    }
+    const P = pic.pageIndex || 0;
+    const pages = []; // { el, h, img, state }
+    const est = pageW * (pic.ratio || 1.414);
+    const scroller = bar.h("div", "btabs-hps-scroll");
+    const track = bar.h("div", "btabs-hps-track");
+    scroller.append(track);
+    const no = SB.setting("hoverPreviewPageNumber") ? bar.h("div", "btabs-hps-no") : null;
+    let end = Infinity; // index after the last page, once known
+    const add = () => {
+      const i = pages.length;
+      const el = bar.h("div", "btabs-hps-page btabs-hps-wait");
+      el.style.left = left + "px";
+      el.style.width = pageW + "px";
+      track.append(el);
+      pages.push({ el, h: est, state: "new" });
+      return i;
+    };
+    const layout = () => {
+      let y = 0;
+      for (const p of pages) {
+        p.top = y;
+        p.el.style.top = y + "px";
+        p.el.style.height = p.h + "px";
+        y += p.h + GAP;
+      }
+      track.style.height = Math.max(0, y - GAP) + "px";
+    };
+    const px = Math.round(pageW * (win.devicePixelRatio || 1));
+    const load = (i) => {
+      const p = pages[i];
+      if (!p || p.state !== "new") {
+        return;
+      }
+      p.state = "loading";
+      const done = (url) => {
+        if (!url) {
+          // No such page: the document ends before it
+          p.state = "none";
+          end = Math.min(end, i);
+          while (pages.length > end) {
+            pages.pop().el.remove();
+          }
+          layout();
+          return;
+        }
+        const im = bar.h("img");
+        im.alt = "";
+        im.addEventListener("load", () => {
+          const ratio = im.naturalHeight / Math.max(1, im.naturalWidth);
+          const hNew = pageW * ratio;
+          if (Math.abs(hNew - p.h) > 0.5) {
+            // A page above the view: keep what is seen in place
+            const above = p.top + p.h <= scroller.scrollTop;
+            const delta = hNew - p.h;
+            p.h = hNew;
+            layout();
+            above && (scroller.scrollTop += delta);
+          }
+          p.el.classList.remove("btabs-hps-wait");
+          p.state = "done";
+        }, { once: true });
+        im.src = url;
+        p.el.append(im);
+      };
+      if (i === P && !pic.custom) {
+        done(pic.url);
+      }
+      else {
+        SB.Previews.pageImage(itemID, i, px).then(done);
+      }
+    };
+    // Pages up to the title page and a few after it; more while scrolling
+    for (let i = 0; i <= P + 2; i++) {
+      add();
+    }
+    layout();
+    start = pages[P].top + (custom ? Math.min((pic.title ? pic.title.top : 0) * est, Math.max(0, est - h)) : 0);
+    const update = () => {
+      const top = scroller.scrollTop;
+      const bottom = top + h;
+      // More pages below, until the end of the document
+      while (pages.length < end && pages[pages.length - 1].top < bottom + 2 * h) {
+        add();
+        layout();
+      }
+      let mid = 0;
+      pages.forEach((p, i) => {
+        if (p.top < bottom + h && p.top + p.h > top - h) {
+          load(i);
+        }
+        if (p.top <= top + h / 2) {
+          mid = i;
+        }
+      });
+      no && (no.textContent = String(mid + 1));
+    };
+    SB.Previews.pageCount(itemID).then((n) => {
+      if (n > 0) {
+        end = Math.min(end, n);
+        while (pages.length > end) {
+          pages.pop().el.remove();
+        }
+        layout();
+        update();
+      }
+    });
+    img.remove();
+    fig.classList.add("btabs-hps");
+    fig.append(scroller);
+    no && fig.append(no);
+    scroller.addEventListener("scroll", update, { passive: true });
+    // Once the frame is in the document: start at the place of the picture
+    const place = () => {
+      if (!scroller.isConnected) {
+        win.requestAnimationFrame(place);
+        return;
+      }
+      scroller.scrollTop = start;
+      update();
+    };
+    win.requestAnimationFrame(place);
+    fig.btabsLive = true;
+  }
+
+  /** The item of a picture (its attachment). */
+  itemOf(pic) {
+    try {
+      const [lib, key] = pic.libKey.split("/");
+      const item = Zotero.Items.getByLibraryAndKey(Number(lib), key);
+      return item ? item.id : null;
+    }
+    catch (e) {
+      return null;
+    }
   }
 
   /**
@@ -474,7 +719,36 @@ BetterTabs.HoverPreview = class {
     }, delay);
   }
 
+  /** The pointer left the element: a preview that can be scrolled waits a moment for the pointer. */
+  leave() {
+    const el = this.el;
+    if (!el || !el.classList.contains("btabs-hp-live")) {
+      this.cancel();
+      return;
+    }
+    this.token = null;
+    if (this.timer) {
+      this.bar.win.clearTimeout(this.timer);
+      this.timer = null;
+    }
+    this.stopLeave();
+    this.leaveTimer = this.bar.win.setTimeout(() => {
+      this.leaveTimer = null;
+      if (this.el === el && !el.matches(":hover")) {
+        this.cancel();
+      }
+    }, 300);
+  }
+
+  stopLeave() {
+    if (this.leaveTimer) {
+      this.bar.win.clearTimeout(this.leaveTimer);
+      this.leaveTimer = null;
+    }
+  }
+
   cancel() {
+    this.stopLeave();
     this.token = null;
     if (this.timer) {
       this.bar.win.clearTimeout(this.timer);
@@ -495,12 +769,30 @@ BetterTabs.HoverPreview = class {
       tip.classList.add("btabs-tip-hp");
       tip.style.setProperty("--btabs-hp-w", w + "px");
       tip.append(fig);
+      tip.btabsSync && tip.btabsSync();
       bar.placeTip(tip, anchor, placement);
       this.el = null;
       return;
     }
     const el = bar.h("div", "btabs-hp");
     el.append(fig);
+    // H3: a preview that can be scrolled takes the pointer and stays while it is over it
+    if (fig.btabsLive) {
+      el.classList.add("btabs-hp-live");
+      el.addEventListener("mouseenter", () => {
+        this.stopLeave();
+        bar.popout.cancelClose();
+      });
+      el.addEventListener("mouseleave", () => {
+        if (this.el !== el) {
+          return;
+        }
+        this.cancel();
+        if (bar.popout.el && !bar.popout.el.matches(":hover")) {
+          bar.popout.leave();
+        }
+      });
+    }
     bar.bar.append(el);
     const r = anchor.getBoundingClientRect();
     const full = { w: w + 12, h: h + 12 };

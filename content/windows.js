@@ -47,7 +47,7 @@ BetterTabs.Windows = {
   },
 
   /** Settings that change neither the tab bars of document windows nor the window groups. */
-  IGNORED: ["uiTab", "recentColors", "conflictDismissed", "conflictWarned", "undoSteps", "shortcuts", "windowTearOff"],
+  IGNORED: ["uiTab", "uiAdvanced", "recentColors", "conflictDismissed", "conflictWarned", "undoSteps", "shortcuts", "windowTearOff"],
 
   init() {
     // Zotero opens the reader windows of the last session after the start; their groups are formed again meanwhile

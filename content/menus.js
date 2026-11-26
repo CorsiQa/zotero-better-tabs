@@ -6,6 +6,8 @@
  *    when the menu opens, so the language setting of the plugin applies.
  * The entries act on all marked tabs (Ctrl/Cmd+click) if the tab is one
  * of them. The menu of a group tab is the panel in group-panel.js.
+ * 2. In Zotero's menu “View”, below “Show Tabs Menu”: the action menu of
+ *    the button with the open tabs and the settings of Better Tabs.
  */
 
 /* global BetterTabs */
@@ -80,6 +82,83 @@ BetterTabs.Menus = {
       this.SB.TabsAPI.unregisterMenu(this.menuID);
       this.menuID = null;
     }
+    for (const win of this.SB.TabsAPI.mainWindows()) {
+      this.detachView(win);
+    }
+  },
+
+  /**
+   * Zotero's menu “View”: below “Show Tabs Menu” the action menu of the
+   * button with the open tabs (one line, opening a submenu) and the
+   * settings of Better Tabs. Labels follow the language of the plugin.
+   */
+  attachView(win) {
+    const doc = win.document;
+    const popup = doc.getElementById("menu_viewPopup");
+    if (!popup || doc.getElementById("btabs-view-actions")) {
+      return;
+    }
+    const SB = this.SB;
+    const menu = doc.createXULElement("menu");
+    menu.id = "btabs-view-actions";
+    const sub = doc.createXULElement("menupopup");
+    sub.id = "btabs-view-actions-popup";
+    menu.append(sub);
+    sub.addEventListener("popupshowing", (e) => {
+      if (e.target !== sub) {
+        return;
+      }
+      sub.replaceChildren();
+      const bar = SB.TabBars.bars.get(win);
+      if (!bar || !bar.overview) {
+        const mi = doc.createXULElement("menuitem");
+        mi.setAttribute("label", SB.S("viewActionsOff"));
+        mi.setAttribute("disabled", "true");
+        sub.append(mi);
+        return;
+      }
+      try {
+        bar.overview.fillActionMenu(sub);
+      }
+      catch (err) {
+        SB.logError(err);
+      }
+    });
+    const prefs = doc.createXULElement("menuitem");
+    prefs.id = "btabs-view-prefs";
+    prefs.addEventListener("command", () => SB.openPrefs());
+    const label = () => {
+      menu.setAttribute("label", SB.S("viewActions"));
+      prefs.setAttribute("label", SB.S("viewSettings"));
+    };
+    label();
+    const onShowing = (e) => {
+      if (e.target === popup) {
+        label();
+      }
+    };
+    popup.addEventListener("popupshowing", onShowing);
+    const after = doc.getElementById("show-tabs-menu");
+    if (after && after.parentNode === popup) {
+      after.after(menu, prefs);
+    }
+    else {
+      popup.append(doc.createXULElement("menuseparator"), menu, prefs);
+      menu.btabsSep = menu.previousSibling;
+    }
+    menu.btabsCleanup = () => popup.removeEventListener("popupshowing", onShowing);
+  },
+
+  detachView(win) {
+    const doc = win && win.document;
+    const menu = doc && doc.getElementById("btabs-view-actions");
+    if (!menu) {
+      return;
+    }
+    menu.btabsCleanup && menu.btabsCleanup();
+    menu.btabsSep && menu.btabsSep.remove();
+    menu.remove();
+    doc.getElementById("btabs-view-prefs")?.remove();
   },
 
   /** A PDF tab while the preview on hover is on. */

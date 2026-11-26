@@ -186,6 +186,7 @@ BetterTabs.TabBar = class {
       this.doc.removeEventListener("keydown", this._onKey);
     }
     this.hideTip();
+    this.unwatchAreas();
     this.bar?.remove();
     this.style?.remove();
     this.container?.classList.remove("btabs-active", ...this.heightClasses());
@@ -278,6 +279,7 @@ BetterTabs.TabBar = class {
     const marks = { markSize: s("markSize"), markOpacity: s("markOpacity") };
     bar.style.cssText = this.SB.Marks.style(marks);
     bar.classList.toggle("btabs-strongfill", this.SB.Marks.values(marks).strongFill);
+    this.SB.Marks.applyBar(bar, s, this.win);
     bar.style.setProperty("--btabs-anim", s("animationDuration") + "ms");
     // Pinned zone before or after the strip
     if (s("pinAlign") === "end") {
@@ -1674,12 +1676,12 @@ ${BetterTabs.PreviewPicker.CSS}
     });
     if (settings.instantTooltip && !squareExpands) {
       tab.addEventListener("mouseenter", () => this.scheduleTip(tab, t, settings));
-      tab.addEventListener("mouseleave", () => this.hideTip());
+      tab.addEventListener("mouseleave", () => this.leaveTip());
     }
     if (!t.library) {
       // H1: preview of the document below the tab (inside the tooltip, if it is shown)
       tab.addEventListener("mouseenter", () => this.hover.schedule(tab, t.itemID, "below"));
-      tab.addEventListener("mouseleave", () => this.hover.cancel());
+      tab.addEventListener("mouseleave", () => this.hover.leave());
     }
     if (!t.library && !fixed) {
       const pin = pinned ? { kind: "tab", key: t.key } : null;
@@ -1851,6 +1853,9 @@ ${BetterTabs.PreviewPicker.CSS}
     }
     this.updateArrows();
     this.updateAreas();
+    this.watchAreas();
+    this._areaWatch && this._areaWatch.observeAll();
+    this.settleAreas();
     BetterTabs.TabBar.measureUnfold(this.pinZone, k => this.setting(k));
     BetterTabs.TabBar.measureUnfold(this.fixed, k => this.setting(k));
     this.prefetchPreviews();
@@ -1962,6 +1967,7 @@ ${BetterTabs.PreviewPicker.CSS}
     const style = this.setting("memberStyle");
     const on = this.setting("groupsEnabled") && this.SB.Marks.SPAN_STYLES.includes(style);
     const seen = new Set();
+    const Marks = this.SB.Marks;
     if (on) {
       const stripRect = this.strip.getBoundingClientRect();
       const sl = this.strip.scrollLeft;
@@ -1969,28 +1975,30 @@ ${BetterTabs.PreviewPicker.CSS}
       for (const [id, head] of this.heads) {
         const g = this.G.get(id);
         if (!head.isConnected || head.hidden || !g || g.collapsed) {
+          head.classList.remove("btabs-mk-merged");
           continue;
         }
-        const members = this.memberNodes(id);
+        const members = this.memberNodes(id).filter(n => !n.hidden);
         if (!members.length) {
+          head.classList.remove("btabs-mk-merged");
           continue;
         }
-        const box = this.SB.Marks.spanBox(style, rel(head.getBoundingClientRect()), members.map(n => rel(n.getBoundingClientRect())));
+        const box = Marks.spanBox(style, rel(head.getBoundingClientRect()), members.map(n => rel(n.getBoundingClientRect())));
         let area = this.areas.get(id);
         if (!area) {
           area = this.h("div", "btabs-area btabs-span");
           this.areas.set(id, area);
         }
-        area.className = "btabs-area btabs-span btabs-span-" + style;
+        Marks.placeSpan(area, style, box, head, Marks.headStyle(k => this.setting(k), false));
         if (area.parentNode !== this.strip) {
           this.strip.insertBefore(area, this.strip.firstChild);
         }
-        area.style.setProperty("--g", head.style.getPropertyValue("--g"));
-        area.style.left = box.left + "px";
-        area.style.width = box.width + "px";
-        area.style.top = box.top + "px";
-        area.style.height = box.height + "px";
         seen.add(id);
+      }
+    }
+    else {
+      for (const head of this.heads.values()) {
+        head.classList.remove("btabs-mk-merged");
       }
     }
     for (const [id, area] of this.areas) {
@@ -1998,6 +2006,86 @@ ${BetterTabs.PreviewPicker.CSS}
         area.remove();
         this.areas.delete(id);
       }
+    }
+  }
+
+  /**
+   * The group areas follow the tabs until the layout has settled: a new
+   * group, a renamed group tab or tabs that change their width move the tabs
+   * for a while (transitions of width and margins, fonts, labels that are
+   * shortened). Measured every frame until two frames give the same places,
+   * at most for a second; started after each drawing, on transitions and
+   * when the size of the strip or of a tab changes.
+   */
+  settleAreas() {
+    if (!this.strip || !this.SB.Marks.SPAN_STYLES.includes(this.setting("memberStyle"))) {
+      return;
+    }
+    this._settleUntil = Date.now() + 1000;
+    if (this._settleLoop) {
+      return;
+    }
+    let last = "";
+    let calm = 0;
+    const step = () => {
+      this._settleLoop = null;
+      if (!this.strip || !this.strip.isConnected) {
+        return;
+      }
+      this.updateAreas();
+      const sig = [...this.areas.values()].map(a => a.style.left + a.style.width + a.style.top).join("|");
+      calm = sig === last ? calm + 1 : 0;
+      last = sig;
+      if ((calm < 3 || this.animating.size) && Date.now() < this._settleUntil) {
+        this._settleLoop = this.win.requestAnimationFrame(step);
+      }
+    };
+    this._settleLoop = this.win.requestAnimationFrame(step);
+  }
+
+  /** Watch the strip for changes of size and for transitions; both move the tabs under the group areas. */
+  watchAreas() {
+    if (this._areaWatch || !this.strip) {
+      return;
+    }
+    const RO = this.win.ResizeObserver;
+    const ro = RO ? new RO(() => this.settleAreas()) : null;
+    const observed = new WeakSet();
+    const observeAll = () => {
+      if (!ro || !this.strip) {
+        return;
+      }
+      ro.observe(this.strip);
+      for (const el of this.strip.children) {
+        if (!observed.has(el) && !el.classList.contains("btabs-span")) {
+          observed.add(el);
+          ro.observe(el);
+        }
+      }
+    };
+    const onTransition = (e) => {
+      if (e.target && e.target.parentNode === this.strip) {
+        this.settleAreas();
+      }
+    };
+    this.strip.addEventListener("transitionrun", onTransition);
+    this.strip.addEventListener("transitionend", onTransition);
+    this._areaWatch = { ro, observeAll, onTransition, strip: this.strip };
+    observeAll();
+  }
+
+  unwatchAreas() {
+    const w = this._areaWatch;
+    if (!w) {
+      return;
+    }
+    this._areaWatch = null;
+    w.ro && w.ro.disconnect();
+    w.strip.removeEventListener("transitionrun", w.onTransition);
+    w.strip.removeEventListener("transitionend", w.onTransition);
+    if (this._settleLoop) {
+      this.win.cancelAnimationFrame(this._settleLoop);
+      this._settleLoop = null;
     }
   }
 
@@ -2725,6 +2813,7 @@ ${BetterTabs.PreviewPicker.CSS}
       fig.fig.classList.add("btabs-hp-in");
       frame.fig.replaceWith(fig.fig);
       tip.style.setProperty("--btabs-hp-w", fig.w + "px");
+      tip.btabsSync && tip.btabsSync();
     }
     this.placeTip(tip, anchor, placement);
   }
@@ -2761,7 +2850,56 @@ ${BetterTabs.PreviewPicker.CSS}
     this.bar.append(tip);
     tip.btabsAnchor = tab;
     this.tip = tip;
+    this.watchLiveTip(tip);
     this.placeTip(tip, tab, placement);
+  }
+
+  /**
+   * H3: a tooltip with a preview that can be scrolled takes the pointer. It
+   * stays while the pointer moves from the tab onto it and goes when the
+   * pointer leaves it; meanwhile the vertical list it belongs to stays too.
+   */
+  watchLiveTip(tip) {
+    const sync = () => tip.classList.toggle("btabs-tip-live", !!tip.querySelector(".btabs-hps"));
+    sync();
+    tip.btabsSync = sync;
+    tip.addEventListener("mouseenter", () => {
+      this.cancelLeaveTip();
+      this.popout.cancelClose();
+    });
+    tip.addEventListener("mouseleave", () => {
+      if (this.tip !== tip) {
+        return;
+      }
+      this.hideTip();
+      if (this.popout.el && !this.popout.el.matches(":hover")) {
+        this.popout.leave();
+      }
+    });
+  }
+
+  /** The pointer left the element of the tooltip: a tooltip that can be scrolled waits a moment for the pointer. */
+  leaveTip() {
+    const tip = this.tip;
+    tip && tip.btabsSync && tip.btabsSync();
+    if (!tip || !tip.classList.contains("btabs-tip-live")) {
+      this.hideTip();
+      return;
+    }
+    this.cancelLeaveTip();
+    this.leaveTimer = this.win.setTimeout(() => {
+      this.leaveTimer = null;
+      if (this.tip === tip && !tip.matches(":hover")) {
+        this.hideTip();
+      }
+    }, 300);
+  }
+
+  cancelLeaveTip() {
+    if (this.leaveTimer) {
+      this.win.clearTimeout(this.leaveTimer);
+      this.leaveTimer = null;
+    }
   }
 
   /** Better Tabs' tooltip with lines of text (e.g. the tabs of a closed group); at most twelve. */
@@ -2811,6 +2949,7 @@ ${BetterTabs.PreviewPicker.CSS}
   }
 
   hideTip() {
+    this.cancelLeaveTip();
     this.tipToken = null;
     if (this.tipTimer) {
       this.win.clearTimeout(this.tipTimer);
@@ -3559,7 +3698,7 @@ BetterTabs.TabBars = {
 
   /** Settings that do not change the tab bar. */
   // Settings that are read when they are needed: no new drawing (an open list stays open)
-  IGNORED: ["uiTab", "recentColors", "conflictDismissed", "conflictWarned", "undoSteps", "shortcuts", "dragDwell",
+  IGNORED: ["uiTab", "uiAdvanced", "recentColors", "conflictDismissed", "conflictWarned", "undoSteps", "shortcuts", "dragDwell",
     "popoutDelay", "hoverPreviewDelay", "tooltipDelay", "previewWithTooltip", "hoverPreviewSize", "hoverPreviewWidth",
     "hoverPreviewHeight", "hoverPreviewPageWidth", "collectionOpenLimit", "collectionSubcollections", "autoGroupTags",
     "popoutWidth", "popoutWidthMode", "sortReading", "sortRanking", "windowTearOff", "windowTabBar", "overviewInlineWidth",

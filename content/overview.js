@@ -481,14 +481,35 @@ BetterTabs.Overview = class {
   actionMenu(anchor) {
     const bar = this.bar;
     const SB = this.SB;
-    const G = SB.Groups;
     const doc = bar.doc;
-    const S = (k, a) => SB.S(k, a);
     this.close();
     bar.hideTip();
     doc.getElementById("btabs-ov-actions")?.remove();
     const popup = doc.createXULElement("menupopup");
     popup.id = "btabs-ov-actions";
+    this.fillActionMenu(popup);
+    (doc.getElementById("mainPopupSet") || doc.documentElement).append(popup);
+    this.actionsOpen = true;
+    popup.addEventListener("popuphidden", (e) => {
+      if (e.target === popup) {
+        this.actionsOpen = false;
+        popup.remove();
+      }
+    });
+    const start = SB.setting("overviewPosition") === "start";
+    popup.openPopup(anchor, start ? "after_start" : "after_end", 0, 2, false, false);
+  }
+
+  /**
+   * The entries of the action menu, into a menupopup: for the menu of the
+   * button with the open tabs and for “View ▸ Better Tabs Actions”.
+   */
+  fillActionMenu(popup) {
+    const bar = this.bar;
+    const SB = this.SB;
+    const G = SB.Groups;
+    const doc = popup.ownerDocument;
+    const S = (k, a) => SB.S(k, a);
     const K = SB.Shortcuts;
     const item = (parent, label, fn, disabled = false, action = null) => {
       const mi = doc.createXULElement("menuitem");
@@ -616,17 +637,8 @@ BetterTabs.Overview = class {
       item(popup, S("actAllToMain"), () => SB.Windows.allToMain(), !SB.Windows.countDocWindows(), "allToMain");
     }
     item(popup, S("actCloseAll"), () => bar.closeAllTabs(), !tabs.some(t => !(keyOf(t) && G.isPinnedKey(keyOf(t)))), "closeAllTabs");
-
-    (doc.getElementById("mainPopupSet") || doc.documentElement).append(popup);
-    this.actionsOpen = true;
-    popup.addEventListener("popuphidden", (e) => {
-      if (e.target === popup) {
-        this.actionsOpen = false;
-        popup.remove();
-      }
-    });
-    const start = SB.setting("overviewPosition") === "start";
-    popup.openPopup(anchor, start ? "after_start" : "after_end", 0, 2, false, false);
+    sep(popup);
+    item(popup, S("actSettings"), () => SB.openPrefs());
   }
 
   // --- Recently closed: entries as the tabs were ---

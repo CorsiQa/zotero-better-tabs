@@ -207,13 +207,13 @@ BetterTabs.Popout = class {
       // Tooltip beside the row (switchable); the preview of the document (H1) appears in it
       if (SB.setting("popoutTooltip") && SB.setting("instantTooltip")) {
         row.addEventListener("mouseenter", () => bar.scheduleTip(row, t, settings, "side"));
-        row.addEventListener("mouseleave", () => bar.hideTip());
+        row.addEventListener("mouseleave", () => bar.leaveTip());
       }
       else if (SB.setting("popoutTooltip")) {
         row.title = bar.tipLines(t, settings).filter(Boolean).join("\n");
       }
       row.addEventListener("mouseenter", () => bar.hover.schedule(row, t.itemID, "side"));
-      row.addEventListener("mouseleave", () => bar.hover.cancel());
+      row.addEventListener("mouseleave", () => bar.hover.leave());
       const close = bar.h("span", "btabs-pop-close");
       close.title = SB.S("ovCloseTab");
       close.append(SB.Icons.make(bar.doc, "close", 14));

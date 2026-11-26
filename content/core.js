@@ -33,6 +33,8 @@ var BetterTabs = {
     // General
     language: { def: "auto", type: "string", max: 10 },
     uiTab: { def: "tabs", type: "string", max: 20 },
+    // Settings page: show the advanced settings (only visibility, local like uiTab)
+    uiAdvanced: { def: false, type: "bool" },
 
     // Tab “Tabs”, card “Labels”
     titleFormat: { def: "zotero", type: "enum", values: ["zotero", "parts", "citation"] },
@@ -62,6 +64,10 @@ var BetterTabs = {
     tabMinWidth: { def: 100, type: "int", min: 40, max: 600 },
     tabMaxWidth: { def: 200, type: "int", min: 40, max: 600 },
     twoLines: { def: false, type: "bool" },
+    // Gray frame around every tab in the color of Zotero's hover; width and strength (100 % = the hover color) are advanced
+    tabFrame: { def: false, type: "bool" },
+    tabFrameWidth: { def: "1", type: "enum", values: ["0.5", "1", "1.5", "2"], advanced: true },
+    tabFrameStrength: { def: 100, type: "int", min: 25, max: 400, advanced: true },
     // Card “Layout”: alignment and all separators
     tabAlign: { def: "start", type: "enum", values: ["start", "end"] },
     pinAlign: { def: "start", type: "enum", values: ["start", "end"], advanced: true },
@@ -130,7 +136,7 @@ var BetterTabs = {
     markOpacity: { def: 100, type: "int", min: 10, max: 100, advanced: true },
     groupSpacing: { def: true, type: "bool", advanced: true },
     // Icon of groups (group tab, pinned square, vertical list); shown in the group tab before the name
-    groupIcon: { def: "stack", type: "enum", values: ["stack", "tabs", "layers", "grid", "folder"] },
+    groupIcon: { def: "stack", type: "enum", values: ["stack", "tabs", "layers", "grid", "folder"], advanced: true },
     groupHeadIcon: { def: true, type: "bool", advanced: true },
     groupPalette: { def: "palTabs", type: "string", max: 30 },
     // Palette “Custom”: up to eight colors, without gaps
@@ -164,6 +170,9 @@ var BetterTabs = {
     hoverPreviewHeight: { def: 150, type: "int", min: 80, max: 600, advanced: true },
     hoverPreviewPageWidth: { def: 260, type: "int", min: 160, max: 560, advanced: true },
     hoverPreviewDelay: { def: 400, type: "int", min: 100, max: 500, advanced: true },
+    // H3: the preview can be scrolled through the document (pages below each other); the page number below left
+    hoverPreviewScroll: { def: false, type: "bool" },
+    hoverPreviewPageNumber: { def: true, type: "bool", advanced: true },
     // Card “Vertical Tabs”
     popoutEnabled: { def: true, type: "bool" },
     popoutSize: { def: "normal", type: "enum", values: ["normal", "small"] },
@@ -449,10 +458,22 @@ var BetterTabs = {
   onMainWindowLoad(win) {
     this.log("main window loaded" + (win && win.Zotero_Tabs ? "" : " (no Zotero_Tabs)"));
     this.TabBars.attach(win);
+    try {
+      this.Menus.attachView(win);
+    }
+    catch (e) {
+      this.logError(e);
+    }
   },
 
   onMainWindowUnload(win) {
     this.TabBars.detach(win);
+    try {
+      this.Menus.detachView(win);
+    }
+    catch (e) {
+      this.logError(e);
+    }
   },
 
   shutdown() {
@@ -1149,7 +1170,7 @@ BetterTabs.Store = {
 
   /** Reset all settings except language, the open tab and internal lists. */
   async resetSettings() {
-    const keep = ["language", "uiTab", "recentColors", "conflictDismissed", "conflictWarned"];
+    const keep = ["language", "uiTab", "uiAdvanced", "recentColors", "conflictDismissed", "conflictWarned"];
     const next = this.SB.DEFAULT_SETTINGS;
     for (const key of keep) {
       next[key] = this.data.settings[key];
@@ -1160,7 +1181,7 @@ BetterTabs.Store = {
   },
 
   /** Settings that stay on this computer and are not exported. */
-  LOCAL: ["uiTab", "conflictDismissed", "conflictWarned"],
+  LOCAL: ["uiTab", "uiAdvanced", "conflictDismissed", "conflictWarned"],
 
   /** Content of an export file (E1); the format has a version for later additions (saved groups). */
   exportSettings() {

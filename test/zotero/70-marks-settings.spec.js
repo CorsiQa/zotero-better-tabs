@@ -1,0 +1,169 @@
+/* Markings of groups after the layout, the gray frame, the menus of the
+ * action button and of Zotero's menu “View”, the settings window (advanced
+ * settings, one preview for all tabs, size) and the preview that can be
+ * scrolled (H3). */
+
+/* global describe, it, beforeEach, after, assert, Zotero, Services */
+
+import {
+  SB, G, bar, win, reset, openDocs, waitFor, headNode, tabNode, settle, sleep,
+} from "./helpers.js";
+
+const box = el => el.getBoundingClientRect();
+
+/** Zotero's settings window on the pane of Better Tabs, once its page is drawn. */
+async function openSettings() {
+  SB().openPrefs();
+  const pw = await waitFor(() => {
+    const w = Services.wm.getMostRecentWindow("zotero:pref");
+    return w && w.document.readyState === "complete" ? w : null;
+  }, "Zotero's settings window", 20000);
+  const root = await waitFor(() => {
+    const r = pw.document.getElementById("btabs-root");
+    return r && r.hasAttribute("data-ready") && r.querySelector(".btabs-card") ? r : null;
+  }, "the page of Better Tabs in the settings", 20000);
+  return { pw, root, pane: SB().Prefs.current };
+}
+
+function closeSettings() {
+  const w = Services.wm.getMostRecentWindow("zotero:pref");
+  w && w.close();
+}
+
+describe("Markings, menus and the settings window", function () {
+  this.timeout(60000);
+
+  beforeEach(async function () {
+    await reset();
+  });
+
+  after(async function () {
+    closeSettings();
+    await reset();
+  });
+
+  it("places the continuous line of a new group under the whole group, also beside another group", async function () {
+    await SB().Store.setSettings({ memberStyle: "line", headStyle: "border", animations: true });
+    const docs = await openDocs(5);
+    win().Zotero_Tabs.select(docs[4].id);
+    const a = G().create([docs[0].key, docs[1].key], { name: "First" });
+    const b = G().create([docs[2].key, docs[3].key], { name: "Second" });
+    const check = (g, first, last) => {
+      const span = bar().areas.get(g.id);
+      if (!span) {
+        return false;
+      }
+      const s = box(span);
+      const h = box(headNode(g.id));
+      const l = box(tabNode(last.id));
+      return Math.abs(s.left - h.left) < 1.5 && Math.abs(s.right - l.right) < 1.5;
+    };
+    await waitFor(() => check(a, docs[0], docs[1]) && check(b, docs[2], docs[3]), "both lines to span exactly their groups",
+      5000, 50, () => [a, b].map(g => bar().areas.get(g.id) && JSON.stringify(box(bar().areas.get(g.id)))).join(" "));
+    // The lines of neighboring groups do not overlap
+    assert.isAtMost(box(bar().areas.get(a.id)).right, box(bar().areas.get(b.id)).left + 0.5);
+  });
+
+  it("joins a bar on the left of the group tab and the continuous line into one line", async function () {
+    await SB().Store.setSettings({ memberStyle: "line", headStyle: "barLeft" });
+    const docs = await openDocs(3);
+    const g = G().create([docs[0].key, docs[1].key], { name: "Joined" });
+    await waitFor(() => bar().areas.get(g.id), "the line of the group");
+    const span = bar().areas.get(g.id);
+    assert.isTrue(span.classList.contains("btabs-span-lineL"), "an L-shaped line");
+    assert.isTrue(headNode(g.id).classList.contains("btabs-mk-merged"), "the group tab's own bar gives way");
+    // Without the line, the group tab has its own bar again
+    await SB().Store.setSettings({ memberStyle: "barBottom" });
+    await waitFor(() => headNode(g.id) && !headNode(g.id).classList.contains("btabs-mk-merged"), "the bar of the group tab");
+    const sh = win().getComputedStyle(headNode(g.id)).boxShadow;
+    assert.notEqual(sh, "none");
+  });
+
+  it("draws the bars outside the tab and a gray frame around the tabs when switched on", async function () {
+    await SB().Store.setSettings({ memberStyle: "barBottom", tabFrame: true, tabFrameStrength: 200 });
+    const docs = await openDocs(3);
+    G().create([docs[0].key, docs[1].key], { name: "Frame" });
+    await settle(200);
+    assert.isTrue(bar().bar.classList.contains("btabs-frame"));
+    const member = win().getComputedStyle(tabNode(docs[0].id)).boxShadow;
+    const plain = win().getComputedStyle(tabNode(docs[2].id)).boxShadow;
+    // The tab outside the group: the frame only (an inset shadow); the member: frame and the bar below
+    assert.match(plain, /inset/);
+    assert.match(member, /inset/);
+    assert.notEqual(member, plain);
+    assert.equal(tabNode(docs[0].id).querySelectorAll(".btabs-edge").length, 0, "no bar inside the tab");
+  });
+
+  it("ends the action menu with the settings and puts its entries into Zotero's menu “View”", async function () {
+    await openDocs(2);
+    const doc = win().document;
+    const menu = doc.getElementById("btabs-view-actions");
+    assert.isOk(menu, "the entry in “View”");
+    assert.equal(menu.previousElementSibling && menu.previousElementSibling.id, "show-tabs-menu");
+    assert.equal(menu.nextElementSibling && menu.nextElementSibling.id, "btabs-view-prefs");
+    const popup = doc.getElementById("btabs-view-actions-popup");
+    popup.dispatchEvent(new (win().Event)("popupshowing"));
+    const items = [...popup.children];
+    assert.isAbove(items.length, 8);
+    const last = items[items.length - 1];
+    assert.equal(last.getAttribute("label"), SB().S("actSettings"));
+    assert.equal(items[items.length - 2].localName, "menuseparator");
+  });
+
+  it("shows only the basic settings until the advanced ones are switched on, and one preview in every tab", async function () {
+    await SB().Store.setSettings({ uiAdvanced: false, markSize: 6 });
+    const { pw, root, pane } = await openSettings();
+    try {
+      // Hidden: advanced rows; kept and marked: an advanced value that differs from its default
+      assert.isAbove(root.querySelectorAll(".btabs-adv-hidden").length, 5);
+      assert.isAbove(root.querySelectorAll(".btabs-adv-more").length, 0);
+      const kept = root.querySelector(".btabs-adv-kept [data-btabs-keys~='markSize'], [data-btabs-keys~='markSize'].btabs-adv-kept");
+      assert.isOk(kept || root.querySelector(".btabs-adv-kept"), "a changed advanced setting stays visible");
+      // The card of the reading progress (all advanced, at its defaults) is hidden
+      const progress = [...root.querySelectorAll(".btabs-card")].find(c => c.dataset.title === SB().S("secProgress"));
+      assert.isTrue(progress.classList.contains("btabs-adv-hidden"));
+      // One preview, moved into the open tab
+      assert.equal(root.querySelectorAll(".btabs-pv-wrap").length, 1);
+      pane.showTab("groups");
+      assert.isTrue(pane.panels.get("groups").contains(root.querySelector(".btabs-pv-wrap")));
+      pane.showTab("tabs");
+      assert.isTrue(pane.panels.get("tabs").contains(root.querySelector(".btabs-pv-wrap")));
+      // The switch shows everything
+      root.querySelector(".btabs-adv-toggle .btabs-switch").click();
+      await waitFor(() => SB().setting("uiAdvanced") === true && !pw.document.querySelector("#btabs-root .btabs-adv-hidden"), "all settings to show");
+      // Size of the window: the whole page wide, two thirds of the screen high
+      const scr = pw.screen;
+      assert.isAtLeast(pw.outerHeight, Math.min(scr.availHeight, Math.round(scr.availHeight * 2 / 3)) - 2);
+      const r = pw.document.getElementById("btabs-root").getBoundingClientRect();
+      if (scr.availWidth >= 1200) {
+        assert.isAtLeast(Math.round(r.width), 818, "the page at its full width");
+      }
+    }
+    finally {
+      pw.close();
+      await SB().Store.setSettings({ uiAdvanced: false });
+    }
+  });
+
+  it("scrolls through the pages of a document in the preview and shows the page number", async function () {
+    await SB().Store.setSettings({ hoverPreview: true, hoverPreviewScroll: true, hoverPreviewSize: "page", hoverPreviewPageWidth: 200 });
+    const [doc] = await openDocs(1, "Pages", { pages: 4 });
+    const pic = await waitFor(() => SB().Previews.get(doc.att.id), "the preview of the first page", 30000);
+    const fig = bar().hover.figure(pic);
+    bar().bar.append(fig.fig);
+    try {
+      const scroller = await waitFor(() => fig.fig.querySelector(".btabs-hps-scroll"), "the view of the pages");
+      const no = fig.fig.querySelector(".btabs-hps-no");
+      await waitFor(() => no.textContent === "1", "page 1");
+      scroller.scrollTop = scroller.scrollHeight;
+      await waitFor(() => fig.fig.querySelectorAll(".btabs-hps-page").length === 4, "four pages and no more", 30000, 100,
+        () => fig.fig.querySelectorAll(".btabs-hps-page").length + " pages");
+      scroller.scrollTop = scroller.scrollHeight;
+      await waitFor(() => no.textContent === "4", "page 4 below left", 10000, 100, () => no.textContent);
+      await waitFor(() => fig.fig.querySelectorAll(".btabs-hps-page > img").length >= 2, "pictures of further pages", 30000);
+    }
+    finally {
+      fig.fig.remove();
+    }
+  });
+});

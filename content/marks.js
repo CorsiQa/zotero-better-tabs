@@ -11,11 +11,17 @@
  * equally thick), the size of dots and squares and the size of the glow;
  * “Opacity” (10–100 %) sets how strongly the group color shows.
  *
- * Nothing changes the size of a tab: bars are absolutely positioned
- * elements, borders and glows are box shadows. Styles that span a whole
- * group (continuous line, continuous border, fill, area) are elements of
- * their own in the strip (see BetterTabs.Marks.spans), computed after the
- * layout.
+ * Nothing changes the size of a tab: bars, borders and glows are box
+ * shadows. The bars (left, below, continuous line) lie outside the tab, as a
+ * shadow of the tab's own shape moved by their width: they follow its
+ * rounded corners and taper off around them. A bar on the left of the group
+ * tab and a continuous line below the group join into one L-shaped line.
+ * Styles that span a whole group (continuous line, continuous border, fill,
+ * area) are elements of their own in the strip, computed after the layout.
+ *
+ * An optional gray frame around every tab (tabFrame, in the color of
+ * Zotero's hover of a tab) gives way to the styles that use the edge of the
+ * tab themselves (borders, glow, fills, joined, selected in the group color).
  */
 
 /* global BetterTabs */
@@ -40,6 +46,8 @@ BetterTabs.Marks = {
     const px = v => (Math.round(v * 100) / 100) + "px";
     return {
       "--mk-w": px(size * 0.5),
+      // Bars outside the tab: at most as wide as the room around the tabs (4 px)
+      "--mk-wo": px(Math.min(size * 0.5, 3.5)),
       "--mk-dot": px(3 + size * 0.6),
       "--mk-square": px(3.5 + size * 0.65),
       "--mk-glow": px(1 + size * 0.7),
@@ -81,10 +89,7 @@ BetterTabs.Marks = {
     if (style === "fill" && strongFill && head) {
       el.classList.add("btabs-on-fill");
     }
-    if (style === "barLeft" || style === "barBottom") {
-      el.insertBefore(make("span", "btabs-edge btabs-edge-" + (style === "barLeft" ? "left" : "bottom")), el.firstChild);
-    }
-    else if (style === "dot" || style === "square") {
+    if (style === "dot" || style === "square") {
       el.insertBefore(make("span", "btabs-mk btabs-mk-" + style), el.firstChild);
     }
   },
@@ -101,16 +106,26 @@ BetterTabs.Marks = {
     const both = (suffix) => `${t}${suffix}, ${h}${suffix}`;
     const SEL = this.SEL;
     return `
-${both("")} { --gc: color-mix(in srgb, var(--g) var(--mk-op), transparent); }
-${both("[class*='btabs-st-']")} { --sh-a: 0 0 #0000; --sh-b: 0 0 #0000; box-shadow: var(--sh-a), var(--sh-b); }
-${both(".selected[class*='btabs-st-']")}, ${both(".btabs-pv-sel[class*='btabs-st-']")} { box-shadow: var(--sh-a), var(--sh-b), ${SEL}; }
-/* Bars on the left and below: as if the tab had been dipped into the color; the size of the tab stays */
-${scope} .btabs-edge { position: absolute; pointer-events: none; z-index: 1; }
-${scope} .btabs-edge-left { inset-block: 0; inset-inline-start: 0; width: 10px; border-start-start-radius: 5px; border-end-start-radius: 5px;
-  background: linear-gradient(to right, var(--gc) var(--mk-w), transparent var(--mk-w)); }
-${scope} .btabs-edge-left:dir(rtl) { background: linear-gradient(to left, var(--gc) var(--mk-w), transparent var(--mk-w)); }
-${scope} .btabs-edge-bottom { inset-inline: 0; bottom: 0; height: 10px; border-radius: 0 0 5px 5px;
-  background: linear-gradient(to top, var(--gc) var(--mk-w), transparent var(--mk-w)); }
+${both("")} { --gc: color-mix(in srgb, var(--g) var(--mk-op), transparent); --sh-f: 0 0 #0000; --sh-a: 0 0 #0000; --sh-b: 0 0 #0000; }
+${both("[class*='btabs-st-']")}, ${scope}.btabs-frame ${tab}, ${scope}.btabs-frame ${head} { box-shadow: var(--sh-f), var(--sh-a), var(--sh-b); }
+${both(".selected[class*='btabs-st-']")}, ${both(".btabs-pv-sel[class*='btabs-st-']")},
+${scope}.btabs-frame ${tab}.selected, ${scope}.btabs-frame ${tab}.btabs-pv-sel { box-shadow: var(--sh-f), var(--sh-a), var(--sh-b), ${SEL}; }
+/* Gray frame of every tab, in the color of Zotero's hover; styles that use the edge of the tab replace it */
+${scope}.btabs-frame ${tab}, ${scope}.btabs-frame ${head} { --sh-f: inset 0 0 0 var(--btabs-fw, 1px) var(--btabs-fc, rgba(0,0,0,.05)); }
+${both(".btabs-st-border")}, ${both(".btabs-st-borderOuter")}, ${both(".btabs-st-glow")}, ${both(".btabs-st-lightFill")}, ${both(".btabs-st-fill")},
+${t}.btabs-st-joined, ${t}.btabs-st-selected.selected, ${t}.btabs-st-selected.btabs-pv-sel, ${t}.btabs-mb-fill,
+${scope}[data-ms="borderGroup"] ${tab}.btabs-mb, ${scope}[data-ms="fill"] ${tab}.btabs-mb,
+${scope}[data-ms="borderGroup"] ${head}:not(.btabs-collapsed), ${scope}[data-ms="fill"] ${head}:not(.btabs-collapsed) { --sh-f: 0 0 #0000; }
+/* Bars on the left and below: outside the tab, the shadow of its own shape moved by the width of the bar,
+   so that the bar follows the rounded corners; the size of the tab stays */
+${both(".btabs-st-barLeft")} { --sh-b: calc(-1 * var(--mk-wo)) 0 0 0 var(--gc); }
+${both(".btabs-st-barLeft:dir(rtl)")} { --sh-b: var(--mk-wo) 0 0 0 var(--gc); }
+${both(".btabs-st-barBottom")} { --sh-b: 0 var(--mk-wo) 0 0 var(--gc); }
+/* The group tab's own bar gives way to the continuous line of its group (they are one line then) */
+${h}.btabs-mk-merged { --sh-b: 0 0 #0000; }
+/* Border outside: above the neighbors, so that no tab covers it */
+${both(".btabs-st-borderOuter")} { z-index: 2; }
+${both(".btabs-st-borderOuter.selected")}, ${both(".btabs-st-borderOuter.btabs-pv-sel")} { z-index: 3; }
 /* Dot and square: always round and square, whatever the space */
 ${scope} .btabs-mk { flex: 0 0 auto; display: inline-block; box-sizing: border-box; align-self: center; background: var(--gc); }
 ${scope} .btabs-mk-dot { width: var(--mk-dot); min-width: var(--mk-dot); max-width: var(--mk-dot); height: var(--mk-dot); min-height: var(--mk-dot); border-radius: 50%; }
@@ -151,8 +166,11 @@ ${t}.btabs-st-joined.btabs-mb-last { border-start-end-radius: 5px; border-end-en
 ${h}.btabs-joined-head { border-start-end-radius: 0; border-end-end-radius: 0; }
 /* Styles across the whole group: elements of their own in the strip */
 ${scope} .btabs-span { position: absolute; pointer-events: none; box-sizing: border-box; --gc: color-mix(in srgb, var(--g) var(--mk-op), transparent); }
-${scope} .btabs-span-line { height: 10px; z-index: 3; border-radius: 0 0 5px 5px;
-  background: linear-gradient(to top, var(--gc) var(--mk-w), transparent var(--mk-w)); }
+/* Continuous line: outside below the group, the shadow of the group's outline moved down; with a bar on the left of
+   the group tab moved down and to the left too, so that bar and line are one L-shaped line around the group */
+${scope} .btabs-span-line { z-index: 3; border-radius: 5px; box-shadow: 0 var(--mk-wo) 0 0 var(--gc); }
+${scope} .btabs-span-line.btabs-span-lineL { box-shadow: calc(-1 * var(--mk-wo)) var(--mk-wo) 0 0 var(--gc); }
+${scope} .btabs-span-line.btabs-span-lineL:dir(rtl) { box-shadow: var(--mk-wo) var(--mk-wo) 0 0 var(--gc); }
 ${scope} .btabs-span-borderGroup { z-index: 3; border-radius: 5px; box-shadow: inset 0 0 0 var(--mk-w) var(--gc); }
 ${scope} .btabs-span-fill { border-radius: 5px; background: var(--gc); }
 ${scope} .btabs-span-area { border-radius: 7px; background: color-mix(in srgb, var(--g) var(--mk-area), transparent); }
@@ -172,9 +190,78 @@ ${scope} .btabs-span-area { border-radius: 7px; background: color-mix(in srgb, v
     if (style === "area") {
       return { left: left - 3, width: right - left + 6, top: top - 2, height: bottom - top + 4 };
     }
-    if (style === "line") {
-      return { left, width: right - left, top: bottom - 10, height: 10 };
-    }
     return { left, width: right - left, top, height: bottom - top };
+  },
+
+  /**
+   * Put an element across a group in place, for the tab bar and the preview
+   * alike. headStyle: the style of the group tab (expanded). A bar of the
+   * group tab on the left or below joins the continuous line: the group
+   * tab's own bar is hidden, a left bar becomes part of the line (L shape).
+   */
+  placeSpan(span, style, box, head, headStyle) {
+    const joins = style === "line" && (headStyle === "barLeft" || headStyle === "barBottom");
+    span.className = "btabs-area btabs-span btabs-span-" + style + (style === "line" && headStyle === "barLeft" ? " btabs-span-lineL" : "");
+    span.style.setProperty("--g", head.style.getPropertyValue("--g"));
+    span.style.left = box.left + "px";
+    span.style.width = box.width + "px";
+    span.style.top = box.top + "px";
+    span.style.height = box.height + "px";
+    head.classList.toggle("btabs-mk-merged", joins);
+  },
+
+  /** State of a tab bar (or of the preview's) that the rules above read. get(key): a setting. */
+  applyBar(bar, get, win) {
+    bar.dataset.ms = get("groupsEnabled") ? get("memberStyle") : "none";
+    const frame = !!get("tabFrame");
+    bar.classList.toggle("btabs-frame", frame);
+    if (frame) {
+      bar.style.setProperty("--btabs-fw", get("tabFrameWidth") + "px");
+      bar.style.setProperty("--btabs-fc", this.frameColor(win, get("tabFrameStrength")));
+    }
+  },
+
+  /**
+   * Color of the gray frame: Zotero's hover color of a tab (--fill-quinary),
+   * its alpha scaled by strength (100 % = the hover color itself).
+   */
+  frameColor(win, strength) {
+    let base = "";
+    try {
+      base = win.getComputedStyle(win.document.documentElement).getPropertyValue("--fill-quinary").trim();
+    }
+    catch (e) {
+      // no window: the default below
+    }
+    const rgba = this.parseColor(base) || { r: 0, g: 0, b: 0, a: 0.05 };
+    const a = Math.max(0.01, Math.min(1, rgba.a * (Number(strength) || 100) / 100));
+    return `rgba(${rgba.r}, ${rgba.g}, ${rgba.b}, ${Math.round(a * 1000) / 1000})`;
+  },
+
+  /** #rgb, #rgba, #rrggbb, #rrggbbaa, rgb() or rgba() as { r, g, b, a }, or null. */
+  parseColor(text) {
+    const t = String(text || "").trim();
+    let m = t.match(/^#([0-9a-f]{3,8})$/i);
+    if (m) {
+      let hex = m[1];
+      if (hex.length === 3 || hex.length === 4) {
+        hex = [...hex].map(c => c + c).join("");
+      }
+      if (hex.length !== 6 && hex.length !== 8) {
+        return null;
+      }
+      const n = i => parseInt(hex.slice(i, i + 2), 16);
+      return { r: n(0), g: n(2), b: n(4), a: hex.length === 8 ? n(6) / 255 : 1 };
+    }
+    m = t.match(/^rgba?\(([^)]+)\)$/i);
+    if (m) {
+      const parts = m[1].split(/[\s,/]+/).filter(Boolean);
+      if (parts.length < 3) {
+        return null;
+      }
+      const num = v => (v.endsWith("%") ? parseFloat(v) / 100 : parseFloat(v));
+      return { r: Math.round(parseFloat(parts[0])), g: Math.round(parseFloat(parts[1])), b: Math.round(parseFloat(parts[2])), a: parts[3] !== undefined ? num(parts[3]) : 1 };
+    }
+    return null;
   },
 };

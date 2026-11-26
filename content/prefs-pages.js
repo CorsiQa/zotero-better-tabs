@@ -22,6 +22,7 @@ Object.assign(BetterTabs.PaneController.prototype, {
       const row = this.pageResetRow(title ? this.S(title) : "");
       row && panel.append(row);
     }
+    this.applyAdvancedMode(panel);
     this._pageKeys = null;
     return out;
   },
@@ -44,15 +45,24 @@ Object.assign(BetterTabs.PaneController.prototype, {
 
   // --- Shared pieces -------------------------------------------------------
 
-  /** Card with the live preview; stays at the top while scrolling. */
+  /**
+   * Card with the live preview; stays at the top while scrolling. All tabs
+   * of the settings show the same preview: one instance, moved into the
+   * open tab (showTab), so that it is measured while visible and keeps its
+   * state (collapsed groups) from tab to tab.
+   */
   previewCard() {
     const S = (k, a) => this.S(k, a);
-    const preview = new BetterTabs.Preview(this);
-    this.previews.push(preview);
-    const card = this.card(S("secPreview"), S("infoPreview"), null,
-      this.h("div", { class: "btabs-box" }, preview.el),
-      this.hint(S("previewHint")));
+    if (!this.sharedPreview || !this.previews.includes(this.sharedPreview)) {
+      this.sharedPreview = new BetterTabs.Preview(this);
+      this.previews.push(this.sharedPreview);
+    }
+    const slot = this.h("div", { class: "btabs-box btabs-pv-slot" });
+    const card = this.card(S("secPreview"), S("infoPreview"), null, slot, this.hint(S("previewHint")));
     card.classList.add("btabs-pv-card");
+    if (!this.sharedPreview.el.parentNode) {
+      slot.append(this.sharedPreview.el);
+    }
     return card;
   },
 
@@ -72,34 +82,34 @@ Object.assign(BetterTabs.PaneController.prototype, {
   },
 
   seg(key, values, labelPrefix, { rerender = false, tooltips = false } = {}) {
-    return this.segments(
+    return this.keyed(this.segments(
       values.map(v => ({ value: v, label: this.S(labelPrefix + v), tooltip: tooltips ? this.S(labelPrefix + v + "Tip") : null })),
       this.SB.setting(key),
       v => this.set(key, v, { rerender }),
-    );
+    ), key);
   },
 
   check(key, labelKey, { rerender = false, info = null } = {}) {
     const cb = this.checkbox(this.S(labelKey), this.SB.setting(key) === true, v => this.set(key, v, { rerender }));
-    return info ? this.h("span", { class: "btabs-check-info" }, cb, this.info(info)) : cb;
+    return this.keyed(info ? this.h("span", { class: "btabs-check-info" }, cb, this.info(info)) : cb, key);
   },
 
   number(key, labelKey, step = 1) {
     const rule = this.SB.SCHEMA[key];
-    return this.field(this.S(labelKey), this.stepper(this.SB.setting(key), rule.min, rule.max, this.S(labelKey),
-      v => this.set(key, v), rule.def, step));
+    return this.keyed(this.field(this.S(labelKey), this.stepper(this.SB.setting(key), rule.min, rule.max, this.S(labelKey),
+      v => this.set(key, v), rule.def, step)), key);
   },
 
   menu(key, values, labelPrefix, { rerender = false } = {}) {
-    return this.menulist(values.map(v => ({ value: v, label: this.S(labelPrefix + v) })), this.SB.setting(key),
-      v => this.set(key, v, { rerender }));
+    return this.keyed(this.menulist(values.map(v => ({ value: v, label: this.S(labelPrefix + v) })), this.SB.setting(key),
+      v => this.set(key, v, { rerender })), key);
   },
 
   /** Parts as buttons, switched on in the order of the clicks; the number shows the position. */
   partsChips(key, labelKey) {
     const SB = this.SB;
     const parts = SB.setting(key) || [];
-    return this.h("div", { class: "btabs-parts", role: "group", "aria-label": this.S(labelKey) },
+    return this.keyed(this.h("div", { class: "btabs-parts", role: "group", "aria-label": this.S(labelKey) },
       SB.SCHEMA[key].values.map((p) => {
         const pos = parts.indexOf(p);
         return this.h("button", {
@@ -113,7 +123,7 @@ Object.assign(BetterTabs.PaneController.prototype, {
             },
           },
         }, pos >= 0 ? this.h("span", { class: "btabs-part-n", text: String(pos + 1) }) : null, this.S("part_" + p));
-      }));
+      })), key);
   },
 
   // --- Tab “Tabs” ----------------------------------------------------------
@@ -172,10 +182,15 @@ Object.assign(BetterTabs.PaneController.prototype, {
         keys: ["titleFormat", "titleParts", "titleSeparator", "citationLength", "tabIcon"] },
       ...labelRows, this.advanced(labelAdv)),
       this.featureCard({ title: S("secShape"), info: S("infoShape"), desc: S("cardShape"),
-        keys: ["tabMinWidth", "tabMaxWidth", "tabTextSize", "twoLines"] },
+        keys: ["tabMinWidth", "tabMaxWidth", "tabTextSize", "twoLines", "tabFrame", "tabFrameWidth", "tabFrameStrength"] },
       this.field(S("optTabWidth"), this.rangePair("tabMinWidth", "tabMaxWidth", { sliderMin: 60, sliderMax: 300 }), S("infoTabWidth")),
       this.field(S("optTabTextSize"), this.seg("tabTextSize", SB.SCHEMA.tabTextSize.values, "textSize_")),
-      this.h("div", { class: "btabs-checks" }, this.check("twoLines", "optTwoLines"))),
+      this.h("div", { class: "btabs-checks" }, this.check("twoLines", "optTwoLines"),
+        // Gray frame around every tab (in the color of Zotero's hover); markings of groups that use the edge replace it
+        this.check("tabFrame", "optTabFrame", { rerender: true, info: S("infoTabFrame") })),
+      SB.setting("tabFrame") ? this.advanced(
+        this.field(S("optTabFrameWidth"), this.seg("tabFrameWidth", SB.SCHEMA.tabFrameWidth.values, "frameW_")),
+        this.field(S("optTabFrameStrength"), this.rangeSingle("tabFrameStrength", { step: 25, unit: "%" }), S("infoTabFrameStrength"))) : null),
       this.featureCard({ title: S("secLayout"), desc: S("cardLayout"),
         keys: ["tabAlign", "pinAlign", "separatorLibrary", "separatorLibPinned", "separatorPinned"] },
       this.field(S("optTabAlign"), this.seg("tabAlign", SB.SCHEMA.tabAlign.values, "align_")),
@@ -261,7 +276,7 @@ Object.assign(BetterTabs.PaneController.prototype, {
       },
     });
     swatch.classList.add("btabs-accent-swatch");
-    return [this.field(label, swatch), box];
+    return [this.keyed(this.field(label, swatch), key), box];
   },
 
   /** Better Tabs' button with the list of open tabs (O1–O5), or Zotero's “List All Tabs” in its place. */
@@ -280,10 +295,10 @@ Object.assign(BetterTabs.PaneController.prototype, {
     ] : [];
     return this.featureCard({ title: S("secOverview"), info: S("infoOverview"), desc: S("cardOverview"),
       keys: ["overviewEnabled", "overviewPosition", "overviewWidth", "sortReading", "sortRanking", "searchScope", "overviewSearch", "overviewSearchOpen", "overviewSearchWidth", "overviewInlineWidth"] },
-    this.field(S("optOverviewButton"), this.segments([
+    this.field(S("optOverviewButton"), this.keyed(this.segments([
       { value: "plugin", label: S("ovBtn_plugin"), tooltip: S("ovBtn_pluginTip") },
       { value: "zotero", label: S("ovBtn_zotero"), tooltip: S("ovBtn_zoteroTip") },
-    ], on ? "plugin" : "zotero", v => this.set("overviewEnabled", v === "plugin", { rerender: true }), S("optOverviewButton"))),
+    ], on ? "plugin" : "zotero", v => this.set("overviewEnabled", v === "plugin", { rerender: true }), S("optOverviewButton")), "overviewEnabled")),
     on ? this.field(S("optOverviewPosition"), this.seg("overviewPosition", SB.SCHEMA.overviewPosition.values, "ovpos_")) : null,
     on ? this.subsection(S("subOverviewList"), this.hint(S("hintOverview")),
       // O8: where the search looks (also with the magnifier of the search field)
@@ -350,7 +365,11 @@ Object.assign(BetterTabs.PaneController.prototype, {
     if (!(SB.setting("instantTooltip") && SB.setting("previewWithTooltip"))) {
       adv.push(this.field(this.S("optHoverPreviewDelay"), this.rangeSingle("hoverPreviewDelay", { step: 50 }), this.S("infoHoverPreviewDelay")));
     }
-    rows.push(this.hint(this.S(custom ? "infoHoverPreviewCustom" : "infoHoverPreviewPage")), sample, this.advanced(adv));
+    // H3: scroll through the document in the preview (an additional function); the page number is an advanced option
+    const scroll = SB.setting("hoverPreviewScroll");
+    const scrollRow = this.h("div", { class: "btabs-checks" }, this.check("hoverPreviewScroll", "optHoverPreviewScroll", { rerender: true, info: this.S("infoHoverPreviewScroll") }));
+    scroll && adv.push(this.h("div", { class: "btabs-checks" }, this.check("hoverPreviewPageNumber", "optHoverPreviewPageNumber")));
+    rows.push(this.hint(this.S(custom ? "infoHoverPreviewCustom" : "infoHoverPreviewPage")), sample, scrollRow, this.advanced(adv));
     return rows;
   },
 
@@ -484,9 +503,10 @@ Object.assign(BetterTabs.PaneController.prototype, {
           "groupHeadIcon", "groupIcon", "groupPalette", "customPalette", "groupCount", "groupCountPosition"] },
       ...lookRows,
       this.advanced(lookAdv),
+      // The icon is shown by default; switching it off and choosing another one are advanced
       this.subsection([S("subGroupIcon"), S("infoGroupIcon")],
-        this.h("div", { class: "btabs-segrow" }, this.groupIconSegs()),
-        this.advanced(this.h("div", { class: "btabs-checks" }, this.check("groupHeadIcon", "optGroupHeadIcon")))),
+        this.advanced(this.h("div", { class: "btabs-segrow" }, this.groupIconSegs()),
+          this.h("div", { class: "btabs-checks" }, this.check("groupHeadIcon", "optGroupHeadIcon")))),
       this.subsection([S("secGroupColors"), S("infoGroupColors")], ...colorRows),
       this.subsection(S("secGroupCount"), ...countRows)),
       this.featureCard({ title: S("secCollectionMenu"), info: S("infoCollectionMenu"), desc: S("cardCollectionMenu"), switchKey: "collectionMenu",
@@ -503,11 +523,11 @@ Object.assign(BetterTabs.PaneController.prototype, {
   /** Choice of the group icon: the icons with their names. */
   groupIconSegs() {
     const SB = this.SB;
-    return this.segments(SB.SCHEMA.groupIcon.values.map(v => ({
+    return this.keyed(this.segments(SB.SCHEMA.groupIcon.values.map(v => ({
       value: v,
       tooltip: this.S("gicon_" + v + "Tip"),
       label: this.h("span", { class: "btabs-seg-ico" }, SB.Icons.group(this.doc, 16, v), this.h("span", { text: this.S("gicon_" + v) })),
-    })), SB.setting("groupIcon"), v => this.set("groupIcon", v), this.S("optGroupIcon"));
+    })), SB.setting("groupIcon"), v => this.set("groupIcon", v), this.S("optGroupIcon")), "groupIcon");
   },
 
   /**
@@ -637,7 +657,7 @@ Object.assign(BetterTabs.PaneController.prototype, {
         items.push({ value: v, label: this.S(label) });
       }
     });
-    return this.menulist(items, this.SB.setting(key), v => this.set(key, v, { rerender: key === "memberStyle" }));
+    return this.keyed(this.menulist(items, this.SB.setting(key), v => this.set(key, v, { rerender: key === "memberStyle" })), key);
   },
 
   /** Small colors of a palette; the free places of the custom palette as gray squares. */
@@ -725,15 +745,15 @@ Object.assign(BetterTabs.PaneController.prototype, {
       this.previewCard(),
       this.featureCard({ title: S("secTooltip"), info: S("infoTooltip"), desc: S("cardTooltip"),
         keys: ["instantTooltip", "tooltipDelay", "previewWithTooltip", "tooltipLine1", "tooltipLine2", "tooltipAuthors"] },
-      this.field(S("optTooltipKind"), this.segments([
+      this.field(S("optTooltipKind"), this.keyed(this.segments([
         { value: "plugin", label: S("tipKind_plugin"), tooltip: S("tipKind_pluginTip") },
         { value: "zotero", label: S("tipKind_zotero"), tooltip: S("tipKind_zoteroTip") },
-      ], instant ? "plugin" : "zotero", v => this.set("instantTooltip", v === "plugin", { rerender: true }), S("optTooltipKind"))),
+      ], instant ? "plugin" : "zotero", v => this.set("instantTooltip", v === "plugin", { rerender: true }), S("optTooltipKind")), "instantTooltip")),
       this.field(S("optTooltipLine1"), this.partsChips("tooltipLine1", "optTooltipLine1")),
       this.field(S("optTooltipLine2"), this.partsChips("tooltipLine2", "optTooltipLine2"), S("infoTooltipLine2")),
       this.advanced(tipAdv)),
       this.featureCard({ title: S("secHoverPreview"), info: S("infoHoverPreview"), desc: S("cardHoverPreview"), switchKey: "hoverPreview",
-        keys: ["hoverPreviewSize", "hoverPreviewWidth", "hoverPreviewHeight", "hoverPreviewPageWidth", "hoverPreviewDelay"] },
+        keys: ["hoverPreviewSize", "hoverPreviewWidth", "hoverPreviewHeight", "hoverPreviewPageWidth", "hoverPreviewDelay", "hoverPreviewScroll", "hoverPreviewPageNumber"] },
       ...this.hoverPreviewRows()),
       this.featureCard({ title: S("secPopout"), info: S("infoPopout"), desc: S("cardPopout"), switchKey: "popoutEnabled",
         keys: ["popoutDelay", "popoutSize", "popoutWidthMode", "popoutWidth", "popoutOverflow", "popoutTooltip"] },

@@ -126,25 +126,40 @@ export async function settle(ms = 100) {
 
 // --- Documents -------------------------------------------------------------
 
-/** A one-page PDF with correct xref offsets, so that pdf.js opens it without repairs. */
-export function minimalPDFBytes() {
-  const objs = [
-    "1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n",
-    "2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n",
-    "3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 200] >>\nendobj\n",
-  ];
+/**
+ * A PDF with correct xref offsets, so that pdf.js opens it without repairs.
+ * One empty page by default; with pages > 1 (or a title) each page carries
+ * the title and its number in Helvetica, for the scrollable preview.
+ */
+export function minimalPDFBytes({ pages = 1, title = "" } = {}) {
+  const text = pages > 1 || title;
+  const objs = [];
+  const first = 4; // object number of the first page; the font is 3
+  const kids = [];
+  for (let i = 0; i < pages; i++) {
+    kids.push((first + 2 * i) + " 0 R");
+  }
+  objs.push("<< /Type /Catalog /Pages 2 0 R >>");
+  objs.push("<< /Type /Pages /Kids [" + kids.join(" ") + "] /Count " + pages + " >>");
+  objs.push("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>");
+  for (let i = 0; i < pages; i++) {
+    const stream = text ? "BT /F1 22 Tf 30 340 Td (" + (title || "Test document") + ") Tj ET BT /F1 48 Tf 120 180 Td (" + (i + 1) + ") Tj ET" : "";
+    const size = text ? "[0 0 300 400]" : "[0 0 200 200]";
+    objs.push("<< /Type /Page /Parent 2 0 R /MediaBox " + size + (text ? " /Resources << /Font << /F1 3 0 R >> >>" : "") + " /Contents " + (first + 2 * i + 1) + " 0 R >>");
+    objs.push("<< /Length " + stream.length + " >>\nstream\n" + stream + "\nendstream");
+  }
   let body = "%PDF-1.4\n";
   const offsets = [];
-  for (const o of objs) {
+  objs.forEach((o, i) => {
     offsets.push(body.length);
-    body += o;
-  }
+    body += (i + 1) + " 0 obj\n" + o + "\nendobj\n";
+  });
   const xrefPos = body.length;
-  let xref = "xref\n0 4\n0000000000 65535 f \n";
+  let xref = "xref\n0 " + (objs.length + 1) + "\n0000000000 65535 f \n";
   for (const off of offsets) {
     xref += String(off).padStart(10, "0") + " 00000 n \n";
   }
-  return body + xref + "trailer\n<< /Size 4 /Root 1 0 R >>\nstartxref\n" + xrefPos + "\n%%EOF\n";
+  return body + xref + "trailer\n<< /Size " + (objs.length + 1) + " /Root 1 0 R >>\nstartxref\n" + xrefPos + "\n%%EOF\n";
 }
 
 let counter = 0;
@@ -163,10 +178,10 @@ export async function createParent({ title = "Untitled", date = "", creators = [
 }
 
 /** Import the minimal PDF as an attachment (standalone, or child of parentItemID). */
-export async function importPDF(name, { parentItemID } = {}) {
+export async function importPDF(name, { parentItemID, pages = 1 } = {}) {
   counter++;
   const file = PathUtils.join(PathUtils.tempDir, "btabs-test-" + Date.now() + "-" + counter + ".pdf");
-  await IOUtils.writeUTF8(file, minimalPDFBytes());
+  await IOUtils.writeUTF8(file, minimalPDFBytes({ pages, title: pages > 1 ? name : "" }));
   try {
     const options = { file: Zotero.File.pathToFile(file) };
     if (parentItemID) {
@@ -200,11 +215,11 @@ export async function openDoc(att) {
 }
 
 /** n new PDFs, each open in a tab: [{ att, id, key }]. */
-export async function openDocs(n, prefix = "Doc") {
+export async function openDocs(n, prefix = "Doc", { pages = 1 } = {}) {
   const start = Date.now();
   const out = [];
   for (let i = 1; i <= n; i++) {
-    const att = await importPDF(prefix + " " + i);
+    const att = await importPDF(prefix + " " + i, { pages });
     const id = await openDoc(att);
     out.push({ att, id, key: keyOf(att) });
   }
@@ -428,4 +443,38 @@ export async function closeOtherWindows() {
   }
   await waitFor(() => !API.readerWindows().length && API.mainWindows().length <= 1, "the other windows to close");
   SB().Windows.drag = null;
+}
+
+// --- Pictures of the screen (test/visual) ------------------------------------
+
+/**
+ * A picture of a part of a window as PNG in the folder of $BTABS_SHOTS (or
+ * nothing without it). rect in CSS pixels of the window; drawn twice as
+ * large, so that thin lines can be judged.
+ */
+export async function shot(name, rect, w = win(), scale = 2) {
+  // eslint-disable-next-line no-undef
+  const dir = Services.env.get("BTABS_SHOTS");
+  if (!dir) {
+    return null;
+  }
+  const doc = w.document;
+  const canvas = doc.createElementNS("http://www.w3.org/1999/xhtml", "canvas");
+  canvas.width = Math.ceil(rect.width * scale);
+  canvas.height = Math.ceil(rect.height * scale);
+  const ctx = canvas.getContext("2d");
+  ctx.scale(scale, scale);
+  ctx.drawWindow(w, rect.left, rect.top, rect.width, rect.height, "rgb(255,255,255)");
+  const blob = await new Promise(r => canvas.toBlob(r, "image/png"));
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  await IOUtils.makeDirectory(dir, { ignoreExisting: true });
+  const file = PathUtils.join(dir, name + ".png");
+  await IOUtils.write(file, bytes);
+  return file;
+}
+
+/** The rectangle of the tab bar of the main window (with a margin). */
+export function barRect(margin = 6) {
+  const r = bar().bar.getBoundingClientRect();
+  return { left: Math.max(0, r.left - margin), top: Math.max(0, r.top - margin), width: r.width + 2 * margin, height: r.height + 2 * margin };
 }

@@ -39,7 +39,8 @@ export default defineConfig({
   },
 
   test: {
-    entries: ["test/zotero"],
+    // BTABS_VISUAL=1: only the pictures for a look by eye (workflow “Visual”)
+    entries: [process.env.BTABS_VISUAL ? "test/visual" : "test/zotero"],
     // The suite starts when the settings and the groups are loaded
     // (BetterTabs.startup sets Groups.path after Store.init and Groups.init).
     startupDelay: 2000,

@@ -89,6 +89,15 @@ BetterTabs.PREFS_CSS = `
 #btabs-root .btabs-head-side { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
 #btabs-root .btabs-head-side > button { margin: 0; }
 #btabs-root .btabs-lang-row { display: flex; align-items: center; gap: 4px; color: var(--btabs-muted); }
+/* Switch “Show advanced settings” and what it hides */
+#btabs-root .btabs-adv-toggle { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--btabs-muted); }
+#btabs-root .btabs-adv-toggle > .btabs-switch { margin: 0; }
+#btabs-root .btabs-adv-hidden { display: none !important; }
+#btabs-root .btabs-adv-badge { display: inline-block; margin-inline: 6px 0; padding: 0 5px; border-radius: 4px; font-size: 10.5px; line-height: 15px;
+  font-weight: 500; vertical-align: middle; color: var(--btabs-muted); background: var(--fill-quinary, rgba(0,0,0,.06)); }
+#btabs-root .btabs-adv-more { -moz-appearance: none; appearance: none; align-self: flex-start; margin: 2px 0 0; padding: 0; border: 0; background: none;
+  font: inherit; font-size: 12px; color: var(--accent-blue, #4072e5); cursor: pointer; }
+#btabs-root .btabs-adv-more:hover { text-decoration: underline; }
 #btabs-root .btabs-lang { margin: 0; min-width: 0; }
 #btabs-root .btabs-tabs { display: flex; gap: 4px; padding: 4px; margin-bottom: 12px; border-radius: 6px; background: var(--btabs-head);
   border: 1px solid var(--btabs-line); }

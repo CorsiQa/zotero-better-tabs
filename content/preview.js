@@ -17,8 +17,9 @@ BetterTabs.Preview = class {
   constructor(pane) {
     this.pane = pane;
     this.el = pane.h("div", { class: "btabs-pv-wrap" });
-    // Groups of the preview that are collapsed (a click on a group tab changes it, as in the tab bar)
-    this.collapsed = new Set(["pv1"]);
+    // Groups of the preview that are collapsed (a click on a group tab changes it, as in the tab bar);
+    // kept by the settings window, so that a new drawing of the page keeps them
+    this.collapsed = pane.pvCollapsed || (pane.pvCollapsed = new Set(["pv1"]));
     this.update();
   }
 
@@ -475,6 +476,7 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
     const marks = { markSize: s.markSize, markOpacity: s.markOpacity };
     bar.style.cssText = BetterTabs.Marks.style(marks);
     bar.classList.toggle("btabs-strongfill", BetterTabs.Marks.values(marks).strongFill);
+    BetterTabs.Marks.applyBar(bar, k => s[k], this.pane.win);
     bar.style.setProperty("--btabs-anim", s.animationDuration + "ms");
     bar.dataset.libWidth = s.libWidthMode;
     bar.dataset.iconColor = s.iconColor;
@@ -642,12 +644,8 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
         continue;
       }
       const box = BetterTabs.Marks.spanBox(style, rel(el.getBoundingClientRect()), members);
-      const span = this.h("div", "btabs-area btabs-span btabs-span-" + style);
-      span.style.setProperty("--g", el.style.getPropertyValue("--g"));
-      span.style.left = box.left + "px";
-      span.style.width = box.width + "px";
-      span.style.top = box.top + "px";
-      span.style.height = box.height + "px";
+      const span = this.h("div", "btabs-area btabs-span");
+      BetterTabs.Marks.placeSpan(span, style, box, el, BetterTabs.Marks.headStyle(k => this.s[k], false));
       this.strip.insertBefore(span, this.strip.firstChild);
     }
   }
