@@ -153,17 +153,20 @@ describe("Tab bar and groups", function () {
   });
 
   it("shows the close button only after resting on a group tab, over its icon, and closes the group with it", async function () {
-    // A waiting time well above the check after 200 ms: a busy test machine can delay the check by several hundred ms
-    await SB().Store.setSettings({ dwellCloseDelay: 2000, dwellCloseConfirm: false, groupHeadIcon: true });
+    await SB().Store.setSettings({ dwellCloseDelay: 500, dwellCloseConfirm: false, groupHeadIcon: true });
     const docs = await openDocs(3);
     win().Zotero_Tabs.select(docs[2].id);
     const g = G().create([docs[0].key, docs[1].key], { name: "Rest" });
     const head = await waitFor(() => headNode(g.id), "the group tab");
     assert.isTrue(head.classList.contains("btabs-head-wicon"), "a group tab with its icon starts like a tab");
+    // The tabs must stand still first: a tab moving under the real pointer of the test machine sends mouse events of its own
+    await waitFor(() => win().Zotero_Tabs._tabs.map(t => t.id).slice(1).join() === [docs[0].id, docs[1].id, docs[2].id].join(), "the group in place");
+    await settle(300);
+    const start = Date.now();
     head.dispatchEvent(new (win().MouseEvent)("mouseover", { bubbles: true }));
-    await sleep(200);
-    assert.isNull(head.querySelector(".btabs-hclose"), "no button before the time is up");
+    assert.isNull(head.querySelector(".btabs-hclose"), "no button right away");
     const btn = await waitFor(() => headNode(g.id).querySelector(".btabs-hclose"), "the close button");
+    assert.isAtLeast(Date.now() - start, 450, "the button comes after the waiting time");
     assert.isTrue(headNode(g.id).classList.contains("btabs-hb-on"));
     btn.click();
     await waitFor(() => !tabNode(docs[0].id) && !tabNode(docs[1].id), "the tabs of the group to close");
