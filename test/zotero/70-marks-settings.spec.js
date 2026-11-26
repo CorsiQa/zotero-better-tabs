@@ -80,7 +80,8 @@ describe("Markings, menus and the settings window", function () {
     // Both group tabs draw their bar on the left the same way
     const shadows = [a, b].map(g => win().getComputedStyle(headNode(g.id)).boxShadow);
     assert.match(shadows[0], /-[0-9.]+px 0px 0px 0px/, "a bar on the left: " + shadows[0]);
-    assert.equal(shadows[0].replace(/rgba?\([^)]*\)/g, "c"), shadows[1].replace(/rgba?\([^)]*\)/g, "c"));
+    const plain = sh => sh.replace(/(rgba?|color)\([^)]*\)/g, "c");
+    assert.equal(plain(shadows[0]), plain(shadows[1]));
   });
 
   it("draws the bars outside the tab and a gray frame around the tabs when switched on", async function () {

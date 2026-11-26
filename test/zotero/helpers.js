@@ -250,9 +250,15 @@ export async function closeAllDocs() {
  */
 export async function reset({ animations = false } = {}) {
   await closeOtherWindows();
+  // Zotero reports closed tabs a moment later; Better Tabs records them (and a step to reopen them) after that
+  const known = SB().Closed.known;
+  const closing = win().Zotero_Tabs._tabs.map(t => t.id).filter(id => known.has(id));
   await closeAllDocs();
+  try {
+    await waitFor(() => closing.every(id => !known.has(id)), "Better Tabs to hear of the closed tabs", 3000);
+  }
+  catch (e) {}
   freeMemory();
-  // Closed tabs are recorded (with a step to reopen them) 600 ms later: now, before the steps go
   SB().Closed.flush();
   SB().Closed.entries = [];
   const g = G();
