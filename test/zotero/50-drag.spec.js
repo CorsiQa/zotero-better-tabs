@@ -87,13 +87,15 @@ describe("Dragging in the tab bar", function () {
 
   it("drags marked tabs together", async function () {
     const docs = await openDocs(4);
-    win().Zotero_Tabs.select(docs[0].id);
-    await waitFor(() => tabNode(docs[0].id).classList.contains("selected"), "the selection");
-    mouseDown(tabNode(docs[1].id), { accel: true });
-    await waitFor(() => tabNode(docs[1].id).classList.contains("btabs-marked"), "the marking");
     const g = G().create([docs[3].key], { name: "Receiver" });
     await waitFor(() => headNode(g.id), "the group tab");
+    await waitFor(() => zoteroOrder()[3] === docs[3].id, "the group at the end");
+    win().Zotero_Tabs.select(docs[0].id);
+    await waitFor(() => tabNode(docs[0].id).classList.contains("selected"), "the selection");
     await settle();
+    mouseDown(tabNode(docs[1].id), { accel: true });
+    await waitFor(() => tabNode(docs[1].id).classList.contains("btabs-marked"), "the marking");
+    assert.sameMembers(bar().markedIDs(), [docs[0].id, docs[1].id], "the selected and the marked tab are marked");
     await drag(tabNode(docs[1].id), bar().wrap, at(tabNode(docs[3].id), 0.9));
     await waitFor(() => G().get(g.id) && G().get(g.id).members.length === 3, "both marked tabs in the group");
     assert.sameMembers(G().get(g.id).members, [docs[0].key, docs[1].key, docs[3].key]);
