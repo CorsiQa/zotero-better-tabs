@@ -67,6 +67,23 @@ export async function memoryMB() {
   }
 }
 
+/**
+ * Collect garbage now: the documents of closed tabs are freed only by the
+ * garbage collector, which a busy test run reaches late.
+ */
+export function freeMemory() {
+  try {
+    // eslint-disable-next-line no-undef
+    const Cu = Components.utils;
+    Cu.forceGC();
+    Cu.forceCC();
+    Cu.forceGC();
+    // eslint-disable-next-line no-undef
+    Services.obs.notifyObservers(null, "memory-pressure", "heap-minimize");
+  }
+  catch (e) {}
+}
+
 export function sleep(ms) {
   return new Promise(r => setTimeout(r, ms));
 }
@@ -215,6 +232,7 @@ export async function closeAllDocs() {
 export async function reset({ animations = false } = {}) {
   await closeOtherWindows();
   await closeAllDocs();
+  freeMemory();
   const g = G();
   g.data = g.sanitize(null);
   g.clearUndo();
