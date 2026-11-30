@@ -108,7 +108,7 @@ BetterTabs.Marks = {
 ${both("")} { --gc: color-mix(in srgb, var(--g) var(--mk-op), transparent); --sh-f: 0 0 #0000; --sh-a: 0 0 #0000; --sh-b: 0 0 #0000; }
 ${both("[class*='btabs-st-']")}, ${scope}.btabs-frame ${tab}, ${scope}.btabs-frame ${head} { box-shadow: var(--sh-f), var(--sh-a), var(--sh-b); }
 ${both(".selected[class*='btabs-st-']")}, ${both(".btabs-pv-sel[class*='btabs-st-']")},
-${scope}.btabs-frame ${tab}.selected, ${scope}.btabs-frame ${tab}.btabs-pv-sel { box-shadow: var(--sh-f), var(--sh-a), var(--sh-b), ${SEL}; }
+${scope}.btabs-frame ${tab}.selected, ${scope}.btabs-frame ${tab}.btabs-pv-sel { box-shadow: var(--btabs-sel, ${SEL}), var(--sh-f), var(--sh-a), var(--sh-b); }
 /* Gray frame of every tab, in the color of Zotero's hover; styles that use the edge of the tab replace it */
 ${scope}.btabs-frame ${tab}, ${scope}.btabs-frame ${head} { --sh-f: inset 0 0 0 var(--btabs-fw, 1px) var(--btabs-fc, rgba(0,0,0,.05)); }
 ${both(".btabs-st-border")}, ${both(".btabs-st-borderOuter")}, ${both(".btabs-st-glow")}, ${both(".btabs-st-lightFill")}, ${both(".btabs-st-fill")},
@@ -120,9 +120,6 @@ ${scope}[data-ms="borderGroup"] ${head}:not(.btabs-collapsed), ${scope}[data-ms=
 ${both(".btabs-st-barLeft")} { --sh-b: calc(-1 * var(--mk-wo)) 0 0 0 var(--gc); }
 ${both(".btabs-st-barLeft:dir(rtl)")} { --sh-b: var(--mk-wo) 0 0 0 var(--gc); }
 ${both(".btabs-st-barBottom")} { --sh-b: 0 var(--mk-wo) 0 0 var(--gc); }
-/* Border outside: above the neighbors, so that no tab covers it */
-${both(".btabs-st-borderOuter")} { z-index: 2; }
-${both(".btabs-st-borderOuter.selected")}, ${both(".btabs-st-borderOuter.btabs-pv-sel")} { z-index: 3; }
 /* Dot and square: always round and square, whatever the space */
 ${scope} .btabs-mk { flex: 0 0 auto; display: inline-block; box-sizing: border-box; align-self: center; background: var(--gc); }
 ${scope} .btabs-mk-dot { width: var(--mk-dot); min-width: var(--mk-dot); max-width: var(--mk-dot); height: var(--mk-dot); min-height: var(--mk-dot); border-radius: 50%; }
@@ -130,8 +127,11 @@ ${scope} .btabs-mk-square { width: var(--mk-square); min-width: var(--mk-square)
 ${t} > .btabs-mk { margin-inline: 1px 3px; }
 /* Border and glow */
 ${both(".btabs-st-border")} { --sh-a: inset 0 0 0 var(--mk-w) var(--gc); }
-/* Border outside: thinner than the one inside (60 %), so that it does not crowd the neighbors */
-${both(".btabs-st-borderOuter")} { --sh-a: 0 0 0 max(.5px, calc(var(--mk-w) * .6)) var(--gc); }
+/* Border outside: thinner than the one inside (60 %), so that it does not crowd the neighbors. A ring of its own
+   (::after) above all tabs: the tab itself has no z-index, so no neighbor (selected, hovered, filled) covers the ring */
+${both(".btabs-st-borderOuter")} { --mk-ow: max(.5px, calc(var(--mk-w) * .6)); }
+${both(".btabs-st-borderOuter::after")} { content: ""; position: absolute; inset: calc(-1 * var(--mk-ow)); z-index: 3; pointer-events: none;
+  border-radius: calc(5px + var(--mk-ow)); box-shadow: inset 0 0 0 var(--mk-ow) var(--gc); }
 ${both(".btabs-st-glow")} { --sh-a: 0 0 var(--mk-glow) calc(var(--mk-w) * .6) var(--gc); }
 /* Light fill and fill */
 ${both(".btabs-st-lightFill")} { background-color: color-mix(in srgb, var(--g) var(--mk-light), var(--material-tabbar, #f2f2f2)); }
@@ -164,7 +164,8 @@ ${h}.btabs-joined-head { border-start-end-radius: 0; border-end-end-radius: 0; }
 /* Styles across the whole group: elements of their own in the strip */
 ${scope} .btabs-span { position: absolute; pointer-events: none; box-sizing: border-box; --gc: color-mix(in srgb, var(--g) var(--mk-op), transparent); }
 /* Continuous line: outside below the group, the shadow of the group's outline moved down */
-${scope} .btabs-span-line { z-index: 3; border-radius: 5px; box-shadow: 0 var(--mk-wo) 0 0 var(--gc); }
+/* Below the tabs (first in the strip, no z-index): the edge and the shadow of the selected tab lie on top of it */
+${scope} .btabs-span-line { border-radius: 5px; box-shadow: 0 var(--mk-wo) 0 0 var(--gc); }
 ${scope} .btabs-span-borderGroup { z-index: 3; border-radius: 5px; box-shadow: inset 0 0 0 var(--mk-w) var(--gc); }
 ${scope} .btabs-span-fill { border-radius: 5px; background: var(--gc); }
 ${scope} .btabs-span-area { border-radius: 7px; background: color-mix(in srgb, var(--g) var(--mk-area), transparent); }

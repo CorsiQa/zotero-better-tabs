@@ -174,13 +174,6 @@ Object.assign(BetterTabs.PaneController.prototype, {
       this.check("separatorLibrary", "optSeparatorLibrary"),
       pinOn ? this.check("separatorLibPinned", "optSeparatorLibPinned") : null));
 
-    // Pinned tabs (P1, P2); unfolding on hover is under “Pop-ups”
-    const pinAdv = [];
-    if (SB.setting("pinnedGroupShape") === "square") {
-      pinAdv.push(this.field(S("optPinGroupIcon"), this.seg("pinGroupIcon", SB.SCHEMA.pinGroupIcon.values, "pinIcon_")));
-    }
-    pinAdv.push(this.h("div", { class: "btabs-checks" }, this.check("pinActiveMark", "optPinActiveMark", { info: S("infoPinActiveMark") })));
-
     // Library tab (T8): its own size, the path of the collection, or a square button
     const libSquare = SB.setting("libMode") === "square";
     const libAdv = [];
@@ -198,12 +191,13 @@ Object.assign(BetterTabs.PaneController.prototype, {
         keys: ["titleFormat", "titleParts", "titleSeparator", "citationLength", "tabIcon"] },
       ...labelRows, this.advanced(labelAdv)),
       this.featureCard({ title: S("secShape"), info: S("infoShape"), desc: S("cardShape"),
-        keys: ["tabMinWidth", "tabMaxWidth", "tabTextSize", "twoLines", "tabFrame", "tabFrameWidth", "tabFrameStrength"] },
+        keys: ["tabMinWidth", "tabMaxWidth", "tabTextSize", "twoLines", "tabFrame", "tabFrameWidth", "tabFrameStrength", "selectedShadow"] },
       this.field(S("optTabWidth"), this.rangePair("tabMinWidth", "tabMaxWidth", { sliderMin: 60, sliderMax: 300 }), S("infoTabWidth")),
       this.field(S("optTabTextSize"), this.seg("tabTextSize", SB.SCHEMA.tabTextSize.values, "textSize_")),
       this.h("div", { class: "btabs-checks" }, this.check("twoLines", "optTwoLines"),
         // Gray frame around every tab (in the color of Zotero's hover); markings of groups that use the edge replace it
-        this.check("tabFrame", "optTabFrame", { rerender: true, info: S("infoTabFrame") })),
+        this.check("tabFrame", "optTabFrame", { rerender: true, info: S("infoTabFrame") }),
+        this.check("selectedShadow", "optSelectedShadow", { info: S("infoSelectedShadow") })),
       SB.setting("tabFrame") ? this.advanced(
         this.field(S("optTabFrameWidth"), this.rangeSingle("tabFrameWidth", { step: 1, unit: "px" })),
         this.field(S("optTabFrameStrength"), this.rangeSingle("tabFrameStrength", { step: 5, unit: "%" }), S("infoTabFrameStrength"))) : null),
@@ -213,10 +207,9 @@ Object.assign(BetterTabs.PaneController.prototype, {
       // The line after the pinned tabs is on by default and visible, so it is a basic setting
       pinOn ? this.h("div", { class: "btabs-checks" }, this.check("separatorPinned", "optSeparatorPinned")) : null,
       this.advanced(layoutAdv)),
-      this.featureCard({ title: S("secPinned"), info: S("infoPinned"), desc: S("cardPinned"), switchKey: "pinEnabled",
-        keys: ["pinnedGroupShape", "pinGroupIcon", "pinActiveMark"] },
-      this.field(S("optPinnedGroupShape"), this.seg("pinnedGroupShape", SB.SCHEMA.pinnedGroupShape.values, "pinShape_", { rerender: true })),
-      this.advanced(pinAdv)),
+      // Pinned tabs (P1): the function; how pinned groups look is under “Groups”, unfolding on hover under “Pop-ups”
+      this.featureCard({ title: S("secPinned"), info: S("infoPinned"), desc: S("cardPinned"), switchKey: "pinEnabled", keys: [] },
+        pinOn ? this.hint(S("hintPinned")) : null),
       this.featureCard({ title: S("secLibraryTab"), info: S("infoLibraryTab"), desc: S("cardLibraryTab"),
         keys: ["libMode", "libWidthMode", "libWidth", "libPath"] },
       this.field(S("optLibMode"), this.seg("libMode", SB.SCHEMA.libMode.values, "libMode_", { rerender: true })),
@@ -302,13 +295,13 @@ Object.assign(BetterTabs.PaneController.prototype, {
     const SB = this.SB;
     const on = SB.setting("overviewEnabled");
     const searchOn = SB.setting("overviewSearch");
-    // O6: search field pulled out of the button (advanced)
+    // O6: search field pulled out of the button (basic); whether it is pulled out and its width are advanced
     const searchRows = on ? [
       this.h("div", { class: "btabs-checks" }, this.check("overviewSearch", "optOverviewSearch", { rerender: true, info: S("infoOverviewSearch") })),
-      searchOn ? this.h("div", { class: "btabs-checks" }, this.check("overviewSearchOpen", "optOverviewSearchOpen", { rerender: true })) : null,
-      searchOn && SB.setting("overviewSearchOpen")
-        ? this.field(S("optOverviewSearchWidth"), this.rangeSingle("overviewSearchWidth", { step: 10, unit: "px" }), S("infoOverviewSearchWidth"))
-        : null,
+      searchOn ? this.advanced(this.h("div", { class: "btabs-checks" }, this.check("overviewSearchOpen", "optOverviewSearchOpen", { rerender: true })),
+        SB.setting("overviewSearchOpen")
+          ? this.field(S("optOverviewSearchWidth"), this.rangeSingle("overviewSearchWidth", { step: 10, unit: "px" }), S("infoOverviewSearchWidth"))
+          : null) : null,
     ] : [];
     // Switched off: Zotero's own button with its list of tabs
     return this.featureCard({ title: S("secOverview"), info: S("infoOverview"), desc: S("cardOverview"), switchKey: "overviewEnabled",
@@ -317,9 +310,9 @@ Object.assign(BetterTabs.PaneController.prototype, {
     on ? this.subsection(S("subOverviewList"), this.hint(S("hintOverview")),
       // O8: where the search looks (also with the magnifier of the search field)
       this.field(S("optSearchScope"), this.menu("searchScope", SB.SCHEMA.searchScope.values, "scope_"), S("infoSearchScope")),
-      this.h("div", { class: "btabs-checks" }, ...this.sourceChecks()),
-      this.advanced(this.field(S("optOverviewWidth"), this.rangeSingle("overviewWidth", { step: 10, unit: "px" }), S("infoOverviewWidth")))) : null,
-    this.advanced(searchRows));
+      this.advanced(this.h("div", { class: "btabs-checks" }, ...this.sourceChecks()),
+        this.field(S("optOverviewWidth"), this.rangeSingle("overviewWidth", { step: 10, unit: "px" }), S("infoOverviewWidth")))) : null,
+    ...searchRows);
   },
 
   /**
@@ -406,41 +399,24 @@ Object.assign(BetterTabs.PaneController.prototype, {
     return this.h("div", { class: "btabs-hp-row" }, box);
   },
 
-  /** Accent color of Better Tabs' highlights: Tab Teal, Zotero's blue, or a custom color from the plugin's color picker. */
+  /**
+   * Accent color of Better Tabs (highlights, drop line, reading progress):
+   * Zotero's blue by default, Tab Teal, gray or a custom color. The icons
+   * (library, stack) follow it or get a color of their own (advanced).
+   */
   accentCard() {
     const S = (k, a) => this.S(k, a);
     const SB = this.SB;
-    const rows = [this.field(S("optAccent"), this.seg("accentMode", SB.SCHEMA.accentMode.values, "accent_", { rerender: true, tooltips: true }))];
+    const rows = [this.field(S("optAccent"), this.seg("accentMode", SB.SCHEMA.accentMode.values, "accent_", { rerender: true, tooltips: true }), S("infoAccentMode"))];
     if (SB.setting("accentMode") === "custom") {
-      const color = SB.setting("accentColor");
-      const h = (tag, cls) => this.h(tag, cls ? { class: cls } : {});
-      const box = this.h("div", { class: "btabs-accent-picker" });
-      const swatch = BetterTabs.Swatches.make(h, this.doc, color, {
-        label: S("optAccentColor"),
-        onPick: () => {
-          if (box.firstChild) {
-            box.replaceChildren();
-            return;
-          }
-          const picker = new BetterTabs.ColorPicker({ h, S, doc: this.doc }, {
-            color: SB.setting("accentColor"),
-            onInput: (c) => {
-              swatch.style.setProperty("--c", c);
-              this.win.clearTimeout(this._accentTimer);
-              this._accentTimer = this.win.setTimeout(() => this.set("accentColor", c), 80);
-            },
-            onDone: () => box.replaceChildren(),
-          });
-          box.append(picker.el);
-        },
-      });
-      swatch.classList.add("btabs-accent-swatch");
-      rows.push(this.field(S("optAccentColor"), swatch), box);
+      rows.push(...this.colorRow("accentColor", S("optAccentColor")));
     }
-    // Color of the library icon and of the stack on the button (Zotero's blue by default)
-    return this.featureCard({ title: S("secAccent"), info: S("infoAccent"), desc: S("cardAccent"), keys: ["iconColor", "accentMode", "accentColor"] },
-      this.field(S("optIconColor"), this.seg("iconColor", SB.SCHEMA.iconColor.values, "iconColor_", { tooltips: true }), S("infoIconColor")),
-      this.advanced(rows));
+    const adv = [this.field(S("optIconColor"), this.seg("iconColor", SB.SCHEMA.iconColor.values, "iconColor_", { rerender: true, tooltips: true }), S("infoIconColor"))];
+    if (SB.setting("iconColor") === "custom") {
+      adv.push(...this.colorRow("iconColorCustom", S("optIconColorCustom")));
+    }
+    return this.featureCard({ title: S("secAccent"), info: S("infoAccent"), desc: S("cardAccent"), keys: ["accentMode", "accentColor", "iconColor", "iconColorCustom"] },
+      ...rows, this.advanced(adv));
   },
 
   // --- Tab “Groups” --------------------------------------------------------
@@ -476,10 +452,8 @@ Object.assign(BetterTabs.PaneController.prototype, {
     if (pal.custom) {
       colorRows.push(...this.customPaletteRows());
     }
-    const countRows = [this.h("div", { class: "btabs-checks" }, this.check("groupCount", "optGroupCount", { rerender: true }))];
-    if (SB.setting("groupCount")) {
-      countRows.push(this.advanced(this.field(S("optGroupCountPosition"), this.seg("groupCountPosition", SB.SCHEMA.groupCountPosition.values, "count_"))));
-    }
+    // Number of tabs: one choice of three (off by default)
+    const countRows = [this.field(S("optGroupCount"), this.seg("groupCount", SB.SCHEMA.groupCount.values, "count_"))];
 
     // Close button after dwelling on a group tab or a pinned element
     const dwellRows = [this.h("div", { class: "btabs-checks" }, this.check("dwellClose", "optDwellClose", { rerender: true }))];
@@ -514,7 +488,7 @@ Object.assign(BetterTabs.PaneController.prototype, {
       // Look: markings, icon, colors, number of tabs
       this.featureCard({ title: S("secGroupLook"), info: S("infoGroupLook"), desc: S("cardGroupLook"),
         keys: ["headStyle", "headCollapsedDiffers", "headStyleCollapsed", "memberStyle", "markSize", "markOpacity", "groupSpacing",
-          "groupHeadIcon", "groupIcon", "groupPalette", "customPalette", "groupCount", "groupCountPosition"] },
+          "groupHeadIcon", "groupIcon", "groupPalette", "customPalette", "groupCount"] },
       ...lookRows,
       this.advanced(lookAdv),
       // The icon is shown by default; switching it off and choosing another one are advanced
@@ -523,6 +497,7 @@ Object.assign(BetterTabs.PaneController.prototype, {
           this.h("div", { class: "btabs-checks" }, this.check("groupHeadIcon", "optGroupHeadIcon")))),
       this.subsection([S("secGroupColors"), S("infoGroupColors")], ...colorRows),
       this.subsection(S("secGroupCount"), ...countRows)),
+      this.pinnedGroupsCard(),
       this.featureCard({ title: S("secCollectionMenu"), info: S("infoCollectionMenu"), desc: S("cardCollectionMenu"), switchKey: "collectionMenu",
         keys: ["collectionSubcollections", "collectionOpenLimit"] },
         this.h("div", { class: "btabs-checks" }, this.check("collectionSubcollections", "optCollectionSubcollections")),
@@ -532,6 +507,27 @@ Object.assign(BetterTabs.PaneController.prototype, {
       this.featureCard({ title: S("secSavedGroups"), info: S("infoSavedGroups"), desc: S("cardSavedGroups"), switchKey: "savedGroupsEnabled", keys: ["saveOnClose"] },
         this.h("div", { class: "btabs-checks" }, this.check("saveOnClose", "optSaveOnClose"))),
     );
+  },
+
+  /**
+   * P2: how a pinned group looks: a square with an icon, or its group tab
+   * with the name. Only while pinning is on (card “Pinned Tabs”).
+   */
+  pinnedGroupsCard() {
+    const S = (k, a) => this.S(k, a);
+    const SB = this.SB;
+    if (!SB.setting("pinEnabled")) {
+      return this.featureCard({ title: S("secPinnedGroups"), info: S("infoPinnedGroups"), desc: S("cardPinnedGroups"), keys: ["pinnedGroupShape", "pinGroupIcon", "pinActiveMark"] },
+        this.hint(S("hintPinnedGroupsOff")));
+    }
+    const rows = [this.field(S("optPinnedGroupShape"), this.seg("pinnedGroupShape", SB.SCHEMA.pinnedGroupShape.values, "pinShape_", { rerender: true, tooltips: true }))];
+    const adv = [];
+    if (SB.setting("pinnedGroupShape") === "square") {
+      adv.push(this.field(S("optPinGroupIcon"), this.seg("pinGroupIcon", SB.SCHEMA.pinGroupIcon.values, "pinIcon_")));
+    }
+    adv.push(this.h("div", { class: "btabs-checks" }, this.check("pinActiveMark", "optPinActiveMark", { info: S("infoPinActiveMark") })));
+    return this.featureCard({ title: S("secPinnedGroups"), info: S("infoPinnedGroups"), desc: S("cardPinnedGroups"), keys: ["pinnedGroupShape", "pinGroupIcon", "pinActiveMark"] },
+      ...rows, this.advanced(adv));
   },
 
   /** Choice of the group icon: the icons with their names. */

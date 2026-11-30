@@ -105,6 +105,9 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
 /* Color of the icons (setting): the library icon recolored as in the tab bar */
 .btabs-pvframe .btabs-bar:not([data-icon-color="zotero"]) .btabs-lib .btabs-pv-z-collection { background: var(--btabs-icon-color) !important;
   mask: url("chrome://zotero/skin/collection-tree/16/light/collection.svg") center / contain no-repeat; }
+/* Without the shadow of the selected tab (setting) */
+.btabs-pvframe .btabs-bar.btabs-nosel { --btabs-sel: 0 0 #0000; }
+.btabs-pvframe .btabs-bar.btabs-nosel:not(.btabs-frame) .tab.selected:not([class*='btabs-st-']) { box-shadow: none; }
 /* Space before the library tab as in Zotero's tab bar */
 #btabs-root .btabs-pvframe .btabs-fixed { padding-inline-start: 6px; }
 @media (prefers-color-scheme: dark) {
@@ -302,7 +305,8 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
       this.target(el, "tabs:secPinned", "popups:secUnfold", "tabs:secLabels", "tabs:secLayout", "popups:secTooltip");
     }
     else if (group) {
-      this.target(el, "groups:secGroupLook", "tabs:secLabels", "tabs:secShape", "popups:secTooltip");
+      // A tab leads to the settings of tabs, its group tab to the look of the group
+      this.target(el, "tabs:secLabels", "groups:secGroupLook", "tabs:secShape", "popups:secTooltip");
     }
     else {
       this.target(el, "tabs:secLabels", "tabs:secShape", "tabs:secLayout", "popups:secTooltip");
@@ -324,7 +328,6 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
     this.bar.decorateHead(el, group, BetterTabs.Marks.headStyle(k => s[k], group.collapsed));
     this.target(el, "groups:secGroupLook", "groups:secGroupLook>secGroupColors", "groups:secGroupLook>secGroupCount",
       "groups:secGroupLook>subGroupIcon", "groups:secGroupBehavior", "popups:secPopout");
-    el.dataset.toggle = group.id;
     this.heads.push({ el, group });
     return el;
   }
@@ -358,9 +361,9 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
       const f = BetterTabs.Icons.group(this.pane.doc, 16, s.groupIcon);
       f.setAttribute("class", "btabs-pin-folder");
       pop.append(f, this.h("span", "btabs-libpop-text", group.name));
-      s.pinUnfoldCount && !(s.groupCount && s.groupCountPosition === "badge") && pop.append(this.h("span", "btabs-count", "· " + count));
+      s.pinUnfoldCount && !(s.groupCount === "badge") && pop.append(this.h("span", "btabs-count", "· " + count));
       el.append(pop);
-      if (s.groupCount && s.groupCountPosition === "badge") {
+      if (s.groupCount === "badge") {
         el.append(this.h("span", "btabs-badge", String(count)));
       }
     }
@@ -369,7 +372,7 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
       this.bar.appendCount(el, count);
     }
     this.bar.decorateHead(el, group, style, { pinnedSquare: square });
-    this.target(el, "tabs:secPinned", "groups:secGroupLook", "groups:secGroupLook>subGroupIcon", "popups:secUnfold", "popups:secPopout");
+    this.target(el, "groups:secPinnedGroups", "groups:secGroupLook", "groups:secGroupLook>subGroupIcon", "popups:secUnfold", "popups:secPopout");
     return el;
   }
 
@@ -469,6 +472,7 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
       "btabs-pin-push": s.pinHoverExpand && s.pinUnfold === "push", "btabs-sep-libpin": s.separatorLibPinned,
       "btabs-lib-push": s.libMode === "square" && s.libHoverExpand && s.libUnfold === "push",
       "btabs-lib-pins": s.pinEnabled && s.pinAlign !== "end",
+      "btabs-nosel": !s.selectedShadow,
     };
     for (const [c, on] of Object.entries(cls)) {
       on && bar.classList.add(c);
@@ -479,7 +483,9 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
     BetterTabs.Marks.applyBar(bar, k => s[k], this.pane.win);
     bar.style.setProperty("--btabs-anim", s.animationDuration + "ms");
     bar.dataset.libWidth = s.libWidthMode;
-    bar.dataset.iconColor = s.iconColor;
+    const icon = BetterTabs.iconLook(k => s[k]);
+    bar.dataset.iconColor = icon.mode;
+    bar.style.setProperty("--btabs-icon-custom", icon.color);
     bar.dataset.size = s.tabTextSize;
     this.bar = this.fakeBar(bar);
     this.heads = [];
@@ -585,6 +591,28 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
       return;
     }
     const width = el => (el ? el.getBoundingClientRect().width : 0);
+    // As in the tab bar, a flexible library tab gets only the room the document tabs leave at their smallest widths
+    bar.style.removeProperty("--btabs-lib-room");
+    if (lib && this.s.libMode !== "square" && this.s.libWidthMode === "flexible") {
+      const win = this.pane.win;
+      const strip = bar.querySelector(".btabs-strip");
+      let need = 0;
+      let n = 0;
+      for (const el of strip ? strip.children : []) {
+        const st = win.getComputedStyle(el);
+        if (st.display === "none" || st.position === "absolute" || el.classList.contains("btabs-spacer")) {
+          continue;
+        }
+        const min = parseFloat(st.minWidth);
+        need += (el.classList.contains("tab") && parseFloat(st.flexShrink) > 0 && Number.isFinite(min) ? min : width(el))
+          + (parseFloat(st.marginLeft) || 0) + (parseFloat(st.marginRight) || 0);
+        n++;
+      }
+      need += Math.max(0, n - 1) * (strip ? parseFloat(win.getComputedStyle(strip).columnGap) || 0 : 0);
+      const others = [".btabs-tools-start", ".btabs-pins", ".btabs-tools:not(.btabs-tools-start)"].reduce((sum, sel) => sum + width(bar.querySelector(sel)), 0)
+        + width(bar.querySelector(".btabs-fixed")) - width(lib);
+      bar.style.setProperty("--btabs-lib-room", Math.max(0, Math.floor(frameW - others - need - 2)) + "px");
+    }
     // As in the tab bar, the search field is never narrower than its placeholder “Tab label”
     const field = bar.querySelector(".btabs-ovs-field:not(.btabs-ovs-collapsed)");
     const ph = field && field.querySelector(".btabs-ovs-ph");
@@ -616,6 +644,18 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
     }
     if (!this.animating) {
       this.fitToFrame();
+    }
+    // As in the tab bar, the wheel scrolls tabs that do not fit
+    const strip = this.frame.querySelector(".btabs-strip");
+    if (strip && !strip.btabsWheel) {
+      strip.btabsWheel = true;
+      strip.addEventListener("wheel", (e) => {
+        if (strip.scrollWidth <= strip.clientWidth + 1) {
+          return;
+        }
+        e.preventDefault();
+        strip.scrollLeft += (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * (e.deltaMode === 1 ? 20 : 1);
+      }, { passive: false });
     }
     if (!this._resizeBound) {
       this._resizeBound = true;

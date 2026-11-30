@@ -199,7 +199,9 @@ BetterTabs.Previews = {
       mtime: entry.mtime,
       pageIndex: entry.pageIndex || 0,
       libKey,
-      custom: customBytes && entry.custom ? { url: url(customBytes), ratio: entry.custom.ratio } : null,
+      custom: customBytes && entry.custom
+        ? { url: url(customBytes), ratio: entry.custom.ratio, pageIndex: entry.custom.pageIndex || 0, frac: entry.custom.frac || null }
+        : null,
     };
     this._mem.set(libKey, value);
     return value;
@@ -400,7 +402,7 @@ BetterTabs.Previews = {
     const bytes = await this.shrink(new Uint8Array(png));
     const idx = await this.index();
     const entry = idx.items[libKey];
-    entry.custom = { pageIndex: area.pageIndex, rect: area.rect, ratio: (area.rect[3] - area.rect[1]) / Math.max(1, w) };
+    entry.custom = { pageIndex: area.pageIndex, rect: area.rect, frac: area.frac || null, ratio: (area.rect[3] - area.rect[1]) / Math.max(1, w) };
     await this.API.IO.write(this.fileOf(libKey, true), bytes);
     await this.saveIndex();
     return this.remember(libKey, entry, await this.API.IO.read(this.fileOf(libKey)), bytes);
@@ -511,12 +513,13 @@ BetterTabs.HoverPreview = class {
   }
 
   /**
-   * H3: the picture becomes a view of the whole document. It starts exactly
-   * where the picture was (the page with the title, or the part from the
-   * title down) and scrolls without steps through the pages, which lie
-   * below each other with a small gap, as in the reader; pages are made as
-   * they come into view. Optionally the number of the page in the middle of
-   * the view below left.
+   * H3: the picture becomes a view of the whole document. Pages fill the
+   * width of the frame (whole and centered) and lie below each other with a
+   * small gap, as in the reader; they are made as they come into view. The
+   * view starts where the picture was: the page with the title, the title
+   * itself, or the part chosen by hand (on any page; the pages before it can
+   * be scrolled to). Optionally the number of the page in the middle of the
+   * view below left.
    */
   live(fig, img, pic, w, h) {
     const bar = this.bar;
@@ -524,17 +527,12 @@ BetterTabs.HoverPreview = class {
     const win = bar.win;
     const GAP = 8;
     const itemID = SB.DocumentAPI.pdfItem && this.itemOf(pic);
-    // Width of a page and its left edge: as in the picture
-    let pageW = w;
-    let left = 0;
+    // Every page as wide as the frame, so that it is seen whole
+    const pageW = w;
+    const left = 0;
     let start = 0;
-    const custom = SB.setting("hoverPreviewSize") === "custom" && !pic.custom;
-    if (custom) {
-      const t = pic.title || { left: 0, right: 1, top: 0 };
-      pageW = w / Math.max(.2, t.right - t.left);
-      left = -t.left * pageW;
-    }
-    const P = pic.pageIndex || 0;
+    const fromTitle = SB.setting("hoverPreviewSize") === "custom" && !pic.custom;
+    const P = pic.custom ? pic.custom.pageIndex || 0 : pic.pageIndex || 0;
     const pages = []; // { el, h, img, state }
     const est = pageW * (pic.ratio || 1.414);
     const scroller = bar.h("div", "btabs-hps-scroll");
@@ -598,7 +596,7 @@ BetterTabs.HoverPreview = class {
         im.src = url;
         p.el.append(im);
       };
-      if (i === P && !pic.custom) {
+      if (i === (pic.pageIndex || 0) && !pic.custom) {
         done(pic.url);
       }
       else {
@@ -610,7 +608,9 @@ BetterTabs.HoverPreview = class {
       add();
     }
     layout();
-    start = pages[P].top + (custom ? Math.min((pic.title ? pic.title.top : 0) * est, Math.max(0, est - h)) : 0);
+    // Start at the title, or at the top of the part chosen by hand (a little above it)
+    const topPart = pic.custom ? (pic.custom.frac ? pic.custom.frac.top : 0) : fromTitle && pic.title ? pic.title.top : 0;
+    start = pages[P].top + Math.max(0, topPart * est - (pic.custom ? 4 : 0));
     const update = () => {
       const top = scroller.scrollTop;
       const bottom = top + h;

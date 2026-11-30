@@ -105,6 +105,15 @@ Changes for the next release are collected here. The section is renamed to the v
 - **Menus:** the action menu ends with “Settings…”; Zotero's menu View has “Better Tabs Actions ▸” and “Better Tabs Settings…” below “Show Tabs Menu”.
 - Zotero's settings window opens wide enough for the whole page of Better Tabs and at least two thirds of the screen high.
 ### Changed
+- **Defaults:** groups have a light fill on the group tab and a continuous line below their tabs; no number of tabs; no space between groups; the close button appears after 2 s; the on/off button in the tab bar is off (it can be switched on under General → Tab Bar); the accent color is Zotero's blue.
+- **Accent color** (General → Colors): Zotero Blue, Tab Teal, Gray or a custom color; it also colors the reading progress. Library icon and stack follow it or get a color of their own (advanced).
+- **Number of tabs:** one choice Off / After the name / Badge instead of a switch and a position; “Number when unfolding” is a basic setting.
+- **Pinned Groups:** a card of its own under Groups (“Shows: Icon / Name”); the card Pinned Tabs keeps the switch of the function.
+- “Text size” is now “Tab bar size”; new option “Shadow of the selected tab” in the card Size and Shape.
+- Tab overview: sorting and filtering by reading time and ranking are advanced; the search field pulled out of the button is a basic setting.
+- **Buttons of the tab overview** have the color of the tab bar, gray under the pointer and white like a selected tab while their list or menu is open.
+- **Settings page:** without the advanced settings nothing points to them (a dot at the switch shows hidden values that differ); with them, advanced settings carry a colored line at their edge. The tabs of the page stay at the top with the preview; the window opens with three quarters of the screen's height. A click in the preview leads from a tab to Labels, from a group tab to Look and from a pinned group to Pinned Groups. The preview shows a flexible library tab as wide as in the tab bar and scrolls with the wheel when the tabs do not fit. A card's reset button no longer shows for a switched-off function.
+- **Scrollable preview:** pages fill the width of the frame and are seen whole; with a part chosen by hand it starts there, and the pages before it can be scrolled to.
 - **Every function card has a switch** in its head: Tooltip, Unfold on hover, Automatic grouping, Windows, Tab overview, Keyboard shortcuts, Undo and the tab bar of Better Tabs. Turning a card off keeps its values. Existing settings are migrated (automatic grouping “Off” becomes the switch off; windows stay on if one of their parts was on).
 - **Basic profile:** choices show only their basic variants until “Advanced settings” is on (a chosen value outside them stays visible). The options table in the roadmap lists the variants per setting; a test checks it against the code.
 - **Reading progress:** thickness 1–3 px (default 2 px), color “Gray” (Zotero's hover gray), the dot is 2 px larger than the line and the line no longer moves when switching between bar and dot; correct position in horizontal, wrapped and page-by-page reading.
@@ -157,6 +166,8 @@ Changes for the next release are collected here. The section is renamed to the v
 - New defaults: the close button appears after 1000 ms (was 3000 ms), animations take 120 ms (was 160 ms), the number of tabs is not shown when a group unfolds.
 - Settings preview: drawn smaller (down to 70 %) when the bar does not fit, so that no element covers another; hovering an element names every card that changes it, with the tab of the settings and the part of the card.
 ### Fixed
+- The continuous line of a group covered the edge and the shadow of the selected tab; the outer border of a group could be covered by its neighbors.
+- The name of a group being edited ran out of the group tab; its text could not be selected with the mouse and the caret was hidden.
 - The tooltip with a scrollable preview did not appear at all.
 - Ctrl/Cmd+Z did nothing for settings stored before Undo had a default shortcut; it now also reopens a single closed tab in its group.
 - Window groups (Zotero 10): switching to another document of a group, closing the visible one and turning off the tab bar of document windows showed no window again, because Zotero always reports a window as visible. Better Tabs now keeps track of the windows it hides itself.

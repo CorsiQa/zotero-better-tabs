@@ -254,9 +254,9 @@ BetterTabs.GroupPanel = {
   /** CSS in the main window: name field, panel in the style of Zotero's menus, swatches, picker. */
   get CSS() {
     return `
-.btabs-head .btabs-head-input { box-sizing: content-box; flex: none; min-width: 2ch; max-width: 22em; margin: 0; padding: 0; border: 0; border-radius: 0;
+.btabs-head .btabs-head-input { box-sizing: content-box; flex: 0 1 auto; min-width: 2ch; max-width: 100%; margin: 0; padding: 0; border: 0; border-radius: 0;
   font: inherit; font-weight: 600; color: inherit; background: transparent; outline: none; box-shadow: none; -moz-appearance: none; appearance: none;
-  -moz-window-dragging: no-drag; caret-color: currentColor; }
+  -moz-window-dragging: no-drag; caret-color: currentColor; -moz-user-select: text; user-select: text; cursor: text; }
 .btabs-head .btabs-head-input::selection { background: color-mix(in srgb, var(--btabs-accent) 30%, transparent); color: inherit; }
 /* The panel is a menu in the style of Zotero's context menus (menu-style.js) */
 .btabs-gpanel { position: fixed; z-index: 2147483646; min-width: 200px; max-width: 300px; }

@@ -239,11 +239,14 @@ BetterTabs.TabBar = class {
     return ["btabs-h-small", "btabs-h-normal", "btabs-h-large", "btabs-h-two"];
   }
 
-  /** Accent color of Better Tabs' own highlights: Tab Teal, Zotero's blue or a chosen color. */
+  /** Accent color of Better Tabs' own highlights: Zotero's blue, Tab Teal, gray or a chosen color. */
   accentCSS() {
     const mode = this.setting("accentMode");
     if (mode === "zotero") {
       return ".btabs-bar { --btabs-accent: var(--accent-blue, #4072e5); }";
+    }
+    if (mode === "gray") {
+      return ".btabs-bar { --btabs-accent: var(--fill-secondary, #8c8c8c); }";
     }
     if (mode === "custom") {
       return `.btabs-bar { --btabs-accent: ${this.SB.normalize(this.setting("accentColor")) || "#027b6f"}; }`;
@@ -261,8 +264,10 @@ BetterTabs.TabBar = class {
     this.style.textContent = this.css();
     const bar = this.bar;
     bar.classList.toggle("btabs-noicon", s("tabIcon") === "none");
-    bar.dataset.iconColor = s("iconColor");
+    const icon = this.SB.iconLook(s);
+    bar.dataset.iconColor = icon.mode;
     bar.classList.toggle("btabs-two", !!s("twoLines"));
+    bar.classList.toggle("btabs-nosel", !s("selectedShadow"));
     bar.classList.toggle("btabs-end", s("tabAlign") === "end");
     bar.classList.toggle("btabs-sep-lib", !!s("separatorLibrary"));
     bar.classList.toggle("btabs-sep-pin", !!s("separatorPinned"));
@@ -281,6 +286,7 @@ BetterTabs.TabBar = class {
     bar.classList.toggle("btabs-strongfill", this.SB.Marks.values(marks).strongFill);
     this.SB.Marks.applyBar(bar, s, this.win);
     bar.style.setProperty("--btabs-anim", s("animationDuration") + "ms");
+    bar.style.setProperty("--btabs-icon-custom", icon.color);
     // Pinned zone before or after the strip
     if (s("pinAlign") === "end") {
       this.inner.insertBefore(this.pinZone, this.tools);
@@ -343,6 +349,9 @@ ${size.icon !== 1 ? `.btabs-bar .tab-icon, .btabs-bar .btabs-pin-icon, .btabs-ov
 .btabs-bar .tab.btabs-marked { outline: 1.5px solid var(--btabs-accent); outline-offset: 0;
   background-color: color-mix(in srgb, var(--btabs-accent) 10%, var(--material-tabbar)); }
 .btabs-bar .tab.btabs-marked.selected { background-color: var(--material-button); }
+/* Without the shadow of the selected tab (setting): only its white surface stays */
+.btabs-bar.btabs-nosel { --btabs-sel: 0 0 #0000; }
+.btabs-bar.btabs-nosel:not(.btabs-frame) .tab.selected:not([class*='btabs-st-']), .btabs-bar.btabs-nosel:not(.btabs-frame) .tab.btabs-pv-sel:not([class*='btabs-st-']) { box-shadow: none !important; }
 /* T3: icon of the document type */
 .btabs-noicon .btabs-strip > .tab .tab-icon { display: none; }
 .btabs-noicon .btabs-strip > .tab .tab-name { margin-inline-start: 0; }
@@ -463,7 +472,8 @@ ${size.icon !== 1 ? `.btabs-bar .tab-icon, .btabs-bar .btabs-pin-icon, .btabs-ov
 .btabs-bar { --btabs-icon-color: var(--accent-blue, #4072e5); }
 .btabs-bar[data-icon-color="teal"] { --btabs-icon-color: ${this.SB.Design && this.SB.Design.color ? this.SB.Design.color("brand", "light") || "#027b6f" : "#027b6f"}; }
 @media (prefers-color-scheme: dark) { .btabs-bar[data-icon-color="teal"] { --btabs-icon-color: ${this.SB.Design && this.SB.Design.color ? this.SB.Design.color("brand", "dark") || "#39c5b3" : "#39c5b3"}; } }
-.btabs-bar[data-icon-color="none"] { --btabs-icon-color: var(--fill-secondary); }
+.btabs-bar[data-icon-color="gray"] { --btabs-icon-color: var(--fill-secondary); }
+.btabs-bar[data-icon-color="custom"] { --btabs-icon-color: var(--btabs-icon-custom, #027b6f); }
 ${["library", "library-group", "collection", "unfiled", "duplicates", "trash", "trash-full", "publications", "search", "feed", "feed-library", "retracted", "groups"]
     .map(n => `.btabs-bar:not([data-icon-color="zotero"]) .tab.btabs-lib .icon-css.icon-${n} { background: var(--btabs-icon-color) !important;
   mask: url("chrome://zotero/skin/collection-tree/16/light/${n}.svg") center / contain no-repeat; }`).join("\n")}
@@ -515,6 +525,8 @@ ${this.SB.Marks.css(".btabs-bar", ".tab", ".btabs-head")}
 .btabs-strip > .tab.btabs-st-joined, .btabs-spacing .btabs-strip > .tab.btabs-st-joined.btabs-mb-in { margin-inline-start: -4px; }
 /* Group name being edited: the tab itself shows the outline, the field has no frame */
 .btabs-head.btabs-editing { box-shadow: var(--sh-a, 0 0 #0000), 0 0 0 1.5px var(--btabs-accent) !important; }
+/* The name stays inside the group tab while it is edited; a long name scrolls inside the field */
+.btabs-head.btabs-editing { overflow: hidden; }
 /* Collapsing and expanding */
 /* Drawer: the content of a tab stays at its right edge while the tab grows or shrinks */
 .btabs-bar .tab.btabs-anim { overflow: hidden; justify-content: flex-end; padding-inline: 0 !important; }
@@ -1315,13 +1327,13 @@ ${BetterTabs.PreviewPicker.CSS}
       popText.textContent = group.name;
       pop.append(popIcon, popText);
       // The number appears once: not in the unfolded name while the badge shows it
-      if (s("pinUnfoldCount") && !(s("groupCount") && s("groupCountPosition") === "badge")) {
+      if (s("pinUnfoldCount") && !(s("groupCount") === "badge")) {
         const popCount = this.h("span", "btabs-count");
         popCount.textContent = "· " + count;
         pop.append(popCount);
       }
       el.append(pop);
-      if (s("groupCount") && s("groupCountPosition") === "badge") {
+      if (s("groupCount") === "badge") {
         const badge = this.h("span", "btabs-badge");
         badge.textContent = String(count);
         el.append(badge);
@@ -1695,10 +1707,10 @@ ${BetterTabs.PreviewPicker.CSS}
   }
 
   appendCount(el, count) {
-    if (!this.setting("groupCount")) {
+    if (this.setting("groupCount") === "off") {
       return;
     }
-    if (this.setting("groupCountPosition") === "badge") {
+    if (this.setting("groupCount") === "badge") {
       const badge = this.h("span", "btabs-badge");
       badge.textContent = String(count);
       el.append(badge);
@@ -1754,6 +1766,8 @@ ${BetterTabs.PreviewPicker.CSS}
     const color = this.G.colorOf(group);
     const editing = this.editing && this.editing.groupID === g.id ? this.editing.input : null;
     head.className = "btabs-head" + (group.collapsed ? " btabs-collapsed" : "") + (editing ? " btabs-editing" : "");
+    // A field inside an element that can be dragged takes no selection with the mouse and hides its caret (Gecko)
+    head.setAttribute("draggable", editing ? "false" : "true");
     head.style.setProperty("--g", color);
     head.style.setProperty("--g-text", this.SB.textOn(color));
     head.setAttribute("aria-expanded", group.collapsed ? "false" : "true");

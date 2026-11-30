@@ -62,7 +62,7 @@ var BetterTabs = {
     progressOpacity: { def: 100, type: "int", min: 10, max: 100, advanced: true },
     // Smallest size of the visible part (segment, tinted part), so long documents still show it
     progressMinSize: { def: 6, type: "int", min: 2, max: 40, advanced: true },
-    // Card “Size and Shape”
+    // Card “Size and Shape”: size of the whole tab bar (text, tabs, buttons; until the twenty-fourth iteration “Text size”)
     tabTextSize: { def: "normal", type: "enum", values: ["small", "normal", "large"] },
     tabMinWidth: { def: 100, type: "int", min: 40, max: 600 },
     tabMaxWidth: { def: 200, type: "int", min: 40, max: 600 },
@@ -72,6 +72,8 @@ var BetterTabs = {
     tabFrameWidth: { def: 1, type: "int", min: 1, max: 3, advanced: true },
     // Opacity of Zotero's secondary gray; 10 % is about the gray of the hover of a tab
     tabFrameStrength: { def: 10, type: "int", min: 5, max: 100, advanced: true },
+    // Zotero's shadow under the selected tab (off: the selected tab is white without a shadow)
+    selectedShadow: { def: true, type: "bool" },
     // Card “Layout”: alignment and all separators
     tabAlign: { def: "start", type: "enum", values: ["start", "end"] },
     pinAlign: { def: "start", type: "enum", values: ["start", "end"], advanced: true },
@@ -80,8 +82,9 @@ var BetterTabs = {
     separatorLibPinned: { def: false, type: "bool", advanced: true },
     // Basic: on by default and visible in the tab bar
     separatorPinned: { def: true, type: "bool" },
-    // Card “Pinned Tabs”
+    // Card “Pinned Tabs” (tab Tabs): the function; card “Pinned Groups” (tab Groups): how a pinned group looks
     pinEnabled: { def: true, type: "bool" },
+    // square: a square with an icon (“Icon”), named: the group tab with its name (“Name”)
     pinnedGroupShape: { def: "square", type: "enum", values: ["square", "named"] },
     // In the square: the group icon (key "folder" from the time of the folder icon), the initial, the number or nothing
     pinGroupIcon: { def: "folder", type: "enum", values: ["folder", "initial", "count", "none"], advanced: true },
@@ -99,7 +102,7 @@ var BetterTabs = {
     // Width of the list of open tabs; also changed by dragging its edge
     overviewWidth: { def: 380, type: "int", min: 300, max: 720, advanced: true },
     // O6: a search field pulled out of the button (drag its free edge); typing opens the list from the field
-    overviewSearch: { def: false, type: "bool", advanced: true },
+    overviewSearch: { def: false, type: "bool" },
     // The field is pulled out (true) or pushed back into the button (false); set by dragging
     overviewSearchOpen: { def: true, type: "bool", advanced: true },
     // Smallest width 170 px: room for the placeholder “Tab label” (“Beschriftung der Tabs”); a larger font widens it further
@@ -109,8 +112,8 @@ var BetterTabs = {
     // O8: where the search of the list looks (chosen with the magnifier, as in Zotero's search field)
     searchScope: { def: "label", type: "enum", values: ["label", "titleCreator", "fields", "notes", "fulltext", "all"] },
     // O5: sorting and filtering by data of other plugins, only when switched on
-    sortReading: { def: false, type: "bool" },
-    sortRanking: { def: false, type: "bool" },
+    sortReading: { def: false, type: "bool", advanced: true },
+    sortRanking: { def: false, type: "bool", advanced: true },
     // Card “Windows” (W1–W3): the function and its two parts
     windowsEnabled: { def: false, type: "bool" },
     windowTearOff: { def: true, type: "bool" },
@@ -120,7 +123,7 @@ var BetterTabs = {
     groupsEnabled: { def: true, type: "bool" },
     // Close button after dwelling on a group tab or a pinned element, with a question before closing
     dwellClose: { def: true, type: "bool" },
-    dwellCloseDelay: { def: 1000, type: "int", min: 500, max: 10000 },
+    dwellCloseDelay: { def: 2000, type: "int", min: 500, max: 10000 },
     dwellCloseConfirm: { def: true, type: "bool" },
     dragToGroup: { def: true, type: "bool" },
     dragDwell: { def: 300, type: "int", min: 100, max: 500, advanced: true },
@@ -132,9 +135,10 @@ var BetterTabs = {
     // Card “Look”: one style for the group tab (optionally another one while collapsed) and one for its member tabs
     // "border": border inside, "borderOuter": thinner border outside
     // basic: the variants shown while the advanced settings are hidden (the profile of the basic version)
-    headStyle: { def: "border", type: "enum", values: ["none", "dot", "square", "barLeft", "barBottom", "border", "borderOuter", "lightFill", "fill", "glow", "icon", "tintText"],
+    // Default (twenty-fifth iteration): a light fill and a continuous line, close to the groups of Chrome and Firefox
+    headStyle: { def: "lightFill", type: "enum", values: ["none", "dot", "square", "barLeft", "barBottom", "border", "borderOuter", "lightFill", "fill", "glow", "icon", "tintText"],
       basic: ["none", "dot", "barLeft", "barBottom", "border", "lightFill", "fill"] },
-    memberStyle: { def: "barBottom", type: "enum", values: ["none", "dot", "square", "barLeft", "barBottom", "line", "border", "borderOuter", "borderGroup",
+    memberStyle: { def: "line", type: "enum", values: ["none", "dot", "square", "barLeft", "barBottom", "line", "border", "borderOuter", "borderGroup",
       "lightFill", "fill", "area", "glow", "icon", "tintText", "selected", "joined"],
       basic: ["none", "dot", "barLeft", "barBottom", "line", "border", "lightFill"] },
     headCollapsedDiffers: { def: false, type: "bool", advanced: true },
@@ -142,15 +146,15 @@ var BetterTabs = {
     // Strength of all markings (1–10: width of bars and borders, size of dots, glow) and their opacity (10–100 %)
     markSize: { def: 3, type: "int", min: 1, max: 10, advanced: true },
     markOpacity: { def: 100, type: "int", min: 10, max: 100, advanced: true },
-    groupSpacing: { def: true, type: "bool", advanced: true },
+    groupSpacing: { def: false, type: "bool", advanced: true },
     // Icon of groups (group tab, pinned square, vertical list); shown in the group tab before the name
     groupIcon: { def: "stack", type: "enum", values: ["stack", "tabs", "layers", "grid", "folder"], advanced: true },
     groupHeadIcon: { def: true, type: "bool", advanced: true },
     groupPalette: { def: "palTabs", type: "string", max: 30 },
     // Palette “Custom”: up to eight colors, without gaps
     customPalette: { def: [], type: "colors" },
-    groupCount: { def: true, type: "bool" },
-    groupCountPosition: { def: "after", type: "enum", values: ["after", "badge"], advanced: true },
+    // Number of tabs in the group tab: none, after the name or as a badge (until the twenty-fourth iteration a switch and a position)
+    groupCount: { def: "off", type: "enum", values: ["off", "after", "badge"] },
     // Card “Open Collections”
     collectionMenu: { def: true, type: "bool" },
     collectionSubcollections: { def: false, type: "bool" },
@@ -200,15 +204,16 @@ var BetterTabs = {
     libUnfold: { def: "push", type: "enum", values: ["push", "overlay"], advanced: true },
     pinHoverExpand: { def: true, type: "bool" },
     pinUnfold: { def: "push", type: "enum", values: ["push", "overlay"], advanced: true },
-    pinUnfoldCount: { def: false, type: "bool", advanced: true },
+    pinUnfoldCount: { def: false, type: "bool" },
     pinnedNameDelay: { def: 250, type: "int", min: 0, max: 500, advanced: true },
 
     // Tab “General”
-    // Accent color of Better Tabs' own highlights (dragging, marked tabs)
-    accentMode: { def: "teal", type: "enum", values: ["teal", "zotero", "custom"], advanced: true },
-    accentColor: { def: "#027b6f", type: "color", advanced: true },
-    // Color of the library icon and of the stack in the tab overview: Zotero's blue, Tab Teal, or gray like the other icons
-    iconColor: { def: "zotero", type: "enum", values: ["zotero", "teal", "none"] },
+    // Accent color of Better Tabs' own highlights (dragging, marked tabs, reading progress); Zotero's blue by default
+    accentMode: { def: "zotero", type: "enum", values: ["zotero", "teal", "gray", "custom"] },
+    accentColor: { def: "#027b6f", type: "color" },
+    // Color of the library icon and of the stack in the tab overview: the accent color or one of its own
+    iconColor: { def: "accent", type: "enum", values: ["accent", "zotero", "teal", "gray", "custom"], advanced: true },
+    iconColorCustom: { def: "#027b6f", type: "color", advanced: true },
     // Keyboard shortcuts: action → "accel+shift+E" or "" (none)
     // Cards “Shortcuts” and “Undo”: switches of the functions
     shortcutsEnabled: { def: true, type: "bool" },
@@ -216,12 +221,27 @@ var BetterTabs = {
     shortcuts: { def: {}, type: "shortcuts" },
     undoSteps: { def: 30, type: "int", min: 5, max: 200, advanced: true },
     customTabBar: { def: true, type: "bool" },
-    emergencyButton: { def: true, type: "bool" },
+    // The button with the power symbol at the right edge of the tab bar (back to Zotero's tab bar at once)
+    emergencyButton: { def: false, type: "bool" },
 
     // Internal
     recentColors: { def: [], type: "colors" },
     conflictDismissed: { def: [], type: "list" },
     conflictWarned: { def: [], type: "list" },
+  },
+
+  /**
+   * Color of the library icon and of the stack: the accent color or one of
+   * its own. mode: zotero | teal | gray | custom; color: for custom.
+   */
+  iconLook(get = k => this.setting(k)) {
+    let mode = get("iconColor");
+    let color = get("iconColorCustom");
+    if (mode === "accent") {
+      mode = get("accentMode");
+      color = get("accentColor");
+    }
+    return { mode, color: this.normalize(color) || "#027b6f" };
   },
 
   get DEFAULT_SETTINGS() {
@@ -1080,7 +1100,7 @@ BetterTabs.Store = {
   /** Turn unknown or broken content into a valid data object. */
   sanitize(input) {
     const SB = this.SB;
-    const out = { version: 5, settings: SB.DEFAULT_SETTINGS };
+    const out = { version: 6, settings: SB.DEFAULT_SETTINGS };
     const s = Object.assign({}, input && typeof input === "object" && input.settings && typeof input.settings === "object" ? input.settings : {});
     // Values renamed in 1.0.0-beta.1 during development
     for (const k of ["headCollapsedMarker", "headExpandedMarker"]) {
@@ -1133,6 +1153,14 @@ BetterTabs.Store = {
           }
         }
       }
+    }
+    // Twenty-fifth iteration: the number of tabs is one choice; “gray” icons got the name of the accent color
+    if (typeof s.groupCount === "boolean") {
+      s.groupCount = s.groupCount ? (s.groupCountPosition === "badge" ? "badge" : "after") : "off";
+    }
+    delete s.groupCountPosition;
+    if (s.iconColor === "none") {
+      s.iconColor = "gray";
     }
     // Fifteenth iteration: one setting with three values for the icon of the tabs
     if (s.tabIcon === undefined && ("showIcon" in s || "itemTypeIcon" in s)) {
@@ -1271,7 +1299,7 @@ BetterTabs.Store = {
       throw new Error(this.SB.S("importNotSettings"));
     }
     // An export holds the values of its time as they are: no migration of old defaults
-    const clean = this.sanitize({ version: 5, settings: obj.settings }).settings;
+    const clean = this.sanitize({ version: 6, settings: obj.settings }).settings;
     let n = 0;
     for (const key of Object.keys(obj.settings)) {
       if (key in this.SB.SCHEMA && !this.LOCAL.includes(key)) {

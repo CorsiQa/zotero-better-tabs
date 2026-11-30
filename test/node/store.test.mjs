@@ -17,7 +17,7 @@ describe("Store: validation", function () {
     assert.equal(out.settings.pinEnabled, SB.SCHEMA.pinEnabled.def);
     assert.deepEqual(plain(out.settings.titleParts), ["year"]);
     assert.strictEqual(out.settings.tabMinWidth, 120);
-    assert.equal(out.version, 5);
+    assert.equal(out.version, 6);
     // Every key of the schema has a value
     assert.sameMembers(Object.keys(out.settings), Object.keys(SB.SCHEMA));
   });
@@ -86,7 +86,7 @@ describe("Store: settings.json", function () {
     assert.lengthOf(broken, 1);
     assert.equal(env.files.get(broken[0]), "{ broken");
     assert.equal(env.SB.setting("titleFormat"), env.SB.SCHEMA.titleFormat.def);
-    assert.deepEqual(stored(env), { version: 5, settings: {} });
+    assert.deepEqual(stored(env), { version: 6, settings: {} });
   });
 
   it("resets all settings but keeps the language", async function () {
@@ -130,14 +130,14 @@ describe("Store: migration of older files", function () {
     assert.equal(SB.setting("memberStyle"), "barLeft");
     assert.equal(SB.setting("titleFormat"), "parts");
     const file = stored(env);
-    assert.equal(file.version, 5);
+    assert.equal(file.version, 6);
     assert.notProperty(file.settings, "showIcon");
     assert.notProperty(file.settings, "animationDuration");
     assert.equal(env.files.get(SETTINGS + ".bak"), raw, "the old file is kept as a backup");
   });
 
   it("does not rewrite a current file", async function () {
-    const raw = JSON.stringify({ version: 5, settings: { titleFormat: "citation" } }, null, 2);
+    const raw = JSON.stringify({ version: 6, settings: { titleFormat: "citation" } }, null, 2);
     const env = await loadWithStore({ files: { [SETTINGS]: raw } });
     assert.equal(env.files.get(SETTINGS), raw);
     assert.isFalse(env.files.has(SETTINGS + ".bak"));
@@ -182,6 +182,26 @@ describe("Store: functions with switches of their own (twenty-third iteration)",
     // From version 5 on, an empty shortcut is a choice
     const now = SB.Store.sanitize({ version: 5, settings: { shortcuts: { undo: "" } } }).settings;
     assert.deepEqual(now.shortcuts, { undo: "" });
+  });
+});
+
+describe("Store: one choice for the number of tabs, accent color (twenty-fifth iteration)", function () {
+  it("turns the switch and the position of the number of tabs into one choice", function () {
+    const { SB } = load();
+    const S = v => SB.Store.sanitize({ version: 5, settings: v }).settings;
+    assert.equal(S({ groupCount: true }).groupCount, "after");
+    assert.equal(S({ groupCount: true, groupCountPosition: "badge" }).groupCount, "badge");
+    assert.equal(S({ groupCount: false }).groupCount, "off");
+    assert.equal(S({}).groupCount, "off");
+    assert.notProperty(S({ groupCountPosition: "badge" }), "groupCountPosition");
+  });
+
+  it("keeps gray icons and makes Zotero's blue the accent color", function () {
+    const { SB } = load();
+    const S = v => SB.Store.sanitize({ version: 5, settings: v }).settings;
+    assert.equal(S({ iconColor: "none" }).iconColor, "gray");
+    assert.equal(S({}).accentMode, "zotero");
+    assert.equal(S({}).iconColor, "accent");
   });
 });
 

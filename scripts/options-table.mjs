@@ -17,7 +17,7 @@ const core=fs.readFileSync(R+'core.js','utf8');const body=core.slice(core.indexO
 const SCH=eval('('+body.slice(0,i+1)+')');
 const src=fs.readFileSync(R+'prefs-pages.js','utf8');
 // pages
-const pages={renderTabsPage:'Tabs',renderGroupsPage:'Gruppen',renderPopupsPage:'Einblendungen',renderGeneralPage:'Allgemein',overviewCard:'Tabs',progressCard:'Tabs',accentCard:'Allgemein',hoverPreviewRows:'Einblendungen'};
+const pages={renderTabsPage:'Tabs',renderGroupsPage:'Gruppen',renderPopupsPage:'Einblendungen',renderGeneralPage:'Allgemein',overviewCard:'Tabs',progressCard:'Tabs',accentCard:'Allgemein',pinnedGroupsCard:'Gruppen',hoverPreviewRows:'Einblendungen'};
 const fnStarts=[...src.matchAll(/^  (\w+)\(.*\) \{$/gm)].map(m=>({name:m[1],at:m.index}));
 const pageAt=pos=>{let n=null;for(const f of fnStarts){if(f.at<=pos)n=f.name;}return pages[n];};
 // cards
@@ -37,7 +37,7 @@ for(const m of src.matchAll(/field\(S\("(\w+)"\)[^\n]*?(?:seg|rangeSingle|menu|s
 for(const m of src.matchAll(/(?:seg|menu)\("(\w+)", SB\.SCHEMA\.\w+\.values, "(\w+)"/g))prefix[m[1]]??=m[2];
 const manual={titleSeparator:L.optTitleSeparator,hoverPreviewSize:L.optHoverPreviewSize,hoverPreviewDelay:L.optHoverPreviewDelay,tabMinWidth:'Breite der Tabs (min.)',tabMaxWidth:'Breite der Tabs (max.)',instantTooltip:L.optTooltipKind,overviewEnabled:L.optOverviewButton,
  hoverPreviewWidth:'Breite (Ausschnitt)',hoverPreviewHeight:'Höhe (Ausschnitt)',hoverPreviewPageWidth:'Breite (ganze Seite)',groupPalette:L.optPalette,customPalette:'Palette „Eigene“',
- accentColor:L.optAccentColor,shortcuts:'Tastenkürzel',autoGroup:L.optAutoGroup||'Gruppieren nach',autoGroupTags:L.optAutoGroupTags||'Tags',groupIcon:L.subGroupIcon,headStyle:L.optHeadStyle,sortReading:L.optSortReading,sortRanking:L.optSortRanking,progressColor:L.optProgressColorPick,overviewInlineWidth:'Breite der Liste aus dem Suchfeld (Ziehen am Rand; 0 = kleinste)'};
+ accentColor:L.optAccentColor,iconColorCustom:L.optIconColorCustom,shortcuts:'Tastenkürzel',autoGroup:L.optAutoGroup||'Gruppieren nach',autoGroupTags:L.optAutoGroupTags||'Tags',groupIcon:L.subGroupIcon,headStyle:L.optHeadStyle,sortReading:L.optSortReading,sortRanking:L.optSortRanking,progressColor:L.optProgressColorPick,overviewInlineWidth:'Breite der Liste aus dem Suchfeld (Ziehen am Rand; 0 = kleinste)'};
 const unit={tabMinWidth:' px',tabMaxWidth:' px',libWidth:' px',overviewWidth:' px',overviewSearchWidth:' px',hoverPreviewWidth:' px',hoverPreviewHeight:' px',hoverPreviewPageWidth:' px',popoutWidth:' px',markOpacity:' %',progressOpacity:' %',tabFrameStrength:' %',progressMinSize:' px',dwellCloseDelay:' ms',
  dragDwell:' ms',animationDuration:' ms',tooltipDelay:' ms',hoverPreviewDelay:' ms',popoutDelay:' ms',pinnedNameDelay:' ms'};
 const fmt=(k,r)=>{const v=r.def;

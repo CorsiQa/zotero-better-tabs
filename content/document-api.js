@@ -318,13 +318,15 @@ BetterTabs.DocumentAPI = {
     const local = (x, y) => [Math.max(0, Math.min(pr.width, x - off.x - pr.left)), Math.max(0, Math.min(pr.height, y - off.y - pr.top))];
     const [x1, y1] = local(box.left, box.top);
     const [x2, y2] = local(box.right, box.bottom);
+    // Where the area lies on the page, as parts of its width and height (the scrollable preview starts there)
+    const frac = { left: x1 / Math.max(1, pr.width), top: y1 / Math.max(1, pr.height), right: x2 / Math.max(1, pr.width) };
     // Exact PDF points from PDF.js's viewport (rotation, crop box); else from the scale
     try {
       const app = pdfWin.wrappedJSObject ? pdfWin.wrappedJSObject.PDFViewerApplication : pdfWin.PDFViewerApplication;
       const view = app.pdfViewer.getPageView(pageIndex);
       const a = view.viewport.convertToPdfPoint(x1, y1);
       const b = view.viewport.convertToPdfPoint(x2, y2);
-      return { pageIndex, rect: [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])] };
+      return { pageIndex, frac, rect: [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])] };
     }
     catch (e) {
       this.SB.log("PDF viewport not available, using the page size: " + e);
@@ -333,6 +335,6 @@ BetterTabs.DocumentAPI = {
     const scale = (app && app.pdfViewer && app.pdfViewer.currentScale) || 1;
     const k = 1 / (scale * 96 / 72);
     const height = pr.height * k;
-    return { pageIndex, rect: [x1 * k, height - y2 * k, x2 * k, height - y1 * k] };
+    return { pageIndex, frac, rect: [x1 * k, height - y2 * k, x2 * k, height - y1 * k] };
   },
 };

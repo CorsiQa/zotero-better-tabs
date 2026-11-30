@@ -119,11 +119,10 @@ describe("Markings, menus and the settings window", function () {
     await SB().Store.setSettings({ uiAdvanced: false, markSize: 6 });
     const { pw, root, pane } = await openSettings();
     try {
-      // Hidden: advanced rows; kept and marked: an advanced value that differs from its default
+      // Hidden: advanced rows, also a changed one; nothing points to them but a dot at the switch
       assert.isAbove(root.querySelectorAll(".btabs-adv-hidden").length, 5);
-      assert.isAbove(root.querySelectorAll(".btabs-adv-more").length, 0);
-      const kept = root.querySelector(".btabs-adv-kept [data-btabs-keys~='markSize'], [data-btabs-keys~='markSize'].btabs-adv-kept");
-      assert.isOk(kept || root.querySelector(".btabs-adv-kept"), "a changed advanced setting stays visible");
+      assert.equal(root.querySelectorAll(".btabs-adv-more, .btabs-adv-kept").length, 0);
+      assert.isOk(root.querySelector(".btabs-adv-toggle .btabs-adv-dot"), "a dot: a hidden value differs from its default");
       // The card of the reading progress (all advanced, at its defaults) is hidden
       const progress = [...root.querySelectorAll(".btabs-card")].find(c => c.dataset.title === SB().S("secProgress"));
       assert.isTrue(progress.classList.contains("btabs-adv-hidden"));
@@ -136,9 +135,9 @@ describe("Markings, menus and the settings window", function () {
       // The switch shows everything
       root.querySelector(".btabs-adv-toggle .btabs-switch").click();
       await waitFor(() => SB().setting("uiAdvanced") === true && !pw.document.querySelector("#btabs-root .btabs-adv-hidden"), "all settings to show");
-      // Size of the window: the whole page wide, two thirds of the screen high
+      // Size of the window: the whole page wide, three quarters of the screen high
       const scr = pw.screen;
-      assert.isAtLeast(pw.outerHeight, Math.min(scr.availHeight, Math.round(scr.availHeight * 2 / 3)) - 2);
+      assert.closeTo(pw.outerHeight, Math.min(scr.availHeight, Math.round(scr.availHeight * 3 / 4)), 4);
       const r = pw.document.getElementById("btabs-root").getBoundingClientRect();
       const full = SB().Prefs.current.pageMaxWidth();
       if (scr.availWidth >= r.left + full + 60) {

@@ -204,83 +204,76 @@ BetterTabs.PaneController = class {
   }
 
   /**
-   * Basic mode (switch “Show advanced settings” off): only visibility
-   * changes, never a value. Hidden are the rows of advanced settings (keys
-   * with advanced: true in SB.SCHEMA, and everything in a block “Advanced”),
-   * unless their value differs from the default: then they stay, marked.
-   * A function with an advanced switch that is on shows its options. A card
-   * whose settings are all advanced and at their defaults is hidden; any
-   * other card with hidden rows ends with a link “N more settings”, which
-   * switches the advanced settings on.
+   * Basic mode (switch “Advanced settings” off): only visibility changes,
+   * never a value. Hidden are the rows of advanced settings (keys with
+   * advanced: true in SB.SCHEMA, and everything in a block “Advanced”) and
+   * cards whose settings are all advanced, also when a value differs from
+   * the default; nothing points to them (a dot at the switch says that
+   * hidden values differ). With the advanced settings shown, advanced rows
+   * outside a block “Advanced” are marked like the block: a colored line at
+   * their start.
    */
   applyAdvancedMode(panel) {
     const SB = this.SB;
-    if (SB.setting("uiAdvanced")) {
-      return;
-    }
-    const defs = SB.DEFAULT_SETTINGS;
-    const changed = k => JSON.stringify(SB.rawSetting(k)) !== JSON.stringify(defs[k]);
+    const basic = !SB.setting("uiAdvanced");
     const advKey = k => !!(SB.SCHEMA[k] && SB.SCHEMA[k].advanced);
     const hide = el => el.classList.add("btabs-adv-hidden");
     for (const card of panel.querySelectorAll(".btabs-card")) {
       const sw = card.btabsSwitchKey;
       const ownSwitchOn = !!(sw && advKey(sw) && SB.setting(sw) === true);
       const cardKeys = card.btabsCardKeys || [];
-      if (cardKeys.length && cardKeys.every(advKey) && !cardKeys.some(changed)) {
-        hide(card);
+      if (cardKeys.length && cardKeys.every(advKey)) {
+        basic ? hide(card) : card.classList.add("btabs-adv-card");
         continue;
       }
-      const hiddenKeys = new Set();
       for (const el of card.querySelectorAll("[data-btabs-keys]")) {
         const keys = el.dataset.btabsKeys.split(" ").filter(Boolean);
         const inBlock = !!el.closest(".btabs-adv");
-        if (!inBlock && (!keys.every(advKey) || ownSwitchOn)) {
+        if (inBlock || !keys.every(advKey) || ownSwitchOn) {
+          if (basic && inBlock) {
+            hide(el.closest(".btabs-field") || el);
+          }
           continue;
         }
         const row = el.closest(".btabs-field") || el;
-        if (keys.some(changed)) {
-          if (!row.querySelector(".btabs-adv-badge")) {
-            const badge = this.h("span", { class: "btabs-adv-badge", title: this.S("advKeptTip"), text: this.S("advKept") });
-            const label = row.querySelector(".btabs-field-label");
-            label ? label.append(badge) : row.after(badge);
-          }
-          row.classList.add("btabs-adv-kept");
-          continue;
+        if (basic) {
+          hide(row);
         }
-        hide(row);
-        keys.forEach(k => hiddenKeys.add(k));
-      }
-      // Hints and other rows without a setting inside a block “Advanced”
-      for (const block of card.querySelectorAll(".btabs-adv")) {
-        for (const child of block.children) {
-          if (!child.classList.contains("btabs-subhead-row") && !child.matches("[data-btabs-keys]") && !child.querySelector("[data-btabs-keys]")) {
-            hide(child);
-          }
+        else {
+          row.classList.add("btabs-adv-row");
+          const parent = row.parentElement;
+          parent && !parent.classList.contains("btabs-card-body") && !parent.classList.contains("btabs-box") && row.classList.add("btabs-adv-inner");
         }
       }
+      if (!basic) {
+        continue;
+      }
+      // Blocks “Advanced” go as a whole, with their hints
+      card.querySelectorAll(".btabs-adv").forEach(hide);
       // Containers whose rows are all hidden, the innermost first
       const boxes = [...card.querySelectorAll(".btabs-checks, .btabs-optrow, .btabs-segrow, .btabs-subsec, .btabs-box")].reverse();
       for (const box of boxes) {
-        const rows = [...box.children].filter(c => !c.classList.contains("btabs-subhead-row") && !c.classList.contains("btabs-adv-badge"));
+        const rows = [...box.children].filter(c => !c.classList.contains("btabs-subhead-row"));
         if (rows.length && rows.every(c => c.classList.contains("btabs-adv-hidden"))) {
           hide(box);
         }
       }
-      if (hiddenKeys.size) {
-        const n = hiddenKeys.size;
-        const title = card.dataset.title || "";
-        card.querySelector(".btabs-card-body").append(this.h("button", {
-          class: "btabs-adv-more",
-          on: {
-            click: async () => {
-              await this.own(() => this.Store.setSetting("uiAdvanced", true));
-              this.render();
-              title && this.revealCard(title);
-            },
-          },
-        }, this.S(n === 1 ? "advMoreOne" : "advMore", { n })));
-      }
     }
+  }
+
+  /** Settings set by dragging and the like, not on this page: they do not count as hidden changes. */
+  static get BY_HAND() {
+    return ["uiAdvanced", "uiTab", "overviewSearchOpen", "overviewInlineWidth", "overviewWidth", "overviewSearchWidth", "popoutWidth", "libWidth", "libWidthMode",
+      "recentColors", "conflictDismissed", "conflictWarned"];
+  }
+
+  /** Whether an advanced setting differs from its default (shown as a dot at the switch in basic mode). */
+  hiddenChanges() {
+    const SB = this.SB;
+    const defs = SB.DEFAULT_SETTINGS;
+    const skip = new Set(this.constructor.BY_HAND);
+    return Object.entries(SB.SCHEMA).some(([k, rule]) => rule.advanced && !skip.has(k)
+      && JSON.stringify(SB.rawSetting(k)) !== JSON.stringify(defs[k]));
   }
 
   /** Scroll to the card with this title in the open tab and flash it. */
@@ -299,8 +292,10 @@ BetterTabs.PaneController = class {
   advancedToggle() {
     const on = !!this.SB.setting("uiAdvanced");
     const label = this.h("span", { class: "btabs-adv-label", id: this.SB.uid("btabs-adv") }, this.S("optShowAdvanced"));
-    return this.h("div", { class: "btabs-adv-toggle", title: this.S("infoShowAdvanced") },
+    const dot = !on && this.hiddenChanges();
+    return this.h("div", { class: "btabs-adv-toggle", title: this.S("infoShowAdvanced") + (dot ? "\n\n" + this.S("advHiddenChanged") : "") },
       label,
+      dot ? this.h("span", { class: "btabs-adv-dot", "aria-label": this.S("advHiddenChanged") }) : null,
       this.h("button", {
         class: "btabs-switch",
         role: "switch",
@@ -352,7 +347,9 @@ BetterTabs.PaneController = class {
         this._pageKeys && this._pageKeys.add(k);
       }
       const icon = this.resetIcon(title, cardKeys);
-      icon.hidden = this.isDefault(cardKeys);
+      // While the function is off, its hidden options do not count: the reset shows only for a changed switch
+      icon.btabsShowKeys = switchKey && !on ? [switchKey] : cardKeys;
+      icon.hidden = this.isDefault(icon.btabsShowKeys);
       titleRow.append(icon);
     }
     if (planned) {
@@ -378,10 +375,10 @@ BetterTabs.PaneController = class {
     return card;
   }
 
-  /** Whether all settings of a list have their default values. */
+  /** Whether all settings of a list have their default values (the stored values, not what a switched-off function makes of them). */
   isDefault(keys) {
     const defs = this.SB.DEFAULT_SETTINGS;
-    return keys.every(k => JSON.stringify(this.SB.setting(k)) === JSON.stringify(defs[k]));
+    return keys.every(k => JSON.stringify(this.SB.rawSetting(k)) === JSON.stringify(defs[k]));
   }
 
   /** Small “↺” button in the head of a card: resets the settings of the card. */
@@ -418,7 +415,7 @@ BetterTabs.PaneController = class {
       return;
     }
     for (const el of this.root.querySelectorAll(".btabs-card-reset")) {
-      el.hidden = this.isDefault(el.btabsKeys);
+      el.hidden = this.isDefault(el.btabsShowKeys || el.btabsKeys);
     }
     for (const el of this.root.querySelectorAll(".btabs-page-reset > button")) {
       this.setDisabled(el, this.isDefault(el.btabsKeys));
@@ -779,7 +776,7 @@ BetterTabs.PaneController = class {
     this.root.setAttribute("data-ready", "1");
     this.injectStyle();
     this.render();
-    // After the first layout: room for the whole width of the page and two thirds of the screen's height
+    // After the first layout: room for the whole width of the page and three quarters of the screen's height
     this.win.requestAnimationFrame(() => this.win.setTimeout(() => this.fitWindow(), 0));
     this._unlisten = this.Store.onChange(what => this.onStoreChange(what));
     this._unlistenUpdates = this.SB.Updates.onChange(() => this.updateBadge());
@@ -814,7 +811,8 @@ BetterTabs.PaneController = class {
       const availW = scr.availWidth;
       const availH = scr.availHeight;
       const w = Math.max(win.outerWidth, Math.min(availW, needInner + (win.outerWidth - win.innerWidth)));
-      const h = Math.max(win.outerHeight, Math.min(availH, Math.round(availH * 2 / 3)));
+      // Always three quarters of the screen's height
+      const h = Math.min(availH, Math.round(availH * 3 / 4));
       if (w === win.outerWidth && h === win.outerHeight) {
         return;
       }
@@ -917,6 +915,46 @@ BetterTabs.PaneController = class {
     if (scroller) {
       scroller.scrollTop = scrollTop;
     }
+  }
+
+  /**
+   * The tabs of the settings and the preview stay at the top (sticky): the
+   * preview sits below the tabs, and the gap between them has the color of
+   * the page.
+   */
+  updateSticky() {
+    try {
+      if (!this.navEl || !this.root.isConnected) {
+        return;
+      }
+      const cs = this.win.getComputedStyle(this.navEl);
+      const h = this.navEl.offsetHeight + (parseFloat(cs.marginBottom) || 0);
+      this.root.style.setProperty("--btabs-nav-h", h + "px");
+      // Background of the page: the first element above the root with a color of its own
+      let el = this.root.parentElement;
+      while (el) {
+        const bg = this.win.getComputedStyle(el).backgroundColor;
+        if (bg && bg !== "transparent" && !/rgba\([^)]*,\s*0\)$/.test(bg)) {
+          this.root.style.setProperty("--btabs-page", bg);
+          break;
+        }
+        el = el.parentElement;
+      }
+    }
+    catch (e) {
+      this.SB.logError(e);
+    }
+  }
+
+  /** Bottom edge of what stays at the top of the page (tabs and preview), in the coordinates of the window. */
+  stickyBottom() {
+    const panel = this.panels && this.panels.get(this.tab);
+    const pv = panel && panel.querySelector(".btabs-pv-card");
+    // Where they end once they stick: the top of the scrolling area, the tabs, the preview
+    const scroller = this.findScroller();
+    const top = scroller ? scroller.getBoundingClientRect().top : 0;
+    const nav = parseFloat(this.root.style.getPropertyValue("--btabs-nav-h")) || 0;
+    return top + nav + (pv ? pv.offsetHeight : 0);
   }
 
   /** The element of the settings window that scrolls. */
@@ -1040,6 +1078,7 @@ BetterTabs.PaneController = class {
         this.SB.logError(e);
       }
     }
+    this.win.requestAnimationFrame(() => this.updateSticky());
     if (persist && this.Store.data.settings.uiTab !== id) {
       this.own(() => this.Store.setSetting("uiTab", id));
     }
@@ -1056,7 +1095,15 @@ BetterTabs.PaneController = class {
     if (!card) {
       return;
     }
-    card.scrollIntoView({ block: "center", behavior: "smooth" });
+    // Below the tabs and the preview, which stay at the top
+    const scroller = this.findScroller();
+    const delta = card.getBoundingClientRect().top - (this.stickyBottom() + 10);
+    if (scroller) {
+      scroller.scrollBy({ top: delta, behavior: "smooth" });
+    }
+    else {
+      card.scrollIntoView({ block: "center", behavior: "smooth" });
+    }
     card.classList.remove("btabs-flash");
     // Light up once the card has arrived (after the smooth scrolling)
     this.win.clearTimeout(this._flashTimer);

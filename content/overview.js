@@ -31,8 +31,11 @@ BetterTabs.Overview = class {
   position: relative; flex: none; display: inline-flex; align-items: center; box-sizing: border-box; height: var(--btabs-h);
   margin: 0 2px; padding: 0 var(--btabs-ov-inset); border-radius: 5px;
   font: inherit; font-weight: 400; line-height: 1; font-variant-numeric: tabular-nums; color: var(--fill-secondary);
-  background: var(--material-button); box-shadow: none; transition: box-shadow .1s ease-out; -moz-window-dragging: no-drag; }
-.btabs-ov:hover, .btabs-ovs-open:hover { box-shadow: 0 0 0 .5px rgba(0,0,0,.05), 0 .5px 2.5px rgba(0,0,0,.3); }
+  background: transparent; box-shadow: none; transition: background-color .1s ease-out; -moz-window-dragging: no-drag; }
+/* Like a tab: the color of the tab bar, gray under the pointer, white with the shadow of the selected tab while
+   its list or menu is open (or the field has the cursor) */
+.btabs-ov.btabs-ov-on, .btabs-ovs-open.btabs-ov-on, .btabs-ovs-open.btabs-ovs-active {
+  background: var(--material-button); box-shadow: var(--btabs-sel, 0 0 0 .5px rgba(0,0,0,.05), 0 .5px 2.5px rgba(0,0,0,.3)); }
 .btabs-ov-part { appearance: none; -moz-appearance: none; flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
   box-sizing: border-box; height: var(--btabs-ov-box); min-width: 26px; margin: 0; padding: 0; border: 0; border-radius: 5px;
   font: inherit; color: inherit; background: transparent; box-shadow: none; cursor: default; }
@@ -87,7 +90,8 @@ BetterTabs.Overview = class {
 .btabs-ovs.btabs-ovs-start { margin-inline-end: 6px; }
 /* Field and button pulled apart: one element in the look of the button alone (shadow only on hover).
    The cursor in the field changes nothing. */
-.btabs-ovs-open { background: var(--material-button); box-shadow: none; transition: box-shadow .1s ease-out; }
+.btabs-ovs-open { background: transparent; box-shadow: none; transition: background-color .1s ease-out; }
+.btabs-ovs-open:not(.btabs-ov-on):not(.btabs-ovs-active):hover { background: var(--fill-quinary, rgba(0,0,0,.05)); }
 .btabs-ovs-open > .btabs-ov, .btabs-ovs-open > .btabs-ov:hover { background: transparent; box-shadow: none; }
 /* While the list lies over it */
 .btabs-ovs-covered { visibility: hidden; }
@@ -230,6 +234,13 @@ BetterTabs.Overview = class {
     this.listBtn = list;
     this.updateCount();
     return b;
+  }
+
+  /** The button (and the field pulled out of it) is white like a selected tab while its list or menu is open. */
+  markOn(on) {
+    for (const el of [this.btn, this.group]) {
+      el && el.classList.toggle("btabs-ov-on", !!on);
+    }
   }
 
   updateCount() {
@@ -490,9 +501,11 @@ BetterTabs.Overview = class {
     this.fillActionMenu(popup);
     (doc.getElementById("mainPopupSet") || doc.documentElement).append(popup);
     this.actionsOpen = true;
+    this.markOn(true);
     popup.addEventListener("popuphidden", (e) => {
       if (e.target === popup) {
         this.actionsOpen = false;
+        this.markOn(false);
         popup.remove();
       }
     });
@@ -795,6 +808,7 @@ BetterTabs.Overview = class {
       this.close();
     }
     this.inline = inline;
+    this.markOn(true);
     bar.hideTip();
     SB.GroupPanel.close(true);
     const h = (tag, cls) => bar.h(tag, cls);
@@ -955,6 +969,7 @@ BetterTabs.Overview = class {
     if (!this.panel) {
       return;
     }
+    this.markOn(false);
     this.menu = null;
     this.cleanup && this.cleanup();
     this.cleanup = null;

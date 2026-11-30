@@ -93,14 +93,23 @@ BetterTabs.PREFS_CSS = `
 #btabs-root .btabs-adv-toggle { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--btabs-muted); }
 #btabs-root .btabs-adv-toggle > .btabs-switch { margin: 0; }
 #btabs-root .btabs-adv-hidden { display: none !important; }
-#btabs-root .btabs-adv-badge { display: inline-block; margin-inline: 6px 0; padding: 0 5px; border-radius: 4px; font-size: 10.5px; line-height: 15px;
-  font-weight: 500; vertical-align: middle; color: var(--btabs-muted); background: var(--fill-quinary, rgba(0,0,0,.06)); }
-#btabs-root .btabs-adv-more { -moz-appearance: none; appearance: none; align-self: flex-start; margin: 2px 0 0; padding: 0; border: 0; background: none;
-  font: inherit; font-size: 12px; color: var(--accent-blue, #4072e5); cursor: pointer; }
-#btabs-root .btabs-adv-more:hover { text-decoration: underline; }
+/* Basic mode: a dot at the switch while hidden advanced values differ from their defaults */
+#btabs-root .btabs-adv-dot { width: 6px; height: 6px; margin-inline-start: -4px; border-radius: 50%; background: var(--btabs-accent); flex: none; }
+/* Advanced settings shown: set apart by a thin line in the accent color at their start (blocks “Advanced”,
+   single advanced rows, cards of advanced functions); the line sits on the edge of the card */
+#btabs-root { --btabs-adv-line: color-mix(in srgb, var(--btabs-accent) 55%, transparent); }
+#btabs-root .btabs-card-body > .btabs-adv, #btabs-root .btabs-card-body > .btabs-adv-row,
+#btabs-root .btabs-box > .btabs-adv, #btabs-root .btabs-box > .btabs-adv-row { box-shadow: inset 2px 0 0 var(--btabs-adv-line); }
+#btabs-root .btabs-subsec .btabs-adv, #btabs-root .btabs-adv-row.btabs-adv-inner {
+  margin-inline-start: -8px; padding-inline-start: 8px; box-shadow: inset 2px 0 0 var(--btabs-adv-line); }
+#btabs-root .btabs-adv-card > .btabs-card-head { box-shadow: inset 2px 0 0 var(--btabs-adv-line); }
+#btabs-root .btabs-adv-card > .btabs-card-body { box-shadow: inset 2px 0 0 var(--btabs-adv-line); }
 #btabs-root .btabs-lang { margin: 0; min-width: 0; }
+/* The tabs of the settings stay at the top while the page scrolls, the preview below them; the shadow
+   in the color of the page covers the gap between both */
 #btabs-root .btabs-tabs { display: flex; gap: 4px; padding: 4px; margin-bottom: 12px; border-radius: 6px; background: var(--btabs-head);
-  border: 1px solid var(--btabs-line); }
+  border: 1px solid var(--btabs-line); position: sticky; top: 0; z-index: 7;
+  box-shadow: 0 -12px 0 0 var(--btabs-page, var(--material-background, #fff)), 0 12px 0 1px var(--btabs-page, var(--material-background, #fff)); }
 #btabs-root .btabs-tab { -moz-appearance: none; appearance: none; flex: 1; margin: 0; min-width: 0; padding: 6px 10px; border: none; border-radius: 4px;
   background: transparent; color: inherit; font: inherit; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #btabs-root .btabs-tab:hover { background: var(--fill-quinary, rgba(127,127,127,.15)); }
@@ -245,7 +254,7 @@ BetterTabs.PREFS_CSS = `
 #btabs-root .btabs-pal-row:focus-visible { outline: 2px solid var(--btabs-accent); outline-offset: -2px; }
 
 /* ---- Live preview of the tab bar (WYSIWYG) ------------------------------ */
-#btabs-root .btabs-pv-card { position: sticky; top: 0; z-index: 6; overflow: visible; }
+#btabs-root .btabs-pv-card { position: sticky; top: var(--btabs-nav-h, 0px); z-index: 6; overflow: visible; }
 #btabs-root .btabs-pv-card > .btabs-card-head { border-radius: 6px 6px 0 0; }
 #btabs-root .btabs-pv-wrap { position: relative; overflow: visible; padding: 0; }
 #btabs-root .btabs-sepchar { font-weight: 800; padding: 0 .05em; }
