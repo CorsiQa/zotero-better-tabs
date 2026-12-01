@@ -63,10 +63,11 @@ describe("Startup", function () {
   });
 
   it("stores only the changed settings in its data folder", async function () {
-    // reset() set the language and switched animations off; everything else is at its default
+    // reset() set the language and switched animations off; everything else is at its default (the notice about
+    // reduced motion was checked once at the start)
     const file = await waitFor(() => readData("settings.json"), dataPath("settings.json"));
-    assert.equal(file.version, 7);
-    assert.deepEqual(file.settings, { language: "en", animations: false });
+    assert.equal(file.version, 8);
+    assert.deepEqual(file.settings, { language: "en", animations: false, motionNoticeShown: true });
   });
 
   it("knows the tab functions of the running Zotero", function () {

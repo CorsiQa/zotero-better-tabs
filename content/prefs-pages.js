@@ -1,8 +1,9 @@
 /* Better Tabs – settings page: content of the tabs
  *
- * Structure agreed on 2026-11-24 (see ROADMAP.md and the design system
- * “Better for Zotero”, section “Settings and controls”): Tabs, Groups,
- * Pop-ups, General, About. Tabs are families of functions; every card is one
+ * Structure agreed on 2026-11-24 and rearranged on 2026-12-01 (see
+ * ROADMAP.md and the design system “Better for Zotero”, section “Settings
+ * and controls”): Tabs, Groups, Pop-ups (“Einblendungen”), General, About.
+ * All delays and animations are in one card under General. Tabs are families of functions; every card is one
  * function with its switch in the head. Inside a card: the main choice
  * first, then the options that depend on it, and at the end the block
  * “Advanced” with fine values and rare variants (keys with advanced: true in
@@ -63,7 +64,9 @@ Object.assign(BetterTabs.PaneController.prototype, {
     if (!this.sharedPreview.el.parentNode) {
       slot.append(this.sharedPreview.el);
     }
-    return card;
+    // The card stays at the top inside a square box in the color of the page: content scrolled up below it
+    // does not show beside its rounded corners
+    return this.h("div", { class: "btabs-pv-sticky" }, card);
   },
 
   /**
@@ -174,15 +177,14 @@ Object.assign(BetterTabs.PaneController.prototype, {
       this.check("separatorLibrary", "optSeparatorLibrary"),
       pinOn ? this.check("separatorLibPinned", "optSeparatorLibPinned") : null));
 
-    // Library tab (T8): its own size, the path of the collection, or a square button
-    const libSquare = SB.setting("libMode") === "square";
-    const libAdv = [];
-    if (!libSquare) {
-      libAdv.push(this.field(S("optLibWidthMode"), this.seg("libWidthMode", SB.SCHEMA.libWidthMode.values, "libWidth_", { rerender: true, tooltips: true }), S("infoLibWidthMode")));
-      if (SB.setting("libWidthMode") === "fixed") {
-        libAdv.push(this.field(S("optLibWidth"), this.rangeSingle("libWidth", { step: 10, unit: "px" })));
-      }
-    }
+    // Width of the tabs: flexible (limits of Better Tabs for the size of the tab bar) or a range of one's own
+    const range = SB.setting("tabWidthMode") === "range";
+    const widths = BetterTabs.TabBar.tabWidths(k => SB.setting(k));
+    const widthRows = [this.field(S("optTabWidthMode"), this.seg("tabWidthMode", SB.SCHEMA.tabWidthMode.values, "tabWidth_", { rerender: true, tooltips: true }),
+      S("infoTabWidthMode"))];
+    widthRows.push(range
+      ? this.field(S("optTabWidth"), this.rangePair("tabMinWidth", "tabMaxWidth", { sliderMin: 60, sliderMax: 300 }), S("infoTabWidth"))
+      : this.hint(S("hintTabWidthFlex", { min: widths.min, max: widths.max, scroll: widths.scroll })));
 
     // Order by relevance: what is used often comes first
     panel.append(
@@ -191,9 +193,9 @@ Object.assign(BetterTabs.PaneController.prototype, {
         keys: ["titleFormat", "titleParts", "titleSeparator", "citationLength", "tabIcon"] },
       ...labelRows, this.advanced(labelAdv)),
       this.featureCard({ title: S("secShape"), info: S("infoShape"), desc: S("cardShape"),
-        keys: ["tabMinWidth", "tabMaxWidth", "tabTextSize", "twoLines", "tabFrame", "tabFrameWidth", "tabFrameStrength", "selectedShadow"] },
-      this.field(S("optTabWidth"), this.rangePair("tabMinWidth", "tabMaxWidth", { sliderMin: 60, sliderMax: 300 }), S("infoTabWidth")),
-      this.field(S("optTabTextSize"), this.seg("tabTextSize", SB.SCHEMA.tabTextSize.values, "textSize_")),
+        keys: ["tabWidthMode", "tabMinWidth", "tabMaxWidth", "tabTextSize", "twoLines", "tabFrame", "tabFrameWidth", "tabFrameStrength", "selectedShadow"] },
+      this.field(S("optTabTextSize"), this.seg("tabTextSize", SB.SCHEMA.tabTextSize.values, "textSize_", { rerender: true })),
+      ...widthRows,
       this.h("div", { class: "btabs-checks" }, this.check("twoLines", "optTwoLines"),
         // Gray frame around every tab (in the color of Zotero's hover); markings of groups that use the edge replace it
         this.check("tabFrame", "optTabFrame", { rerender: true, info: S("infoTabFrame") }),
@@ -207,17 +209,10 @@ Object.assign(BetterTabs.PaneController.prototype, {
       // The line after the pinned tabs is on by default and visible, so it is a basic setting
       pinOn ? this.h("div", { class: "btabs-checks" }, this.check("separatorPinned", "optSeparatorPinned")) : null,
       this.advanced(layoutAdv)),
-      // Pinned tabs (P1): the function; how pinned groups look is under “Groups”, unfolding on hover under “Pop-ups”
-      this.featureCard({ title: S("secPinned"), info: S("infoPinned"), desc: S("cardPinned"), switchKey: "pinEnabled", keys: [] },
-        pinOn ? this.hint(S("hintPinned")) : null),
-      this.featureCard({ title: S("secLibraryTab"), info: S("infoLibraryTab"), desc: S("cardLibraryTab"),
-        keys: ["libMode", "libWidthMode", "libWidth", "libPath"] },
-      this.field(S("optLibMode"), this.seg("libMode", SB.SCHEMA.libMode.values, "libMode_", { rerender: true })),
-      // Unfolding on hover is with the other pop-ups
-      libSquare ? this.hint(S("hintLibUnfold")) : null,
-      this.h("div", { class: "btabs-checks" }, this.check("libPath", "optLibPath", { rerender: true })), this.hint(S("hintLibPath")),
-      this.advanced(libAdv)),
-      this.overviewCard(),
+      // Pinned tabs (P1): the function and its unfolding on hover; how pinned groups look is under “Groups”
+      this.featureCard({ title: S("secPinned"), info: S("infoPinned"), desc: S("cardPinned"), switchKey: "pinEnabled", keys: ["pinUnfold"] },
+        this.field(S("optPinUnfold"), this.seg("pinUnfold", SB.SCHEMA.pinUnfold.values, "unfold_", { tooltips: true }), S("infoPinUnfold")),
+        this.hint(S("hintPinned"))),
       this.featureCard({ title: S("secWindows"), info: S("infoWindows"), desc: S("cardWindows"), switchKey: "windowsEnabled",
         keys: ["windowTearOff", "windowTabBar"] },
       this.h("div", { class: "btabs-checks" },
@@ -226,6 +221,29 @@ Object.assign(BetterTabs.PaneController.prototype, {
       this.hint(S("hintWindowTabBar"))),
       this.progressCard(),
     );
+  },
+
+  /**
+   * T8: library tab – its own size, the path of the collection, or a square
+   * button; unfolding on hover with every width (tab “Pop-ups”).
+   */
+  libraryCard() {
+    const S = (k, a) => this.S(k, a);
+    const SB = this.SB;
+    const libSquare = SB.setting("libMode") === "square";
+    const libAdv = [];
+    if (!libSquare) {
+      libAdv.push(this.field(S("optLibWidthMode"), this.seg("libWidthMode", SB.SCHEMA.libWidthMode.values, "libWidth_", { rerender: true, tooltips: true }), S("infoLibWidthMode")));
+      if (SB.setting("libWidthMode") === "fixed") {
+        libAdv.push(this.field(S("optLibWidth"), this.rangeSingle("libWidth", { step: 10, unit: "px" })));
+      }
+    }
+    return this.featureCard({ title: S("secLibraryTab"), info: S("infoLibraryTab"), desc: S("cardLibraryTab"),
+      keys: ["libMode", "libUnfold", "libWidthMode", "libWidth", "libPath"] },
+    this.field(S("optLibMode"), this.seg("libMode", SB.SCHEMA.libMode.values, "libMode_", { rerender: true })),
+    this.field(S("optLibUnfold"), this.seg("libUnfold", SB.SCHEMA.libUnfold.values, "unfold_", { tooltips: true }), S(libSquare ? "infoLibUnfoldSquare" : "infoLibUnfold")),
+    this.h("div", { class: "btabs-checks" }, this.check("libPath", "optLibPath", { rerender: true })), this.hint(S("hintLibPath")),
+    this.advanced(libAdv));
   },
 
   /**
@@ -368,10 +386,6 @@ Object.assign(BetterTabs.PaneController.prototype, {
       range.addEventListener("click", () => this.win.setTimeout(sync, 100));
       adv.push(this.field(this.S(key === "hoverPreviewHeight" ? "optHoverPreviewHeight" : "optHoverPreviewWidth"), range));
     }
-    // Own delay of the preview: applies while it does not appear together with the tooltip
-    if (!(SB.setting("instantTooltip") && SB.setting("previewWithTooltip"))) {
-      adv.push(this.field(this.S("optHoverPreviewDelay"), this.rangeSingle("hoverPreviewDelay", { step: 50 }), this.S("infoHoverPreviewDelay")));
-    }
     // H3: scroll through the document in the preview (an additional function); the page number is an advanced option
     const scroll = SB.setting("hoverPreviewScroll");
     const scrollRow = this.h("div", { class: "btabs-checks" }, this.check("hoverPreviewScroll", "optHoverPreviewScroll", { rerender: true, info: this.S("infoHoverPreviewScroll") }));
@@ -455,36 +469,20 @@ Object.assign(BetterTabs.PaneController.prototype, {
     // Number of tabs: one choice of three (off by default)
     const countRows = [this.field(S("optGroupCount"), this.seg("groupCount", SB.SCHEMA.groupCount.values, "count_"))];
 
-    // Close button after dwelling on a group tab or a pinned element
-    const dwellRows = [this.h("div", { class: "btabs-checks" }, this.check("dwellClose", "optDwellClose", { rerender: true }))];
+    // Close button after dwelling on a group tab or a pinned element (its delay is in the card “Timing and Animations”)
+    const dwellRows = [this.h("div", { class: "btabs-checks" }, this.check("dwellClose", "optDwellClose", { rerender: true, info: S("infoDwellCloseTiming") }))];
     if (SB.setting("dwellClose")) {
-      dwellRows.push(this.field(S("optDwellCloseDelay"), this.rangeSingle("dwellCloseDelay", { step: 250, unit: "ms" })),
-        this.h("div", { class: "btabs-checks" }, this.check("dwellCloseConfirm", "optDwellCloseConfirm", { info: S("infoDwellCloseConfirm") })));
-    }
-
-    const behaviorAdv = [];
-    if (SB.setting("dragToGroup")) {
-      behaviorAdv.push(this.field(S("optDragDwell"), this.rangeSingle("dragDwell", { step: 50 })));
-    }
-    if (SB.setting("animations")) {
-      behaviorAdv.push(this.field(S("optAnimationDuration"), this.rangeSingle("animationDuration", { step: 10 }), S("infoAnimationDuration")));
+      dwellRows.push(this.h("div", { class: "btabs-checks" }, this.check("dwellCloseConfirm", "optDwellCloseConfirm", { info: S("infoDwellCloseConfirm") })));
     }
 
     panel.append(
       this.previewCard(),
       // Groups: the switch for all of groups, how groups are made and how they move (G1, G3, D3)
       this.featureCard({ title: S("secGroupBehavior"), info: S("infoGroups"), desc: S("cardGroupBehavior"), switchKey: "groupsEnabled",
-        keys: ["dragToGroup", "dragDwell", "animations", "animationDuration", "ignoreReducedMotion", "dwellClose", "dwellCloseDelay", "dwellCloseConfirm", "guestTab"] },
+        keys: ["dragToGroup", "dwellClose", "dwellCloseConfirm", "guestTab"] },
         this.h("div", { class: "btabs-checks" },
-          this.check("dragToGroup", "optDragToGroup", { info: S("hintDragToGroup"), rerender: true }),
-          this.check("guestTab", "optGuestTab", { info: S("infoGuestTab") }),
-          this.check("animations", "optAnimations", { info: S("infoAnimations"), rerender: true })),
-        // The system asks for reduced motion: say so, and offer to animate anyway
-        SB.setting("animations") && SB.systemReducesMotion(this.win)
-          ? this.h("div", { class: "btabs-notice" }, S("hintReducedMotion"),
-            this.h("div", { class: "btabs-checks btabs-notice-check" }, this.check("ignoreReducedMotion", "optIgnoreReducedMotion")))
-          : null,
-        this.advanced(behaviorAdv),
+          this.check("dragToGroup", "optDragToGroup", { info: S("hintDragToGroup") }),
+          this.check("guestTab", "optGuestTab", { info: S("infoGuestTab") })),
         this.subsection([S("subDwellClose"), S("infoDwellClose")], ...dwellRows)),
       // Look: markings, icon, colors, number of tabs
       this.featureCard({ title: S("secGroupLook"), info: S("infoGroupLook"), desc: S("cardGroupLook"),
@@ -514,23 +512,30 @@ Object.assign(BetterTabs.PaneController.prototype, {
   },
 
   /**
-   * P2: how a pinned group looks: a square with an icon, or its group tab
-   * with the name. Only while pinning is on (card “Pinned Tabs”).
+   * P2: how a pinned group looks (a square with an icon, or its group tab
+   * with the name) and how the square unfolds on hover. Only while pinning
+   * is on (card “Pinned Tabs”).
    */
   pinnedGroupsCard() {
     const S = (k, a) => this.S(k, a);
     const SB = this.SB;
     if (!SB.setting("pinEnabled")) {
-      return this.featureCard({ title: S("secPinnedGroups"), info: S("infoPinnedGroups"), desc: S("cardPinnedGroups"), keys: ["pinnedGroupShape", "pinGroupIcon", "pinActiveMark"] },
+      return this.featureCard({ title: S("secPinnedGroups"), info: S("infoPinnedGroups"), desc: S("cardPinnedGroups"), keys: ["pinnedGroupShape", "pinGroupUnfold", "pinUnfoldCount", "pinGroupIcon", "pinActiveMark"] },
         this.hint(S("hintPinnedGroupsOff")));
     }
+    const square = SB.setting("pinnedGroupShape") === "square";
     const rows = [this.field(S("optPinnedGroupShape"), this.seg("pinnedGroupShape", SB.SCHEMA.pinnedGroupShape.values, "pinShape_", { rerender: true, tooltips: true }))];
     const adv = [];
-    if (SB.setting("pinnedGroupShape") === "square") {
+    if (square) {
+      // Only the square unfolds; with its name a pinned group is as wide as its group tab already
+      rows.push(this.field(S("optPinGroupUnfold"), this.seg("pinGroupUnfold", SB.SCHEMA.pinGroupUnfold.values, "unfold_", { rerender: true, tooltips: true }), S("infoPinGroupUnfold")));
+      if (SB.setting("pinGroupUnfold") !== "off") {
+        rows.push(this.h("div", { class: "btabs-checks" }, this.check("pinUnfoldCount", "optPinUnfoldCount")));
+      }
       adv.push(this.field(S("optPinGroupIcon"), this.seg("pinGroupIcon", SB.SCHEMA.pinGroupIcon.values, "pinIcon_")));
     }
     rows.push(this.field(S("optPinActiveMark"), this.seg("pinActiveMark", SB.SCHEMA.pinActiveMark.values, "pinActive_", { tooltips: true }), S("infoPinActiveMark")));
-    return this.featureCard({ title: S("secPinnedGroups"), info: S("infoPinnedGroups"), desc: S("cardPinnedGroups"), keys: ["pinnedGroupShape", "pinGroupIcon", "pinActiveMark"] },
+    return this.featureCard({ title: S("secPinnedGroups"), info: S("infoPinnedGroups"), desc: S("cardPinnedGroups"), keys: ["pinnedGroupShape", "pinGroupUnfold", "pinUnfoldCount", "pinGroupIcon", "pinActiveMark"] },
       ...rows, this.advanced(adv));
   },
 
@@ -715,7 +720,8 @@ Object.assign(BetterTabs.PaneController.prototype, {
   },
 
   // --- Tab “Pop-ups” -------------------------------------------------------
-  // Everything that appears on hover, with all its delays in one place
+  // Everything that appears on hover or on a click in the tab bar: tooltip, preview, the list of a group, the tab
+  // overview and the library tab with its unfolding. Their delays are under General → Timing and Animations.
 
   renderPopupsPage(panel) {
     const S = (k, a) => this.S(k, a);
@@ -725,41 +731,14 @@ Object.assign(BetterTabs.PaneController.prototype, {
     // Tooltip (T10): Better Tabs' own or Zotero's; two lines of parts for both
     const tipAdv = [];
     if (instant) {
-      tipAdv.push(
-        this.field(S("optTooltipDelay"), this.rangeSingle("tooltipDelay", { step: 50 }), S("infoTooltipDelay")),
-        this.h("div", { class: "btabs-checks" }, this.check("previewWithTooltip", "optPreviewWithTooltip", { info: S("infoPreviewWithTooltip"), rerender: true })));
+      tipAdv.push(this.h("div", { class: "btabs-checks" }, this.check("previewWithTooltip", "optPreviewWithTooltip", { info: S("infoPreviewWithTooltip"), rerender: true })));
     }
     tipAdv.push(this.field(S("optTooltipAuthors"), this.seg("tooltipAuthors", SB.SCHEMA.tooltipAuthors.values, "citeLength_", { tooltips: true })));
-
-    // Unfolding on hover (T8, V4): the square library tab, pinned tabs and pinned groups, in one card
-    const libUnfold = SB.setting("libHoverExpand");
-    const pinUnfold = SB.setting("pinHoverExpand");
-    const unfoldRows = [this.h("div", { class: "btabs-checks" },
-      this.check("libHoverExpand", "optUnfoldLibrary", { rerender: true }),
-      this.check("pinHoverExpand", "optUnfoldPinned", { rerender: true }))];
-    if (libUnfold && SB.setting("libMode") !== "square") {
-      unfoldRows.push(this.hint(S("hintUnfoldLibSquare")));
-    }
-    if (pinUnfold && !SB.setting("pinEnabled")) {
-      unfoldRows.push(this.hint(S("hintUnfoldPinOff")));
-    }
-    const unfoldAdv = [];
-    if (libUnfold) {
-      unfoldAdv.push(this.field(S("optLibUnfold"), this.seg("libUnfold", SB.SCHEMA.libUnfold.values, "pinUnfold_", { tooltips: true })));
-    }
-    if (pinUnfold) {
-      unfoldAdv.push(this.field(S("optPinUnfold"), this.seg("pinUnfold", SB.SCHEMA.pinUnfold.values, "pinUnfold_", { tooltips: true })),
-        this.h("div", { class: "btabs-checks" }, this.check("pinUnfoldCount", "optPinUnfoldCount")));
-    }
-    if (libUnfold || pinUnfold) {
-      unfoldAdv.push(this.field(S("optPinnedNameDelay"), this.rangeSingle("pinnedNameDelay", { step: 50 })));
-    }
-    unfoldRows.push(this.advanced(unfoldAdv));
 
     panel.append(
       this.previewCard(),
       this.featureCard({ title: S("secTooltip"), info: S("infoTooltip"), desc: S("cardTooltip"), switchKey: "tooltipEnabled",
-        keys: ["instantTooltip", "tooltipDelay", "previewWithTooltip", "tooltipLine1", "tooltipLine2", "tooltipAuthors"] },
+        keys: ["instantTooltip", "previewWithTooltip", "tooltipLine1", "tooltipLine2", "tooltipAuthors"] },
       this.field(S("optTooltipKind"), this.keyed(this.segments([
         { value: "plugin", label: S("tipKind_plugin"), tooltip: S("tipKind_pluginTip") },
         { value: "zotero", label: S("tipKind_zotero"), tooltip: S("tipKind_zoteroTip") },
@@ -768,20 +747,19 @@ Object.assign(BetterTabs.PaneController.prototype, {
       this.field(S("optTooltipLine2"), this.partsChips("tooltipLine2", "optTooltipLine2"), S("infoTooltipLine2")),
       this.advanced(tipAdv)),
       this.featureCard({ title: S("secHoverPreview"), info: S("infoHoverPreview"), desc: S("cardHoverPreview"), switchKey: "hoverPreview",
-        keys: ["hoverPreviewSize", "hoverPreviewWidth", "hoverPreviewHeight", "hoverPreviewPageWidth", "hoverPreviewDelay", "hoverPreviewScroll", "hoverPreviewPageNumber"] },
+        keys: ["hoverPreviewSize", "hoverPreviewWidth", "hoverPreviewHeight", "hoverPreviewPageWidth", "hoverPreviewScroll", "hoverPreviewPageNumber"] },
       ...this.hoverPreviewRows()),
       this.featureCard({ title: S("secPopout"), info: S("infoPopout"), desc: S("cardPopout"), switchKey: "popoutEnabled",
-        keys: ["popoutDelay", "popoutSize", "popoutWidthMode", "popoutWidth", "popoutOverflow", "popoutTooltip"] },
+        keys: ["popoutSize", "popoutWidthMode", "popoutWidth", "popoutOverflow", "popoutTooltip"] },
         this.field(S("optPopoutSize"), this.seg("popoutSize", SB.SCHEMA.popoutSize.values, "size_")),
         this.advanced(
-          this.field(S("optPopoutDelay"), this.rangeSingle("popoutDelay", { step: 50 })),
           this.field(S("optPopoutWidthMode"), this.seg("popoutWidthMode", SB.SCHEMA.popoutWidthMode.values, "popWidth_", { rerender: true, tooltips: true }),
             S("infoPopoutWidthMode")),
           SB.setting("popoutWidthMode") === "fixed" ? this.field(S("optPopoutWidth"), this.rangeSingle("popoutWidth", { step: 10, unit: "px" })) : null,
           this.field(S("optPopoutOverflow"), this.seg("popoutOverflow", SB.SCHEMA.popoutOverflow.values, "overflow_"), S("infoPopoutOverflow")),
           this.h("div", { class: "btabs-checks" }, this.check("popoutTooltip", "optPopoutTooltip")))),
-      this.featureCard({ title: S("secUnfold"), info: S("infoPinHoverExpand"), desc: S("cardUnfold"), switchKey: "unfoldEnabled",
-        keys: ["libHoverExpand", "libUnfold", "pinHoverExpand", "pinUnfold", "pinUnfoldCount", "pinnedNameDelay"] }, ...unfoldRows),
+      this.overviewCard(),
+      this.libraryCard(),
     );
   },
 
@@ -792,6 +770,7 @@ Object.assign(BetterTabs.PaneController.prototype, {
     const S = (k, a) => this.S(k, a);
     panel.append(
       this.accentCard(),
+      this.timingCard(),
       this.featureCard({ title: S("secShortcuts"), info: S("infoShortcuts"), desc: S("cardShortcuts"), switchKey: "shortcutsEnabled", keys: ["shortcuts"] }, this.shortcutRows()),
       this.featureCard({ title: S("secUndo"), desc: S("cardUndo"), switchKey: "undoEnabled", keys: ["undoSteps"] },
         this.advanced(this.number("undoSteps", "optUndoSteps", 5))),
@@ -804,6 +783,46 @@ Object.assign(BetterTabs.PaneController.prototype, {
       this.featureCard({ title: S("secReset"), desc: S("cardReset") },
         this.h("div", { class: "btabs-actions" }, this.button(S("btnReset"), () => this.onReset()))),
     );
+  },
+
+  /**
+   * All delays and animations in one place (agreed on 2026-12-01): one delay
+   * for everything that appears on hover, the close button after dwelling,
+   * animations. Advanced: a delay per element, the time before something
+   * disappears, the waiting time when dragging onto a tab, the duration.
+   */
+  timingCard() {
+    const S = (k, a) => this.S(k, a);
+    const SB = this.SB;
+    const separate = SB.setting("delaysSeparate");
+    const anim = SB.setting("animations");
+    const ms = (key, label, info, step = 50) => this.field(S(label), this.rangeSingle(key, { step, unit: "ms" }), info ? S(info) : null);
+    const rows = [];
+    if (!separate) {
+      rows.push(ms("hoverDelay", "optHoverDelay", "infoHoverDelay"));
+    }
+    rows.push(ms("dwellCloseDelay", "optDwellCloseDelay", "infoDwellCloseDelay", 250),
+      this.h("div", { class: "btabs-checks" }, this.check("animations", "optAnimations", { rerender: true, info: S("infoAnimations") })));
+    // The system asks for reduced motion: say what Better Tabs does, with the choice to follow the system
+    if (anim && SB.systemReducesMotion(this.win)) {
+      rows.push(this.h("div", { class: "btabs-notice" }, S(SB.setting("ignoreReducedMotion") ? "hintReducedMotionOn" : "hintReducedMotion"),
+        this.h("div", { class: "btabs-checks btabs-notice-check" }, this.check("ignoreReducedMotion", "optIgnoreReducedMotion", { rerender: true }))));
+    }
+    const adv = [this.h("div", { class: "btabs-checks" }, this.check("delaysSeparate", "optDelaysSeparate", { rerender: true, info: S("infoDelaysSeparate") }))];
+    if (separate) {
+      adv.push(ms("tooltipDelay", "optDelayTooltip", "infoDelayTooltip"),
+        ms("hoverPreviewDelay", "optDelayPreview", "infoDelayPreview"),
+        ms("popoutDelay", "optDelayPopout"),
+        ms("pinnedNameDelay", "optDelayUnfold", "infoDelayUnfold"));
+    }
+    adv.push(ms("hideDelay", "optHideDelay", "infoHideDelay"), ms("dragDwell", "optDragDwell", "infoDragDwell"));
+    if (anim) {
+      adv.push(ms("animationDuration", "optAnimationDuration", "infoAnimationDuration", 10));
+    }
+    return this.featureCard({ title: S("secTiming"), info: S("infoTiming"), desc: S("cardTiming"),
+      keys: ["hoverDelay", "dwellCloseDelay", "animations", "ignoreReducedMotion", "delaysSeparate", "tooltipDelay", "hoverPreviewDelay", "popoutDelay",
+        "pinnedNameDelay", "hideDelay", "dragDwell", "animationDuration"] },
+    ...rows, this.advanced(adv));
   },
 
   // --- Shortcuts (K1) -------------------------------------------------------

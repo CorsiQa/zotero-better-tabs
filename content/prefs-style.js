@@ -256,7 +256,9 @@ BetterTabs.PREFS_CSS = `
 #btabs-root .btabs-pal-row:focus-visible { outline: 2px solid var(--btabs-accent); outline-offset: -2px; }
 
 /* ---- Live preview of the tab bar (WYSIWYG) ------------------------------ */
-#btabs-root .btabs-pv-card { position: sticky; top: var(--btabs-nav-h, 0px); z-index: 6; overflow: visible; }
+#btabs-root .btabs-pv-sticky { position: sticky; top: var(--btabs-nav-h, 0px); z-index: 6; margin-bottom: 12px;
+  background: var(--btabs-page, var(--material-background, #fff)); }
+#btabs-root .btabs-pv-card { margin-bottom: 0; overflow: visible; }
 #btabs-root .btabs-pv-card > .btabs-card-head { border-radius: 6px 6px 0 0; }
 #btabs-root .btabs-pv-wrap { position: relative; overflow: visible; padding: 0; }
 #btabs-root .btabs-sepchar { font-weight: 800; padding: 0 .05em; }
@@ -366,4 +368,25 @@ BetterTabs.PREFS_CSS = `
 #btabs-root .btabs-color-native { width: 28px; height: 20px; margin: 0; padding: 0; border: 1px solid var(--btabs-border); border-radius: 4px; background: none; }
 #btabs-root .btabs-hex-input { width: 7.5ch; font-family: ui-monospace, Menlo, Consolas, monospace; }
 #btabs-root .btabs-inline { display: inline-flex; align-items: center; gap: 6px; }
+/* “More plugins” on the tab About: one tile per plugin of the family with logo, name, one line, three points and a
+   button; a plugin that is not published yet is grayed out (design system “Better for Zotero”, “More plugins”) */
+#btabs-root .btabs-fam { display: flex; flex-direction: column; gap: 8px; padding-block: 10px; }
+#btabs-root .btabs-fam-item { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 4px 14px;
+  padding: 10px 12px; border-radius: 6px; border: 1px solid var(--btabs-line); background: var(--btabs-head); }
+#btabs-root .btabs-fam-logo { width: 44px; height: 44px; align-self: start; }
+#btabs-root .btabs-fam-main { min-width: 0; }
+#btabs-root .btabs-fam-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+#btabs-root .btabs-fam-name { font-size: 13.5px; font-weight: 700; }
+#btabs-root .btabs-fam-badge { font-size: 10.5px; font-weight: 600; padding: 0 7px; border-radius: 9px; line-height: 16px; white-space: nowrap;
+  color: var(--btabs-muted); border: 1px solid var(--btabs-line); background: var(--btabs-bg); }
+#btabs-root .btabs-fam-badge[hidden] { display: none; }
+#btabs-root .btabs-fam-badge.btabs-fam-on { color: #237032; border-color: transparent; background: color-mix(in srgb, #2f9e44 18%, transparent); }
+#btabs-root .btabs-fam-tag { margin-top: 2px; line-height: 1.4; }
+#btabs-root .btabs-fam-points { margin: 4px 0 0; padding-inline-start: 16px; color: var(--btabs-muted); font-size: 12px; line-height: 1.45; }
+#btabs-root .btabs-fam-act { align-self: center; }
+#btabs-root .btabs-fam-soon .btabs-fam-logo { filter: grayscale(1); opacity: .55; }
+#btabs-root .btabs-fam-soon .btabs-fam-name, #btabs-root .btabs-fam-soon .btabs-fam-tag { color: var(--btabs-muted); }
+#btabs-root .btabs-fam-soon .btabs-fam-points { opacity: .75; }
+@media (max-width: 560px) { #btabs-root .btabs-fam-item { grid-template-columns: 44px minmax(0, 1fr); }
+  #btabs-root .btabs-fam-act { grid-column: 2; justify-self: start; } }
 `;

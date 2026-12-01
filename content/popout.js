@@ -74,10 +74,10 @@ BetterTabs.Popout = class {
       return;
     }
     this.clearTimer();
-    let delay = this.SB.setting("popoutDelay");
-    if (pinned && this.SB.setting("pinHoverExpand")) {
-      // A pinned group unfolds to its full size (CSS, after pinnedNameDelay) and shows its tabs at the same time
-      delay = this.SB.setting("pinnedNameDelay") + 60;
+    let delay = this.SB.delay("popout");
+    if (pinned && this.SB.setting("pinGroupUnfold") !== "off") {
+      // A pinned group unfolds to its full size (CSS, after the delay of unfolding) and shows its tabs at the same time
+      delay = this.SB.delay("unfold") + 60;
     }
     this.timer = this.bar.win.setTimeout(() => this.show(groupID, anchor), delay);
   }
@@ -97,7 +97,7 @@ BetterTabs.Popout = class {
     this.clearTimer();
     if (this.el && !this.bar.drag && !this.resizing) {
       this.cancelClose();
-      this.closeTimer = this.bar.win.setTimeout(() => this.close(), 250);
+      this.closeTimer = this.bar.win.setTimeout(() => this.close(), this.SB.setting("hideDelay"));
     }
   }
 

@@ -1,6 +1,6 @@
 # Roadmap Better Tabs
 
-Verbindliche Funktionsliste mit Status, Kategorie (Ort in den Einstellungen) und Standardwert nach der Installation. Sie wird bei jeder Änderung aktualisiert. Stand: 01.12.2026 (siebenundzwanzigste Iteration).
+Verbindliche Funktionsliste mit Status, Kategorie (Ort in den Einstellungen) und Standardwert nach der Installation. Sie wird bei jeder Änderung aktualisiert. Stand: 01.12.2026 (achtundzwanzigste Iteration).
 
 ## Rahmen
 
@@ -16,16 +16,16 @@ Verbindliche Funktionsliste mit Status, Kategorie (Ort in den Einstellungen) und
 
 | Reiter | Karten (nach Relevanz) |
 |---|---|
-| Tabs | Vorschau, Beschriftung, Größe und Form, Anordnung (Ausrichtung und alle Trennlinien), Angepinnte Tabs, Bibliotheks-Tab, Tab-Übersicht (bis zur zweiundzwanzigsten Iteration „Button mit offenen Tabs“, mit Unterabschnitt Liste), Fenster, Lesefortschritt |
-| Gruppen | Vorschau, Gruppen (Schalter, Ziehen, Animation, Unterabschnitt Schließen-Button beim Verweilen), Darstellung (Unterabschnitte Symbol, Farben, Anzahl der Tabs), Sammlungen öffnen, Automatisch gruppieren, Gespeicherte Gruppen |
-| Einblendungen | Vorschau, Tooltip, Vorschau beim Hovern, Vertikale Tabs, Aufklappen beim Hovern |
-| Allgemein | Akzentfarbe, Tastenkürzel, Rückgängig, Tableiste von Better Tabs (Not-Aus), Einstellungen sichern, Einstellungen zurücksetzen |
-| Über | Über Better Tabs, Hilfe und Links, Danksagung, Daten und Speicherort |
+| Tabs | Vorschau der Tableiste, Beschriftung, Größe und Form (Größe der Tableiste, Breite flexibel oder Bereich), Anordnung (Ausrichtung und alle Trennlinien), Angepinnte Tabs (mit Aufklappen beim Hovern), Fenster, Lesefortschritt |
+| Gruppen | Vorschau der Tableiste, Gruppen (Schalter, Ziehen, einzeln gezeigter Tab, Unterabschnitt Schließen-Button beim Verweilen), Darstellung (Unterabschnitte Symbol, Farben, Anzahl der Tabs, Einzeln gezeigter Tab), Angepinnte Gruppen (mit Aufklappen beim Hovern), Sammlungen öffnen, Automatisch gruppieren, Gespeicherte Gruppen |
+| Einblendungen | Vorschau der Tableiste, Tooltip, Vorschau (bis zur achtundzwanzigsten Iteration „Vorschau beim Hovern“), Vertikale Tabs, Tab-Übersicht (mit Unterabschnitt Liste), Bibliotheks-Tab (mit Aufklappen beim Hovern) |
+| Allgemein | Farben, Zeiten und Animationen, Tastenkürzel, Rückgängig, Tableiste von Better Tabs (Not-Aus), Einstellungen sichern, Einstellungen zurücksetzen |
+| Über | Über Better Tabs, Weitere Plugins, Hilfe und Links, Danksagung, Daten und Speicherort |
 
 Gliederung (vereinbart am 24.11.2026, elfte Iteration; als Muster für alle Plugins der Familie im Designsystem „Better for Zotero“, Abschnitt „Settings and controls“):
 
 - Reiter sind Familien von Funktionen. Jede Karte ist eine Funktion; ein Schalter im Kartenkopf schaltet sie ein und aus. Allgemein enthält nur Einstellungen, die zu keiner einzelnen Funktion gehören.
-- Jede Einstellung hat genau einen Ort. Zeiten, Grenzen und Pixelwerte stehen in der Karte der Funktion, zu der sie gehören.
+- Jede Einstellung hat genau einen Ort. Grenzen und Pixelwerte stehen in der Karte der Funktion, zu der sie gehören. Alle Verzögerungen und Animationen stehen seit der achtundzwanzigsten Iteration in der Karte „Zeiten und Animationen“ unter Allgemein.
 - Reihenfolge in einer Karte: Schalter im Kopf, Hauptauswahl, abhängige Optionen, am Ende der Bereich „Erweitert“ mit Feinwerten und seltenen Varianten (auch am Ende eines Unterabschnitts).
 - Ebenen: Basis oder Erweitert, festgelegt im SCHEMA (`advanced: true`) und in der Tabelle „Optionen“ unten. Schalter, die eine sichtbare Funktion ein- oder ausschalten, sind immer Basis.
 - Basisprofil (vereinbart am 26.11.2026, vierundzwanzigste Iteration): Nach der Installation zeigt der Basismodus eine kuratierte Fassung. Drei Stellschrauben legen sie fest, alle im SCHEMA von `content/core.js`: (1) die Ebene jeder Einstellung (`advanced: true`), (2) für Auswahlen die Varianten, die im Basismodus erscheinen (`basic: [...]`; ein gewählter Wert außerhalb davon bleibt sichtbar), (3) der Schalter jeder Funktionskarte. Eine Funktion, die an sein soll und nur erfahrene Nutzer abschalten sollen, bekommt einen erweiterten Schalter mit Standard an: Im Basismodus ist sie an und ohne Schalter. Die Tabelle „Optionen“ unten ist das Profil zum Prüfen; `scripts/options-table.mjs` erzeugt sie aus dem SCHEMA, ein Test prüft, dass die Tabelle hier mit dem Code übereinstimmt. Änderungen am Profil: Tabelle durchsehen, Abweichungen nennen, dann ändern wir das SCHEMA und erzeugen die Tabelle neu.
@@ -73,6 +73,8 @@ Die Vorschau (WYSIWYG) zeigt alle visuellen Einstellungen sofort und bewegt sich
 
 Änderung vom 01.12.2026 (siebenundzwanzigste Iteration, abgestimmt): Stärke der Kennzeichnungen in fünf Stufen von 1 bis 3 px, alle Formen gleich dick, Standard 2 px (D3). Der ausgewählte Tab einer angepinnten Gruppe steht direkt neben ihr im Bereich der angepinnten Tabs, nicht zwischen den übrigen Tabs; Kennzeichnungen über die ganze Gruppe werden dort zur entsprechenden Kennzeichnung des Tabs (durchgehende Linie → Leiste unten, Rahmen um die Gruppe → Rahmen, Füllungen → helle Füllung). Hervorhebung angepinnter Gruppen mit Stärke und Farbe der Kennzeichnungen (Ring wie Rahmen außen, Leiste wie Leiste unten). Gruppensymbol beim Aufklappen angepinnter Gruppen in der Farbe des Symbols im Quadrat. Neue Standards: Gespeicherte Gruppen aus, Vorschau beim Hovern an mit 360 × 180 px, Schließen-Button nach 1 s.
 
+Änderung vom 01.12.2026 (achtundzwanzigste Iteration, auf Wunsch): Tab-Übersicht und Bibliotheks-Tab stehen unter „Einblendungen“. Die Karte „Aufklappen beim Hovern“ entfällt: Bibliotheks-Tab, Angepinnte Tabs und Angepinnte Gruppen haben je eine Auswahl „Aus / Verschieben / Überlagern“ (Basis, Standard Verschieben); angepinnte Gruppen haben dafür eine eigene Einstellung. Der Bibliotheks-Tab klappt bei jeder Breite auf, solange seine Beschriftung abgeschnitten ist. Alle Verzögerungen und die Animationen stehen in der neuen Karte „Zeiten und Animationen“ unter Allgemein: eine gemeinsame Verzögerung für alles, was beim Hovern erscheint (Standard 250 ms, auch für den Tooltip, bisher 0 ms), der Schließen-Button (1000 ms) und die Animationen (an, 120 ms); unter „Erweitert“ je Element eine eigene Verzögerung, neu „Ausblenden nach“ (bisher fest 250 bis 300 ms) und die Wartezeit beim Ziehen. „Trotzdem animieren“ ist standardmäßig an; nach der Installation erscheint einmalig ein Hinweis, wenn das System reduzierte Bewegung verlangt. Neue Breite der Tabs „Flexibel“ (Standard, T2). Die Karte „Vorschau beim Hovern“ heißt „Vorschau“, die Vorschau oben „Vorschau der Tableiste“. Neue Karte „Weitere Plugins“ unter „Über“ (F7). Der Lesefortschritt wird einmalig auf seinen Standard (aus) zurückgesetzt.
+
 ## Optionen: Standardwert und Ebene
 
 Alle Einstellungen in der Reihenfolge der Einstellungsseite. Die Tabelle erzeugt `node scripts/options-table.mjs` aus dem SCHEMA (content/core.js) und den Karten (content/prefs-pages.js); nach jeder Änderung neu erzeugen. „Schalter der Karte“ ist der Schalter im Kartenkopf. Ebene Basis: immer sichtbar; Erweitert: im Bereich „Erweitert“ der Karte, später nur mit „Erweiterte Einstellungen anzeigen“.
@@ -95,6 +97,7 @@ Alle Einstellungen in der Reihenfolge der Einstellungsseite. Die Tabelle erzeugt
 | Tabs | Lesefortschritt | Deckkraft | progressOpacity | 100 % | Erweitert | – |
 | Tabs | Lesefortschritt | Mindestgröße | progressMinSize | 6 px | Erweitert | – |
 | Tabs | Größe und Form | Größe der Tableiste | tabTextSize | Normal | Basis | alle |
+| Tabs | Größe und Form | Breite | tabWidthMode | Flexibel | Basis | alle |
 | Tabs | Größe und Form | Breite der Tabs (min.) | tabMinWidth | 100 px | Basis | – |
 | Tabs | Größe und Form | Breite der Tabs (max.) | tabMaxWidth | 200 px | Basis | – |
 | Tabs | Größe und Form | Zweizeilig | twoLines | aus | Basis | – |
@@ -108,35 +111,19 @@ Alle Einstellungen in der Reihenfolge der Einstellungsseite. Die Tabelle erzeugt
 | Tabs | Anordnung | Trennlinie zwischen Bibliotheks-Tab und angepinnten Tabs | separatorLibPinned | aus | Erweitert | – |
 | Tabs | Anordnung | Trennlinie nach den angepinnten Tabs | separatorPinned | an | Basis | – |
 | Tabs | Angepinnte Tabs | Schalter der Karte | pinEnabled | an | Basis | – |
-| Tabs | Bibliotheks-Tab | Darstellung | libMode | Tab | Basis | alle |
-| Tabs | Bibliotheks-Tab | Breite | libWidthMode | Flexibel | Erweitert | alle |
-| Tabs | Bibliotheks-Tab | Breite | libWidth | 180 px | Erweitert | – |
-| Tabs | Bibliotheks-Tab | Pfad der Sammlung | libPath | an | Basis | – |
-| Tabs | Tab-Übersicht | Schalter der Karte | overviewEnabled | an | Basis | – |
-| Tabs | Tab-Übersicht | Position | overviewPosition | Rechts | Basis | alle |
-| Tabs | Tab-Übersicht | Breite | overviewWidth | 380 px | Erweitert | – |
-| Tabs | Tab-Übersicht | Suchfeld herausziehbar | overviewSearch | aus | Basis | – |
-| Tabs | Tab-Übersicht | Suchfeld herausgezogen | overviewSearchOpen | an | Erweitert | – |
-| Tabs | Tab-Übersicht | Breite des Suchfelds | overviewSearchWidth | 180 px | Erweitert | – |
-| Tabs | Tab-Übersicht | Breite der Liste aus dem Suchfeld (Ziehen am Rand; 0 = kleinste) | overviewInlineWidth | 0 | Erweitert | – |
-| Tabs | Tab-Übersicht | Suchen in | searchScope | Beschriftung der Tabs | Basis | alle |
-| Tabs | Tab-Übersicht | Nach Lesezeit sortieren und filtern | sortReading | aus | Erweitert | – |
-| Tabs | Tab-Übersicht | Nach Ranking sortieren und filtern | sortRanking | aus | Erweitert | – |
+| Tabs | Angepinnte Tabs | Aufklappen beim Hovern | pinUnfold | Verschieben | Basis | alle |
 | Tabs | Fenster | Schalter der Karte | windowsEnabled | aus | Basis | – |
 | Tabs | Fenster | Herausziehen öffnet ein Fenster | windowTearOff | an | Basis | – |
 | Tabs | Fenster | Tableiste in Dokumentfenstern | windowTabBar | an | Basis | – |
 | Gruppen | Angepinnte Gruppen | Zeigt | pinnedGroupShape | Symbol | Basis | alle |
 | Gruppen | Angepinnte Gruppen | Symbol | pinGroupIcon | Gruppensymbol | Erweitert | alle |
 | Gruppen | Angepinnte Gruppen | Hervorhebung bei offenem Tab | pinActiveMark | Ring | Basis | alle |
+| Gruppen | Angepinnte Gruppen | Aufklappen beim Hovern | pinGroupUnfold | Verschieben | Basis | alle |
+| Gruppen | Angepinnte Gruppen | Anzahl beim Aufklappen | pinUnfoldCount | aus | Basis | – |
 | Gruppen | Gruppen | Schalter der Karte | groupsEnabled | an | Basis | – |
 | Gruppen | Gruppen | Einblenden | dwellClose | an | Basis | – |
-| Gruppen | Gruppen | Verzögerung | dwellCloseDelay | 1000 ms | Basis | – |
 | Gruppen | Gruppen | Rückfrage | dwellCloseConfirm | an | Basis | – |
 | Gruppen | Gruppen | Gruppieren durch Ziehen | dragToGroup | an | Basis | – |
-| Gruppen | Gruppen | Wartezeit beim Ziehen | dragDwell | 300 ms | Erweitert | – |
-| Gruppen | Gruppen | Animationen | animations | an | Basis | – |
-| Gruppen | Gruppen | Dauer der Animationen | animationDuration | 120 ms | Erweitert | – |
-| Gruppen | Gruppen | Trotzdem animieren | ignoreReducedMotion | aus | Basis | – |
 | Gruppen | Darstellung | Gruppen-Tab | headStyle | Helle Füllung | Basis | Keine, Punkt, Leiste links, Leiste unten, Rahmen innen, Helle Füllung, Füllung |
 | Gruppen | Darstellung | Tabs der Gruppe | memberStyle | Durchgehende Linie | Basis | Keine, Punkt, Leiste links, Leiste unten, Durchgehende Linie, Rahmen innen, Helle Füllung |
 | Gruppen | Darstellung | Eingeklappt anders darstellen | headCollapsedDiffers | aus | Erweitert | – |
@@ -159,39 +146,56 @@ Alle Einstellungen in der Reihenfolge der Einstellungsseite. Die Tabelle erzeugt
 | Gruppen | Automatisch gruppieren | Tags | autoGroupTags | leer | Basis | – |
 | Gruppen | Gespeicherte Gruppen | Schalter der Karte | savedGroupsEnabled | aus | Basis | – |
 | Gruppen | Gespeicherte Gruppen | Beim Schließen speichern | saveOnClose | an | Basis | – |
+| Einblendungen | Bibliotheks-Tab | Darstellung | libMode | Tab | Basis | alle |
+| Einblendungen | Bibliotheks-Tab | Breite | libWidthMode | Flexibel | Erweitert | alle |
+| Einblendungen | Bibliotheks-Tab | Breite | libWidth | 180 px | Erweitert | – |
+| Einblendungen | Bibliotheks-Tab | Pfad der Sammlung | libPath | an | Basis | – |
+| Einblendungen | Bibliotheks-Tab | Aufklappen beim Hovern | libUnfold | Verschieben | Basis | alle |
+| Einblendungen | Tab-Übersicht | Schalter der Karte | overviewEnabled | an | Basis | – |
+| Einblendungen | Tab-Übersicht | Position | overviewPosition | Rechts | Basis | alle |
+| Einblendungen | Tab-Übersicht | Breite | overviewWidth | 380 px | Erweitert | – |
+| Einblendungen | Tab-Übersicht | Suchfeld herausziehbar | overviewSearch | aus | Basis | – |
+| Einblendungen | Tab-Übersicht | Suchfeld herausgezogen | overviewSearchOpen | an | Erweitert | – |
+| Einblendungen | Tab-Übersicht | Breite des Suchfelds | overviewSearchWidth | 180 px | Erweitert | – |
+| Einblendungen | Tab-Übersicht | Breite der Liste aus dem Suchfeld (Ziehen am Rand; 0 = kleinste) | overviewInlineWidth | 0 | Erweitert | – |
+| Einblendungen | Tab-Übersicht | Suchen in | searchScope | Beschriftung der Tabs | Basis | alle |
+| Einblendungen | Tab-Übersicht | Nach Lesezeit sortieren und filtern | sortReading | aus | Erweitert | – |
+| Einblendungen | Tab-Übersicht | Nach Ranking sortieren und filtern | sortRanking | aus | Erweitert | – |
 | Einblendungen | Tooltip | Schalter der Karte | tooltipEnabled | an | Basis | – |
 | Einblendungen | Tooltip | Anzeige | instantTooltip | Better Tabs | Basis | – |
 | Einblendungen | Tooltip | Zeile 1 (fett) | tooltipLine1 | Titel | Basis | – |
 | Einblendungen | Tooltip | Zeile 2 | tooltipLine2 | Autoren, Jahr, Publikation | Basis | – |
-| Einblendungen | Tooltip | Verzögerung | tooltipDelay | 0 ms | Erweitert | – |
 | Einblendungen | Tooltip | Mit dem Tooltip zeigen | previewWithTooltip | an | Erweitert | – |
 | Einblendungen | Tooltip | Autoren | tooltipAuthors | Lang | Erweitert | alle |
-| Einblendungen | Vorschau beim Hovern | Schalter der Karte | hoverPreview | an | Basis | – |
-| Einblendungen | Vorschau beim Hovern | Größe | hoverPreviewSize | Ausschnitt | Basis | alle |
-| Einblendungen | Vorschau beim Hovern | Breite (Ausschnitt) | hoverPreviewWidth | 360 px | Erweitert | – |
-| Einblendungen | Vorschau beim Hovern | Höhe (Ausschnitt) | hoverPreviewHeight | 180 px | Erweitert | – |
-| Einblendungen | Vorschau beim Hovern | Breite (ganze Seite) | hoverPreviewPageWidth | 260 px | Erweitert | – |
-| Einblendungen | Vorschau beim Hovern | Verzögerung | hoverPreviewDelay | 400 ms | Erweitert | – |
-| Einblendungen | Vorschau beim Hovern | Im Dokument scrollen | hoverPreviewScroll | aus | Basis | – |
-| Einblendungen | Vorschau beim Hovern | Seitenzahl | hoverPreviewPageNumber | an | Erweitert | – |
+| Einblendungen | Vorschau | Schalter der Karte | hoverPreview | an | Basis | – |
+| Einblendungen | Vorschau | Größe | hoverPreviewSize | Ausschnitt | Basis | alle |
+| Einblendungen | Vorschau | Breite (Ausschnitt) | hoverPreviewWidth | 360 px | Erweitert | – |
+| Einblendungen | Vorschau | Höhe (Ausschnitt) | hoverPreviewHeight | 180 px | Erweitert | – |
+| Einblendungen | Vorschau | Breite (ganze Seite) | hoverPreviewPageWidth | 260 px | Erweitert | – |
+| Einblendungen | Vorschau | Im Dokument scrollen | hoverPreviewScroll | aus | Basis | – |
+| Einblendungen | Vorschau | Seitenzahl | hoverPreviewPageNumber | an | Erweitert | – |
 | Einblendungen | Vertikale Tabs | Schalter der Karte | popoutEnabled | an | Basis | – |
 | Einblendungen | Vertikale Tabs | Größe | popoutSize | Normal | Basis | alle |
-| Einblendungen | Vertikale Tabs | Verzögerung | popoutDelay | 400 ms | Erweitert | – |
 | Einblendungen | Vertikale Tabs | Breite | popoutWidthMode | Passend | Erweitert | alle |
 | Einblendungen | Vertikale Tabs | Feste Breite | popoutWidth | 280 px | Erweitert | – |
 | Einblendungen | Vertikale Tabs | Viele Tabs | popoutOverflow | Scrollen | Erweitert | alle |
 | Einblendungen | Vertikale Tabs | Tooltips in der Liste | popoutTooltip | an | Erweitert | – |
-| Einblendungen | Aufklappen beim Hovern | Schalter der Karte | unfoldEnabled | an | Basis | – |
-| Einblendungen | Aufklappen beim Hovern | Bibliotheks-Tab als Quadrat | libHoverExpand | an | Basis | – |
-| Einblendungen | Aufklappen beim Hovern | Aufklappen | libUnfold | Verschieben | Erweitert | alle |
-| Einblendungen | Aufklappen beim Hovern | Angepinnte Tabs und Gruppen | pinHoverExpand | an | Basis | – |
-| Einblendungen | Aufklappen beim Hovern | Aufklappen | pinUnfold | Verschieben | Erweitert | alle |
-| Einblendungen | Aufklappen beim Hovern | Anzahl beim Aufklappen | pinUnfoldCount | aus | Basis | – |
-| Einblendungen | Aufklappen beim Hovern | Verzögerung | pinnedNameDelay | 250 ms | Erweitert | – |
 | Allgemein | Farben | Akzentfarbe | accentMode | Zotero-Blau | Basis | alle |
 | Allgemein | Farben | Eigene Farbe | accentColor | #027b6f | Basis | – |
 | Allgemein | Farben | Symbole | iconColor | Akzentfarbe | Erweitert | alle |
 | Allgemein | Farben | Farbe der Symbole | iconColorCustom | #027b6f | Erweitert | – |
+| Allgemein | Zeiten und Animationen | Einblenden nach | hoverDelay | 250 ms | Basis | – |
+| Allgemein | Zeiten und Animationen | Für jedes Element einzeln | delaysSeparate | aus | Erweitert | – |
+| Allgemein | Zeiten und Animationen | Verzögerung Tooltip | tooltipDelay | 250 ms | Erweitert | – |
+| Allgemein | Zeiten und Animationen | Verzögerung Vorschau | hoverPreviewDelay | 250 ms | Erweitert | – |
+| Allgemein | Zeiten und Animationen | Verzögerung Liste einer Gruppe | popoutDelay | 250 ms | Erweitert | – |
+| Allgemein | Zeiten und Animationen | Verzögerung Aufklappen | pinnedNameDelay | 250 ms | Erweitert | – |
+| Allgemein | Zeiten und Animationen | Ausblenden nach | hideDelay | 250 ms | Erweitert | – |
+| Allgemein | Zeiten und Animationen | Schließen-Button nach | dwellCloseDelay | 1000 ms | Basis | – |
+| Allgemein | Zeiten und Animationen | Gruppieren beim Ziehen nach | dragDwell | 300 ms | Erweitert | – |
+| Allgemein | Zeiten und Animationen | Animationen | animations | an | Basis | – |
+| Allgemein | Zeiten und Animationen | Dauer der Animationen | animationDuration | 120 ms | Erweitert | – |
+| Allgemein | Zeiten und Animationen | Trotzdem animieren | ignoreReducedMotion | an | Basis | – |
 | Allgemein | Tastenkürzel | Schalter der Karte | shortcutsEnabled | an | Basis | – |
 | Allgemein | Rückgängig | Schalter der Karte | undoEnabled | an | Basis | – |
 | Allgemein | Tastenkürzel | Tastenkürzel | shortcuts | siehe K1 | Basis | – |
@@ -215,15 +219,15 @@ Alle Einstellungen in der Reihenfolge der Einstellungsseite. Die Tabelle erzeugt
 | ID | Funktion | Kategorie | Standard | Abhängig von | Aufwand | Risiko | Status |
 |---|---|---|---|---|---|---|---|
 | T1 | Beschriftung: wie in Zotero, Bausteine (Autoren, Jahr, Titel, Kurztitel, Publikation) in wählbarer Reihenfolge mit Trennzeichen, oder narrative Zitation nach APA 7 (kurz: „et al.“ ab drei Autoren; lang: alle Autoren; Baustein heißt „Autoren und Jahr“). Trennzeichen „·“ fett. Gilt nur für die Tableiste und die vertikale Liste | Tabs | wie in Zotero (Bausteine: Jahr, Titel) | F3 | M | niedrig | im Test |
-| T2 | Breite der Tabs: ein Schieberegler mit zwei Griffen für Mindest- und Höchstbreite (Regler 60–300 px), Werte in den Feldern 40–600 px | Tabs | 100 / 200 px | F3 | S | niedrig | im Test |
+| T2 | Breite der Tabs: flexibel (Standard seit der achtundzwanzigsten Iteration; Grenzen nach der Größe der Tableiste: klein 80–200 px, normal 90–220 px, groß 110–260 px; die Tabs passen sich jeder Änderung des Platzes an, auch beim Aufklappen von Bibliotheks-Tab, Suchfeld oder Gruppen; würden sie schmaler als die kleinste Breite, scrollt die Tableiste und die Tabs werden 1,5-mal so breit wie die kleinste Breite) oder Bereich: ein Schieberegler mit zwei Griffen für Mindest- und Höchstbreite (Regler 60–300 px), Werte in den Feldern 40–600 px | Tabs | flexibel; Bereich 100 / 200 px | F3 | S | niedrig | im Test |
 | T3 | Symbol der Tabs (Karte Beschriftung), eine Einstellung mit drei Werten: Eintragsart des übergeordneten Eintrags (ohne ihn der Dateityp), Dokument (Dateityp: PDF, EPUB, Schnappschuss) oder keins; gilt in Tableiste, vertikaler Liste, Liste der offenen Tabs und Dokumentfenstern; Größe des Symbols folgt der Textgröße. Ersetzt die Schalter „Symbol anzeigen“ und „Symbol der Eintragsart“ (alte Werte werden übernommen) | Tabs | Eintragsart | F3 | S | niedrig | im Test |
 | T4 | Zweizeiliger Text, etwas kleinere Schrift | Tabs | aus | F3 | S | mittel | im Test |
 | T5 | Lauftext (beim Hovern oder immer) | Tabs | – | F3 | S | niedrig | entfällt (22.11., ersetzt durch T10) |
 | T6 | Tableiste links- oder rechtsbündig (Bibliotheks-Tab bleibt links) | Tabs | links | F3 | S | niedrig | im Test |
 | T7 | Trennlinie zwischen Bibliothek und Dokument-Tabs | Tabs | aus | F3 | S | niedrig | im Test |
-| T8 | Bibliotheks-Tab: Breite flexibel (so viel von der Beschriftung, wie Platz ist, ohne dass die Dokument-Tabs scrollen müssen; gemessen nach jedem Layout), fest (Wert in px) oder passend (immer die ganze Beschriftung); Symbol wie in Zoteros Tableiste; Pfad der Sammlung wie ein Dateipfad (Bibliothek › Sammlung › Untersammlung) mit eigenem, größerem Bereich; alternativ quadratischer Button ohne Beschriftung, der sich beim Hovern kurz vergrößert und den Pfad zeigt. Gleiche Höhe wie die Tabs bei jeder Textgröße Aufklappen des Quadrats unter „Einblendungen“ → „Aufklappen beim Hovern“, es zeigt immer den ganzen Pfad (bis zum Fensterrand); Symbol in der Farbe der Einstellung „Symbole“ (Zotero-Blau, Tab Teal, grau); Breite auch per Ziehen am rechten Rand (stellt „Fest“ ein; kleinste Breite beim Ziehen Tabhöhe + 24 px, darunter springt der Tab zum Quadrat; ein Quadrat springt beim Breiterziehen zurück zu „Fest“); als Quadrat beim Hovern Nachbarn verschieben oder überlagern | Tabs | Tab; flexibel (mindestens 90 px, mit Pfad 140 px); Pfad aus; Quadrat vergrößert sich beim Hovern | F3 | S | niedrig | im Test |
+| T8 | Bibliotheks-Tab: Breite flexibel (so viel von der Beschriftung, wie Platz ist, ohne dass die Dokument-Tabs scrollen müssen; gemessen nach jedem Layout), fest (Wert in px) oder passend (immer die ganze Beschriftung); Symbol wie in Zoteros Tableiste; Pfad der Sammlung wie ein Dateipfad (Bibliothek › Sammlung › Untersammlung) mit eigenem, größerem Bereich; alternativ quadratischer Button ohne Beschriftung, der sich beim Hovern kurz vergrößert und den Pfad zeigt. Gleiche Höhe wie die Tabs bei jeder Textgröße Aufklappen beim Hovern in der Karte „Bibliotheks-Tab“ unter „Einblendungen“ (seit der achtundzwanzigsten Iteration bei jeder Breite, solange die Beschriftung abgeschnitten ist; Aus, Verschieben oder Überlagern), es zeigt immer den ganzen Pfad (bis zum Fensterrand); Symbol in der Farbe der Einstellung „Symbole“ (Zotero-Blau, Tab Teal, grau); Breite auch per Ziehen am rechten Rand (stellt „Fest“ ein; kleinste Breite beim Ziehen Tabhöhe + 24 px, darunter springt der Tab zum Quadrat; ein Quadrat springt beim Breiterziehen zurück zu „Fest“); als Quadrat beim Hovern Nachbarn verschieben oder überlagern | Tabs | Tab; flexibel (mindestens 90 px, mit Pfad 140 px); Pfad aus; Quadrat vergrößert sich beim Hovern | F3 | S | niedrig | im Test |
 | T9 | Größe der Tableiste (bis zur vierundzwanzigsten Iteration „Textgröße“): Schrift, Höhe der Tabs und Größe der Buttons zusammen, klein, normal, groß (Karte Größe und Form) | Tabs | normal | F3 | S | niedrig | im Test |
-| T10 | Tooltip eines Tabs: eigener Tooltip mit einstellbarer Verzögerung (0–500 ms), Vorschau standardmäßig gleichzeitig (Tooltip sofort mit einem Rahmen in der Größe der Vorschau, das Bild blendet sich ein, sobald es fertig ist; liegt es im Speicher, kommt es gleich mit) (wie die Labels in Better Annotations) oder der von Zotero; zwei Zeilen mit je eigenen Bausteinen (Autoren, Jahr, Titel, Kurztitel, Publikation, Zitation), Autoren kurz oder lang; gilt für beide Tooltips | Einblendungen | Better Tabs; Zeile 1 Titel, Zeile 2 Autoren · Jahr · Publikation; Autoren lang | F3 | S | niedrig | im Test |
+| T10 | Tooltip eines Tabs: eigener Tooltip mit der gemeinsamen Verzögerung der Einblendungen (Allgemein → Zeiten und Animationen, 250 ms; einzeln 0–1000 ms), Vorschau standardmäßig gleichzeitig (Tooltip sofort mit einem Rahmen in der Größe der Vorschau, das Bild blendet sich ein, sobald es fertig ist; liegt es im Speicher, kommt es gleich mit) (wie die Labels in Better Annotations) oder der von Zotero; zwei Zeilen mit je eigenen Bausteinen (Autoren, Jahr, Titel, Kurztitel, Publikation, Zitation), Autoren kurz oder lang; gilt für beide Tooltips | Einblendungen | Better Tabs; Zeile 1 Titel, Zeile 2 Autoren · Jahr · Publikation; Autoren lang | F3 | S | niedrig | im Test |
 | T11 | Weiches Scrollen der Tableiste mit Mausrad und Pfeilen | – | – | F3 | S | niedrig | im Test |
 | T12 | Mehrfachauswahl: Strg/Cmd+Klick markiert einzelne Tabs (der ausgewählte gehört dazu), Umschalt+Klick einen Bereich, Klick ohne Taste oder Esc hebt auf. Markierte Tabs werden zusammen verschoben, gruppiert und geschlossen | – | – | F3 | M | mittel | im Test |
 | T14 | Lesefortschritt (erweiterte Funktion, eigene Karte): Leiste ab dem Anfang, Punkt an der Lesestelle (2 px größer als die Linie, die Linie bleibt an ihrem Platz), Ausschnitt als Abschnitt der Linie (Länge nach dem sichtbaren Anteil des Dokuments) oder Einfärben des ganzen Tabs (Fortschritt oder Ausschnitt). Linien mit runden Enden oben oder unten im Tab, Dicke 1–3 px, Hintergrundlinie abschaltbar; Farbe Akzentfarbe, Grau (Zoteros Hover-Farbe, beim Hovern unsichtbar) oder eigene (Farbwähler); Deckkraft 10–100 %; Mindestgröße 2–40 px, damit lange Dokumente sichtbar bleiben. Quellen: PDF Scrollposition im Reader (vertikal, horizontal, umbrochen; seitenweise und ohne Scrollen nach Seite), sonst zuletzt gelesene Seite; Schnappschuss Scrollposition; EPUB ohne Anzeige. Auch in der vertikalen Liste und in der Vorschau der Einstellungen; aktualisiert alle 3 s | Tabs (Lesefortschritt) | aus; Leiste; oben; 2 px; Hintergrundlinie an; Akzentfarbe; 100 %; 6 px | F3 | S | mittel | im Test |
@@ -236,7 +240,7 @@ Alle Einstellungen in der Reihenfolge der Einstellungsseite. Die Tabelle erzeugt
 |---|---|---|---|---|---|---|---|
 | G1 | Gruppen: Tab-Kontextmenü (Neue Gruppe, Zu Gruppe hinzufügen ▸, Aus Gruppe entfernen), Gruppen-Tab mit Name und Farbe, Breite nach Name, Ein-/Ausklappen per Klick, Tabzahl auf dem Gruppen-Tab (nach dem Namen oder als Plakette; die Plakette wächst nach innen und unten, bei zwei Ziffern in der Mitte, und bleibt beim Aufklappen angepinnter Gruppen sichtbar, die Zahl erscheint dann nicht zusätzlich im Namen). Kontextmenü des Gruppen-Tabs vorerst als einfaches Menü (Ein-/Ausklappen, Umbenennen, Farbe, Gruppe auflösen, Gruppe schließen, Rückgängig). Mitglieder stehen immer zusammen | Gruppen | an; Tabzahl an, nach dem Namen | F3, F4 | L | mittel | im Test |
 | G2 | Gruppenmenü wie der Gruppen-Editor von Chrome: Rechtsklick auf den Gruppen-Tab macht dessen Namen zum Textfeld; schließt bei jeder Aktion außerhalb: Klick in Tableiste, Titelleiste oder Menüleiste (solange das Panel offen ist, nimmt der Fensterrahmen keine Klicks an), Öffnen eines anderen Menüs, Fokus in Reader oder anderem Fenster; darunter ein Panel exakt im Stil von Zoteros Kontextmenüs (menu-style.js, gemessen an Zotero 10 unter Windows 11: Hintergrund #ededed, Zeilen 21 px, dünnes Häkchen, Trenner #dbdbdb) mit Farbreihe (8 Farben der Palette als abgerundete Quadrate mit Häkchen, Quadrat mit Verlauf und „+“ für eine eigene Farbe; im Farbwähler darunter Palette und zuletzt verwendete Farben) und den Aktionen Ein-/Ausklappen, Gruppe auflösen, Gruppe schließen, Als Sammlung speichern, Rückgängig. Öffnet sich auch beim Anlegen einer Gruppe | Gruppen | Palette „Better Tabs“ | G1 | M | niedrig | im Test |
-| G3 | Ziehen und Ablegen: Tab auf die Mitte eines Tabs ergibt nach der Wartezeit eine Gruppe (Leuchten nach innen, „+“ am Cursor); der Rand gehört zum Tab darunter (rechter Rand des letzten Gruppen-Tabs = Ende der Gruppe, linker Rand des nächsten = außerhalb; rechte Hälfte des Gruppen-Tabs = Anfang der Gruppe; Mitte einer eingeklappten Gruppe = hinein). Ziel-Gruppe mit feinem Umriss in ihrer Farbe, schmale Linie mit Keil in der Akzentfarbe (T13). Gruppen als Ganzes verschieben; markierte Tabs zusammen. Die Wartezeit läuft auch bei ruhendem Mauszeiger; nach dem Ablegen rücken die Tabs mit Animation an ihren Platz | Gruppen | an; Wartezeit 300 ms | G1 | L | hoch | im Test |
+| G3 | Ziehen und Ablegen: Tab auf die Mitte eines Tabs ergibt nach der Wartezeit eine Gruppe (Leuchten nach innen, „+“ am Cursor); der Rand gehört zum Tab darunter (rechter Rand des letzten Gruppen-Tabs = Ende der Gruppe, linker Rand des nächsten = außerhalb; rechte Hälfte des Gruppen-Tabs = Anfang der Gruppe; Mitte einer eingeklappten Gruppe = hinein). Ziel-Gruppe mit feinem Umriss in ihrer Farbe, schmale Linie mit Keil in der Akzentfarbe (T13). Gruppen als Ganzes verschieben; markierte Tabs zusammen. Die Wartezeit läuft auch bei ruhendem Mauszeiger; nach dem Ablegen rücken die Tabs mit Animation an ihren Platz | Gruppen, Allgemein | an; Wartezeit 300 ms (Allgemein → Zeiten und Animationen) | G1 | L | hoch | im Test |
 | G4 | Auswahl eines Tabs in einer eingeklappten Gruppe (vertikale Liste, Strg/Cmd+;, Strg/Cmd+Tab): Seit der sechsundzwanzigsten Iteration erscheint der Tab einzeln neben dem Gruppen-Tab, ohne dass die Gruppe aufklappt, und eine Gruppe mit dem ausgewählten Tab klappt ein, ohne dass die Auswahl springt (abschaltbar: dann klappt die Gruppe auf, und beim Einklappen springt die Auswahl zum nächsten sichtbaren Tab, nie in eine andere eingeklappte Gruppe, sonst zur Bibliothek). Der einzeln gezeigte Tab, auch der offene Tab einer angepinnten Gruppe, zeigt seine Gruppe: wie die Tabs der Gruppe (über Gruppen-Tab und Tab), Rahmen (um Gruppen-Tab und Tab), helle Füllung oder Leiste unten | Gruppen (Gruppen; Darstellung, Einzeln gezeigter Tab) | an; wie die Gruppe | G1 | S | niedrig | im Test |
 | G5 | Gruppe als Sammlung speichern (neue Sammlung mit den Einträgen der offenen Tabs der Gruppe, in der Bibliothek des ersten Eintrags) | – | – | G2 | S | niedrig | im Test |
 
@@ -246,7 +250,7 @@ Alle Einstellungen in der Reihenfolge der Einstellungsseite. Die Tabelle erzeugt
 |---|---|---|---|---|---|---|---|
 | D1 | Kennzeichnung der Gruppen: je eine Auswahl für den Gruppen-Tab und für die Tabs der Gruppe (unverändert, Punkt, Quadrat, Leiste links, Leiste unten, Rahmen innen, Rahmen außen (dünner), leicht gefüllt, gefüllt, Schein nach außen, Gruppen- bzw. Dokumentsymbol in der Gruppenfarbe; nur für Tabs der Gruppe zusätzlich durchgehende Linie, Rahmen durchgehend, gefüllt durchgehend, Fläche hinter der Gruppe; zum Testen Text in der Gruppenfarbe, ausgewählter Tab in der Gruppenfarbe, zusammenhängende Tabs). Eingeklappt gleich wie ausgeklappt, auf Wunsch eigene Auswahl. Keine Kennzeichnung ändert die Größe eines Tabs. Leisten links und unten sowie die durchgehende Linie liegen außen am Tab (Schatten der Tabform, um ihre Breite verschoben, höchstens 3,5 px): Sie folgen den Rundungen und laufen an den Ecken aus. Jede Kennzeichnung sieht in Kombination mit anderen so aus wie allein; alle Gruppen werden gleich gezeichnet. Im Basismodus erscheinen für den Gruppen-Tab keine, Punkt, Leiste links, Leiste unten, Rahmen innen, leicht gefüllt, gefüllt, für die Tabs keine, Punkt, Leiste links, Leiste unten, durchgehende Linie, Rahmen innen, leicht gefüllt; die übrigen Varianten erweitert. Rahmen außen liegt über den Nachbarn. Flächen über die ganze Gruppe folgen den Tabs, bis das Layout ruht (neue Gruppe, Übergänge, Größenänderungen). Schriftfarbe nach Kontrast | Gruppen | Gruppen-Tab: Rahmen; eingeklappt gleich; Tabs: Leiste unten | G1 | M | mittel | im Test |
 | D2 | Live-Vorschau für alle visuellen Einstellungen | alle Reiter | – | F1 | M | niedrig | fertig (Grundstock); wächst mit jeder Funktion |
-| D3 | Stärke aller Kennzeichnungen in fünf Stufen von 1 bis 3 px (je Stufe 0,5 px; Leisten, Linien, Rahmen innen und außen und die Hervorhebung angepinnter Gruppen gleich dick; Punkt und Quadrat je Stufe 1 px größer; bis zur sechsundzwanzigsten Iteration 1–10 ab 0,5 px), Deckkraft 10–100 %, Animation beim Ein- und Ausklappen wie eine Schublade, gleichmäßig von rechts nach links: der rechteste Buchstabe des rechten Tabs erscheint zuerst, der linkeste des linken zuletzt; kein Vergrößern des Gruppen-Tabs (abschaltbar, Dauer im Bereich „Erweitert“ der Karte „Gruppen“; folgt „Bewegung reduzieren“ des Systems, außer mit „Trotzdem animieren“) | Gruppen | Stärke 3 (2 px); Deckkraft 100 %; Animation an, 120 ms (50–300 ms); reduzierte Bewegung beachten | D1 | S | niedrig | im Test |
+| D3 | Stärke aller Kennzeichnungen in fünf Stufen von 1 bis 3 px (je Stufe 0,5 px; Leisten, Linien, Rahmen innen und außen und die Hervorhebung angepinnter Gruppen gleich dick; Punkt und Quadrat je Stufe 1 px größer; bis zur sechsundzwanzigsten Iteration 1–10 ab 0,5 px), Deckkraft 10–100 %, Animation beim Ein- und Ausklappen wie eine Schublade, gleichmäßig von rechts nach links: der rechteste Buchstabe des rechten Tabs erscheint zuerst, der linkeste des linken zuletzt; kein Vergrößern des Gruppen-Tabs (abschaltbar und Dauer in der Karte „Zeiten und Animationen“ unter Allgemein; „Trotzdem animieren“ seit der achtundzwanzigsten Iteration standardmäßig an, mit einmaligem Hinweis nach der Installation, wenn das System reduzierte Bewegung verlangt) | Gruppen, Allgemein | Stärke 3 (2 px); Deckkraft 100 %; Animation an, 120 ms (50–400 ms); trotzdem animieren | D1 | S | niedrig | im Test |
 | D5 | Gruppen durch Abstände absetzen | Gruppen | aus | D1 | S | niedrig | im Test |
 | D6 | Gruppensymbol: Stapel, Tabs, Ebenen, Raster oder Ordner; im Gruppen-Tab vor dem Namen (grau wie das Dokumentsymbol, in der Gruppenfarbe mit der Kennzeichnung „Gruppensymbol in der Gruppenfarbe“), im Quadrat angepinnter Gruppen und im aufgeklappten Tab; abschaltbar für den Gruppen-Tab. Wahl und Abschalten sind erweiterte Einstellungen. Mit Symbol steht es so weit vom Rand wie das Symbol eines Tabs | Gruppen | Stapel; im Gruppen-Tab an | D1 | S | niedrig | im Test |
 | D7 | Palette „Eigene“: bis zu acht Farben aus dem Farbwähler, immer linksbündig; freie Plätze als graue Felder mit Plus in den Einstellungen und im Gruppenmenü (fügen eine Farbe hinzu); Farbe ändern oder entfernen; Papierkorb hinter dem letzten Feld löscht alle eigenen Farben (danach wieder die Standardpalette, ebenso nach dem Entfernen der letzten Farbe); im ausgewählten Tab bei „Gefüllt (durchgehend)“ und „Zusammenhängende Tabs“ ein heller Ton der Gruppenfarbe statt Weiß | Gruppen | leer | D1, G2 | S | niedrig | im Test |
@@ -265,16 +269,16 @@ Alle Einstellungen in der Reihenfolge der Einstellungsseite. Die Tabelle erzeugt
 
 | ID | Funktion | Kategorie | Standard | Abhängig von | Aufwand | Risiko | Status |
 |---|---|---|---|---|---|---|---|
-| V1 | Hovern über eingeklappte Gruppe öffnet die vertikale Liste darunter; Tooltip der Tabs neben der Liste (abschaltbar, Standard an); Verzögerung (0–500 ms) mit Schieberegler; Breite passend (längster Tab mit Schließen-Button, 180–480 px) oder fest (Schieberegler oder Ziehen am rechten Rand der Liste, stellt „Fest“ ein), Größe normal/klein; übernimmt die Tab-Einstellungen; bleibt im Bildschirm | Einblendungen | an; 400 ms; passend (fest 280 px); normal | G1, D1 | M | mittel | im Test |
+| V1 | Hovern über eingeklappte Gruppe öffnet die vertikale Liste darunter; Tooltip der Tabs neben der Liste (abschaltbar, Standard an); Verzögerung unter Allgemein → Zeiten und Animationen; Breite passend (längster Tab mit Schließen-Button, 180–480 px) oder fest (Schieberegler oder Ziehen am rechten Rand der Liste, stellt „Fest“ ein), Größe normal/klein; übernimmt die Tab-Einstellungen; bleibt im Bildschirm | Einblendungen | an; 250 ms; passend (fest 280 px); normal | G1, D1 | M | mittel | im Test |
 | V2 | Viele Tabs: scrollen oder Spalten | Einblendungen | scrollen | V1 | S | niedrig | im Test |
 | V3 | Ziehen innerhalb der Liste, in andere Gruppen und zwischen Gruppen | Einblendungen | – | V1, G3 | M | hoch | im Test |
-| V4 | Aufklappen beim Hovern (Karte mit dem Bibliotheks-Tab als Quadrat): angepinnter Tab auf normale Größe mit Tooltip, angepinnte Gruppe auf ihren Gruppen-Tab mit Liste der Tabs (ersetzt die zwei Stufen); wählbar: das aufklappende Element schiebt die übrigen Tabs zur Seite oder überlagert sie; Anzahl der Tabs beim Aufklappen einer Gruppe abschaltbar | Einblendungen | an; nach 250 ms; verschieben; Anzahl an | V1, P2 | S | mittel | im Test |
+| V4 | Aufklappen beim Hovern (bis zur siebenundzwanzigsten Iteration eine eigene Karte; seit der achtundzwanzigsten je eine Auswahl Aus / Verschieben / Überlagern in den Karten Bibliotheks-Tab, Angepinnte Tabs und Angepinnte Gruppen): angepinnter Tab auf normale Größe mit Tooltip, angepinnte Gruppe auf ihren Gruppen-Tab mit Liste der Tabs (ersetzt die zwei Stufen); wählbar: das aufklappende Element schiebt die übrigen Tabs zur Seite oder überlagert sie; Anzahl der Tabs beim Aufklappen einer Gruppe abschaltbar | Tabs, Gruppen, Einblendungen | verschieben (alle drei); nach 250 ms; Anzahl aus | V1, P2 | S | mittel | im Test |
 
 ## Phase 6 – Vorschau beim Hovern
 
 | ID | Funktion | Kategorie | Standard | Abhängig von | Aufwand | Risiko | Status |
 |---|---|---|---|---|---|---|---|
-| H1 | Vorschau eines Tabs beim Hovern, in der Tableiste (im Tooltip) und in der vertikalen Liste: Ausschnitt mit Titel und Autoren; Deckblätter werden übersprungen (Seite mit dem Titel des Eintrags, sonst erste Seite ohne Hinweise wie „Downloaded from“). Größe: Ausschnitt ab dem Titel (Standard; Breite 160–560 px, Höhe 80–600 px) oder ganze Seite (Breite 160–560 px, Höhe nach dem Seitenformat). Nur PDF. Bilder über Zoteros Document-Worker (eigene Instanz), Cache im Speicher und in better-tabs/previews/, neu bei geänderter Datei; offene Tabs werden vorab berechnet | Einblendungen | an; Ausschnitt 360 × 180 px; ganze Seite 260 px; nach 400 ms | F3 | M | mittel | im Test |
+| H1 | Vorschau eines Tabs beim Hovern, in der Tableiste (im Tooltip) und in der vertikalen Liste: Ausschnitt mit Titel und Autoren; Deckblätter werden übersprungen (Seite mit dem Titel des Eintrags, sonst erste Seite ohne Hinweise wie „Downloaded from“). Größe: Ausschnitt ab dem Titel (Standard; Breite 160–560 px, Höhe 80–600 px) oder ganze Seite (Breite 160–560 px, Höhe nach dem Seitenformat). Nur PDF. Bilder über Zoteros Document-Worker (eigene Instanz), Cache im Speicher und in better-tabs/previews/, neu bei geänderter Datei; offene Tabs werden vorab berechnet | Einblendungen | an; Ausschnitt 360 × 180 px; ganze Seite 260 px; nach 250 ms | F3 | M | mittel | im Test |
 | H3 | Scrollbare Vorschau (Zusatzfunktion): Der Mauszeiger kann vom Tab oder der Zeile auf die Vorschau wechseln (300 ms Übergang); das Mausrad scrollt stufenlos durch alle Seiten des Dokuments, untereinander mit 8 px Abstand wie im Reader, beginnend genau beim bisherigen Bild. Seiten entstehen, sobald sie in Sicht kommen (Zoteros Document-Worker, Cache im Speicher); Seitenzahl aus Zoteros Volltextindex, sonst bis zur ersten fehlenden Seite. Seitenzahl unten links in einem grauen Kästchen (erweitert, abschaltbar). Die Vorschau verschwindet, sobald der Mauszeiger sie verlässt | Einblendungen (Vorschau beim Hovern) | aus; Seitenzahl an | H1 | M | mittel | im Test |
 | H2 | „Vorschau festlegen…“ im Kontextmenü eines PDF-Tabs: Rahmen über dem geöffneten Dokument ziehen wie mit einem Snipping-Tool (Mausrad blättert, Esc bricht ab); „Vorschau zurücksetzen“ | Einblendungen | – | H1 | M | mittel | im Test |
 
@@ -321,6 +325,7 @@ Alle Einstellungen in der Reihenfolge der Einstellungsseite. Die Tabelle erzeugt
 | K1 | Tastenkürzel unter „Allgemein“: Liste aller Aktionen, Kürzel änderbar (aufnehmen, entfernen, Standard), Hinweis bei Kürzeln, die Zotero oder Better Tabs schon belegt. Aktionen: Tabs durchsuchen, Gruppe ein-/ausklappen, neue Gruppe, aus Gruppe entfernen, nächste/vorige Gruppe, alle ein-/ausklappen (ein Kürzel), alle einklappen, alle ausklappen, alle Gruppen auflösen, Tab anpinnen/lösen, zuletzt geschlossen wieder öffnen, Arbeitsbereich speichern, inaktive Tabs entladen, alle ins Hauptfenster, alle Tabs schließen, Rückgängig. Eine Schaltfläche je Kürzel mit × zum Entfernen. Kürzel erscheinen in den Menüs von Better Tabs wie bei Zotero. Für Standardkürzel mit mehreren Kandidaten gilt der erste, den Zotero nicht belegt | Allgemein | Tabs durchsuchen Strg/Cmd+Umschalt+E, Gruppe ein-/ausklappen Strg/Cmd+Umschalt+U, alle ein-/ausklappen Strg/Cmd+Umschalt+J, nächste/vorige Gruppe Strg/Cmd+Alt+→/← (sonst Bild ab/auf), alle einklappen/ausklappen Strg/Cmd+Alt+↑/↓ (sonst Pos1/Ende), Rückgängig Strg/Cmd+Z (nur außerhalb von Textfeldern und wenn es etwas rückgängig zu machen gibt; auch mit dem Fokus im Reader, dort mit der eigenen Rückgängig-Funktion des Readers für Annotationen nach der Zeit abgewogen; unter Zotero 11 als Schritte in Zoteros Rückgängig-Verlauf, Bearbeiten → Rückgängig nennt sie), übrige ohne. Strg/Cmd+Z öffnet auch einen einzeln geschlossenen Tab wieder, in seiner Gruppe (seit der vierundzwanzigsten Iteration); ein Tab, der so zurückkommt, verschwindet aus „Zuletzt geschlossen“. Karten „Tastenkürzel“ und „Rückgängig“ mit eigenem Schalter | G1 | M | mittel | im Test |
 | E1 | Einstellungen exportieren und importieren (JSON-Datei mit Format und Version; ohne Gruppen) | Allgemein | – | F1 | S | niedrig | im Test |
 | E2 | Zurücksetzen auf Standard je Karte (↺ im Kartenkopf, sichtbar bei geänderten Werten) und je Reiter (Button am Ende des Reiters) | alle Reiter | – | F1 | S | niedrig | im Test |
+| F7 | Karte „Weitere Plugins“ unter „Über“: die anderen Plugins der Familie „Better for Zotero“ als Kacheln mit Logo, Name, einer Zeile, drei kurzen Punkten und einem Button zur Seite; noch nicht veröffentlichte Plugins ausgegraut mit „Bald verfügbar“, installierte mit „Installiert“ (Better Annotations, Better Reader) | Über | – | F1 | S | niedrig | im Test |
 | L1 | Logo von Better Tabs im Designsystem „Better for Zotero“ (derzeit vorläufiges Icon) | – | – | – | S | niedrig | offen |
 
 ## Ideen ohne Termin

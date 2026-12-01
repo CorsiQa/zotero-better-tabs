@@ -302,7 +302,7 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
     }
     // Every card whose settings change this tab (in the order of relevance); “card>subsection” names a part of a card
     if (pinned) {
-      this.target(el, "tabs:secPinned", "popups:secUnfold", "tabs:secLabels", "tabs:secLayout", "popups:secTooltip");
+      this.target(el, "tabs:secPinned", "tabs:secLabels", "tabs:secLayout", "popups:secTooltip", "general:secTiming");
     }
     else if (group) {
       // A tab leads to the settings of tabs, its group tab to the look of the group
@@ -327,7 +327,7 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
     this.bar.appendCount(el, count);
     this.bar.decorateHead(el, group, BetterTabs.Marks.headStyle(k => s[k], group.collapsed));
     this.target(el, "groups:secGroupLook", "groups:secGroupLook>secGroupColors", "groups:secGroupLook>secGroupCount",
-      "groups:secGroupLook>subGroupIcon", "groups:secGroupBehavior", "popups:secPopout");
+      "groups:secGroupLook>subGroupIcon", "groups:secGroupBehavior", "popups:secPopout", "general:secTiming");
     this.heads.push({ el, group });
     return el;
   }
@@ -372,7 +372,7 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
       this.bar.appendCount(el, count);
     }
     this.bar.decorateHead(el, group, style, { pinnedSquare: square });
-    this.target(el, "groups:secPinnedGroups", "groups:secGroupLook", "groups:secGroupLook>subGroupIcon", "popups:secUnfold", "popups:secPopout");
+    this.target(el, "groups:secPinnedGroups", "groups:secGroupLook", "groups:secGroupLook>subGroupIcon", "popups:secPopout", "general:secTiming");
     return el;
   }
 
@@ -393,16 +393,16 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
     });
     name.append(text);
     el.append(icon, name);
-    if (s.libMode === "square") {
+    if (s.libUnfold !== "off") {
       const pop = this.h("div", "btabs-libpop");
       pop.append(icon.cloneNode(true), this.h("span", "btabs-libpop-text", path.join(" › ")));
       el.append(pop);
     }
-    // The square unfolds on hover: its card is under “Pop-ups”
-    // The color of its icon is under General → Colors, the line after it under Layout
-    s.libMode === "square"
-      ? this.target(el, "tabs:secLibraryTab", "popups:secUnfold", "general:secAccent", "tabs:secLayout")
-      : this.target(el, "tabs:secLibraryTab", "general:secAccent", "tabs:secLayout");
+    // Its card is under “Pop-ups” (with its unfolding on hover); the color of its icon is under General → Colors,
+    // the line after it under Layout
+    s.libUnfold !== "off"
+      ? this.target(el, "popups:secLibraryTab", "general:secAccent", "tabs:secLayout", "general:secTiming")
+      : this.target(el, "popups:secLibraryTab", "general:secAccent", "tabs:secLayout");
     return el;
   }
 
@@ -427,7 +427,7 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
     list.append(this.h("span", "btabs-ov-count", n > 50 ? "xD" : String(n)), BetterTabs.Icons.make(doc, "chevron", 8));
     b.append(actions, this.h("span", "btabs-ov-sep"), list);
     if (!search) {
-      return this.target(b, "tabs:secOverview", "general:secAccent");
+      return this.target(b, "popups:secOverview", "general:secAccent");
     }
     // O6: the search field pulled out of the button
     const group = this.h("span", "btabs-ovs" + (s.overviewSearchOpen ? " btabs-ovs-open" : "") + (start ? " btabs-ovs-start" : ""));
@@ -444,7 +444,7 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
     else {
       group.append(field, b);
     }
-    return this.target(group, "tabs:secOverview", "general:secAccent");
+    return this.target(group, "popups:secOverview", "general:secAccent");
   }
 
   powerButton() {
@@ -467,21 +467,19 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
     const cls = {
       "btabs-noicon": s.tabIcon === "none", "btabs-two": s.twoLines, "btabs-end": s.tabAlign === "end",
       "btabs-sep-lib": s.separatorLibrary, "btabs-sep-pin": s.separatorPinned, "btabs-lib-square": s.libMode === "square",
-      "btabs-lib-expand": s.libMode === "square" && s.libHoverExpand, "btabs-spacing": s.groupSpacing && s.groupsEnabled,
-      "btabs-pins-end": s.pinAlign === "end", "btabs-pin-expand": s.pinHoverExpand,
-      "btabs-pin-push": s.pinHoverExpand && s.pinUnfold === "push", "btabs-sep-libpin": s.separatorLibPinned,
-      "btabs-lib-push": s.libMode === "square" && s.libHoverExpand && s.libUnfold === "push",
+      "btabs-spacing": s.groupSpacing && s.groupsEnabled, "btabs-pins-end": s.pinAlign === "end", "btabs-sep-libpin": s.separatorLibPinned,
       "btabs-lib-pins": s.pinEnabled && s.pinAlign !== "end",
       "btabs-nosel": !s.selectedShadow,
     };
     for (const [c, on] of Object.entries(cls)) {
       on && bar.classList.add(c);
     }
+    BetterTabs.TabBar.unfoldClasses(k => s[k], (c, on) => on && bar.classList.add(c));
     const marks = { markSize: s.markSize, markOpacity: s.markOpacity };
     bar.style.cssText = BetterTabs.Marks.style(marks);
     bar.classList.toggle("btabs-strongfill", BetterTabs.Marks.values(marks).strongFill);
     BetterTabs.Marks.applyBar(bar, k => s[k], this.pane.win);
-    bar.style.setProperty("--btabs-anim", s.animationDuration + "ms");
+    bar.style.setProperty("--btabs-anim", (BetterTabs.motionAllowed(this.pane.win) ? s.animationDuration : 0) + "ms");
     bar.dataset.libWidth = s.libWidthMode;
     const icon = BetterTabs.iconLook(k => s[k]);
     bar.dataset.iconColor = icon.mode;
@@ -596,6 +594,7 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
     if (lib && this.s.libMode !== "square" && this.s.libWidthMode === "flexible") {
       const win = this.pane.win;
       const strip = bar.querySelector(".btabs-strip");
+      const widths = BetterTabs.TabBar.tabWidths(k => this.s[k]);
       let need = 0;
       let n = 0;
       for (const el of strip ? strip.children : []) {
@@ -603,8 +602,8 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
         if (st.display === "none" || st.position === "absolute" || el.classList.contains("btabs-spacer")) {
           continue;
         }
-        const min = parseFloat(st.minWidth);
-        need += (el.classList.contains("tab") && parseFloat(st.flexShrink) > 0 && Number.isFinite(min) ? min : width(el))
+        const min = widths.flex ? widths.min : parseFloat(st.minWidth);
+        need += (el.classList.contains("tab") && (widths.flex || parseFloat(st.flexShrink) > 0) && Number.isFinite(min) ? min : width(el))
           + (parseFloat(st.marginLeft) || 0) + (parseFloat(st.marginRight) || 0);
         n++;
       }
@@ -644,6 +643,11 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
     }
     if (!this.animating) {
       this.fitToFrame();
+      // As in the tab bar: flexible tabs that no longer fit scroll at a larger width
+      const bar = this.frame.querySelector(".btabs-pvbar");
+      const strip = bar && bar.querySelector(".btabs-strip");
+      const widths = BetterTabs.TabBar.tabWidths(k => this.s[k]);
+      bar && strip && bar.classList.toggle("btabs-flex-scroll", widths.flex && BetterTabs.TabBar.needsScroll(strip, widths.min));
     }
     // As in the tab bar, the wheel scrolls tabs that do not fit
     const strip = this.frame.querySelector(".btabs-strip");
@@ -702,8 +706,9 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
       if (this.pop && this.popGroup === group.id) {
         return;
       }
-      // A pinned group unfolds (CSS, after pinnedNameDelay) and shows its tabs at the same time
-      const delay = pinned && this.s.pinHoverExpand ? this.s.pinnedNameDelay + 60 : this.s.popoutDelay;
+      // A pinned group unfolds (CSS, after the delay of unfolding) and shows its tabs at the same time
+      const get = k => this.s[k];
+      const delay = pinned && this.s.pinGroupUnfold !== "off" ? BetterTabs.delay("unfold", get) + 60 : BetterTabs.delay("popout", get);
       this.popTimer = this.pane.win.setTimeout(() => this.showPop(head, group), delay);
     });
     head.addEventListener("mouseleave", () => {
@@ -781,7 +786,7 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
     }
     if (this.pop) {
       this.cancelPopClose();
-      this.popClose = this.pane.win.setTimeout(() => this.closePop(), 250);
+      this.popClose = this.pane.win.setTimeout(() => this.closePop(), this.s.hideDelay);
     }
   }
 

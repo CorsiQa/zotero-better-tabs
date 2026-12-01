@@ -201,4 +201,38 @@ describe("Markings, menus and the settings window", function () {
     const bar2 = await show(".btabs-progress.btabs-ps-bar");
     assert.closeTo(bar2.getBoundingClientRect().top, top, 0.5, "the line stays where it is");
   });
+
+  it("lets flexible tabs share the room and scroll at a larger width once they do not fit", async function () {
+    await SB().Store.setSettings({ tabWidthMode: "flex", tabTextSize: "normal" });
+    const docs = await openDocs(3, "Flex");
+    await settle();
+    const widths = SB().TabBar.tabWidths(k => SB().setting(k));
+    assert.isFalse(bar().bar.classList.contains("btabs-flex-scroll"), "three tabs fit");
+    const w = box(tabNode(docs[0].id)).width;
+    assert.isAtLeast(w, widths.min - 1);
+    assert.isAtMost(w, widths.max + 1);
+    // Many tabs: scrolling at the larger width
+    const more = await openDocs(Math.ceil(win().innerWidth / widths.min) + 2, "Many");
+    await waitFor(() => bar().bar.classList.contains("btabs-flex-scroll"), "the tab bar to scroll");
+    assert.closeTo(box(tabNode(more[0].id)).width, widths.scroll, 1);
+    await SB().Store.setSettings({ tabWidthMode: "range" });
+    await waitFor(() => !bar().bar.classList.contains("btabs-flex-scroll"), "the range without the scroll width");
+  });
+
+  it("lights up a card from the preview only once, also after switching tabs of the settings", async function () {
+    const { root, pane } = await openSettings();
+    try {
+      pane.showTab("tabs");
+      pane.goToCard("groups", "secGroupLook");
+      pane.goToCard("tabs", "secLabels");
+      await sleep(3200);
+      assert.lengthOf(root.querySelectorAll(".btabs-flash"), 0, "no card keeps the highlight");
+      pane.showTab("groups");
+      assert.lengthOf(root.querySelectorAll(".btabs-flash"), 0);
+    }
+    finally {
+      closeSettings();
+    }
+  });
 });
+

@@ -462,7 +462,7 @@ BetterTabs.HoverPreview = class {
 @keyframes btabs-hp-wait { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
 .btabs-hp-fig.btabs-hp-in { animation: btabs-hp-fade .18s ease-out; }
 @keyframes btabs-hp-fade { from { opacity: 0; } to { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .btabs-hp-fig.btabs-hp-ph, .btabs-hp-fig.btabs-hp-in { animation: none; } }
+:root.btabs-still .btabs-hp-fig.btabs-hp-ph, :root.btabs-still .btabs-hp-fig.btabs-hp-in { animation: none; }
 `;
   }
 
@@ -725,7 +725,7 @@ BetterTabs.HoverPreview = class {
     }
     this.anchor = anchor;
     const token = this.token = {};
-    const delay = SB.setting("previewWithTooltip") ? SB.setting("tooltipDelay") : SB.setting("hoverPreviewDelay");
+    const delay = SB.delay(SB.setting("previewWithTooltip") ? "tooltip" : "preview");
     this.timer = this.bar.win.setTimeout(async () => {
       this.timer = null;
       const pic = await SB.Previews.get(itemID);
@@ -754,7 +754,7 @@ BetterTabs.HoverPreview = class {
       if (this.el === el && !el.matches(":hover")) {
         this.cancel();
       }
-    }, 300);
+    }, this.SB.setting("hideDelay"));
   }
 
   stopLeave() {

@@ -17,7 +17,7 @@ describe("Store: validation", function () {
     assert.equal(out.settings.pinEnabled, SB.SCHEMA.pinEnabled.def);
     assert.deepEqual(plain(out.settings.titleParts), ["year"]);
     assert.strictEqual(out.settings.tabMinWidth, 120);
-    assert.equal(out.version, 7);
+    assert.equal(out.version, 8);
     // Every key of the schema has a value
     assert.sameMembers(Object.keys(out.settings), Object.keys(SB.SCHEMA));
   });
@@ -86,7 +86,7 @@ describe("Store: settings.json", function () {
     assert.lengthOf(broken, 1);
     assert.equal(env.files.get(broken[0]), "{ broken");
     assert.equal(env.SB.setting("titleFormat"), env.SB.SCHEMA.titleFormat.def);
-    assert.deepEqual(stored(env), { version: 7, settings: {} });
+    assert.deepEqual(stored(env), { version: 8, settings: {} });
   });
 
   it("resets all settings but keeps the language", async function () {
@@ -130,14 +130,14 @@ describe("Store: migration of older files", function () {
     assert.equal(SB.setting("memberStyle"), "barLeft");
     assert.equal(SB.setting("titleFormat"), "parts");
     const file = stored(env);
-    assert.equal(file.version, 7);
+    assert.equal(file.version, 8);
     assert.notProperty(file.settings, "showIcon");
     assert.notProperty(file.settings, "animationDuration");
     assert.equal(env.files.get(SETTINGS + ".bak"), raw, "the old file is kept as a backup");
   });
 
   it("does not rewrite a current file", async function () {
-    const raw = JSON.stringify({ version: 7, settings: { titleFormat: "citation" } }, null, 2);
+    const raw = JSON.stringify({ version: 8, settings: { titleFormat: "citation" } }, null, 2);
     const env = await loadWithStore({ files: { [SETTINGS]: raw } });
     assert.equal(env.files.get(SETTINGS), raw);
     assert.isFalse(env.files.has(SETTINGS + ".bak"));
@@ -166,13 +166,13 @@ describe("Store: functions with switches of their own (twenty-third iteration)",
 
   it("lets a function that is off act on its settings, and keeps their values", async function () {
     const { SB } = await loadWithStore();
-    await SB.Store.setSettings({ autoGroupEnabled: false, autoGroup: "tags", unfoldEnabled: false });
+    await SB.Store.setSettings({ autoGroupEnabled: false, autoGroup: "tags", windowsEnabled: false, windowTabBar: true });
     assert.equal(SB.setting("autoGroup"), "off");
     assert.equal(SB.rawSetting("autoGroup"), "tags");
-    assert.isFalse(SB.setting("pinHoverExpand"));
-    await SB.Store.setSettings({ autoGroupEnabled: true, unfoldEnabled: true });
+    assert.isFalse(SB.setting("windowTabBar"));
+    await SB.Store.setSettings({ autoGroupEnabled: true, windowsEnabled: true });
     assert.equal(SB.setting("autoGroup"), "tags");
-    assert.isTrue(SB.setting("pinHoverExpand"));
+    assert.isTrue(SB.setting("windowTabBar"));
   });
 
   it("gives actions their default shortcut again where an old map holds an empty one", function () {
@@ -244,5 +244,62 @@ describe("Store: export and import", function () {
       error = e;
     }
     assert.isNotNull(error);
+  });
+});
+
+describe("Store: unfolding, delays and tab widths (twenty-eighth iteration)", function () {
+  it("turns the switches of the card “Unfold on Hover” into one choice per element", function () {
+    const { SB } = load();
+    const S = v => SB.Store.sanitize({ version: 7, settings: v }).settings;
+    const def = S({});
+    assert.equal(def.libUnfold, "push");
+    assert.equal(def.pinUnfold, "push");
+    assert.equal(def.pinGroupUnfold, "push");
+    const overlay = S({ pinUnfold: "overlay", libUnfold: "overlay" });
+    assert.equal(overlay.pinUnfold, "overlay");
+    assert.equal(overlay.pinGroupUnfold, "overlay");
+    assert.equal(overlay.libUnfold, "overlay");
+    const off = S({ unfoldEnabled: false });
+    assert.equal(off.libUnfold, "off");
+    assert.equal(off.pinUnfold, "off");
+    assert.equal(off.pinGroupUnfold, "off");
+    const pinOff = S({ pinHoverExpand: false });
+    assert.equal(pinOff.pinUnfold, "off");
+    assert.equal(pinOff.libUnfold, "push");
+    for (const k of ["unfoldEnabled", "libHoverExpand", "pinHoverExpand"]) {
+      assert.notProperty(def, k);
+    }
+  });
+
+  it("sets the delays one by one where one was changed by hand, and resets the reading progress once", function () {
+    const { SB } = load();
+    const S = v => SB.Store.sanitize({ version: 7, settings: v }).settings;
+    assert.isFalse(S({}).delaysSeparate);
+    const own = S({ popoutDelay: 400 });
+    assert.isTrue(own.delaysSeparate);
+    assert.equal(own.popoutDelay, 400);
+    assert.isFalse(S({ readingProgress: true }).readingProgress);
+    assert.isTrue(SB.Store.sanitize({ version: 8, settings: { readingProgress: true } }).settings.readingProgress);
+    assert.isTrue(S({}).ignoreReducedMotion);
+  });
+
+  it("uses one delay for all pop-ups unless they are set one by one", async function () {
+    const { SB } = await loadWithStore();
+    await SB.Store.setSettings({ hoverDelay: 300, tooltipDelay: 0, popoutDelay: 500 });
+    assert.equal(SB.delay("tooltip"), 300);
+    assert.equal(SB.delay("popout"), 300);
+    await SB.Store.setSettings({ delaysSeparate: true });
+    assert.equal(SB.delay("tooltip"), 0);
+    assert.equal(SB.delay("popout"), 500);
+    assert.equal(SB.delay("unfold"), SB.SCHEMA.pinnedNameDelay.def);
+  });
+
+  it("imports an export from before the twenty-eighth iteration with its unfolding", async function () {
+    const { SB } = await loadWithStore();
+    await SB.Store.importSettings({ format: "better-tabs-settings", version: 1, settings: { unfoldEnabled: true, libHoverExpand: false, pinUnfold: "overlay", readingProgress: true } });
+    assert.equal(SB.setting("libUnfold"), "off");
+    assert.equal(SB.setting("pinUnfold"), "overlay");
+    assert.equal(SB.setting("pinGroupUnfold"), "overlay");
+    assert.isTrue(SB.setting("readingProgress"));
   });
 });

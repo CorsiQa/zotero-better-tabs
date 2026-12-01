@@ -7,7 +7,7 @@
  * were removed. The content of the tabs is in content/prefs-pages.js.
  */
 
-/* global Zotero, Services, BetterTabs */
+/* global Zotero, Services, ChromeUtils, BetterTabs */
 
 BetterTabs.Prefs = {
   init(win) {
@@ -264,7 +264,7 @@ BetterTabs.PaneController = class {
   /** Settings set by dragging and the like, not on this page: they do not count as hidden changes. */
   static get BY_HAND() {
     return ["uiAdvanced", "uiTab", "overviewSearchOpen", "overviewInlineWidth", "overviewWidth", "overviewSearchWidth", "popoutWidth", "libWidth", "libWidthMode",
-      "recentColors", "conflictDismissed", "conflictWarned"];
+      "recentColors", "conflictDismissed", "conflictWarned", "motionNoticeShown"];
   }
 
   /** Whether an advanced setting differs from its default (shown as a dot at the switch in basic mode). */
@@ -276,16 +276,28 @@ BetterTabs.PaneController = class {
       && JSON.stringify(SB.rawSetting(k)) !== JSON.stringify(defs[k]));
   }
 
-  /** Scroll to the card with this title in the open tab and flash it. */
-  revealCard(title) {
-    const panel = this.panels && this.panels.get(this.tab);
-    const card = panel && [...panel.querySelectorAll(".btabs-card")].find(c => c.dataset.title === title);
-    if (!card) {
-      return;
+  /**
+   * Light up a card once. The class goes when its animation ends or is
+   * cancelled (its settings tab hidden): a class left behind would start the
+   * animation again whenever its tab is shown.
+   */
+  flashCard(card) {
+    for (const el of this.root.querySelectorAll(".btabs-flash")) {
+      el.classList.remove("btabs-flash");
     }
-    card.scrollIntoView({ block: "start" });
+    const done = (e) => {
+      if (e && e.target !== card) {
+        return;
+      }
+      card.classList.remove("btabs-flash");
+      card.removeEventListener("animationend", done);
+      card.removeEventListener("animationcancel", done);
+    };
+    card.addEventListener("animationend", done);
+    card.addEventListener("animationcancel", done);
     card.classList.add("btabs-flash");
-    this.win.setTimeout(() => card.classList.remove("btabs-flash"), 2700);
+    // Without animations (reduced motion) neither event comes
+    this.win.setTimeout(() => done(), 2800);
   }
 
   /** Switch in the header: show the advanced settings or only the basic ones. */
@@ -982,6 +994,7 @@ BetterTabs.PaneController = class {
           + S("aboutCompat", { min: P.zoteroMin, max: P.zoteroMax }) + " · " + S("aboutLicense", { license: P.license })
             + (P.author ? " · " + S("aboutAuthor", { author: P.author }) : "") }),
       ),
+      this.familyCard(),
       this.card(S("secLinks"), null, null,
         this.h("div", { class: "btabs-actions" },
           link(S("btnDocs"), P.docs),
@@ -1010,6 +1023,61 @@ BetterTabs.PaneController = class {
           this.button(S("btnShowFolder"), () => this.showFolder())),
       ),
     );
+  }
+
+  /**
+   * “More plugins” (design system “Better for Zotero”, section “More
+   * plugins”): the other plugins of the family as tiles with logo, name, one
+   * line and three short points, and a button to their page. A plugin that
+   * is not published yet is grayed out with “Coming soon”; an installed one
+   * says so. Better Tabs itself is not listed.
+   */
+  familyCard() {
+    const S = (k, a) => this.S(k, a);
+    const SB = this.SB;
+    const list = this.h("div", { class: "btabs-fam", role: "list" });
+    for (const p of SB.PROJECT.family.filter(x => x.id !== SB.id)) {
+      const soon = !p.url;
+      const status = this.h("span", { class: "btabs-fam-badge", hidden: !soon }, soon ? S("famSoon") : "");
+      const action = soon
+        ? this.button(S("famSoon"), () => {}, { disabled: true })
+        : this.button(S("famOpen"), () => this.openURL(p.url), { tooltip: p.url });
+      const item = this.h("div", { class: "btabs-fam-item" + (soon ? " btabs-fam-soon" : ""), role: "listitem", "aria-disabled": soon ? "true" : null },
+        this.h("img", { class: "btabs-fam-logo", src: SB.rootURI + "content/icons/" + p.logo, alt: "" }),
+        this.h("div", { class: "btabs-fam-main" },
+          this.h("div", { class: "btabs-fam-head" }, this.h("span", { class: "btabs-fam-name", text: p.name }), status),
+          this.h("div", { class: "btabs-fam-tag", text: S("fam_" + p.key + "Tag") }),
+          this.h("ul", { class: "btabs-fam-points" }, String(S("fam_" + p.key + "Features")).split("\n").map(t => this.h("li", { text: t })))),
+        this.h("div", { class: "btabs-fam-act" }, action));
+      list.append(item);
+      // Installed already: the badge says so instead of the button's invitation
+      !soon && this.isInstalled(p.id).then((on) => {
+        if (on && item.isConnected) {
+          status.textContent = S("famInstalled");
+          status.hidden = false;
+          status.classList.add("btabs-fam-on");
+        }
+      });
+    }
+    return this.card(S("secFamily"), S("infoFamily"), S("cardFamily"), list);
+  }
+
+  /** Whether a plugin is installed and enabled (AddonManager); false when unknown. */
+  async isInstalled(id) {
+    try {
+      let AM;
+      try {
+        AM = ChromeUtils.importESModule("resource://gre/modules/AddonManager.sys.mjs").AddonManager;
+      }
+      catch (e) {
+        AM = ChromeUtils.import("resource://gre/modules/AddonManager.jsm").AddonManager;
+      }
+      const addon = await AM.getAddonByID(id);
+      return !!(addon && addon.isActive);
+    }
+    catch (e) {
+      return false;
+    }
   }
 
   renderHeader() {
@@ -1104,14 +1172,12 @@ BetterTabs.PaneController = class {
     else {
       card.scrollIntoView({ block: "center", behavior: "smooth" });
     }
-    card.classList.remove("btabs-flash");
+    for (const el of this.root.querySelectorAll(".btabs-flash")) {
+      el.classList.remove("btabs-flash");
+    }
     // Light up once the card has arrived (after the smooth scrolling)
     this.win.clearTimeout(this._flashTimer);
-    this.win.clearTimeout(this._flashEnd);
-    this._flashTimer = this.win.setTimeout(() => {
-      card.classList.add("btabs-flash");
-      this._flashEnd = this.win.setTimeout(() => card.classList.remove("btabs-flash"), 2700);
-    }, 380);
+    this._flashTimer = this.win.setTimeout(() => this.tab === tab && this.flashCard(card), 380);
   }
 
   /** Small note below an element of the preview: which cards change it. */

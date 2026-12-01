@@ -106,6 +106,12 @@ Changes for the next release are collected here. The section is renamed to the v
 - **Scroll through the document in the preview** (optional): the pointer can move onto the preview, and the wheel scrolls through all pages, one below the other as in the reader, with the page number below left.
 - **Menus:** the action menu ends with “Settings…”; Zotero's menu View has “Better Tabs Actions ▸” and “Better Tabs Settings…” below “Show Tabs Menu”.
 - Zotero's settings window opens wide enough for the whole page of Better Tabs and at least two thirds of the screen high.
+- **Flexible width of the tabs** (default): the tabs share the room of the tab bar between limits that fit its size (small 80–200 px, normal 90–220 px, large 110–260 px) and follow every change of the room, also when the library tab, the search field or a group unfolds. When they no longer fit, the tab bar scrolls and the tabs get 1.5 times their smallest width. “Range” keeps the slider with two handles.
+- **Timing and Animations** (General): one delay for everything that appears on hover (tooltip, preview, list of a group, unfolding; default 250 ms), the close button after dwelling and the animations in one card. Advanced: a delay per element, “Hide after” (before fixed 250–300 ms) and the waiting time while dragging.
+- **More Plugins** (About): Better Annotations and Better Reader as tiles with logo, name, one line and three points; Better Reader grayed out (“Coming soon”), an installed plugin marked “Installed”.
+- The library tab unfolds on hover with every width while its label is cut off, not only as a square.
+- Notice once after the installation when the system asks for reduced motion and Better Tabs animates anyway.
+
 ### Changed
 - **Strength of the markings:** five steps from 1 to 3 px (half a pixel per step, default 2 px); bars, lines and borders inside and outside are equally thick. Stored strengths keep their width.
 - The selected tab of a pinned group stands directly beside the group, among the pinned tabs, not between the other tabs.
@@ -176,6 +182,9 @@ Changes for the next release are collected here. The section is renamed to the v
 - The search fields are never narrower than their placeholder “Tab label” (smallest width of the field in the tab bar 170 px).
 - New defaults: the close button appears after 1000 ms (was 3000 ms), animations take 120 ms (was 160 ms), the number of tabs is not shown when a group unfolds.
 - Settings preview: drawn smaller (down to 70 %) when the bar does not fit, so that no element covers another; hovering an element names every card that changes it, with the tab of the settings and the part of the card.
+- **Settings rearranged:** Tab Overview and Library Tab are under Pop-ups. Unfolding on hover is a choice “Off / Push / Overlay” in the cards Library Tab, Pinned Tabs and Pinned Groups (pinned groups have a choice of their own); the card “Unfold on Hover” is gone. All delays and animations moved to General → Timing and Animations. “Preview on Hover” is now called “Preview”, the preview at the top “Tab Bar Preview”.
+- New defaults: the tooltip appears after the common delay of 250 ms (was 0 ms), the preview and the list of a group after 250 ms (was 400 ms); “Animate anyway” is on.
+- Reading progress goes back to its default (off) once, for settings saved while it was tried out.
 ### Fixed
 - A pinned tab that unfolds (“Push”) showed its icon twice, once in the middle.
 - Dragging the edge of the library tab (or of the search field) moved the whole Zotero window.
@@ -211,6 +220,8 @@ Changes for the next release are collected here. The section is renamed to the v
 - An unfolded pinned group showed its number twice when the count was set to the badge.
 - Rankings of FT50 were missing in the filter.
 - **Ctrl/Cmd+Z** works with the focus in a document (reader, note editor), e.g. to reopen a closed group; in a reader, the newer change wins between Better Tabs' steps and the reader's own undo of annotations.
+- Cards of the settings lit up again when switching the tabs of the settings, after two quick clicks in the preview.
+- Content scrolled up below the preview of the settings showed beside its rounded corners.
 ### Development
 - **Automatic tests:** fast Node tests of the settings store (validation, migration, only changed values), the data model of the groups, undo, labels, search and shortcuts, and tests in a real Zotero with zotero-plugin-scaffold, Mocha and Chai that open PDFs and check the tab bar (groups, collapsing, pinning, closing, undo, shortcuts, labels, search) in the DOM, in `groups.json` and in `settings.json`. GitHub Actions runs them on every push on Linux with Zotero's release and beta channel, and weekly or by hand on Windows. Node and the test tools are development tools only; the `.xpi` is unchanged.
 - **Automatic tests, second stage:** dragging in the tab bar (reorder, into and out of groups, grouping by resting on a tab, whole groups, marked tabs, pin and unpin) and document windows (Zotero 10: tab bar in reader windows, window groups by dragging, switching, closing, dragging back onto the main tab bar; Zotero 11: a second main window). The test runner collects garbage between tests and keeps the last log lines of Better Tabs for failed tests.

@@ -1108,8 +1108,7 @@ BetterTabs.DocBar = class {
   css() {
     const s = k => this.setting(k);
     const proto = BetterTabs.TabBar.prototype;
-    const min = Math.min(s("tabMinWidth"), s("tabMaxWidth"));
-    const max = Math.max(s("tabMinWidth"), s("tabMaxWidth"));
+    const { min, max } = BetterTabs.TabBar.tabWidths(s);
     const size = proto.SIZES[s("tabTextSize")] || proto.SIZES.normal;
     const tabH = s("twoLines") ? size.two : size.tab;
     const accent = proto.accentCSS.call({ setting: s, SB: this.SB });
@@ -1332,7 +1331,7 @@ ${size.icon !== 1 ? `.btabs-docbar .tab-icon { zoom: ${size.icon}; }` : ""}
     if (!lines.some(Boolean)) {
       return;
     }
-    const delay = this.setting("instantTooltip") ? this.setting("tooltipDelay") : 600;
+    const delay = this.setting("instantTooltip") ? this.SB.delay("tooltip") : 600;
     this.tipTimer = this.win.setTimeout(() => this.showTip(tab, lines), delay);
   }
 

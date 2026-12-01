@@ -64,6 +64,9 @@ var BetterTabs = {
     progressMinSize: { def: 6, type: "int", min: 2, max: 40, advanced: true },
     // Card “Size and Shape”: size of the whole tab bar (text, tabs, buttons; until the twenty-fourth iteration “Text size”)
     tabTextSize: { def: "normal", type: "enum", values: ["small", "normal", "large"] },
+    // Width of the tabs: flexible (limits of Better Tabs per size of the tab bar; when the tabs do not fit any more they
+    // scroll at a more comfortable width) or a range of one's own (twenty-eighth iteration)
+    tabWidthMode: { def: "flex", type: "enum", values: ["flex", "range"] },
     tabMinWidth: { def: 100, type: "int", min: 40, max: 600 },
     tabMaxWidth: { def: 200, type: "int", min: 40, max: 600 },
     twoLines: { def: false, type: "bool" },
@@ -84,6 +87,9 @@ var BetterTabs = {
     separatorPinned: { def: true, type: "bool" },
     // Card “Pinned Tabs” (tab Tabs): the function; card “Pinned Groups” (tab Groups): how a pinned group looks
     pinEnabled: { def: true, type: "bool" },
+    // Unfolding on hover, one choice per kind of element (until the twenty-seventh iteration a card “Unfold on Hover”
+    // with switches): off, push the other tabs aside, or lie over them
+    pinUnfold: { def: "push", type: "enum", values: ["off", "push", "overlay"] },
     // square: a square with an icon (“Icon”), named: the group tab with its name (“Name”)
     pinnedGroupShape: { def: "square", type: "enum", values: ["square", "named"] },
     // In the square: the group icon (key "folder" from the time of the folder icon), the initial, the number or nothing
@@ -91,12 +97,17 @@ var BetterTabs = {
     // Outline around the pinned group that holds the selected tab
     // Highlight of the pinned group whose tab is open: none, a ring, a stronger fill or a bar below (until the twenty-fifth iteration a switch)
     pinActiveMark: { def: "ring", type: "enum", values: ["off", "ring", "fill", "bar"] },
+    pinGroupUnfold: { def: "push", type: "enum", values: ["off", "push", "overlay"] },
+    // The unfolded group shows its number of tabs
+    pinUnfoldCount: { def: false, type: "bool" },
     // Card “Library Tab”
     libMode: { def: "tab", type: "enum", values: ["tab", "square"] },
     libWidthMode: { def: "flexible", type: "enum", values: ["flexible", "fixed", "fit"], advanced: true },
     libWidth: { def: 180, type: "int", min: 40, max: 600, advanced: true },
     // The path of the collection (Library › Collection › Subcollection) instead of the name of the collection
     libPath: { def: true, type: "bool" },
+    // Unfolding on hover: the whole label, also for a library tab that is not a square
+    libUnfold: { def: "push", type: "enum", values: ["off", "push", "overlay"] },
     // Card “Tab Overview” (until the twenty-second iteration “Button with Open Tabs”)
     overviewEnabled: { def: true, type: "bool" },
     overviewPosition: { def: "end", type: "enum", values: ["end", "start"] },
@@ -124,15 +135,8 @@ var BetterTabs = {
     groupsEnabled: { def: true, type: "bool" },
     // Close button after dwelling on a group tab or a pinned element, with a question before closing
     dwellClose: { def: true, type: "bool" },
-    dwellCloseDelay: { def: 1000, type: "int", min: 500, max: 10000 },
     dwellCloseConfirm: { def: true, type: "bool" },
     dragToGroup: { def: true, type: "bool" },
-    dragDwell: { def: 300, type: "int", min: 100, max: 500, advanced: true },
-    animations: { def: true, type: "bool" },
-    // Duration of animations (collapsing and expanding groups, unfolding pinned tabs)
-    animationDuration: { def: 120, type: "int", min: 50, max: 300, advanced: true },
-    // Animate even if the system asks for reduced motion
-    ignoreReducedMotion: { def: false, type: "bool" },
     // Card “Look”: one style for the group tab (optionally another one while collapsed) and one for its member tabs
     // "border": border inside, "borderOuter": thinner border outside
     // basic: the variants shown while the advanced settings are hidden (the profile of the basic version)
@@ -177,12 +181,11 @@ var BetterTabs = {
     // “Close Group” keeps the group as a saved group
     saveOnClose: { def: true, type: "bool" },
 
-    // Tab “Pop-ups”, card “Tooltip”: on or off; Better Tabs' own (at once) or Zotero's; two lines of parts
+    // Tab “Pop-ups” (“Einblendungen”), card “Tooltip”: on or off; Better Tabs' own (at once) or Zotero's; two lines of parts
     tooltipEnabled: { def: true, type: "bool" },
     instantTooltip: { def: true, type: "bool" },
     tooltipLine1: { def: ["title"], type: "list", values: ["author", "year", "title", "shortTitle", "publication", "citation"] },
     tooltipLine2: { def: ["author", "year", "publication"], type: "list", values: ["author", "year", "title", "shortTitle", "publication", "citation"] },
-    tooltipDelay: { def: 0, type: "int", min: 0, max: 500, advanced: true },
     // The preview on hover appears together with the tooltip (after the tooltip's delay)
     previewWithTooltip: { def: true, type: "bool", advanced: true },
     tooltipAuthors: { def: "long", type: "enum", values: ["short", "long"], advanced: true },
@@ -192,28 +195,17 @@ var BetterTabs = {
     hoverPreviewWidth: { def: 360, type: "int", min: 160, max: 560, advanced: true },
     hoverPreviewHeight: { def: 180, type: "int", min: 80, max: 600, advanced: true },
     hoverPreviewPageWidth: { def: 260, type: "int", min: 160, max: 560, advanced: true },
-    hoverPreviewDelay: { def: 400, type: "int", min: 100, max: 500, advanced: true },
     // H3: the preview can be scrolled through the document (pages below each other); the page number below left
     hoverPreviewScroll: { def: false, type: "bool" },
     hoverPreviewPageNumber: { def: true, type: "bool", advanced: true },
     // Card “Vertical Tabs”
     popoutEnabled: { def: true, type: "bool" },
     popoutSize: { def: "normal", type: "enum", values: ["normal", "small"] },
-    popoutDelay: { def: 400, type: "int", min: 0, max: 500, advanced: true },
     // Width of the vertical list: fixed (also set by dragging its right edge) or fitting the longest tab (up to 480 px)
     popoutWidthMode: { def: "fit", type: "enum", values: ["fit", "fixed"], advanced: true },
     popoutWidth: { def: 280, type: "int", min: 160, max: 600, advanced: true },
     popoutOverflow: { def: "scroll", type: "enum", values: ["scroll", "matrix"], advanced: true },
     popoutTooltip: { def: true, type: "bool", advanced: true },
-    // Card “Unfold on Hover”: the square library tab shows its whole label; pinned tabs and groups their full size.
-    // Unfolding pushes the other tabs aside or covers them; the unfolded group shows its number of tabs
-    unfoldEnabled: { def: true, type: "bool" },
-    libHoverExpand: { def: true, type: "bool" },
-    libUnfold: { def: "push", type: "enum", values: ["push", "overlay"], advanced: true },
-    pinHoverExpand: { def: true, type: "bool" },
-    pinUnfold: { def: "push", type: "enum", values: ["push", "overlay"], advanced: true },
-    pinUnfoldCount: { def: false, type: "bool" },
-    pinnedNameDelay: { def: 250, type: "int", min: 0, max: 500, advanced: true },
 
     // Tab “General”
     // Accent color of Better Tabs' own highlights (dragging, marked tabs, reading progress); Zotero's blue by default
@@ -222,6 +214,26 @@ var BetterTabs = {
     // Color of the library icon and of the stack in the tab overview: the accent color or one of its own
     iconColor: { def: "accent", type: "enum", values: ["accent", "zotero", "teal", "gray", "custom"], advanced: true },
     iconColorCustom: { def: "#027b6f", type: "color", advanced: true },
+    // Card “Timing and Animations” (twenty-eighth iteration): all delays in one place. One delay for everything that
+    // appears on hover (tooltip, preview, list of a group, unfolding), or one per element (advanced)
+    hoverDelay: { def: 250, type: "int", min: 0, max: 1000 },
+    delaysSeparate: { def: false, type: "bool", advanced: true },
+    tooltipDelay: { def: 250, type: "int", min: 0, max: 1000, advanced: true },
+    hoverPreviewDelay: { def: 250, type: "int", min: 0, max: 1000, advanced: true },
+    popoutDelay: { def: 250, type: "int", min: 0, max: 1000, advanced: true },
+    pinnedNameDelay: { def: 250, type: "int", min: 0, max: 1000, advanced: true },
+    // How long a tooltip, a preview or a list waits for the pointer before it disappears
+    hideDelay: { def: 250, type: "int", min: 0, max: 1000, advanced: true },
+    // Close button after dwelling on a group tab or a pinned element (the function is in the card “Groups”)
+    dwellCloseDelay: { def: 1000, type: "int", min: 500, max: 10000 },
+    // Waiting time before a dragged tab groups with the tab under it
+    dragDwell: { def: 300, type: "int", min: 100, max: 1000, advanced: true },
+    animations: { def: true, type: "bool" },
+    // Duration of animations (collapsing and expanding groups, unfolding)
+    animationDuration: { def: 120, type: "int", min: 50, max: 400, advanced: true },
+    // Animate even if the system asks for reduced motion (on by default since the twenty-eighth iteration; a notice
+    // after the installation says so once)
+    ignoreReducedMotion: { def: true, type: "bool" },
     // Keyboard shortcuts: action → "accel+shift+E" or "" (none)
     // Cards “Shortcuts” and “Undo”: switches of the functions
     shortcutsEnabled: { def: true, type: "bool" },
@@ -236,6 +248,7 @@ var BetterTabs = {
     recentColors: { def: [], type: "colors" },
     conflictDismissed: { def: [], type: "list" },
     conflictWarned: { def: [], type: "list" },
+    motionNoticeShown: { def: false, type: "bool" },
   },
 
   /**
@@ -327,6 +340,17 @@ var BetterTabs = {
     credits: [
       ["Better Annotations", "CorsiQa.", "https://github.com/CorsiQa/zotero-better-annotations", "creditBA"],
     ],
+    /**
+     * The other plugins of the family “Better for Zotero” for the card on the
+     * tab “About” (design system, “More plugins”). url: null while a plugin
+     * is not published yet; its entry is grayed out. Strings: fam_<key>Tag
+     * (one line) and fam_<key>Features (three short points, one per line).
+     */
+    family: [
+      { key: "annotations", name: "Better Annotations", id: "better-annotations@corsiqa.github.io", logo: "better-annotations.svg",
+        url: "https://github.com/CorsiQa/zotero-better-annotations" },
+      { key: "reader", name: "Better Reader", id: "better-reader@corsiqa.github.io", logo: "better-reader.svg", url: null },
+    ],
   },
 
   /** Strings per language, loaded from content/locale/*.js. */
@@ -386,8 +410,6 @@ var BetterTabs = {
    * comes back when the function is switched on).
    */
   GATES: {
-    libHoverExpand: ["unfoldEnabled", false],
-    pinHoverExpand: ["unfoldEnabled", false],
     windowTearOff: ["windowsEnabled", false],
     windowTabBar: ["windowsEnabled", false],
     autoGroup: ["autoGroupEnabled", "off"],
@@ -525,6 +547,30 @@ var BetterTabs = {
     this.TabBars.attach(win);
     try {
       this.Menus.attachView(win);
+    }
+    catch (e) {
+      this.logError(e);
+    }
+    this.motionNotice(win);
+  },
+
+  /**
+   * Once after the installation: Better Tabs animates although the system
+   * asks for reduced motion (on Windows: animation effects off). Say so and
+   * where to change it. Checked once; the card “Timing and Animations” shows
+   * the same notice whenever it applies.
+   */
+  motionNotice(win) {
+    try {
+      if (this.setting("motionNoticeShown")) {
+        return;
+      }
+      const show = this.setting("animations") && this.setting("ignoreReducedMotion") && this.systemReducesMotion(win);
+      this.Store.setSetting("motionNoticeShown", true).catch(e => this.logError(e));
+      if (show) {
+        // After the window has settled, so that the notice is not lost in the start of Zotero
+        win.setTimeout(() => this.notify(this.S("motionNotice")), 2500);
+      }
     }
     catch (e) {
       this.logError(e);
@@ -675,6 +721,16 @@ var BetterTabs = {
     };
     doc.addEventListener("mousemove", move, true);
     doc.addEventListener("mouseup", up, true);
+  },
+
+  /**
+   * Delay before an element appears on hover, in ms: the one delay of the
+   * card “Timing and Animations”, or the element's own (advanced).
+   * kind: tooltip | preview | popout | unfold.
+   */
+  delay(kind, get = k => this.setting(k)) {
+    const key = { tooltip: "tooltipDelay", preview: "hoverPreviewDelay", popout: "popoutDelay", unfold: "pinnedNameDelay" }[kind];
+    return get("delaysSeparate") && key ? get(key) : get("hoverDelay");
   },
 
   /** Whether animations may run in a window: setting “Animations” and the system's “reduced motion”. */
@@ -1108,7 +1164,7 @@ BetterTabs.Store = {
   /** Turn unknown or broken content into a valid data object. */
   sanitize(input) {
     const SB = this.SB;
-    const out = { version: 7, settings: SB.DEFAULT_SETTINGS };
+    const out = { version: 8, settings: SB.DEFAULT_SETTINGS };
     const s = Object.assign({}, input && typeof input === "object" && input.settings && typeof input.settings === "object" ? input.settings : {});
     // Values renamed in 1.0.0-beta.1 during development
     for (const k of ["headCollapsedMarker", "headExpandedMarker"]) {
@@ -1190,6 +1246,40 @@ BetterTabs.Store = {
     // Version 7 (twenty-sixth iteration): strength of the markings in five steps of half a pixel (1–3 px) instead of ten from 0.5 px
     if (from < 7 && Number.isFinite(Number(s.markSize))) {
       s.markSize = Math.max(1, Math.min(5, Math.round(Number(s.markSize)) - 1));
+    }
+    // Version 8 (twenty-eighth iteration): unfolding is one choice per element (off, push, overlay) instead of the
+    // card “Unfold on Hover” with switches; pinned groups have a choice of their own. The library tab unfolds in
+    // every width now, so its old switch counts only where it took effect (the square).
+    if (from < 8) {
+      const cardOff = s.unfoldEnabled === false;
+      const libOff = cardOff || s.libHoverExpand === false;
+      const pinOff = cardOff || s.pinHoverExpand === false;
+      const mode = v => (v === "overlay" ? "overlay" : "push");
+      if (libOff) {
+        s.libUnfold = "off";
+      }
+      else if ("libUnfold" in s) {
+        s.libUnfold = mode(s.libUnfold);
+      }
+      if (pinOff) {
+        s.pinUnfold = "off";
+        s.pinGroupUnfold = "off";
+      }
+      else if ("pinUnfold" in s) {
+        s.pinUnfold = mode(s.pinUnfold);
+        s.pinGroupUnfold = s.pinUnfold;
+      }
+      delete s.unfoldEnabled;
+      delete s.libHoverExpand;
+      delete s.pinHoverExpand;
+      // A delay changed by hand stays as it was: the delays are then set one by one
+      if (["tooltipDelay", "hoverPreviewDelay", "popoutDelay", "pinnedNameDelay"].some(k => k in s)) {
+        s.delaysSeparate = true;
+      }
+      // Reading progress is off by default; values saved while testing it go back to the default once
+      if (!(input && input.imported)) {
+        delete s.readingProgress;
+      }
     }
     for (const [key, rule] of Object.entries(SB.SCHEMA)) {
       const v = this.cleanValue(rule, s[key]);
@@ -1279,7 +1369,7 @@ BetterTabs.Store = {
 
   /** Reset all settings except language, the open tab and internal lists. */
   async resetSettings() {
-    const keep = ["language", "uiTab", "uiAdvanced", "recentColors", "conflictDismissed", "conflictWarned"];
+    const keep = ["language", "uiTab", "uiAdvanced", "recentColors", "conflictDismissed", "conflictWarned", "motionNoticeShown"];
     const next = this.SB.DEFAULT_SETTINGS;
     for (const key of keep) {
       next[key] = this.data.settings[key];
@@ -1290,7 +1380,7 @@ BetterTabs.Store = {
   },
 
   /** Settings that stay on this computer and are not exported. */
-  LOCAL: ["uiTab", "uiAdvanced", "conflictDismissed", "conflictWarned"],
+  LOCAL: ["uiTab", "uiAdvanced", "conflictDismissed", "conflictWarned", "motionNoticeShown"],
 
   /** Content of an export file (E1); the format has a version for later additions (saved groups). */
   exportSettings() {
@@ -1314,10 +1404,14 @@ BetterTabs.Store = {
     if (!obj || typeof obj !== "object" || obj.format !== "better-tabs-settings" || !obj.settings || typeof obj.settings !== "object") {
       throw new Error(this.SB.S("importNotSettings"));
     }
-    // An export holds the values of its time as they are: no migration of old defaults
-    const clean = this.sanitize({ version: 7, settings: obj.settings }).settings;
+    // An export holds the values of its time as they are: no migration of old defaults. An export from before the
+    // twenty-eighth iteration has the old switches of unfolding; they become the new choices.
+    const old = ["unfoldEnabled", "libHoverExpand", "pinHoverExpand"].some(k => k in obj.settings);
+    const clean = this.sanitize({ version: old ? 7 : 8, settings: obj.settings, imported: true }).settings;
+    const keys = new Set(Object.keys(obj.settings));
+    old && ["libUnfold", "pinUnfold", "pinGroupUnfold", "delaysSeparate"].forEach(k => keys.add(k));
     let n = 0;
-    for (const key of Object.keys(obj.settings)) {
+    for (const key of keys) {
       if (key in this.SB.SCHEMA && !this.LOCAL.includes(key)) {
         this.data.settings[key] = clean[key];
         n++;

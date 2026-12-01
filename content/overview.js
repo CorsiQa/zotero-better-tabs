@@ -124,9 +124,9 @@ BetterTabs.Overview = class {
 .btabs-ovp-leave { pointer-events: none; }
 .btabs-ovp-leave > .btabs-ovp-list, .btabs-ovp-leave > .btabs-ovp-foot { display: none; }
 .btabs-ovp-leave .btabs-ovp-top > :not(.btabs-ovp-search) { opacity: 0; transition: opacity .1s ease-out; }
-@media (prefers-reduced-motion: reduce) {
-  .btabs-ovs-anim > .btabs-ovs-field, .btabs-ovp-inline.btabs-ovp-anim, .btabs-ovp-inline > .btabs-ovp-list, .btabs-ovp-inline > .btabs-ovp-foot { transition: none !important; }
-}
+/* Without animations (class of the window, set by the tab bar) */
+:root.btabs-still .btabs-ovs-anim > .btabs-ovs-field, :root.btabs-still .btabs-ovp-inline.btabs-ovp-anim, :root.btabs-still .btabs-ovp-inline > .btabs-ovp-list,
+:root.btabs-still .btabs-ovp-inline > .btabs-ovp-foot { transition: none !important; }
 .btabs-ovp-tool.btabs-ovp-count { width: auto; min-width: 26px; gap: 4px; padding: 0 6px; font-variant-numeric: tabular-nums; }
 .btabs-ovp-count svg { display: block; flex: none; }
 .btabs-ovp-grip { position: absolute; top: 8px; bottom: 8px; width: 7px; cursor: ew-resize; z-index: 4; }
@@ -1036,13 +1036,9 @@ BetterTabs.Overview = class {
     this.closing = null;
   }
 
+  /** No animations: the setting, or the system's reduced motion unless “Animate anyway”. */
   reducedMotion() {
-    try {
-      return this.bar.win.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    }
-    catch (e) {
-      return false;
-    }
+    return !this.SB.motionAllowed(this.bar.win);
   }
 
   /**
