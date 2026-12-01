@@ -1949,7 +1949,7 @@ BetterTabs.Overview = class {
       });
       row.addEventListener("contextmenu", (e) => {
         e.preventDefault();
-        this.savedMenu(saved, row);
+        this.savedMenu(saved, row, e);
       });
       out.push(row);
       this.rows.push({ el: row, saved });
@@ -2001,7 +2001,7 @@ BetterTabs.Overview = class {
       });
       row.addEventListener("contextmenu", (e) => {
         e.preventDefault();
-        this.wsMenu(ws, row);
+        this.wsMenu(ws, row, e);
       });
       out.push(row);
       this.rows.push({ el: row, workspace: ws });
@@ -2009,8 +2009,10 @@ BetterTabs.Overview = class {
   }
 
   /** Context menu of a workspace: open, open and close the other tabs, update, rename, delete. */
-  wsMenu(ws, row) {
+  wsMenu(ws, row, e) {
     this.closeMenu();
+    // closeMenu() draws the list again: the row of the click is a new element now
+    row = (this.rows.find(r => r.workspace && r.workspace.id === ws.id) || {}).el || row;
     const SB = this.SB;
     const W = SB.Workspaces;
     const S = k => SB.S(k);
@@ -2024,16 +2026,14 @@ BetterTabs.Overview = class {
     this.menuItem(el, S("wsUpdate"), { onClick: () => { W.update(win, ws.id); this.closeMenu(); } });
     this.menuItem(el, S("savedRename"), { onClick: () => { this.closeMenu(); this.renameSaved(ws, true); } });
     this.menuItem(el, S("savedDelete"), { onClick: () => { SB.Groups.deleteWorkspace(ws.id); this.closeMenu(); } });
-    const pr = this.panel.getBoundingClientRect();
-    const rr = row.getBoundingClientRect();
-    el.style.top = (rr.bottom - pr.top + 2) + "px";
-    el.style.right = "12px";
-    this.fitMenu(el, rr.bottom + 2);
+    this.placeContextMenu(el, e, row);
   }
 
   /** Context menu of a saved group: open, update from the open group, rename, delete. */
-  savedMenu(saved, row) {
+  savedMenu(saved, row, e) {
     this.closeMenu();
+    // closeMenu() draws the list again: the row of the click is a new element now
+    row = (this.rows.find(r => r.saved && r.saved.id === saved.id) || {}).el || row;
     const SB = this.SB;
     const G = SB.Groups;
     const S = k => SB.S(k);
@@ -2067,11 +2067,32 @@ BetterTabs.Overview = class {
         this.closeMenu();
       },
     });
+    this.placeContextMenu(el, e, row);
+  }
+
+  /**
+   * A context menu of a row opens at the pointer, like Zotero's context
+   * menus (from the keyboard: below the row). It stays inside the panel
+   * horizontally and inside the window vertically.
+   */
+  placeContextMenu(el, e, row) {
+    this.menu.anchor = row;
     const pr = this.panel.getBoundingClientRect();
     const rr = row.getBoundingClientRect();
-    el.style.top = (rr.bottom - pr.top + 2) + "px";
-    el.style.right = "12px";
-    this.fitMenu(el, rr.bottom + 2);
+    const byPointer = e && (e.clientX || e.clientY);
+    const x = byPointer ? e.clientX : rr.left + 24;
+    let y = byPointer ? e.clientY : rr.bottom;
+    el.style.right = "auto";
+    const w = el.offsetWidth;
+    el.style.left = Math.max(6, Math.min(x - pr.left, pr.width - w - 6)) + "px";
+    // Not enough room below: open upwards from the pointer
+    const h = el.offsetHeight;
+    const winH = this.bar.win.innerHeight;
+    if (y + h + 8 > winH && y - h - 2 > 8) {
+      y = y - h - 2;
+    }
+    el.style.top = (y - pr.top + 2) + "px";
+    this.fitMenu(el, y + 2);
   }
 
   /** Rename a saved group in its row (plain text field, Enter saves, Esc keeps the name). */

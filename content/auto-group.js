@@ -80,7 +80,8 @@ BetterTabs.CollectionOpen = {
       icon,
       onShowing: (ev, ctx) => {
         const coll = this.collectionOf(ctx);
-        const show = !!coll && SB.setting("collectionMenu") && (!asGroup || SB.setting("groupsEnabled"));
+        // Card “Menus” (General): each entry can be removed
+        const show = !!coll && SB.setting(asGroup ? "menuCollectionOpenGroup" : "menuCollectionOpenAll") !== false && (!asGroup || SB.setting("groupsEnabled"));
         ctx.setVisible(show);
         if (show) {
           ctx.menuElem.setAttribute("label", S(labelKey));

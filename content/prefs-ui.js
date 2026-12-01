@@ -258,7 +258,42 @@ BetterTabs.PaneController = class {
           hide(box);
         }
       }
+      this.markHiddenChanges(card);
     }
+  }
+
+  /**
+   * Basic mode: a dot in the head of a card whose hidden advanced settings
+   * differ from their defaults, like the dot at the switch in the header.
+   * Counted are the card's advanced keys and the keys of its hidden rows;
+   * not while the function of the card is off (its options do not count
+   * then, as for the reset ↺). Resetting the card draws the page again and
+   * so removes the dot.
+   */
+  markHiddenChanges(card) {
+    const SB = this.SB;
+    const sw = card.btabsSwitchKey;
+    if (sw && SB.setting(sw) !== true) {
+      return;
+    }
+    const skip = new Set(this.constructor.BY_HAND);
+    const keys = new Set((card.btabsCardKeys || []).filter(k => SB.SCHEMA[k] && SB.SCHEMA[k].advanced));
+    for (const el of card.querySelectorAll(".btabs-adv-hidden[data-btabs-keys], .btabs-adv-hidden [data-btabs-keys]")) {
+      el.dataset.btabsKeys.split(" ").filter(Boolean).forEach(k => keys.add(k));
+    }
+    const changed = [...keys].some(k => SB.SCHEMA[k] && !skip.has(k)
+      && JSON.stringify(SB.rawSetting(k)) !== JSON.stringify(SB.DEFAULT_SETTINGS[k]));
+    if (!changed) {
+      return;
+    }
+    const row = card.querySelector(":scope > .btabs-card-head > .btabs-card-title");
+    if (!row) {
+      return;
+    }
+    const tip = this.S("advHiddenChangedCard");
+    const dot = this.h("span", { class: "btabs-adv-dot btabs-card-dot", title: tip, "aria-label": tip, role: "img" });
+    const gap = row.querySelector(":scope > .btabs-title-gap");
+    gap ? gap.before(dot) : row.append(dot);
   }
 
   /** Settings set by dragging and the like, not on this page: they do not count as hidden changes. */

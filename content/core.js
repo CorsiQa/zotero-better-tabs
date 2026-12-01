@@ -29,6 +29,11 @@ var BetterTabs = {
    * key with its default and its level.
    * Order: as on the settings page (tabs Tabs, Groups, Pop-ups, General).
    */
+  // Order of the values of a choice (agreed on 2026-12-01, design system “Better for Zotero”, “Order of choices”):
+  // a scale (sizes, lengths, sides) in its natural order (small to large, short to long, left to right, top to
+  // bottom), the default wherever it falls; any other choice with the default first, then the variants in a sensible
+  // order, “Off”/“None” last (first only when it is the default) and “Custom” after the colors. The settings page
+  // shows the values in this order; test/node/project.test.mjs checks it.
   SCHEMA: {
     // General
     language: { def: "auto", type: "string", max: 10 },
@@ -89,15 +94,15 @@ var BetterTabs = {
     pinEnabled: { def: true, type: "bool" },
     // Unfolding on hover, one choice per kind of element (until the twenty-seventh iteration a card “Unfold on Hover”
     // with switches): off, push the other tabs aside, or lie over them
-    pinUnfold: { def: "push", type: "enum", values: ["off", "push", "overlay"] },
+    pinUnfold: { def: "push", type: "enum", values: ["push", "overlay", "off"] },
     // square: a square with an icon (“Icon”), named: the group tab with its name (“Name”)
     pinnedGroupShape: { def: "square", type: "enum", values: ["square", "named"] },
     // In the square: the group icon (key "folder" from the time of the folder icon), the initial, the number or nothing
     pinGroupIcon: { def: "folder", type: "enum", values: ["folder", "initial", "count", "none"], advanced: true },
     // Outline around the pinned group that holds the selected tab
     // Highlight of the pinned group whose tab is open: none, a ring, a stronger fill or a bar below (until the twenty-fifth iteration a switch)
-    pinActiveMark: { def: "ring", type: "enum", values: ["off", "ring", "fill", "bar"] },
-    pinGroupUnfold: { def: "push", type: "enum", values: ["off", "push", "overlay"] },
+    pinActiveMark: { def: "ring", type: "enum", values: ["ring", "fill", "bar", "off"] },
+    pinGroupUnfold: { def: "push", type: "enum", values: ["push", "overlay", "off"] },
     // The unfolded group shows its number of tabs
     pinUnfoldCount: { def: false, type: "bool" },
     // Card “Library Tab”
@@ -107,10 +112,10 @@ var BetterTabs = {
     // The path of the collection (Library › Collection › Subcollection) instead of the name of the collection
     libPath: { def: true, type: "bool" },
     // Unfolding on hover: the whole label, also for a library tab that is not a square
-    libUnfold: { def: "push", type: "enum", values: ["off", "push", "overlay"] },
+    libUnfold: { def: "push", type: "enum", values: ["push", "overlay", "off"] },
     // Card “Tab Overview” (until the twenty-second iteration “Button with Open Tabs”)
     overviewEnabled: { def: true, type: "bool" },
-    overviewPosition: { def: "end", type: "enum", values: ["end", "start"] },
+    overviewPosition: { def: "end", type: "enum", values: ["start", "end"] },
     // Width of the list of open tabs; also changed by dragging its edge
     overviewWidth: { def: 380, type: "int", min: 300, max: 720, advanced: true },
     // O6: a search field pulled out of the button (drag its free edge); typing opens the list from the field
@@ -167,10 +172,6 @@ var BetterTabs = {
     // How a tab shown alone (beside its collapsed group tab, or of a pinned group) belongs to its group:
     // like the tabs of the group, a border (around group tab and tab), a light fill or a bar below
     guestStyle: { def: "member", type: "enum", values: ["member", "border", "lightFill", "barBottom"] },
-    // Card “Open Collections”
-    collectionMenu: { def: true, type: "bool" },
-    collectionSubcollections: { def: false, type: "bool" },
-    collectionOpenLimit: { def: 20, type: "int", min: 2, max: 200, advanced: true },
     // Card “Group Automatically”
     // The function and what it groups by (until the twenty-third iteration one setting with the value "off")
     autoGroupEnabled: { def: false, type: "bool" },
@@ -200,7 +201,7 @@ var BetterTabs = {
     hoverPreviewPageNumber: { def: true, type: "bool", advanced: true },
     // Card “Vertical Tabs”
     popoutEnabled: { def: true, type: "bool" },
-    popoutSize: { def: "normal", type: "enum", values: ["normal", "small"] },
+    popoutSize: { def: "normal", type: "enum", values: ["small", "normal"] },
     // Width of the vertical list: fixed (also set by dragging its right edge) or fitting the longest tab (up to 480 px)
     popoutWidthMode: { def: "fit", type: "enum", values: ["fit", "fixed"], advanced: true },
     popoutWidth: { def: 280, type: "int", min: 160, max: 600, advanced: true },
@@ -214,6 +215,23 @@ var BetterTabs = {
     // Color of the library icon and of the stack in the tab overview: the accent color or one of its own
     iconColor: { def: "accent", type: "enum", values: ["accent", "zotero", "teal", "gray", "custom"], advanced: true },
     iconColorCustom: { def: "#027b6f", type: "color", advanced: true },
+    // Card “Menus” (General, twenty-ninth iteration): every entry Better Tabs adds to Zotero's menus can be removed.
+    // Context menu of a tab
+    menuTabPin: { def: true, type: "bool" },
+    menuTabNewGroup: { def: true, type: "bool" },
+    menuTabAddToGroup: { def: true, type: "bool" },
+    menuTabRemoveFromGroup: { def: true, type: "bool" },
+    menuTabCloseMarked: { def: true, type: "bool" },
+    menuTabUndo: { def: true, type: "bool" },
+    menuTabPreview: { def: true, type: "bool" },
+    // Context menu of a collection (until the twenty-eighth iteration the card “Open Collections” with one switch)
+    menuCollectionOpenAll: { def: true, type: "bool" },
+    menuCollectionOpenGroup: { def: true, type: "bool" },
+    collectionSubcollections: { def: false, type: "bool", advanced: true },
+    collectionOpenLimit: { def: 20, type: "int", min: 2, max: 200, advanced: true },
+    // Zotero's menu “View”
+    menuViewActions: { def: true, type: "bool" },
+    menuViewSettings: { def: true, type: "bool" },
     // Card “Timing and Animations” (twenty-eighth iteration): all delays in one place. One delay for everything that
     // appears on hover (tooltip, preview, list of a group, unfolding), or one per element (advanced)
     hoverDelay: { def: 250, type: "int", min: 0, max: 1000 },
@@ -1164,7 +1182,7 @@ BetterTabs.Store = {
   /** Turn unknown or broken content into a valid data object. */
   sanitize(input) {
     const SB = this.SB;
-    const out = { version: 8, settings: SB.DEFAULT_SETTINGS };
+    const out = { version: 9, settings: SB.DEFAULT_SETTINGS };
     const s = Object.assign({}, input && typeof input === "object" && input.settings && typeof input.settings === "object" ? input.settings : {});
     // Values renamed in 1.0.0-beta.1 during development
     for (const k of ["headCollapsedMarker", "headExpandedMarker"]) {
@@ -1280,6 +1298,14 @@ BetterTabs.Store = {
       if (!(input && input.imported)) {
         delete s.readingProgress;
       }
+    }
+    // Version 9 (twenty-ninth iteration): the card “Open Collections” with its switch became two entries of the card “Menus”
+    if (from < 9) {
+      if (s.collectionMenu === false) {
+        s.menuCollectionOpenAll = false;
+        s.menuCollectionOpenGroup = false;
+      }
+      delete s.collectionMenu;
     }
     for (const [key, rule] of Object.entries(SB.SCHEMA)) {
       const v = this.cleanValue(rule, s[key]);
@@ -1407,9 +1433,11 @@ BetterTabs.Store = {
     // An export holds the values of its time as they are: no migration of old defaults. An export from before the
     // twenty-eighth iteration has the old switches of unfolding; they become the new choices.
     const old = ["unfoldEnabled", "libHoverExpand", "pinHoverExpand"].some(k => k in obj.settings);
-    const clean = this.sanitize({ version: old ? 7 : 8, settings: obj.settings, imported: true }).settings;
+    const old8 = "collectionMenu" in obj.settings;
+    const clean = this.sanitize({ version: old ? 7 : old8 ? 8 : 9, settings: obj.settings, imported: true }).settings;
     const keys = new Set(Object.keys(obj.settings));
     old && ["libUnfold", "pinUnfold", "pinGroupUnfold", "delaysSeparate"].forEach(k => keys.add(k));
+    (old || old8) && ["menuCollectionOpenAll", "menuCollectionOpenGroup"].forEach(k => keys.add(k));
     let n = 0;
     for (const key of keys) {
       if (key in this.SB.SCHEMA && !this.LOCAL.includes(key)) {

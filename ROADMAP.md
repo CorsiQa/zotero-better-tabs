@@ -1,6 +1,6 @@
 # Roadmap Better Tabs
 
-Verbindliche Funktionsliste mit Status, Kategorie (Ort in den Einstellungen) und Standardwert nach der Installation. Sie wird bei jeder Änderung aktualisiert. Stand: 01.12.2026 (achtundzwanzigste Iteration).
+Verbindliche Funktionsliste mit Status, Kategorie (Ort in den Einstellungen) und Standardwert nach der Installation. Sie wird bei jeder Änderung aktualisiert. Stand: 01.12.2026 (neunundzwanzigste Iteration).
 
 ## Rahmen
 
@@ -17,9 +17,9 @@ Verbindliche Funktionsliste mit Status, Kategorie (Ort in den Einstellungen) und
 | Reiter | Karten (nach Relevanz) |
 |---|---|
 | Tabs | Vorschau der Tableiste, Beschriftung, Größe und Form (Größe der Tableiste, Breite flexibel oder Bereich), Anordnung (Ausrichtung und alle Trennlinien), Angepinnte Tabs (mit Aufklappen beim Hovern), Fenster, Lesefortschritt |
-| Gruppen | Vorschau der Tableiste, Gruppen (Schalter, Ziehen, einzeln gezeigter Tab, Unterabschnitt Schließen-Button beim Verweilen), Darstellung (Unterabschnitte Symbol, Farben, Anzahl der Tabs, Einzeln gezeigter Tab), Angepinnte Gruppen (mit Aufklappen beim Hovern), Sammlungen öffnen, Automatisch gruppieren, Gespeicherte Gruppen |
+| Gruppen | Vorschau der Tableiste, Gruppen (Schalter, Ziehen, einzeln gezeigter Tab, Unterabschnitt Schließen-Button beim Verweilen), Darstellung (Unterabschnitte Symbol, Farben, Anzahl der Tabs, Einzeln gezeigter Tab), Angepinnte Gruppen (mit Aufklappen beim Hovern), Automatisch gruppieren, Gespeicherte Gruppen |
 | Einblendungen | Vorschau der Tableiste, Tooltip, Vorschau (bis zur achtundzwanzigsten Iteration „Vorschau beim Hovern“), Vertikale Tabs, Tab-Übersicht (mit Unterabschnitt Liste), Bibliotheks-Tab (mit Aufklappen beim Hovern) |
-| Allgemein | Farben, Zeiten und Animationen, Tastenkürzel, Rückgängig, Tableiste von Better Tabs (Not-Aus), Einstellungen sichern, Einstellungen zurücksetzen |
+| Allgemein | Vorschau der Tableiste, Farben, Zeiten und Animationen, Tastenkürzel, Menüs (Kontextmenü eines Tabs, Kontextmenü einer Sammlung, Menü „Ansicht“), Rückgängig, Tableiste von Better Tabs (Not-Aus), Einstellungen sichern, Einstellungen zurücksetzen |
 | Über | Über Better Tabs, Weitere Plugins, Hilfe und Links, Danksagung, Daten und Speicherort |
 
 Gliederung (vereinbart am 24.11.2026, elfte Iteration; als Muster für alle Plugins der Familie im Designsystem „Better for Zotero“, Abschnitt „Settings and controls“):
@@ -74,6 +74,8 @@ Die Vorschau (WYSIWYG) zeigt alle visuellen Einstellungen sofort und bewegt sich
 Änderung vom 01.12.2026 (siebenundzwanzigste Iteration, abgestimmt): Stärke der Kennzeichnungen in fünf Stufen von 1 bis 3 px, alle Formen gleich dick, Standard 2 px (D3). Der ausgewählte Tab einer angepinnten Gruppe steht direkt neben ihr im Bereich der angepinnten Tabs, nicht zwischen den übrigen Tabs; Kennzeichnungen über die ganze Gruppe werden dort zur entsprechenden Kennzeichnung des Tabs (durchgehende Linie → Leiste unten, Rahmen um die Gruppe → Rahmen, Füllungen → helle Füllung). Hervorhebung angepinnter Gruppen mit Stärke und Farbe der Kennzeichnungen (Ring wie Rahmen außen, Leiste wie Leiste unten). Gruppensymbol beim Aufklappen angepinnter Gruppen in der Farbe des Symbols im Quadrat. Neue Standards: Gespeicherte Gruppen aus, Vorschau beim Hovern an mit 360 × 180 px, Schließen-Button nach 1 s.
 
 Änderung vom 01.12.2026 (achtundzwanzigste Iteration, auf Wunsch): Tab-Übersicht und Bibliotheks-Tab stehen unter „Einblendungen“. Die Karte „Aufklappen beim Hovern“ entfällt: Bibliotheks-Tab, Angepinnte Tabs und Angepinnte Gruppen haben je eine Auswahl „Aus / Verschieben / Überlagern“ (Basis, Standard Verschieben); angepinnte Gruppen haben dafür eine eigene Einstellung. Der Bibliotheks-Tab klappt bei jeder Breite auf, solange seine Beschriftung abgeschnitten ist. Alle Verzögerungen und die Animationen stehen in der neuen Karte „Zeiten und Animationen“ unter Allgemein: eine gemeinsame Verzögerung für alles, was beim Hovern erscheint (Standard 250 ms, auch für den Tooltip, bisher 0 ms), der Schließen-Button (1000 ms) und die Animationen (an, 120 ms); unter „Erweitert“ je Element eine eigene Verzögerung, neu „Ausblenden nach“ (bisher fest 250 bis 300 ms) und die Wartezeit beim Ziehen. „Trotzdem animieren“ ist standardmäßig an; nach der Installation erscheint einmalig ein Hinweis, wenn das System reduzierte Bewegung verlangt. Neue Breite der Tabs „Flexibel“ (Standard, T2). Die Karte „Vorschau beim Hovern“ heißt „Vorschau“, die Vorschau oben „Vorschau der Tableiste“. Neue Karte „Weitere Plugins“ unter „Über“ (F7). Der Lesefortschritt wird einmalig auf seinen Standard (aus) zurückgesetzt.
+
+Änderung vom 01.12.2026 (neunundzwanzigste Iteration, auf Wunsch): Die Karte „Sammlungen öffnen“ entfällt. Neue Karte „Menüs“ unter Allgemein (E3) mit allen Einträgen, die Better Tabs in Zoteros Menüs ergänzt, je einzeln abschaltbar und standardmäßig an; Untersammlungen und Nachfrage vor vielen Dokumenten sind erweiterte Einstellungen. Die Vorschau der Tableiste steht auch unter Allgemein. In der Basisansicht trägt jede Karte mit ausgeblendeten, geänderten erweiterten Einstellungen einen Punkt im Kopf. Reihenfolge der Auswahlen (Designsystem, „Order of choices“): Skalen in natürlicher Reihenfolge (klein bis groß, kurz bis lang, links bis rechts, oben bis unten), sonst der Standard zuerst und „Aus“/„Keine“/„Nichts“ zuletzt; in den Stil-Menüs der Gruppen steht die Gruppe mit dem Standard zuerst und „Keine“ zuletzt.
 
 ## Optionen: Standardwert und Ebene
 
@@ -138,9 +140,6 @@ Alle Einstellungen in der Reihenfolge der Einstellungsseite. Die Tabelle erzeugt
 | Gruppen | Darstellung | Anzeige | groupCount | Aus | Basis | alle |
 | Gruppen | Gruppen | Tab einer eingeklappten Gruppe daneben zeigen | guestTab | an | Basis | – |
 | Gruppen | Darstellung | Kennzeichnung | guestStyle | Wie die Gruppe | Basis | alle |
-| Gruppen | Sammlungen öffnen | Schalter der Karte | collectionMenu | an | Basis | – |
-| Gruppen | Sammlungen öffnen | Untersammlungen einbeziehen | collectionSubcollections | aus | Basis | – |
-| Gruppen | Sammlungen öffnen | Nachfragen ab | collectionOpenLimit | 20 | Erweitert | – |
 | Gruppen | Automatisch gruppieren | Schalter der Karte | autoGroupEnabled | aus | Basis | – |
 | Gruppen | Automatisch gruppieren | Gruppieren nach | autoGroup | Sammlung | Basis | Sammlung, Untersammlung, Gewählte Tags |
 | Gruppen | Automatisch gruppieren | Tags | autoGroupTags | leer | Basis | – |
@@ -184,6 +183,19 @@ Alle Einstellungen in der Reihenfolge der Einstellungsseite. Die Tabelle erzeugt
 | Allgemein | Farben | Eigene Farbe | accentColor | #027b6f | Basis | – |
 | Allgemein | Farben | Symbole | iconColor | Akzentfarbe | Erweitert | alle |
 | Allgemein | Farben | Farbe der Symbole | iconColorCustom | #027b6f | Erweitert | – |
+| Allgemein | Menüs | Tab anheften / lösen | menuTabPin | an | Basis | – |
+| Allgemein | Menüs | Neue Gruppe mit diesem Tab | menuTabNewGroup | an | Basis | – |
+| Allgemein | Menüs | Zu Gruppe hinzufügen ▸ | menuTabAddToGroup | an | Basis | – |
+| Allgemein | Menüs | Aus Gruppe entfernen | menuTabRemoveFromGroup | an | Basis | – |
+| Allgemein | Menüs | Markierte Tabs schließen | menuTabCloseMarked | an | Basis | – |
+| Allgemein | Menüs | Rückgängig | menuTabUndo | an | Basis | – |
+| Allgemein | Menüs | Vorschau festlegen / zurücksetzen | menuTabPreview | an | Basis | – |
+| Allgemein | Menüs | Alle öffnen | menuCollectionOpenAll | an | Basis | – |
+| Allgemein | Menüs | Als Gruppe öffnen | menuCollectionOpenGroup | an | Basis | – |
+| Allgemein | Menüs | Untersammlungen einbeziehen | collectionSubcollections | aus | Erweitert | – |
+| Allgemein | Menüs | Nachfragen ab (Dokumente) | collectionOpenLimit | 20 | Erweitert | – |
+| Allgemein | Menüs | Aktionen von Better Tabs ▸ | menuViewActions | an | Basis | – |
+| Allgemein | Menüs | Einstellungen von Better Tabs… | menuViewSettings | an | Basis | – |
 | Allgemein | Zeiten und Animationen | Einblenden nach | hoverDelay | 250 ms | Basis | – |
 | Allgemein | Zeiten und Animationen | Für jedes Element einzeln | delaysSeparate | aus | Erweitert | – |
 | Allgemein | Zeiten und Animationen | Verzögerung Tooltip | tooltipDelay | 250 ms | Erweitert | – |
@@ -296,14 +308,14 @@ Alle Einstellungen in der Reihenfolge der Einstellungsseite. Die Tabelle erzeugt
 | O8 | Suchbereich der Liste wie in Zoteros Suchfeld: Klick auf die Lupe (16 px wie Bibliothekssymbol und Stapel, mit Pfeil, ohne Trennlinie, beim Hovern über die Lupe (nicht über das Feld) grauer Kasten mit gleichem Abstand zum linken, oberen und unteren Rand des Feldes) öffnet ein Menü: Beschriftung des Tabs (oben, mit Trenner abgesetzt), Titel/Autor/Jahr, alle Felder und Tags, Annotationen und Notizen (mit deren Tags), Inhalt (Volltext über Zoteros Index), alles (alle Felder, Annotationen, Notizen und Volltext). Platzhalter nennt den Bereich. Treffer in der Beschriftung in der Akzentfarbe hervorgehoben, Treffer nur in den Eigenschaften färben den ganzen Tab; Tabs ohne Treffer sind ausgeblendet (in der Liste und mit Suchtext in der Tableiste) | Tabs (Liste der offenen Tabs) | Beschriftung des Tabs | O2 | M | mittel | im Test |
 | O5 | (erweitert) Lesezeit und Ranking aus anderen Plugins (integrations.js): Lesezeit aus Ethereal Style (zoterostyle@polygon.org, Aufzeichnung in Notizen oder Datei; ohne das Plugin ausgegraut mit Hinweis), Ranking aus Publication Rankings (Spalte über Zotero.ItemTreeManager; je Datenbank der Spalte ein Sortiereintrag, Filter nach Klasse wie „SJR Q1“, „VHB A“). Sortieren und Filtern. Erscheint in den Menüs erst nach dem Einschalten in der Karte „Button mit offenen Tabs“ (ohne das Plugin dort ausgegraut mit Hinweis). FT50 zählt als Klasse „FT50“ | Tabs | aus | O3, O4 | M | mittel | im Test |
 | O6 | Suchfeld aus dem Button ziehen (Basisfunktion seit der fünfundzwanzigsten Iteration; herausgezogen und Breite erweitert): Griff am freien Rand des Buttons (rechts: links, links: rechts); Ziehen nach außen um ein Drittel der kleinsten Breite lässt das Suchfeld mit einem Sprung auf seine kleinste Breite herausspringen, danach Breite 170–300 px, nie schmaler als der Platzhalter „Beschriftung der Tabs“; ein Drittel unter der kleinsten Breite springt es zurück in den Button (beide Sprünge animiert, zwischen zwei Sprüngen ein Drittel Weg, damit nichts flattert). Suchfeld und Button bilden ein Element in Tabhöhe in der Farbe von Zoteros Buttons, flach, mit Schatten nur beim Hovern; der Cursor im Feld ändert nichts. Tippen oder ein Klick auf die Zahl im Button öffnet die Liste aus dem Feld heraus (animiert; ein Klick auf die Lupe öffnet nur das Menü des Suchbereichs). Ihre Breite lässt sich am freien Rand ziehen (eigener Wert, nie schmaler als Suchfeld und Button): Suchfeld der Liste beginnt genau am Rand des Suchfelds der Tableiste (die Liste ragt um ihren Innenabstand über Suchfeld und Button hinaus), Breite mindestens kleinste Feldbreite plus Sortieren, Filter und beide Teile des Buttons, sonst wie Suchfeld und Button; sie deckt beide ganz ab und wächst vom Button weg; neben dem Filter beide Teile des Buttons ohne Trennlinie (Stapel öffnet das Aktionsmenü, Zahl schließt die Liste); Kontur 1 px; beim Schließen schrumpft sie zurück ins Feld; Klick außerhalb, Esc oder Fokus außerhalb schließen und leeren das Feld. Tastenkürzel „Tabs durchsuchen“ setzt den Cursor ins Feld. Griff und Herausziehen nur mit eingeschalteter Funktion; beim ersten Einschalten ist das Suchfeld herausgezogen | Tabs | aus; herausgezogen; 180 px | O1, O2 | M | niedrig | im Test |
-| O9 | Zoteros Menü „Ansicht“: unter „Tabs-Menü anzeigen“ der Eintrag „Aktionen von Better Tabs ▸“ (das Aktionsmenü als Untermenü) und „Einstellungen von Better Tabs…“ | – | – | O7 | S | niedrig | im Test |
+| O9 | Zoteros Menü „Ansicht“: unter „Tabs-Menü anzeigen“ der Eintrag „Aktionen von Better Tabs ▸“ (das Aktionsmenü als Untermenü) und „Einstellungen von Better Tabs…“; beide einzeln abschaltbar (Allgemein → Menüs), ohne eigene Einträge verschwindet auch eine eigene Trennlinie | Allgemein | an | O7 | S | niedrig | im Test |
 | O7 | Klick auf den Stapel im Button (oder auf den Stapel in der Liste aus dem Suchfeld): Aktionsmenü im Stil von Zotero: alle Gruppen einklappen, alle ausklappen, Tabs gruppieren nach ▸ Sammlung, Untersammlung, häufigstem gemeinsamen Tag (Tab in die Gruppe des Tags, den die meisten offenen Tabs teilen; keine Gruppe aus einem Tab), Eintragsart (nur Tabs ohne Gruppe und nicht angepinnt; gleichnamige Gruppe nimmt sie auf; ein Rückgängig-Schritt), alle Gruppen auflösen, Tabs sortieren nach ▸ (wie in der Liste, mit „Sortierung aufheben“), inaktive Tabs entladen (Zoteros Entladen), alle Dokumentfenster ins Hauptfenster (Zotero 10), alle Tabs schließen (außer angepinnten; Rückgängig öffnet sie mit ihren Gruppen wieder). Dazu Zuletzt geschlossen ▸ (S3), Gespeicherte Gruppe öffnen ▸ (S1, Punkt in der Gruppenfarbe), Arbeitsbereich öffnen ▸ und Arbeitsbereich speichern… (S2). Kürzel stehen wie bei Zotero rechts im Menü. Nicht mögliche Einträge sind ausgegraut. Der Button zeigt vor der Zahl einen Stapel in der Farbe der Einstellung „Symbole“ Ganz unten, mit Trennlinie: „Einstellungen…“ | Tabs | – | O1, G1, O3 | M | niedrig | im Test |
 
 ## Phase 8 – Sammlungen und Automatik
 
 | ID | Funktion | Kategorie | Standard | Abhängig von | Aufwand | Risiko | Status |
 |---|---|---|---|---|---|---|---|
-| A1 | Kontextmenü einer Sammlung: „Alle öffnen“ und „Als Gruppe öffnen“ mit Icon; je Eintrag der beste Anhang (PDF, EPUB, Webseite); Untersammlungen wählbar; Cursor springt ins Namensfeld der neuen Gruppe; Nachfrage ab einer Anzahl. Keine eigene Trennlinie: Zotero lehnt sie im Sammlungsmenü ab und setzt selbst eine | Gruppen | an; Nachfrage ab 20 | G2, F2 | M | mittel | im Test |
+| A1 | Kontextmenü einer Sammlung: „Alle öffnen“ und „Als Gruppe öffnen“ mit Icon; je Eintrag der beste Anhang (PDF, EPUB, Webseite); Untersammlungen wählbar; Cursor springt ins Namensfeld der neuen Gruppe; Nachfrage ab einer Anzahl. Keine eigene Trennlinie: Zotero lehnt sie im Sammlungsmenü ab und setzt selbst eine. Seit der neunundzwanzigsten Iteration in der Karte „Menüs“ unter Allgemein: beide Einträge einzeln abschaltbar, Untersammlungen und Nachfrage erweitert | Allgemein | an; Untersammlungen aus; Nachfrage ab 20 | G2, F2 | M | mittel | im Test |
 | A2 | Automatisch gruppieren nach Sammlung (oberste) oder Untersammlung (direkte); zuerst die Sammlung, aus der geöffnet wird. Gilt für Tabs, die nach dem Start geöffnet werden und noch in keiner Gruppe sind; nur automatische Gruppen werden ergänzt | Gruppen | aus | G1, A1 | M | mittel | im Test |
 | A3 | Automatisch gruppieren nach gewählten Tags (erster passender Tag der Liste) | Gruppen | aus | G1 | M | mittel | im Test |
 | A4 | Automatisch gruppieren nach Profil oder Label (häufigste Annotationsfarbe) von Better Annotations, über Zotero.BetterAnnotations | Gruppen | aus | G1, Better Annotations | M | mittel | im Test |
@@ -326,6 +338,7 @@ Alle Einstellungen in der Reihenfolge der Einstellungsseite. Die Tabelle erzeugt
 | E1 | Einstellungen exportieren und importieren (JSON-Datei mit Format und Version; ohne Gruppen) | Allgemein | – | F1 | S | niedrig | im Test |
 | E2 | Zurücksetzen auf Standard je Karte (↺ im Kartenkopf, sichtbar bei geänderten Werten) und je Reiter (Button am Ende des Reiters) | alle Reiter | – | F1 | S | niedrig | im Test |
 | F7 | Karte „Weitere Plugins“ unter „Über“: die anderen Plugins der Familie „Better for Zotero“ als Kacheln mit Logo, Name, einer Zeile, drei kurzen Punkten und einem Button zur Seite; noch nicht veröffentlichte Plugins ausgegraut mit „Bald verfügbar“, installierte mit „Installiert“ (Better Annotations, Better Reader) | Über | – | F1 | S | niedrig | im Test |
+| E3 | Karte „Menüs“ unter Allgemein: jeder Eintrag von Better Tabs in Zoteros Menüs einzeln abschaltbar (Kontextmenü eines Tabs: Anheften, Neue Gruppe, Zu Gruppe hinzufügen, Aus Gruppe entfernen, Markierte schließen, Rückgängig, Vorschau festlegen/zurücksetzen; Kontextmenü einer Sammlung: Alle öffnen, Als Gruppe öffnen; Menü „Ansicht“: Aktionen, Einstellungen). Trennlinien erscheinen nur, solange ein Eintrag ihres Teils erscheint | Allgemein | alle an | F2, A1, O9 | S | niedrig | im Test |
 | L1 | Logo von Better Tabs im Designsystem „Better for Zotero“ (derzeit vorläufiges Icon) | – | – | – | S | niedrig | offen |
 
 ## Ideen ohne Termin

@@ -17,7 +17,7 @@ const core=fs.readFileSync(R+'core.js','utf8');const body=core.slice(core.indexO
 const SCH=eval('('+body.slice(0,i+1)+')');
 const src=fs.readFileSync(R+'prefs-pages.js','utf8');
 // pages
-const pages={renderTabsPage:'Tabs',renderGroupsPage:'Gruppen',renderPopupsPage:'Einblendungen',renderGeneralPage:'Allgemein',overviewCard:'Einblendungen',libraryCard:'Einblendungen',progressCard:'Tabs',accentCard:'Allgemein',timingCard:'Allgemein',pinnedGroupsCard:'Gruppen',hoverPreviewRows:'Einblendungen'};
+const pages={renderTabsPage:'Tabs',renderGroupsPage:'Gruppen',renderPopupsPage:'Einblendungen',renderGeneralPage:'Allgemein',overviewCard:'Einblendungen',libraryCard:'Einblendungen',progressCard:'Tabs',accentCard:'Allgemein',timingCard:'Allgemein',menusCard:'Allgemein',pinnedGroupsCard:'Gruppen',hoverPreviewRows:'Einblendungen'};
 const fnStarts=[...src.matchAll(/^  (\w+)\(.*\) \{$/gm)].map(m=>({name:m[1],at:m.index}));
 const pageAt=pos=>{let n=null;for(const f of fnStarts){if(f.at<=pos)n=f.name;}return pages[n];};
 // cards

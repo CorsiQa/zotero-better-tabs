@@ -112,6 +112,10 @@ Changes for the next release are collected here. The section is renamed to the v
 - The library tab unfolds on hover with every width while its label is cut off, not only as a square.
 - Notice once after the installation when the system asks for reduced motion and Better Tabs animates anyway.
 
+- **Menus** (General): every entry Better Tabs adds to Zotero's menus can be switched off one by one: the context menu of a tab, the context menu of a collection (“Open All”, “Open as Group”, replacing the card “Open Collections”) and the menu View. All are on by default; a separator of Better Tabs disappears with its entries. Subcollections and the question before opening many documents are advanced settings.
+- With the advanced settings hidden, a card whose hidden advanced settings differ from their defaults shows a dot in its head, like the switch in the header.
+- The preview of the tab bar is also shown on the page General.
+
 ### Changed
 - **Strength of the markings:** five steps from 1 to 3 px (half a pixel per step, default 2 px); bars, lines and borders inside and outside are equally thick. Stored strengths keep their width.
 - The selected tab of a pinned group stands directly beside the group, among the pinned tabs, not between the other tabs.
@@ -185,6 +189,8 @@ Changes for the next release are collected here. The section is renamed to the v
 - **Settings rearranged:** Tab Overview and Library Tab are under Pop-ups. Unfolding on hover is a choice “Off / Push / Overlay” in the cards Library Tab, Pinned Tabs and Pinned Groups (pinned groups have a choice of their own); the card “Unfold on Hover” is gone. All delays and animations moved to General → Timing and Animations. “Preview on Hover” is now called “Preview”, the preview at the top “Tab Bar Preview”.
 - New defaults: the tooltip appears after the common delay of 250 ms (was 0 ms), the preview and the list of a group after 250 ms (was 400 ms); “Animate anyway” is on.
 - Reading progress goes back to its default (off) once, for settings saved while it was tried out.
+- **Order of choices:** scales keep their natural order (small to large, short to long, left to right); every other choice starts with its default and ends with “Off” or “None”. Unfolding: Push / Overlay / Off; highlight of the open pinned group: Ring / Stronger Fill / Bar Below / None; list size: Small / Normal; tab overview: Left / Right. The style menus of groups start with the group of the default and end with “None”.
+- The widths of “Flexible” are named in the explanation (ⓘ) of the row “Width”, no longer in a line below it.
 ### Fixed
 - A pinned tab that unfolds (“Push”) showed its icon twice, once in the middle.
 - Dragging the edge of the library tab (or of the search field) moved the whole Zotero window.
@@ -222,6 +228,8 @@ Changes for the next release are collected here. The section is renamed to the v
 - **Ctrl/Cmd+Z** works with the focus in a document (reader, note editor), e.g. to reopen a closed group; in a reader, the newer change wins between Better Tabs' steps and the reader's own undo of annotations.
 - Cards of the settings lit up again when switching the tabs of the settings, after two quick clicks in the preview.
 - Content scrolled up below the preview of the settings showed beside its rounded corners.
+- The context menu of a saved group or a workspace in the tab overview opened at the top of the window; it opens at the pointer now.
+- The top line of the preview card was covered by the tabs of the settings.
 ### Development
 - **Automatic tests:** fast Node tests of the settings store (validation, migration, only changed values), the data model of the groups, undo, labels, search and shortcuts, and tests in a real Zotero with zotero-plugin-scaffold, Mocha and Chai that open PDFs and check the tab bar (groups, collapsing, pinning, closing, undo, shortcuts, labels, search) in the DOM, in `groups.json` and in `settings.json`. GitHub Actions runs them on every push on Linux with Zotero's release and beta channel, and weekly or by hand on Windows. Node and the test tools are development tools only; the `.xpi` is unchanged.
 - **Automatic tests, second stage:** dragging in the tab bar (reorder, into and out of groups, grouping by resting on a tab, whole groups, marked tabs, pin and unpin) and document windows (Zotero 10: tab bar in reader windows, window groups by dragging, switching, closing, dragging back onto the main tab bar; Zotero 11: a second main window). The test runner collects garbage between tests and keeps the last log lines of Better Tabs for failed tests.

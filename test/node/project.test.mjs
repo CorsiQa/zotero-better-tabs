@@ -31,3 +31,45 @@ describe("Project files", function () {
     assert.include(roadmap, table, "run node scripts/options-table.mjs and put the table into ROADMAP.md");
   });
 });
+
+describe("Order of choices (design system “Better for Zotero”)", function () {
+  // Scales keep their natural order; the default may stand anywhere in them
+  const SCALES = {
+    tabTextSize: ["small", "normal", "large"],
+    popoutSize: ["small", "normal"],
+    citationLength: ["short", "long"],
+    tooltipAuthors: ["short", "long"],
+    tabAlign: ["start", "end"],
+    pinAlign: ["start", "end"],
+    overviewPosition: ["start", "end"],
+    progressPosition: ["top", "bottom"],
+    searchScope: ["label", "titleCreator", "fields", "notes", "fulltext", "all"],
+  };
+  // Dropdowns in groups of related styles (order in prefs-pages.js styleMenu)
+  const GROUPED = new Set(["headStyle", "memberStyle", "headStyleCollapsed"]);
+  const OFF = ["off", "none"];
+
+  it("puts the default first and “Off”/“None” last, except in scales", async function () {
+    const { load } = await import("./sandbox.mjs");
+    const { SB } = load();
+    for (const [key, rule] of Object.entries(SB.SCHEMA)) {
+      if (rule.type !== "enum" || GROUPED.has(key)) {
+        continue;
+      }
+      if (SCALES[key]) {
+        assert.deepEqual(rule.values, SCALES[key], key);
+        continue;
+      }
+      assert.equal(rule.values[0], rule.def, key + ": the default first");
+      const off = rule.values.filter(v => OFF.includes(v));
+      for (const v of off) {
+        if (v !== rule.def) {
+          assert.equal(rule.values[rule.values.length - 1], v, key + ": " + v + " last");
+        }
+      }
+      if (rule.values.includes("custom") && /color|accent/i.test(key)) {
+        assert.equal(rule.values[rule.values.length - 1], "custom", key + ": custom last");
+      }
+    }
+  });
+});

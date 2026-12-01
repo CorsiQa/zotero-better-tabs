@@ -95,6 +95,8 @@ BetterTabs.PREFS_CSS = `
 #btabs-root .btabs-adv-hidden { display: none !important; }
 /* Basic mode: a dot at the switch while hidden advanced values differ from their defaults */
 #btabs-root .btabs-adv-dot { width: 6px; height: 6px; margin-inline-start: -4px; border-radius: 50%; background: var(--btabs-accent); flex: none; }
+/* The same dot in the head of a card with hidden changed settings, after the title and its “i” */
+#btabs-root .btabs-card-title > .btabs-card-dot { margin-inline-start: 0; cursor: default; }
 /* Advanced settings shown: set apart by a thin line in the accent color at their start (blocks “Advanced”,
    single advanced rows, cards of advanced functions); the line sits on the edge of the card */
 #btabs-root { --btabs-adv-line: color-mix(in srgb, var(--btabs-accent) 55%, transparent); }
@@ -256,7 +258,9 @@ BetterTabs.PREFS_CSS = `
 #btabs-root .btabs-pal-row:focus-visible { outline: 2px solid var(--btabs-accent); outline-offset: -2px; }
 
 /* ---- Live preview of the tab bar (WYSIWYG) ------------------------------ */
-#btabs-root .btabs-pv-sticky { position: sticky; top: var(--btabs-nav-h, 0px); z-index: 6; margin-bottom: 12px;
+/* Above the tabs of the settings (z-index 7): their shadow, which covers the gap below them, must not cover the top
+   line of the preview */
+#btabs-root .btabs-pv-sticky { position: sticky; top: var(--btabs-nav-h, 0px); z-index: 8; margin-bottom: 12px;
   background: var(--btabs-page, var(--material-background, #fff)); }
 #btabs-root .btabs-pv-card { margin-bottom: 0; overflow: visible; }
 #btabs-root .btabs-pv-card > .btabs-card-head { border-radius: 6px 6px 0 0; }

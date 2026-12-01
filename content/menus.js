@@ -8,6 +8,7 @@
  * of them. The menu of a group tab is the panel in group-panel.js.
  * 2. In Zotero's menu “View”, below “Show Tabs Menu”: the action menu of
  *    the button with the open tabs and the settings of Better Tabs.
+ * Every entry can be removed in the card “Menus” (General).
  */
 
 /* global BetterTabs */
@@ -40,36 +41,51 @@ BetterTabs.Menus = {
       },
     });
     const G = this.SB.Groups;
+    const on = k => SB.setting(k) !== false;
+    // When each entry shows (card “Menus” under General: every entry can be removed). The separators show only
+    // while an entry of their part shows.
+    const V = {
+      pin: () => on("menuTabPin") && SB.setting("pinEnabled"),
+      newGroup: () => on("menuTabNewGroup") && SB.setting("groupsEnabled"),
+      addTo: tab => on("menuTabAddToGroup") && SB.setting("groupsEnabled") && G.data.groups.some(g => !tab.keys.every(k => g.members.includes(k))),
+      remove: tab => on("menuTabRemoveFromGroup") && tab.keys.some(k => G.groupOfKey(k)),
+      closeMarked: tab => on("menuTabCloseMarked") && tab.keys.length > 1,
+      undo: () => on("menuTabUndo") && G.canUndo(),
+      setPreview: tab => on("menuTabPreview") && this.previewable(tab),
+      resetPreview: tab => on("menuTabPreview") && this.previewable(tab) && this.hasCustomPreview(tab),
+    };
+    const any = (tab, names) => !!tab && names.some(n => V[n](tab));
+    const MAIN = ["pin", "newGroup", "addTo", "remove", "closeMarked", "undo"];
     this.menuID = this.SB.TabsAPI.registerMenu({
       menuID: "better-tabs-tab",
       pluginID: this.SB.id,
       target: "main/tab",
       menus: [
-        { menuType: "separator", onShowing: (ev, ctx) => ctx.setVisible(!!this.tabOf(ctx)) },
+        { menuType: "separator", onShowing: (ev, ctx) => ctx.setVisible(any(this.tabOf(ctx), MAIN)) },
         item(tab => S(tab.keys.every(k => G.isPinnedKey(k)) ? "menuUnpinTab" : "menuPinTab"),
-          () => SB.setting("pinEnabled"), tab => G.setPinnedTabs(tab.keys, !tab.keys.every(k => G.isPinnedKey(k)))),
+          V.pin, tab => G.setPinnedTabs(tab.keys, !tab.keys.every(k => G.isPinnedKey(k)))),
         item(tab => (tab.keys.length > 1 ? SB.S("menuNewGroupN", { n: tab.keys.length })
-          : S(G.groupOfKey(tab.key) ? "menuMoveToNewGroup" : "menuNewGroup")), () => SB.setting("groupsEnabled"), tab => this.newGroup(tab)),
+          : S(G.groupOfKey(tab.key) ? "menuMoveToNewGroup" : "menuNewGroup")), V.newGroup, tab => this.newGroup(tab)),
         {
           menuType: "submenu",
           onShowing: (ev, ctx) => {
             const tab = this.tabOf(ctx);
-            const others = tab && SB.setting("groupsEnabled") ? G.data.groups.filter(g => !tab.keys.every(k => g.members.includes(k))) : [];
-            ctx.setVisible(others.length > 0);
-            if (others.length) {
+            const show = !!tab && V.addTo(tab);
+            ctx.setVisible(show);
+            if (show) {
               ctx.menuElem.setAttribute("label", S("menuAddToGroup"));
-              this.fillGroupList(ctx.menuElem, others, tab);
+              this.fillGroupList(ctx.menuElem, G.data.groups.filter(g => !tab.keys.every(k => g.members.includes(k))), tab);
             }
           },
           menus: [item("menuNewGroupDots", () => SB.setting("groupsEnabled"), tab => this.newGroup(tab))],
         },
-        item("menuRemoveFromGroup", tab => tab.keys.some(k => G.groupOfKey(k)), tab => G.remove(tab.keys)),
-        item(tab => SB.S("menuCloseMarked", { n: tab.keys.length }), tab => tab.keys.length > 1, tab => this.closeMarked(tab)),
-        item(() => G.undoLabel(), () => G.canUndo(), tab => G.undo(tab.win)),
+        item("menuRemoveFromGroup", V.remove, tab => G.remove(tab.keys)),
+        item(tab => SB.S("menuCloseMarked", { n: tab.keys.length }), V.closeMarked, tab => this.closeMarked(tab)),
+        item(() => G.undoLabel(), V.undo, tab => G.undo(tab.win)),
         // H2: choose the part of the document that the preview on hover shows
-        { menuType: "separator", onShowing: (ev, ctx) => ctx.setVisible(this.previewable(this.tabOf(ctx))) },
-        item("menuSetPreview", tab => this.previewable(tab), tab => SB.PreviewPicker.start(tab.bar, tab)),
-        item("menuResetPreview", tab => this.previewable(tab) && this.hasCustomPreview(tab), tab => SB.Previews.resetCustom(tab.itemID)),
+        { menuType: "separator", onShowing: (ev, ctx) => ctx.setVisible(any(this.tabOf(ctx), ["setPreview"])) },
+        item("menuSetPreview", V.setPreview, tab => SB.PreviewPicker.start(tab.bar, tab)),
+        item("menuResetPreview", V.resetPreview, tab => SB.Previews.resetCustom(tab.itemID)),
       ],
     });
     if (this.menuID) {
@@ -127,11 +143,17 @@ BetterTabs.Menus = {
     const prefs = doc.createXULElement("menuitem");
     prefs.id = "btabs-view-prefs";
     prefs.addEventListener("command", () => SB.openPrefs());
+    // Labels follow the language of the plugin; each entry can be removed (card “Menus”), and the separator of our
+    // own goes with them
     const label = () => {
       menu.setAttribute("label", SB.S("viewActions"));
       prefs.setAttribute("label", SB.S("viewSettings"));
+      menu.hidden = SB.setting("menuViewActions") === false;
+      prefs.hidden = SB.setting("menuViewSettings") === false;
+      if (menu.btabsSep) {
+        menu.btabsSep.hidden = menu.hidden && prefs.hidden;
+      }
     };
-    label();
     const onShowing = (e) => {
       if (e.target === popup) {
         label();
@@ -146,6 +168,7 @@ BetterTabs.Menus = {
       popup.append(doc.createXULElement("menuseparator"), menu, prefs);
       menu.btabsSep = menu.previousSibling;
     }
+    label();
     menu.btabsCleanup = () => popup.removeEventListener("popupshowing", onShowing);
   },
 

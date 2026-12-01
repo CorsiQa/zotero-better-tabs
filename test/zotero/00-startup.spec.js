@@ -66,7 +66,7 @@ describe("Startup", function () {
     // reset() set the language and switched animations off; everything else is at its default (the notice about
     // reduced motion was checked once at the start)
     const file = await waitFor(() => readData("settings.json"), dataPath("settings.json"));
-    assert.equal(file.version, 8);
+    assert.equal(file.version, 9);
     assert.deepEqual(file.settings, { language: "en", animations: false, motionNoticeShown: true });
   });
 

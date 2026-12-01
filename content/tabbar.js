@@ -3992,7 +3992,9 @@ BetterTabs.TabBars = {
     "popoutDelay", "hoverPreviewDelay", "tooltipDelay", "previewWithTooltip", "hoverPreviewSize", "hoverPreviewWidth",
     "hoverPreviewHeight", "hoverPreviewPageWidth", "collectionOpenLimit", "collectionSubcollections", "autoGroupTags",
     "popoutWidth", "popoutWidthMode", "sortReading", "sortRanking", "windowTearOff", "windowTabBar", "overviewInlineWidth",
-    "dwellClose", "dwellCloseDelay", "dwellCloseConfirm", "hideDelay", "motionNoticeShown"],
+    "dwellClose", "dwellCloseDelay", "dwellCloseConfirm", "hideDelay", "motionNoticeShown",
+    "menuTabPin", "menuTabNewGroup", "menuTabAddToGroup", "menuTabRemoveFromGroup", "menuTabCloseMarked", "menuTabUndo", "menuTabPreview",
+    "menuCollectionOpenAll", "menuCollectionOpenGroup", "menuViewActions", "menuViewSettings"],
 
   onSettings(key) {
     // The width of the list of open tabs: an open list takes it at once and stays open

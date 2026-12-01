@@ -179,12 +179,13 @@ Object.assign(BetterTabs.PaneController.prototype, {
 
     // Width of the tabs: flexible (limits of Better Tabs for the size of the tab bar) or a range of one's own
     const range = SB.setting("tabWidthMode") === "range";
-    const widths = BetterTabs.TabBar.tabWidths(k => SB.setting(k));
+    // The widths of “Flexible” for the current size are named in the explanation, not below the row
+    const flexWidths = BetterTabs.TabBar.tabWidths(k => (k === "tabWidthMode" ? "flex" : SB.setting(k)));
     const widthRows = [this.field(S("optTabWidthMode"), this.seg("tabWidthMode", SB.SCHEMA.tabWidthMode.values, "tabWidth_", { rerender: true, tooltips: true }),
-      S("infoTabWidthMode"))];
-    widthRows.push(range
-      ? this.field(S("optTabWidth"), this.rangePair("tabMinWidth", "tabMaxWidth", { sliderMin: 60, sliderMax: 300 }), S("infoTabWidth"))
-      : this.hint(S("hintTabWidthFlex", { min: widths.min, max: widths.max, scroll: widths.scroll })));
+      S("infoTabWidthMode", { min: flexWidths.min, max: flexWidths.max, scroll: flexWidths.scroll }))];
+    if (range) {
+      widthRows.push(this.field(S("optTabWidth"), this.rangePair("tabMinWidth", "tabMaxWidth", { sliderMin: 60, sliderMax: 300 }), S("infoTabWidth")));
+    }
 
     // Order by relevance: what is used often comes first
     panel.append(
@@ -500,11 +501,6 @@ Object.assign(BetterTabs.PaneController.prototype, {
       this.subsection([S("subGuest"), S("infoGuest")],
         this.field(S("optGuestStyle"), this.seg("guestStyle", SB.SCHEMA.guestStyle.values, "guest_", { tooltips: true })))),
       this.pinnedGroupsCard(),
-      this.featureCard({ title: S("secCollectionMenu"), info: S("infoCollectionMenu"), desc: S("cardCollectionMenu"), switchKey: "collectionMenu",
-        keys: ["collectionSubcollections", "collectionOpenLimit"] },
-        this.h("div", { class: "btabs-checks" }, this.check("collectionSubcollections", "optCollectionSubcollections")),
-        this.hint(S("hintCollectionMenu")),
-        this.advanced(this.number("collectionOpenLimit", "optCollectionOpenLimit", 1))),
       this.featureCard({ title: S("secAutoGroup"), info: S("infoAutoGroupCard"), desc: S("cardAutoGroup"), switchKey: "autoGroupEnabled", keys: ["autoGroup", "autoGroupTags"] }, ...this.autoGroupRows()),
       this.featureCard({ title: S("secSavedGroups"), info: S("infoSavedGroups"), desc: S("cardSavedGroups"), switchKey: "savedGroupsEnabled", keys: ["saveOnClose"] },
         this.h("div", { class: "btabs-checks" }, this.check("saveOnClose", "optSaveOnClose"))),
@@ -660,12 +656,15 @@ Object.assign(BetterTabs.PaneController.prototype, {
     return rows;
   },
 
-  /** Dropdown of the styles of the group tab or of its tabs, in groups of related styles. */
+  /**
+   * Dropdown of the styles of the group tab or of its tabs, in groups of
+   * related styles: the group with the default first, “None” last.
+   */
   styleMenu(key, head) {
     const groups = head
-      ? [["none"], ["dot", "square"], ["barLeft", "barBottom"], ["border", "borderOuter"], ["lightFill", "fill"], ["glow", "icon"], ["tintText"]]
-      : [["none"], ["dot", "square"], ["barLeft", "barBottom", "line"], ["border", "borderOuter", "borderGroup"], ["lightFill", "fill", "area"], ["glow", "icon"],
-        ["tintText", "selected", "joined"]];
+      ? [["lightFill", "fill"], ["dot", "square"], ["barLeft", "barBottom"], ["border", "borderOuter"], ["glow", "icon"], ["tintText"], ["none"]]
+      : [["barLeft", "barBottom", "line"], ["dot", "square"], ["border", "borderOuter", "borderGroup"], ["lightFill", "fill", "area"], ["glow", "icon"],
+        ["tintText", "selected", "joined"], ["none"]];
     const items = [];
     const shown = new Set(this.levelValues(key, groups.flat()));
     groups.map(g => g.filter(v => shown.has(v))).filter(g => g.length).forEach((g, i) => {
@@ -768,10 +767,13 @@ Object.assign(BetterTabs.PaneController.prototype, {
 
   renderGeneralPage(panel) {
     const S = (k, a) => this.S(k, a);
+    // The preview here too: colors, timing and the switch of the tab bar change what it shows
     panel.append(
+      this.previewCard(),
       this.accentCard(),
       this.timingCard(),
       this.featureCard({ title: S("secShortcuts"), info: S("infoShortcuts"), desc: S("cardShortcuts"), switchKey: "shortcutsEnabled", keys: ["shortcuts"] }, this.shortcutRows()),
+      this.menusCard(),
       this.featureCard({ title: S("secUndo"), desc: S("cardUndo"), switchKey: "undoEnabled", keys: ["undoSteps"] },
         this.advanced(this.number("undoSteps", "optUndoSteps", 5))),
       this.featureCard({ title: S("secTabBar"), info: S("infoTabBar"), desc: S("cardTabBar"), switchKey: "customTabBar", keys: ["emergencyButton"] },
@@ -823,6 +825,40 @@ Object.assign(BetterTabs.PaneController.prototype, {
       keys: ["hoverDelay", "dwellCloseDelay", "animations", "ignoreReducedMotion", "delaysSeparate", "tooltipDelay", "hoverPreviewDelay", "popoutDelay",
         "pinnedNameDelay", "hideDelay", "dragDwell", "animationDuration"] },
     ...rows, this.advanced(adv));
+  },
+
+  /**
+   * Menus (agreed on 2026-12-01): every entry Better Tabs adds to Zotero's
+   * menus, each on by default and removable; the properties of the entries
+   * of collections (subcollections, the question before many documents)
+   * are advanced. A separator of Better Tabs goes when all its entries go.
+   */
+  menusCard() {
+    const S = (k, a) => this.S(k, a);
+    const SB = this.SB;
+    const checks = (...list) => this.h("div", { class: "btabs-checks" }, ...list);
+    const collAny = SB.setting("menuCollectionOpenAll") || SB.setting("menuCollectionOpenGroup");
+    return this.featureCard({ title: S("secMenus"), info: S("infoMenus"), desc: S("cardMenus"),
+      keys: ["menuTabPin", "menuTabNewGroup", "menuTabAddToGroup", "menuTabRemoveFromGroup", "menuTabCloseMarked", "menuTabUndo", "menuTabPreview",
+        "menuCollectionOpenAll", "menuCollectionOpenGroup", "collectionSubcollections", "collectionOpenLimit", "menuViewActions", "menuViewSettings"] },
+    this.subsection([S("subMenuTab"), S("infoMenuTab")], checks(
+      this.check("menuTabPin", "optMenuTabPin"),
+      this.check("menuTabNewGroup", "optMenuTabNewGroup"),
+      this.check("menuTabAddToGroup", "optMenuTabAddToGroup"),
+      this.check("menuTabRemoveFromGroup", "optMenuTabRemoveFromGroup"),
+      this.check("menuTabCloseMarked", "optMenuTabCloseMarked", { info: S("infoMenuTabCloseMarked") }),
+      this.check("menuTabUndo", "optMenuTabUndo"),
+      this.check("menuTabPreview", "optMenuTabPreview", { info: S("infoMenuTabPreview") }))),
+    this.subsection([S("subMenuCollection"), S("infoMenuCollection")],
+      checks(
+        this.check("menuCollectionOpenAll", "optMenuCollectionOpenAll", { rerender: true }),
+        this.check("menuCollectionOpenGroup", "optMenuCollectionOpenGroup", { rerender: true, info: S("infoMenuCollectionOpenGroup") })),
+      collAny ? this.advanced(
+        checks(this.check("collectionSubcollections", "optCollectionSubcollections")),
+        this.number("collectionOpenLimit", "optCollectionOpenLimit", 1)) : null),
+    this.subsection([S("subMenuView"), S("infoMenuView")], checks(
+      this.check("menuViewActions", "optMenuViewActions"),
+      this.check("menuViewSettings", "optMenuViewSettings", { info: S("infoMenuViewSettings") }))));
   },
 
   // --- Shortcuts (K1) -------------------------------------------------------
