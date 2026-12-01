@@ -65,7 +65,7 @@ describe("Startup", function () {
   it("stores only the changed settings in its data folder", async function () {
     // reset() set the language and switched animations off; everything else is at its default
     const file = await waitFor(() => readData("settings.json"), dataPath("settings.json"));
-    assert.equal(file.version, 6);
+    assert.equal(file.version, 7);
     assert.deepEqual(file.settings, { language: "en", animations: false });
   });
 

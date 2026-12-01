@@ -34,7 +34,7 @@ describe("Settings", function () {
     assert.equal(SB().setting("animationDuration"), SB().SCHEMA.animationDuration.def);
     assert.equal(SB().setting("titleFormat"), "parts");
     const file = await readData("settings.json");
-    assert.equal(file.version, 6);
+    assert.equal(file.version, 7);
     assert.deepEqual(file.settings, { language: "en", titleFormat: "parts", tabIcon: "none" });
     const backup = JSON.parse(await IOUtils.readUTF8(dataPath("settings.json.bak")));
     assert.equal(backup.version, 1, "the old file is kept as settings.json.bak");

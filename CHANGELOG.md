@@ -107,6 +107,12 @@ Changes for the next release are collected here. The section is renamed to the v
 - **Menus:** the action menu ends with “Settings…”; Zotero's menu View has “Better Tabs Actions ▸” and “Better Tabs Settings…” below “Show Tabs Menu”.
 - Zotero's settings window opens wide enough for the whole page of Better Tabs and at least two thirds of the screen high.
 ### Changed
+- **Strength of the markings:** five steps from 1 to 3 px (half a pixel per step, default 2 px); bars, lines and borders inside and outside are equally thick. Stored strengths keep their width.
+- The selected tab of a pinned group stands directly beside the group, among the pinned tabs, not between the other tabs.
+- The highlight of the open pinned group uses the strength and color of the markings (ring like “Border outside”, bar like “Bar below”).
+- The group icon of an unfolding pinned group keeps the color of the icon in the square.
+- Blocks “Advanced” look the same at the end of a card and inside its parts.
+- Defaults: saved groups off; preview on hover on, 360 × 180 px; close button after 1 s.
 - The highlight of the pinned group whose tab is open is a choice (None, Ring, Stronger fill, Bar below), a ring by default, even on all sides.
 - An unfolded pinned tab or group keeps its color (the tab bar's or the group's, slightly darker) instead of turning white.
 - The tooltip of a closed group in “Recently closed” has a heading with the name and lists the tabs.
@@ -171,6 +177,8 @@ Changes for the next release are collected here. The section is renamed to the v
 - New defaults: the close button appears after 1000 ms (was 3000 ms), animations take 120 ms (was 160 ms), the number of tabs is not shown when a group unfolds.
 - Settings preview: drawn smaller (down to 70 %) when the bar does not fit, so that no element covers another; hovering an element names every card that changes it, with the tab of the settings and the part of the card.
 ### Fixed
+- A pinned tab that unfolds (“Push”) showed its icon twice, once in the middle.
+- Dragging the edge of the library tab (or of the search field) moved the whole Zotero window.
 - Keyboard shortcuts follow the keyboard layout: on a German keyboard Ctrl+Z was read as Ctrl+Y (also when recording a shortcut).
 - After choosing a search scope with the magnifier, the field keeps the cursor and its list stays open.
 - The scroll arrows appear as soon as the tabs no longer fit, not only after the first scrolling.

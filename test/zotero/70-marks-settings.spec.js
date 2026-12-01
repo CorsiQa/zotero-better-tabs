@@ -116,7 +116,7 @@ describe("Markings, menus and the settings window", function () {
   });
 
   it("shows only the basic settings until the advanced ones are switched on, and one preview in every tab", async function () {
-    await SB().Store.setSettings({ uiAdvanced: false, markSize: 6 });
+    await SB().Store.setSettings({ uiAdvanced: false, markSize: 5 });
     const { pw, root, pane } = await openSettings();
     try {
       // Hidden: advanced rows, also a changed one; nothing points to them but a dot at the switch

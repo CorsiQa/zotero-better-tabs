@@ -32,9 +32,9 @@ BetterTabs.Marks = {
   // Shadow of Zotero's selected tab
   SEL: "0 0 0 .5px rgba(0,0,0,.05), 0 .5px 2.5px rgba(0,0,0,.3)",
 
-  /** Values for strength (1–10) and opacity (10–100). */
+  /** Values for strength (1–5) and opacity (10–100). */
   values(settings) {
-    const size = Math.max(1, Math.min(10, Math.round(Number(settings.markSize) || 3)));
+    const size = Math.max(1, Math.min(5, Math.round(Number(settings.markSize) || 3)));
     const op = Math.max(10, Math.min(100, Math.round(Number(settings.markOpacity) || 100)));
     return { size, op, strongFill: op >= 55 };
   },
@@ -43,13 +43,15 @@ BetterTabs.Marks = {
   vars(settings) {
     const { size, op } = this.values(settings);
     const px = v => (Math.round(v * 100) / 100) + "px";
+    // One width for borders inside and outside, bars and lines: 1 to 3 px in steps of half a pixel (each step
+    // visible, also outside the tab, where 4 px of room are left); dot and square one pixel larger per step
+    const w = 0.5 + size * 0.5;
     return {
-      "--mk-w": px(size * 0.5),
-      // Bars outside the tab: at most as wide as the room around the tabs (4 px)
-      "--mk-wo": px(Math.min(size * 0.5, 3.5)),
-      "--mk-dot": px(3 + size * 0.6),
-      "--mk-square": px(3.5 + size * 0.65),
-      "--mk-glow": px(1 + size * 0.7),
+      "--mk-w": px(w),
+      "--mk-wo": px(w),
+      "--mk-dot": px(3 + size),
+      "--mk-square": px(3.5 + size),
+      "--mk-glow": px(1 + size * 1.2),
       "--mk-op": op + "%",
       "--mk-light": Math.round(op * 0.28) + "%",
       "--mk-area": Math.round(op * 0.3) + "%",
@@ -127,12 +129,12 @@ ${scope} .btabs-mk-square { width: var(--mk-square); min-width: var(--mk-square)
 ${t} > .btabs-mk { margin-inline: 1px 3px; }
 /* Border and glow */
 ${both(".btabs-st-border")} { --sh-a: inset 0 0 0 var(--mk-w) var(--gc); }
-/* Border outside: thinner than the one inside (60 %), so that it does not crowd the neighbors. A ring of its own
+/* Border outside: as wide as the one inside. A ring of its own
    (::after) above all tabs: the tab itself has no z-index, so no neighbor (selected, hovered, filled) covers the ring */
-${both(".btabs-st-borderOuter")} { --mk-ow: max(.5px, calc(var(--mk-w) * .6)); }
+${both(".btabs-st-borderOuter")} { --mk-ow: var(--mk-w); }
 ${both(".btabs-st-borderOuter::after")} { content: ""; position: absolute; inset: calc(-1 * var(--mk-ow)); z-index: 3; pointer-events: none;
   border-radius: calc(5px + var(--mk-ow)); box-shadow: inset 0 0 0 var(--mk-ow) var(--gc); }
-${both(".btabs-st-glow")} { --sh-a: 0 0 var(--mk-glow) calc(var(--mk-w) * .6) var(--gc); }
+${both(".btabs-st-glow")} { --sh-a: 0 0 var(--mk-glow) calc(var(--mk-w) * .5) var(--gc); }
 /* Light fill and fill */
 ${both(".btabs-st-lightFill")} { background-color: color-mix(in srgb, var(--g) var(--mk-light), var(--material-tabbar, #f2f2f2)); }
 ${both(".btabs-st-lightFill.selected")}, ${both(".btabs-st-lightFill.btabs-pv-sel")} { background-color: color-mix(in srgb, var(--g) var(--mk-light), var(--material-button, #fff)); }

@@ -419,7 +419,7 @@ BetterTabs.STRINGS.de = {
   "style_selected": "Farbiger ausgewählter Tab",
   "style_joined": "Zusammenhängende Tabs",
   "optMarkSize": "Stärke:",
-  "infoMarkSize": "Von 1 (zart) bis 10 (kräftig). Bei derselben Stärke sind Leisten und Rahmen gleich dick.",
+  "infoMarkSize": "Fünf Stufen von 1 bis 3 Pixel: Stufe 1 ist 1 px, jede Stufe ein halbes Pixel mehr (Standard 2 px). Leisten, Linien und Rahmen innen und außen sind gleich dick; Punkt und Quadrat wachsen je Stufe um 1 px.",
   "optMarkOpacity": "Deckkraft:",
   "infoMarkOpacity": "Wie kräftig die Gruppenfarbe erscheint. Gilt für alle Kennzeichnungen.",
   "infoAnimations": "Die Dauer der Animation stellst du im Bereich „Erweitert“ dieser Karte ein.",

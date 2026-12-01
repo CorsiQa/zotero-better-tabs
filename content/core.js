@@ -124,7 +124,7 @@ var BetterTabs = {
     groupsEnabled: { def: true, type: "bool" },
     // Close button after dwelling on a group tab or a pinned element, with a question before closing
     dwellClose: { def: true, type: "bool" },
-    dwellCloseDelay: { def: 2000, type: "int", min: 500, max: 10000 },
+    dwellCloseDelay: { def: 1000, type: "int", min: 500, max: 10000 },
     dwellCloseConfirm: { def: true, type: "bool" },
     dragToGroup: { def: true, type: "bool" },
     dragDwell: { def: 300, type: "int", min: 100, max: 500, advanced: true },
@@ -145,7 +145,9 @@ var BetterTabs = {
     headCollapsedDiffers: { def: false, type: "bool", advanced: true },
     headStyleCollapsed: { def: "fill", type: "enum", values: ["none", "dot", "square", "barLeft", "barBottom", "border", "borderOuter", "lightFill", "fill", "glow", "icon", "tintText"], advanced: true },
     // Strength of all markings (1–10: width of bars and borders, size of dots, glow) and their opacity (10–100 %)
-    markSize: { def: 3, type: "int", min: 1, max: 10, advanced: true },
+    // Strength of the markings in five steps of half a pixel: 1 to 3 px (default 2 px), the same for borders, bars and lines;
+    // until the twenty-sixth iteration ten steps from 0.5 px, of which several looked alike
+    markSize: { def: 3, type: "int", min: 1, max: 5, advanced: true },
     markOpacity: { def: 100, type: "int", min: 10, max: 100, advanced: true },
     groupSpacing: { def: false, type: "bool", advanced: true },
     // Icon of groups (group tab, pinned square, vertical list); shown in the group tab before the name
@@ -171,7 +173,7 @@ var BetterTabs = {
     autoGroup: { def: "collection", type: "enum", values: ["collection", "subcollection", "tags", "baProfile", "baLabel"], basic: ["collection", "subcollection", "tags"] },
     autoGroupTags: { def: [], type: "list" },
     // Card “Saved Groups”
-    savedGroupsEnabled: { def: true, type: "bool" },
+    savedGroupsEnabled: { def: false, type: "bool" },
     // “Close Group” keeps the group as a saved group
     saveOnClose: { def: true, type: "bool" },
 
@@ -185,10 +187,10 @@ var BetterTabs = {
     previewWithTooltip: { def: true, type: "bool", advanced: true },
     tooltipAuthors: { def: "long", type: "enum", values: ["short", "long"], advanced: true },
     // Card “Preview on Hover”: a part from the title down (width and height) or a whole page (width; the height follows the page)
-    hoverPreview: { def: false, type: "bool" },
+    hoverPreview: { def: true, type: "bool" },
     hoverPreviewSize: { def: "custom", type: "enum", values: ["custom", "page"] },
-    hoverPreviewWidth: { def: 300, type: "int", min: 160, max: 560, advanced: true },
-    hoverPreviewHeight: { def: 150, type: "int", min: 80, max: 600, advanced: true },
+    hoverPreviewWidth: { def: 360, type: "int", min: 160, max: 560, advanced: true },
+    hoverPreviewHeight: { def: 180, type: "int", min: 80, max: 600, advanced: true },
     hoverPreviewPageWidth: { def: 260, type: "int", min: 160, max: 560, advanced: true },
     hoverPreviewDelay: { def: 400, type: "int", min: 100, max: 500, advanced: true },
     // H3: the preview can be scrolled through the document (pages below each other); the page number below left
@@ -1106,7 +1108,7 @@ BetterTabs.Store = {
   /** Turn unknown or broken content into a valid data object. */
   sanitize(input) {
     const SB = this.SB;
-    const out = { version: 6, settings: SB.DEFAULT_SETTINGS };
+    const out = { version: 7, settings: SB.DEFAULT_SETTINGS };
     const s = Object.assign({}, input && typeof input === "object" && input.settings && typeof input.settings === "object" ? input.settings : {});
     // Values renamed in 1.0.0-beta.1 during development
     for (const k of ["headCollapsedMarker", "headExpandedMarker"]) {
@@ -1184,6 +1186,10 @@ BetterTabs.Store = {
     // Data from before the fifth iteration still has the old keys of the markings
     if (["headExpandedSurface", "headExpandedMarker", "markStrength", "fillStrength", "groupArea", "tintIcon"].some(k => k in s)) {
       this.migrateMarks(s);
+    }
+    // Version 7 (twenty-sixth iteration): strength of the markings in five steps of half a pixel (1–3 px) instead of ten from 0.5 px
+    if (from < 7 && Number.isFinite(Number(s.markSize))) {
+      s.markSize = Math.max(1, Math.min(5, Math.round(Number(s.markSize)) - 1));
     }
     for (const [key, rule] of Object.entries(SB.SCHEMA)) {
       const v = this.cleanValue(rule, s[key]);
@@ -1309,7 +1315,7 @@ BetterTabs.Store = {
       throw new Error(this.SB.S("importNotSettings"));
     }
     // An export holds the values of its time as they are: no migration of old defaults
-    const clean = this.sanitize({ version: 6, settings: obj.settings }).settings;
+    const clean = this.sanitize({ version: 7, settings: obj.settings }).settings;
     let n = 0;
     for (const key of Object.keys(obj.settings)) {
       if (key in this.SB.SCHEMA && !this.LOCAL.includes(key)) {

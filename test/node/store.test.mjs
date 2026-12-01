@@ -17,7 +17,7 @@ describe("Store: validation", function () {
     assert.equal(out.settings.pinEnabled, SB.SCHEMA.pinEnabled.def);
     assert.deepEqual(plain(out.settings.titleParts), ["year"]);
     assert.strictEqual(out.settings.tabMinWidth, 120);
-    assert.equal(out.version, 6);
+    assert.equal(out.version, 7);
     // Every key of the schema has a value
     assert.sameMembers(Object.keys(out.settings), Object.keys(SB.SCHEMA));
   });
@@ -86,7 +86,7 @@ describe("Store: settings.json", function () {
     assert.lengthOf(broken, 1);
     assert.equal(env.files.get(broken[0]), "{ broken");
     assert.equal(env.SB.setting("titleFormat"), env.SB.SCHEMA.titleFormat.def);
-    assert.deepEqual(stored(env), { version: 6, settings: {} });
+    assert.deepEqual(stored(env), { version: 7, settings: {} });
   });
 
   it("resets all settings but keeps the language", async function () {
@@ -130,14 +130,14 @@ describe("Store: migration of older files", function () {
     assert.equal(SB.setting("memberStyle"), "barLeft");
     assert.equal(SB.setting("titleFormat"), "parts");
     const file = stored(env);
-    assert.equal(file.version, 6);
+    assert.equal(file.version, 7);
     assert.notProperty(file.settings, "showIcon");
     assert.notProperty(file.settings, "animationDuration");
     assert.equal(env.files.get(SETTINGS + ".bak"), raw, "the old file is kept as a backup");
   });
 
   it("does not rewrite a current file", async function () {
-    const raw = JSON.stringify({ version: 6, settings: { titleFormat: "citation" } }, null, 2);
+    const raw = JSON.stringify({ version: 7, settings: { titleFormat: "citation" } }, null, 2);
     const env = await loadWithStore({ files: { [SETTINGS]: raw } });
     assert.equal(env.files.get(SETTINGS), raw);
     assert.isFalse(env.files.has(SETTINGS + ".bak"));
@@ -205,6 +205,11 @@ describe("Store: one choice for the number of tabs, accent color (twenty-fifth i
     assert.equal(S({ pinActiveMark: false }).pinActiveMark, "off");
     assert.equal(S({}).pinActiveMark, "ring");
     assert.equal(S({}).guestStyle, "member");
+    // Version 7: five steps of half a pixel; an old strength keeps its width (old step × 0.5 px)
+    assert.equal(S({ markSize: 3 }).markSize, 2);
+    assert.equal(S({ markSize: 1 }).markSize, 1);
+    assert.equal(S({ markSize: 10 }).markSize, 5);
+    assert.equal(SB.Store.sanitize({ version: 7, settings: { markSize: 4 } }).settings.markSize, 4);
     assert.equal(S({}).accentMode, "zotero");
     assert.equal(S({}).iconColor, "accent");
   });

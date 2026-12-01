@@ -419,7 +419,7 @@ BetterTabs.STRINGS.en = {
   "style_selected": "Colored selected tab",
   "style_joined": "Joined tabs",
   "optMarkSize": "Strength:",
-  "infoMarkSize": "From 1 (subtle) to 10 (strong). At the same strength, bars and borders are equally thick.",
+  "infoMarkSize": "Five steps from 1 to 3 pixels: step 1 is 1 px, every step adds half a pixel (default 2 px). Bars, lines and borders inside and outside are equally thick; dot and square grow by 1 px per step.",
   "optMarkOpacity": "Opacity:",
   "infoMarkOpacity": "How strongly the group color shows. Applies to all markings.",
   "infoAnimations": "Set the duration of the animation in the block “Advanced” of this card.",

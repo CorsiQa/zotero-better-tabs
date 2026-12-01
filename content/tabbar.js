@@ -392,7 +392,8 @@ ${size.icon !== 1 ? `.btabs-bar .tab-icon, .btabs-bar .btabs-pin-icon, .btabs-ov
 .btabs-lib-push .btabs-fixed > .tab.btabs-lib { transition: width calc(var(--btabs-anim, 240ms) * .6) cubic-bezier(.2, .8, .2, 1) 0s, background-color .1s ease-out; }
 .btabs-lib-push .btabs-fixed > .tab.btabs-lib:hover { width: var(--btabs-unfold, var(--btabs-h)) !important; transition-delay: ${nameDelay}ms, 0s; }
 /* Grip at the right edge of the library tab: drag to change its width */
-.btabs-lib-grip { position: absolute; top: 0; bottom: 0; inset-inline-end: -3px; width: 7px; cursor: ew-resize; z-index: 6; }
+/* The grip lies in the title bar: without “no-drag” Windows and macOS move the whole window instead of resizing the tab */
+.btabs-lib-grip { position: absolute; top: 0; bottom: 0; inset-inline-end: -4px; width: 9px; cursor: ew-resize; z-index: 6; -moz-window-dragging: no-drag; }
 .btabs-resizing .btabs-libpop { display: none; }
 /* The grip of the square stays where it is: the square does not unfold while the pointer is on its grip */
 .btabs-lib-push .btabs-fixed > .tab.btabs-lib:has(> .btabs-lib-grip:hover) { width: var(--btabs-h) !important; transition-delay: 0s, 0s; }
@@ -414,6 +415,12 @@ ${size.icon !== 1 ? `.btabs-bar .tab-icon, .btabs-bar .btabs-pin-icon, .btabs-ov
 .btabs-pin-expand .btabs-pin-group.btabs-st-lightFill > .btabs-pinpop, .btabs-pin-expand .btabs-pin-group.btabs-st-fill > .btabs-pinpop { background-color: inherit; color: inherit; }
 .btabs-pin-expand .btabs-pin-group.btabs-st-tintText > .btabs-pinpop { color: inherit; }
 .btabs-pin-push .btabs-pinpop { inset: 0; background: transparent; box-shadow: none; color: inherit; }
+/* “Push”: while the element grows and its label fades in, its own icon (centered in the square) fades out, so that
+   only the icon at the start of the label is seen */
+.btabs-pin-push .btabs-pins > .tab.btabs-pin > .tab-icon, .btabs-pin-push .btabs-pins > .btabs-pin-square > .btabs-pin-folder,
+.btabs-pin-push .btabs-pins > .btabs-pin-square > .btabs-pin-initial { transition: opacity calc(var(--btabs-anim, 240ms) * .3) ease-out 0s; }
+.btabs-pin-push .btabs-pins > .tab.btabs-pin:hover > .tab-icon, .btabs-pin-push .btabs-pins > .btabs-pin-square:not(.btabs-unnamed):hover > .btabs-pin-folder,
+.btabs-pin-push .btabs-pins > .btabs-pin-square:not(.btabs-unnamed):hover > .btabs-pin-initial { opacity: 0; transition-delay: ${nameDelay}ms; }
 .btabs-pin-push .btabs-pins > .tab.btabs-pin, .btabs-pin-push .btabs-pins > .btabs-pin-square {
   transition: width calc(var(--btabs-anim, 240ms) * .6) cubic-bezier(.2, .8, .2, 1) 0s, background-color .1s ease-out; }
 .btabs-pin-push .btabs-pins > .tab.btabs-pin:hover, .btabs-pin-push .btabs-pins > .btabs-pin-square:hover {
@@ -496,15 +503,20 @@ ${["library", "library-group", "collection", "unfiled", "duplicates", "trash", "
 .btabs-bar .btabs-pin-folder { flex: none; width: 16px; height: 16px; color: var(--fill-secondary); }
 .btabs-pin-square.btabs-sq-tint > .btabs-pin-folder, .btabs-pin-square.btabs-sq-tint > .btabs-pin-initial { color: var(--gc); }
 .btabs-pin-square.btabs-on-fill > .btabs-pin-folder { color: var(--g-text); }
-.btabs-pinpop .btabs-pin-folder { color: var(--g); }
+/* The group icon of the unfolded name has the color of the icon in the square (gray as in a group tab, in the group
+   color with “Group icon in the group color” and the like, the text color on a fill) */
+.btabs-pinpop .btabs-pin-folder { color: var(--fill-secondary); }
+.btabs-sq-tint .btabs-pinpop .btabs-pin-folder { color: var(--gc); }
+.btabs-on-fill .btabs-pinpop .btabs-pin-folder, .btabs-pa-fill .btabs-pinpop .btabs-pin-folder { color: var(--g-text); }
 /* Pinned tab without document icon: a darker gray square */
 .btabs-bar .tab-icon.btabs-pin-ph { display: block; flex: 0 0 10px; width: 10px; height: 10px; border-radius: 3px; margin: 0 auto;
   background: var(--fill-tertiary, rgba(0,0,0,.4)); }
-/* The pinned group whose tab is open (setting): an even ring around it, a stronger fill or a bar below; drawn by an
-   element of its own (::before) at the same distance on all sides */
-.btabs-pin-group.btabs-pa-ring::before, .btabs-pin-group.btabs-pa-bar::before { content: ""; position: absolute; pointer-events: none; z-index: 4; }
-.btabs-pin-group.btabs-pa-ring::before { inset: -2.5px; border-radius: 7.5px; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--g) 75%, transparent); }
-.btabs-pin-group.btabs-pa-bar::before { inset: auto 22% -3.5px; height: 2.5px; border-radius: 2px; background: var(--g); }
+/* The pinned group whose tab is open (setting): drawn like the markings of tabs, with their strength (--mk-w) and
+   color (--gc): the ring like “Border outside” (at the edge, as wide on all sides), the bar like “Bar below” */
+.btabs-pin-group.btabs-pa-ring::before, .btabs-pin-group.btabs-pa-bar::before { content: ""; position: absolute; pointer-events: none; }
+.btabs-pin-group.btabs-pa-ring::before { inset: calc(-1 * var(--mk-w, 2px)); z-index: 3; border-radius: calc(5px + var(--mk-w, 2px));
+  box-shadow: inset 0 0 0 var(--mk-w, 2px) var(--gc, var(--g)); }
+.btabs-pin-group.btabs-pa-bar::before { inset: 0; border-radius: 5px; box-shadow: 0 var(--mk-wo, 2px) 0 0 var(--gc, var(--g)); }
 .btabs-pin-group.btabs-pa-fill { background-color: color-mix(in srgb, var(--g) 42%, var(--material-tabbar, #f2f2f2)) !important; }
 .btabs-pin-group.btabs-pa-fill > .btabs-pin-folder, .btabs-pin-group.btabs-pa-fill > .btabs-pin-initial { color: var(--g-text) !important; }
 /* A group without a name: a square like a pinned tab, with the group icon or only its marking */
@@ -772,6 +784,8 @@ ${BetterTabs.PreviewPicker.CSS}
       this.fixed.append(libNode, this.sepNode());
     }
 
+    // Tabs shown alone (group ID → node): of a pinned group beside it, of a collapsed group beside its group tab
+    this.guests = new Map();
     // Pinned tabs and groups (P1)
     this.renderPins(tabs, groupOf, counts, settings);
     this.bar.classList.toggle("btabs-lib-pins", this.pinNodes.size > 0 && this.setting("pinAlign") !== "end");
@@ -792,14 +806,13 @@ ${BetterTabs.PreviewPicker.CSS}
     const visibleHeads = new Set(); // groups with at least one tab that passes the filter
     // The selected tab of a collapsed group beside its group tab, without unfolding the group (setting)
     const guestOn = this.setting("guestTab");
-    this.guests = new Map(); // group ID → node of its tab shown alone
     for (const t of tabs) {
       if (t.library || t.pinned) {
         continue;
       }
       const g = groupOf.get(t.id) || null;
-      // A member of a pinned group appears in the strip only while it is selected
-      if (t.pinGroup && !t.selected) {
+      // A member of a pinned group never appears in the strip: while it is selected, it stands beside its group (renderPins)
+      if (t.pinGroup) {
         const old = this.nodes.get(t.id);
         old && old.remove();
         this.nodes.delete(t.id);
@@ -1255,9 +1268,29 @@ ${BetterTabs.PreviewPicker.CSS}
         }
         const id = "g:" + g.id;
         seen.add(id);
-        const node = this.pinGroupNode(g, n, shape, tabs.some(t => t.selected && groupOf.get(t.id) === g));
+        const open = tabs.find(t => t.selected && groupOf.get(t.id) === g);
+        const node = this.pinGroupNode(g, n, shape, !!open);
         this.pinNodes.set(id, node);
         wanted.push(node);
+        // Its selected tab: directly beside it, like the pinned tabs outside the scrolling tabs
+        if (open) {
+          const mid = "m:" + g.id;
+          seen.add(mid);
+          let tab = this.pinNodes.get(mid);
+          const sig = this.signature(open, settings) + "guest";
+          if (!tab || tab.btabsKey !== sig || tab.dataset.id !== open.id) {
+            const fresh = this.buildTab(open, settings, false);
+            fresh.btabsKey = sig;
+            tab && tab.replaceWith(fresh);
+            tab = fresh;
+            this.pinNodes.set(mid, tab);
+          }
+          tab.classList.add("selected", "btabs-pin-member", "btabs-guest");
+          tab.classList.toggle("btabs-marked", this.marked.has(open.id));
+          this.guests.set(g.id, tab);
+          this.styleMember(tab, g, { first: true, last: true, inner: false, style: this.guestLook(true).own || "none" });
+          wanted.push(tab);
+        }
       }
     }
     for (const [id, node] of this.pinNodes) {
@@ -1774,7 +1807,12 @@ ${BetterTabs.PreviewPicker.CSS}
     const member = this.setting("memberStyle");
     const spans = this.SB.Marks.SPAN_STYLES;
     if (mode === "member") {
-      return spans.includes(member) ? { own: null, span: member } : { own: member, span: null };
+      if (!spans.includes(member)) {
+        return { own: member, span: null };
+      }
+      // Beside a pinned group the tab stands alone, outside the scrolling tabs: the style across a group as the
+      // same look on the tab itself (a line below as a bar below, a border around the group as a border, fills as a light fill)
+      return pinned ? { own: { line: "barBottom", borderGroup: "border" }[member] || "lightFill", span: null } : { own: null, span: member };
     }
     if (mode === "border") {
       // Around group tab and tab together; the tab of a pinned group stands alone: around the tab
@@ -2073,16 +2111,6 @@ ${BetterTabs.PreviewPicker.CSS}
       const sl = this.strip.scrollLeft;
       const rel = r => ({ left: r.left - stripRect.left + sl, right: r.right - stripRect.left + sl, top: r.top - stripRect.top, bottom: r.bottom - stripRect.top });
       const guests = this.guests || new Map();
-      // The tab of a pinned group shown alone: its marking across itself
-      for (const [id, node] of guests) {
-        const span = this.guestLook(true).span;
-        if (!span || !node.isConnected || node.hidden || this.heads.has(id) && this.heads.get(id).isConnected) {
-          continue;
-        }
-        const r = rel(node.getBoundingClientRect());
-        this.placeArea("guest:" + id, span, Marks.spanBox(span, r, [r]), node);
-        seen.add("guest:" + id);
-      }
       for (const [id, head] of this.heads) {
         const g = this.G.get(id);
         if (!head.isConnected || head.hidden || !g) {
@@ -2115,7 +2143,7 @@ ${BetterTabs.PreviewPicker.CSS}
   /** Whether something is drawn across tabs: the style of the tabs of groups, or of a tab shown alone. */
   needsAreas() {
     const spans = this.SB.Marks.SPAN_STYLES;
-    return spans.includes(this.setting("memberStyle")) || !!this.guestLook(false).span || !!this.guestLook(true).span;
+    return spans.includes(this.setting("memberStyle")) || !!this.guestLook(false).span;
   }
 
   /** An element across tabs (ID: a group, or “guest:” and a group), first in the strip, below the tabs. */

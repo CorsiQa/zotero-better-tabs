@@ -100,8 +100,7 @@ BetterTabs.PREFS_CSS = `
 #btabs-root { --btabs-adv-line: color-mix(in srgb, var(--btabs-accent) 55%, transparent); }
 #btabs-root .btabs-card-body > .btabs-adv, #btabs-root .btabs-card-body > .btabs-adv-row,
 #btabs-root .btabs-box > .btabs-adv, #btabs-root .btabs-box > .btabs-adv-row { box-shadow: inset 2px 0 0 var(--btabs-adv-line); }
-#btabs-root .btabs-subsec .btabs-adv, #btabs-root .btabs-adv-row.btabs-adv-inner {
-  margin-inline-start: -8px; padding-inline-start: 8px; box-shadow: inset 2px 0 0 var(--btabs-adv-line); }
+#btabs-root .btabs-adv-row.btabs-adv-inner { margin-inline-start: -8px; padding-inline-start: 8px; box-shadow: inset 2px 0 0 var(--btabs-adv-line); }
 #btabs-root .btabs-adv-card > .btabs-card-head { box-shadow: inset 2px 0 0 var(--btabs-adv-line); }
 #btabs-root .btabs-adv-card > .btabs-card-body { box-shadow: inset 2px 0 0 var(--btabs-adv-line); }
 #btabs-root .btabs-lang { margin: 0; min-width: 0; }
@@ -206,7 +205,10 @@ BetterTabs.PREFS_CSS = `
 /* Block “Advanced” at the end of a card or a part: fine values and rare
    variants, under a small muted heading and a line (design system
    “Better for Zotero”, Settings and controls) */
-#btabs-root .btabs-subsec .btabs-adv { padding-top: 6px; border-top: 1px dashed var(--btabs-line); }
+/* Inside a part of a card the block looks the same as at the end of a card: a row across the whole width
+   (line above, colored line at the edge of the card), down to the end of the part */
+#btabs-root .btabs-subsec .btabs-adv { margin: 0 calc(-1 * var(--btabs-pad)) -6px; padding: 6px var(--btabs-pad); border-top: 1px solid var(--btabs-line);
+  box-shadow: inset 2px 0 0 var(--btabs-adv-line); box-sizing: border-box; }
 #btabs-root .btabs-adv > .btabs-subhead-row .btabs-subhead { margin: 0; font-size: .92em; font-weight: 600; color: var(--btabs-muted);
   text-transform: none; letter-spacing: .01em; }
 /* On/off switch in the head of a card: light gray track and white knob when

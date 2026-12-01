@@ -113,7 +113,7 @@ BetterTabs.Overview = class {
 .btabs-ovs-input::placeholder, .btabs-ovs-ph { color: var(--fill-secondary, GrayText); opacity: 1; }
 .btabs-ovs-ph { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; }
 /* Grip on the free edge: drag to pull the field out, to change its width, or to push it back into the button */
-.btabs-ovs-grip { position: absolute; top: 0; bottom: 0; inset-inline-start: -5px; width: 8px; cursor: ew-resize; z-index: 6; }
+.btabs-ovs-grip { position: absolute; top: 0; bottom: 0; inset-inline-start: -5px; width: 8px; cursor: ew-resize; z-index: 6; -moz-window-dragging: no-drag; }
 .btabs-ovs-start > .btabs-ovs-grip { inset-inline-start: auto; inset-inline-end: -5px; }
 /* The list opened from the field lies over it, from the outer edge of the field to the outer edge of the button */
 .btabs-ovp-inline { }
