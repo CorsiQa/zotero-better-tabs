@@ -7,7 +7,7 @@
 /* global describe, it, beforeEach, after, assert, Services */
 
 import {
-  SB, G, bar, win, reset, openDocs, waitFor, headNode, settle,
+  SB, G, bar, win, reset, openDocs, waitFor, headNode, settle, runnerToFront,
 } from "./helpers.js";
 
 const S = (k, a) => SB().S(k, a);
@@ -108,25 +108,32 @@ describe("Menus card, card dots and settings page", function () {
     const popup = doc.getElementById("menu_viewPopup");
     const actions = doc.getElementById("btabs-view-actions");
     const prefs = doc.getElementById("btabs-view-prefs");
-    const sep = actions.btabsSep;
-    assert.isOk(sep, "a separator of Better Tabs");
+    // Below “Show Tabs Menu” the entries use Zotero's separators; a separator of their own only where that entry is missing
+    const sep = actions.btabsSep || null;
+    const sepShown = () => (sep ? shown(sep) : null);
     const showing = () => popup.dispatchEvent(new (win().Event)("popupshowing"));
+    const clean = () => assertCleanSeparators([...popup.children].filter(shown), "menu View");
     showing();
-    assert.isTrue(shown(actions) && shown(prefs) && shown(sep), "all on by default");
+    assert.isTrue(shown(actions) && shown(prefs), "all on by default");
+    sep && assert.isTrue(sepShown());
+    clean();
 
     await SB().Store.setSettings({ menuViewActions: false });
     showing();
     assert.isFalse(shown(actions));
-    assert.isTrue(shown(prefs) && shown(sep), "the separator stays while an entry shows");
+    assert.isTrue(shown(prefs), "the other entry stays");
+    sep && assert.isTrue(sepShown(), "the separator stays while an entry shows");
+    clean();
 
     await SB().Store.setSettings({ menuViewSettings: false });
     showing();
     assert.isFalse(shown(prefs));
-    assert.isFalse(shown(sep), "the separator goes with the last entry");
+    sep && assert.isFalse(sepShown(), "the separator goes with the last entry");
+    clean();
 
     await SB().Store.setSettings({ menuViewActions: true, menuViewSettings: true });
     showing();
-    assert.isTrue(shown(actions) && shown(prefs) && shown(sep));
+    assert.isTrue(shown(actions) && shown(prefs));
   });
 
   it("removes “Open All” and “Open as Group” from the context menu of a collection one by one", async function () {
@@ -142,12 +149,14 @@ describe("Menus card, card dots and settings page", function () {
       const pane = win().ZoteroPane;
       await pane.collectionsView.selectByID("C" + coll.id);
       await waitFor(() => {
-        const row = pane.getCollectionTreeRow();
-        return row && row.ref && row.ref.id === coll.id;
+        // Zotero 11 has only the plural
+        const rows = typeof pane.getCollectionTreeRows === "function" ? pane.getCollectionTreeRows() : [pane.getCollectionTreeRow()];
+        return rows.length === 1 && rows[0] && rows[0].ref && rows[0].ref.id === coll.id;
       }, "the collection to be selected");
       const menu = win().document.getElementById("zotero-collectionmenu");
       const open = async () => {
-        menu.openPopupAtScreen(40, 40, true);
+        // As a right-click in the collection tree: Zotero builds the menu (with the entries of plugins), then opens it
+        await pane.onCollectionsContextMenuOpen({ screenX: 40, screenY: 40 }, 40, 40);
         await waitFor(() => menu.state === "open", "the context menu of the collection");
         await settle();
         const labels = [...menu.children].filter(shown).map(el => el.getAttribute("label"));
@@ -243,14 +252,21 @@ describe("Menus card, card dots and settings page", function () {
     const g = G().create([docs[0].key, docs[1].key], { name: "Kept" });
     G().saveGroup(g.id);
     const ov = bar().overview;
+    // The list closes when its window loses the focus (the test runner keeps it): Zotero to the front
+    win().focus();
+    await settle();
     ov.open();
     try {
-      const row = await waitFor(() => ov.panel && ov.panel.querySelector(".btabs-ovp-saved"), "the saved group in the list");
+      await waitFor(() => ov.panel && ov.panel.querySelector(".btabs-ovp-saved"), "the saved group in the list");
       await settle();
+      assert.isOk(ov.panel, "the list stays open");
+      const row = ov.panel.querySelector(".btabs-ovp-saved");
       const r = row.getBoundingClientRect();
       const x = Math.round(r.left + r.width * 0.6);
       const y = Math.round(r.top + r.height / 2);
-      row.dispatchEvent(new (win().MouseEvent)("contextmenu", { bubbles: true, cancelable: true, clientX: x, clientY: y, button: 2 }));
+      const ev = new (win().MouseEvent)("contextmenu", { bubbles: true, cancelable: true, clientX: x, clientY: y, button: 2 });
+      row.dispatchEvent(ev);
+      assert.isTrue(ev.defaultPrevented, "the row took the right-click");
       const el = await waitFor(() => ov.menu && ov.menu.el && ov.menu.el.isConnected && ov.menu.el, "the context menu of the saved group");
       await settle();
       const m = el.getBoundingClientRect();
@@ -263,6 +279,7 @@ describe("Menus card, card dots and settings page", function () {
     }
     finally {
       ov.close();
+      runnerToFront();
     }
   });
 

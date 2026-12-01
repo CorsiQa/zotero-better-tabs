@@ -198,7 +198,9 @@ BetterTabs.Menus = {
   /** The tab of a menu context, if the menu entries of Better Tabs apply to it. */
   tabOf(ctx) {
     const SB = this.SB;
-    const win = ctx.menuElem && ctx.menuElem.ownerGlobal;
+    // Not ownerGlobal: Zotero 11 (newer Firefox) no longer has it on menu elements
+    const doc = ctx.menuElem && ctx.menuElem.ownerDocument;
+    const win = doc && doc.defaultView;
     if (!win || !SB.TabBars.bars.has(win)) {
       return null;
     }
