@@ -270,6 +270,8 @@ export async function reset({ animations = false } = {}) {
   await Store.resetSettings();
   await Store.setSettings({ language: "en", animations });
   await waitFor(() => bar(), "the tab bar of Better Tabs");
+  // Widths kept after a click on “×” end when the pointer leaves the tab bar, which synthetic events never do
+  bar().lockWidth = null;
   await settle();
 }
 

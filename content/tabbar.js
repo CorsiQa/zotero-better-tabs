@@ -780,6 +780,11 @@ ${BetterTabs.PreviewPicker.CSS}
       t.pinned = pinsOn && !g && this.G.isPinnedKey(t.key);
       t.pinGroup = pinsOn && g && this.G.isPinnedGroup(g.id) ? g : null;
     }
+    // Widths kept while closing tabs with the mouse end as soon as a tab opens (as in Firefox), not only when the
+    // pointer leaves the tab bar: a tab opened from the keyboard or the library would otherwise keep that width
+    if (this.lockWidth && this.tabKeys && tabs.some(t => !t.library && !this.tabKeys.has(t.id))) {
+      this.lockWidth = null;
+    }
     this.groupOfTab = groupOf;
     this.tabKeys = new Map(tabs.map(t => [t.id, t.key]));
     this.trackUse(tabs);

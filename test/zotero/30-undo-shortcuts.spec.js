@@ -127,7 +127,11 @@ describe("Undo and shortcuts", function () {
     assert.equal(SB().Shortcuts.get("toggleGroup"), "accel+shift+U");
     press("accel+shift+U");
     await waitFor(() => G().get(g.id).collapsed, "the group to collapse");
-    assert.equal(win().Zotero_Tabs.selectedID, docs[2].id, "the tab outside the group is selected");
+    // By default the selected tab stays beside its collapsed group (Groups → Tab shown alone)
+    assert.equal(win().Zotero_Tabs.selectedID, docs[0].id, "the selected tab stays selected");
+    assert.isFalse(tabNode(docs[0].id).hidden, "beside the collapsed group");
+    press("accel+shift+U");
+    await waitFor(() => !G().get(g.id).collapsed, "the group to expand again");
   });
 
   it("the shortcut for the next group selects the first tab of the next group", async function () {

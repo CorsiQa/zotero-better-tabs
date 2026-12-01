@@ -70,7 +70,30 @@ describe("Tab bar and groups", function () {
     await waitForGroupsFile(d => d.groups[0] && d.groups[0].collapsed === false, "collapsed: false");
   });
 
-  it("selects a neighbor when the group of the selected tab collapses, and expands it when one of its tabs is selected", async function () {
+  it("keeps the selected tab beside its group when the group collapses (default)", async function () {
+    const docs = await openDocs(3);
+    const g = G().create([docs[1].key, docs[2].key], { name: "Beside" });
+    win().Zotero_Tabs.select(docs[2].id);
+    await waitFor(() => headNode(g.id), "the group tab");
+    bar().toggleGroup(g.id);
+    await waitFor(() => G().get(g.id).collapsed, "the group to collapse");
+    await settle();
+    assert.equal(win().Zotero_Tabs.selectedID, docs[2].id, "the selected tab stays selected");
+    const guest = tabNode(docs[2].id);
+    assert.isFalse(guest.hidden, "it is shown beside the group tab");
+    assert.isTrue(guest.classList.contains("btabs-guest"));
+    assert.isTrue(tabNode(docs[1].id).hidden, "the other tab of the group stays folded in");
+    assert.isTrue(G().get(g.id).collapsed, "the group stays collapsed");
+    const shown = [...bar().strip.children].filter(el => el.matches(".tab, .btabs-head") && !el.hidden);
+    assert.equal(shown.indexOf(guest), shown.indexOf(headNode(g.id)) + 1, "right after its group tab");
+    // Another tab of the collapsed group, e.g. from the keyboard, takes its place
+    win().Zotero_Tabs.select(docs[1].id);
+    await waitFor(() => !tabNode(docs[1].id).hidden && tabNode(docs[2].id).hidden, "the newly selected tab beside the group");
+    assert.isTrue(G().get(g.id).collapsed);
+  });
+
+  it("selects a neighbor when the group of the selected tab collapses, and expands it when one of its tabs is selected (tab beside the group off)", async function () {
+    await SB().Store.setSetting("guestTab", false);
     const docs = await openDocs(3);
     const g = G().create([docs[1].key, docs[2].key], { name: "Busy" });
     win().Zotero_Tabs.select(docs[2].id);

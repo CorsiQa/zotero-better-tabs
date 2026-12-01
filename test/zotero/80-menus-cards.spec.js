@@ -1,0 +1,277 @@
+/* The card “Menus” (every entry of Better Tabs in Zotero's menus can be
+ * removed, separators go with their entries), the dot in the head of a card
+ * with hidden changed settings, the preview on the page General, the widths
+ * of “Flexible” in the explanation of the row Width, the context menu of a
+ * saved group at the pointer and groups without a name. */
+
+/* global describe, it, beforeEach, after, assert, Services */
+
+import {
+  SB, G, bar, win, reset, openDocs, waitFor, headNode, settle,
+} from "./helpers.js";
+
+const S = (k, a) => SB().S(k, a);
+const shown = el => !el.hidden && el.getAttribute("hidden") !== "true";
+
+/** Zotero's settings window on the pane of Better Tabs, once its page is drawn. */
+async function openSettings() {
+  SB().openPrefs();
+  const pw = await waitFor(() => {
+    const w = Services.wm.getMostRecentWindow("zotero:pref");
+    return w && w.document.readyState === "complete" ? w : null;
+  }, "Zotero's settings window", 20000);
+  const root = await waitFor(() => {
+    const r = pw.document.getElementById("btabs-root");
+    return r && r.hasAttribute("data-ready") && r.querySelector(".btabs-card") ? r : null;
+  }, "the page of Better Tabs in the settings", 20000);
+  return { pw, root, pane: SB().Prefs.current };
+}
+
+function closeSettings() {
+  const w = Services.wm.getMostRecentWindow("zotero:pref");
+  w && w.close();
+}
+
+/** Zotero's context menu of a tab, open; returns the popup and its visible children. */
+async function tabMenu(id) {
+  const doc = win().document;
+  const before = new Set(doc.querySelectorAll("popupset > menupopup"));
+  win().Zotero_Tabs._openMenu(20, 20, id);
+  const popup = await waitFor(() => [...doc.querySelectorAll("popupset > menupopup")]
+    .find(p => !before.has(p) && (p.state === "open" || p.state === "showing")), "the context menu of the tab");
+  await settle();
+  const visible = [...popup.children].filter(shown);
+  return { popup, visible, labels: visible.map(el => el.getAttribute("label")).filter(Boolean) };
+}
+
+async function closeMenu(popup) {
+  popup.hidePopup();
+  await waitFor(() => !popup.isConnected || popup.state === "closed", "the menu to close", 3000).catch(() => {});
+}
+
+/** Neither two visible separators in a row nor one at the start or the end. */
+function assertCleanSeparators(visible, what) {
+  const kinds = visible.map(el => el.localName === "menuseparator");
+  assert.isFalse(kinds[0], what + ": no separator at the start");
+  assert.isFalse(kinds[kinds.length - 1], what + ": no separator at the end");
+  for (let i = 1; i < kinds.length; i++) {
+    assert.isFalse(kinds[i] && kinds[i - 1], what + ": no two separators in a row");
+  }
+}
+
+const cardOf = (root, titleKey) => [...root.querySelectorAll(".btabs-card")].find(c => c.dataset.title === S(titleKey));
+
+describe("Menus card, card dots and settings page", function () {
+  this.timeout(60000);
+
+  beforeEach(async function () {
+    await reset();
+  });
+
+  after(async function () {
+    closeSettings();
+    await reset();
+  });
+
+  it("removes single entries of the context menu of a tab, and their separator with the last one", async function () {
+    if (!SB().TabsAPI.features.menuManager) {
+      this.skip();
+    }
+    const docs = await openDocs(2);
+    G().create([docs[0].key], { name: "Menu" });
+    await waitFor(() => bar().groupOfTab && bar().groupOfTab.get(docs[0].id), "the group in the tab bar");
+    let m = await tabMenu(docs[0].id);
+    assert.include(m.labels, S("menuPinTab"));
+    assert.include(m.labels, S("menuRemoveFromGroup"));
+    assertCleanSeparators(m.visible, "all entries on");
+    await closeMenu(m.popup);
+
+    await SB().Store.setSettings({ menuTabPin: false, menuTabRemoveFromGroup: false });
+    m = await tabMenu(docs[0].id);
+    assert.notInclude(m.labels, S("menuPinTab"), "the entry switched off is gone");
+    assert.notInclude(m.labels, S("menuRemoveFromGroup"));
+    assert.include(m.labels, S("menuMoveToNewGroup"), "the other entries stay");
+    await closeMenu(m.popup);
+
+    await SB().Store.setSettings({ menuTabNewGroup: false, menuTabAddToGroup: false, menuTabCloseMarked: false, menuTabUndo: false, menuTabPreview: false });
+    m = await tabMenu(docs[0].id);
+    for (const k of ["menuPinTab", "menuMoveToNewGroup", "menuNewGroup", "menuRemoveFromGroup", "menuSetPreview", "menuResetPreview"]) {
+      assert.notInclude(m.labels, S(k));
+    }
+    assert.notInclude(m.labels, G().undoLabel());
+    assertCleanSeparators(m.visible, "all entries off");
+    await closeMenu(m.popup);
+  });
+
+  it("removes the entries in Zotero's menu “View” one by one, and the separator with both", async function () {
+    const doc = win().document;
+    const popup = doc.getElementById("menu_viewPopup");
+    const actions = doc.getElementById("btabs-view-actions");
+    const prefs = doc.getElementById("btabs-view-prefs");
+    const sep = actions.btabsSep;
+    assert.isOk(sep, "a separator of Better Tabs");
+    const showing = () => popup.dispatchEvent(new (win().Event)("popupshowing"));
+    showing();
+    assert.isTrue(shown(actions) && shown(prefs) && shown(sep), "all on by default");
+
+    await SB().Store.setSettings({ menuViewActions: false });
+    showing();
+    assert.isFalse(shown(actions));
+    assert.isTrue(shown(prefs) && shown(sep), "the separator stays while an entry shows");
+
+    await SB().Store.setSettings({ menuViewSettings: false });
+    showing();
+    assert.isFalse(shown(prefs));
+    assert.isFalse(shown(sep), "the separator goes with the last entry");
+
+    await SB().Store.setSettings({ menuViewActions: true, menuViewSettings: true });
+    showing();
+    assert.isTrue(shown(actions) && shown(prefs) && shown(sep));
+  });
+
+  it("removes “Open All” and “Open as Group” from the context menu of a collection one by one", async function () {
+    if (!SB().TabsAPI.features.menuManager) {
+      this.skip();
+    }
+    const Z = win().Zotero;
+    const coll = new Z.Collection();
+    coll.libraryID = Z.Libraries.userLibraryID;
+    coll.name = "Menus " + Date.now();
+    await coll.saveTx();
+    try {
+      const pane = win().ZoteroPane;
+      await pane.collectionsView.selectByID("C" + coll.id);
+      await waitFor(() => {
+        const row = pane.getCollectionTreeRow();
+        return row && row.ref && row.ref.id === coll.id;
+      }, "the collection to be selected");
+      const menu = win().document.getElementById("zotero-collectionmenu");
+      const open = async () => {
+        menu.openPopupAtScreen(40, 40, true);
+        await waitFor(() => menu.state === "open", "the context menu of the collection");
+        await settle();
+        const labels = [...menu.children].filter(shown).map(el => el.getAttribute("label"));
+        menu.hidePopup();
+        await waitFor(() => menu.state === "closed", "the menu to close", 3000).catch(() => {});
+        return labels;
+      };
+      let labels = await open();
+      assert.include(labels, S("menuOpenAll"));
+      assert.include(labels, S("menuOpenAsGroup"));
+      await SB().Store.setSettings({ menuCollectionOpenAll: false });
+      labels = await open();
+      assert.notInclude(labels, S("menuOpenAll"));
+      assert.include(labels, S("menuOpenAsGroup"));
+      await SB().Store.setSettings({ menuCollectionOpenGroup: false });
+      labels = await open();
+      assert.notInclude(labels, S("menuOpenAsGroup"));
+    }
+    finally {
+      await coll.eraseTx();
+    }
+  });
+
+  it("marks a card whose hidden advanced setting differs, not while its function is off, and drops the dot on reset", async function () {
+    await SB().Store.setSettings({ uiAdvanced: false, undoSteps: 50 });
+    const { root, pane } = await openSettings();
+    try {
+      pane.showTab("general");
+      let card = cardOf(root, "secUndo");
+      assert.isOk(card, "the card Undo");
+      assert.isOk(card.querySelector(".btabs-card-head .btabs-card-dot"), "a dot in the head of the card");
+      assert.isOk(root.querySelector(".btabs-adv-toggle .btabs-adv-dot"), "and at the switch in the header");
+      // A card without hidden changes has no dot
+      assert.isNull(cardOf(root, "secShortcuts").querySelector(".btabs-card-dot"));
+
+      // Function off: its options do not count, like for the reset button
+      card.querySelector(".btabs-card-head .btabs-switch").click();
+      card = await waitFor(() => {
+        const c = cardOf(root, "secUndo");
+        return c && c.classList.contains("btabs-card-off") ? c : null;
+      }, "the function to be off");
+      assert.isNull(card.querySelector(".btabs-card-dot"), "no dot while the function is off");
+      card.querySelector(".btabs-card-head .btabs-switch").click();
+      card = await waitFor(() => {
+        const c = cardOf(root, "secUndo");
+        return c && !c.classList.contains("btabs-card-off") && c.querySelector(".btabs-card-dot") ? c : null;
+      }, "the dot to come back with the function");
+
+      // The reset of the card removes the value and the dot
+      const resetBtn = card.querySelector(".btabs-card-reset");
+      assert.isFalse(resetBtn.hidden, "the reset button shows");
+      resetBtn.click();
+      await waitFor(() => SB().setting("undoSteps") === SB().SCHEMA.undoSteps.def, "the default again");
+      await waitFor(() => {
+        const c = cardOf(root, "secUndo");
+        return c && !c.querySelector(".btabs-card-dot");
+      }, "the dot to go");
+      assert.isNull(root.querySelector(".btabs-adv-toggle .btabs-adv-dot"), "no dot at the switch either");
+    }
+    finally {
+      closeSettings();
+      await SB().Store.setSettings({ uiAdvanced: false });
+    }
+  });
+
+  it("shows the preview on the page General and names the widths of “Flexible” in the explanation of the row Width", async function () {
+    await SB().Store.setSettings({ tabWidthMode: "flex", tabTextSize: "normal" });
+    const { root, pane } = await openSettings();
+    try {
+      pane.showTab("general");
+      assert.isTrue(pane.panels.get("general").contains(root.querySelector(".btabs-pv-wrap")), "the preview on General");
+      pane.showTab("tabs");
+      const label = [...root.querySelectorAll(".btabs-field-label > label")].find(l => l.textContent === S("optTabWidthMode"));
+      assert.isOk(label, "the row Width");
+      const field = label.closest(".btabs-field");
+      const info = field.querySelector(".btabs-info-pop").textContent;
+      const w = SB().TabBar.tabWidths(k => SB().setting(k));
+      assert.include(info, String(w.min));
+      assert.include(info, String(w.max));
+      assert.include(info, String(w.scroll));
+      // No line of its own below the row
+      const next = field.nextElementSibling;
+      assert.isFalse(!!next && next.classList.contains("btabs-hint") && next.textContent.includes(w.min + ""), "no line below the row");
+    }
+    finally {
+      closeSettings();
+    }
+  });
+
+  it("opens the context menu of a saved group in the tab overview at the pointer", async function () {
+    await SB().Store.setSettings({ savedGroupsEnabled: true });
+    const docs = await openDocs(2);
+    const g = G().create([docs[0].key, docs[1].key], { name: "Kept" });
+    G().saveGroup(g.id);
+    const ov = bar().overview;
+    ov.open();
+    try {
+      const row = await waitFor(() => ov.panel && ov.panel.querySelector(".btabs-ovp-saved"), "the saved group in the list");
+      await settle();
+      const r = row.getBoundingClientRect();
+      const x = Math.round(r.left + r.width * 0.6);
+      const y = Math.round(r.top + r.height / 2);
+      row.dispatchEvent(new (win().MouseEvent)("contextmenu", { bubbles: true, cancelable: true, clientX: x, clientY: y, button: 2 }));
+      const el = await waitFor(() => ov.menu && ov.menu.el && ov.menu.el.isConnected && ov.menu.el, "the context menu of the saved group");
+      await settle();
+      const m = el.getBoundingClientRect();
+      const below = Math.abs(m.top - (y + 2)) <= 3;
+      const above = Math.abs(m.bottom - y) <= 4;
+      assert.isTrue(below || above, `at the pointer (menu ${Math.round(m.top)}–${Math.round(m.bottom)}, pointer ${y})`);
+      const p = ov.panel.getBoundingClientRect();
+      const left = Math.max(p.left + 6, Math.min(x, p.right - m.width - 6));
+      assert.closeTo(m.left, left, 3, "beside the pointer, inside the list");
+    }
+    finally {
+      ov.close();
+    }
+  });
+
+  it("keeps an empty name of a group and names it “Unnamed group” in lists", async function () {
+    const docs = await openDocs(2);
+    const g = G().create([docs[0].key, docs[1].key], { name: "" });
+    const head = await waitFor(() => headNode(g.id), "the group tab");
+    assert.equal(G().get(g.id).name, "", "the empty name is kept");
+    assert.equal(G().displayName(G().get(g.id)), S("groupUnnamed"));
+    assert.notInclude(head.textContent, S("groupUnnamed"), "the group tab shows no name");
+  });
+});
