@@ -200,6 +200,11 @@ describe("Store: one choice for the number of tabs, accent color (twenty-fifth i
     const { SB } = load();
     const S = v => SB.Store.sanitize({ version: 5, settings: v }).settings;
     assert.equal(S({ iconColor: "none" }).iconColor, "gray");
+    // Twenty-sixth iteration: the highlight of the open pinned group is a choice (ring by default)
+    assert.equal(S({ pinActiveMark: true }).pinActiveMark, "ring");
+    assert.equal(S({ pinActiveMark: false }).pinActiveMark, "off");
+    assert.equal(S({}).pinActiveMark, "ring");
+    assert.equal(S({}).guestStyle, "member");
     assert.equal(S({}).accentMode, "zotero");
     assert.equal(S({}).iconColor, "accent");
   });

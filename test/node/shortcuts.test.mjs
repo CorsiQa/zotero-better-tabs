@@ -30,8 +30,14 @@ describe("Shortcuts", function () {
   it("reads Ctrl as accel on Windows and Linux and Cmd as accel on macOS", function () {
     const win = load({ platform: "win" }).SB.Shortcuts;
     const mac = load({ platform: "mac" }).SB.Shortcuts;
-    // Letters come from the key position, so Shift and keyboard layouts do not matter
+    // Letters follow the keyboard layout; Shift does not matter
     assert.equal(win.fromEvent(key("E", "KeyE", { ctrlKey: true, shiftKey: true })), "accel+shift+E");
+    // German QWERTZ: the key labelled Z sits where QWERTY has Y
+    assert.equal(win.fromEvent(key("z", "KeyY", { ctrlKey: true })), "accel+Z");
+    assert.equal(win.fromEvent(key("y", "KeyZ", { ctrlKey: true })), "accel+Y");
+    // No Latin letter (another script, Option on macOS): the position decides
+    assert.equal(win.fromEvent(key("я", "KeyZ", { ctrlKey: true })), "accel+Z");
+    assert.equal(mac.fromEvent(key("Ω", "KeyZ", { metaKey: true, altKey: true })), "accel+alt+Z");
     assert.equal(mac.fromEvent(key("e", "KeyE", { metaKey: true, shiftKey: true })), "accel+shift+E");
     assert.equal(mac.fromEvent(key("e", "KeyE", { ctrlKey: true })), "ctrl+E");
     assert.equal(win.fromEvent(key("ArrowRight", "ArrowRight", { ctrlKey: true, altKey: true })), "accel+alt+ArrowRight");

@@ -176,7 +176,7 @@ BetterTabs.Popout = class {
     const head = bar.h("div", "btabs-pop-head");
     const dot = bar.h("span", "btabs-ovp-dot");
     const name = bar.h("span");
-    name.textContent = g.name;
+    name.textContent = this.SB.Groups.displayName(g);
     head.append(dot, name);
     el.append(head);
     this.rows = [];

@@ -220,7 +220,7 @@ BetterTabs.Menus = {
     for (const g of groups) {
       const mi = doc.createXULElement("menuitem");
       mi.className = "btabs-dyn menuitem-iconic";
-      mi.setAttribute("label", g.name);
+      mi.setAttribute("label", this.SB.Groups.displayName(g));
       mi.setAttribute("image", this.dot(this.SB.Groups.colorOf(g)));
       mi.addEventListener("command", () => {
         this.SB.Groups.add(g.id, tab.keys);

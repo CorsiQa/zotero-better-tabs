@@ -404,9 +404,16 @@ ${size.icon !== 1 ? `.btabs-bar .tab-icon, .btabs-bar .btabs-pin-icon, .btabs-ov
 .btabs-pinpop { display: none; }
 .btabs-pin-expand .btabs-pinpop { display: flex; align-items: center; gap: 4px; position: absolute; box-sizing: border-box;
   padding: 0 10px 0 calc((var(--btabs-h) - 16px) / 2); border-radius: 5px; white-space: nowrap; overflow: hidden; z-index: 5; pointer-events: none;
-  background: var(--material-button); box-shadow: 0 0 0 .5px rgba(0,0,0,.05), 0 .5px 2.5px rgba(0,0,0,.3); color: var(--fill-primary); font-weight: 400;
+  background-color: var(--material-tabbar, #f2f2f2); background-image: linear-gradient(var(--fill-quinary, rgba(0,0,0,.05)), var(--fill-quinary, rgba(0,0,0,.05)));
+  box-shadow: 0 0 0 .5px rgba(0,0,0,.08); color: var(--fill-primary); font-weight: 400;
   opacity: 0; transition: opacity calc(var(--btabs-anim, 240ms) * .4) ease-out 0s; }
-.btabs-pin-push .btabs-pinpop { inset: 0; }
+/* The unfolded label keeps the look of the element (no white surface): the color of the tab bar with the gray of hovering,
+   white for the selected tab, the color of a filled group, slightly darker */
+.btabs-pin-expand .btabs-pin.selected > .btabs-pinpop { background-color: var(--material-button); background-image: none;
+  box-shadow: 0 0 0 .5px rgba(0,0,0,.05), 0 .5px 2.5px rgba(0,0,0,.3); }
+.btabs-pin-expand .btabs-pin-group.btabs-st-lightFill > .btabs-pinpop, .btabs-pin-expand .btabs-pin-group.btabs-st-fill > .btabs-pinpop { background-color: inherit; color: inherit; }
+.btabs-pin-expand .btabs-pin-group.btabs-st-tintText > .btabs-pinpop { color: inherit; }
+.btabs-pin-push .btabs-pinpop { inset: 0; background: transparent; box-shadow: none; color: inherit; }
 .btabs-pin-push .btabs-pins > .tab.btabs-pin, .btabs-pin-push .btabs-pins > .btabs-pin-square {
   transition: width calc(var(--btabs-anim, 240ms) * .6) cubic-bezier(.2, .8, .2, 1) 0s, background-color .1s ease-out; }
 .btabs-pin-push .btabs-pins > .tab.btabs-pin:hover, .btabs-pin-push .btabs-pins > .btabs-pin-square:hover {
@@ -493,7 +500,20 @@ ${["library", "library-group", "collection", "unfiled", "duplicates", "trash", "
 /* Pinned tab without document icon: a darker gray square */
 .btabs-bar .tab-icon.btabs-pin-ph { display: block; flex: 0 0 10px; width: 10px; height: 10px; border-radius: 3px; margin: 0 auto;
   background: var(--fill-tertiary, rgba(0,0,0,.4)); }
-.btabs-pin-group.btabs-pin-active { outline: 1.5px solid color-mix(in srgb, var(--g) 60%, transparent); outline-offset: 1px; }
+/* The pinned group whose tab is open (setting): an even ring around it, a stronger fill or a bar below; drawn by an
+   element of its own (::before) at the same distance on all sides */
+.btabs-pin-group.btabs-pa-ring::before, .btabs-pin-group.btabs-pa-bar::before { content: ""; position: absolute; pointer-events: none; z-index: 4; }
+.btabs-pin-group.btabs-pa-ring::before { inset: -2.5px; border-radius: 7.5px; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--g) 75%, transparent); }
+.btabs-pin-group.btabs-pa-bar::before { inset: auto 22% -3.5px; height: 2.5px; border-radius: 2px; background: var(--g); }
+.btabs-pin-group.btabs-pa-fill { background-color: color-mix(in srgb, var(--g) 42%, var(--material-tabbar, #f2f2f2)) !important; }
+.btabs-pin-group.btabs-pa-fill > .btabs-pin-folder, .btabs-pin-group.btabs-pa-fill > .btabs-pin-initial { color: var(--g-text) !important; }
+/* A group without a name: a square like a pinned tab, with the group icon or only its marking */
+.btabs-bar .btabs-head.btabs-unnamed { flex: none; width: var(--btabs-h); min-width: var(--btabs-h); max-width: var(--btabs-h); padding: 0 !important;
+  justify-content: center; gap: 0; }
+.btabs-bar .btabs-head.btabs-unnamed > .btabs-head-icon { margin: 0; }
+.btabs-pin-push .btabs-pins > .btabs-pin-square.btabs-unnamed:hover { width: var(--btabs-h); }
+/* A tab shown alone beside its collapsed group tab: no space between them; the space of the group follows the tab */
+.btabs-spacing .btabs-strip > .btabs-head.btabs-collapsed.btabs-has-guest { margin-inline-end: 0; }
 .btabs-bar .tab.btabs-pin-member { flex: 0 1 ${max}px; }
 /* G1, D1: group tab and its members; --g is the group color, --g-text the text on a fill */
 .btabs-head { box-sizing: border-box; position: relative; flex: none; display: flex; align-items: center; gap: 5px; max-width: 16em;
@@ -573,6 +593,7 @@ ${BetterTabs.PreviewPicker.CSS}
 .btabs-tip-line1 { font-weight: 600; }
 .btabs-tip-line2 { color: var(--fill-secondary, GrayText); }
 .btabs-tip-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.btabs-tip-headline { font-weight: 600; margin-bottom: 2px; }
 `;
   }
 
@@ -769,6 +790,9 @@ ${BetterTabs.PreviewPicker.CSS}
 
     let expandGroup = null;
     const visibleHeads = new Set(); // groups with at least one tab that passes the filter
+    // The selected tab of a collapsed group beside its group tab, without unfolding the group (setting)
+    const guestOn = this.setting("guestTab");
+    this.guests = new Map(); // group ID → node of its tab shown alone
     for (const t of tabs) {
       if (t.library || t.pinned) {
         continue;
@@ -803,19 +827,28 @@ ${BetterTabs.PreviewPicker.CSS}
       node.classList.toggle("btabs-first-doc", firstDoc && !(g && !t.pinGroup));
       node.classList.toggle("btabs-pin-member", !!t.pinGroup);
       const members = g && visibleMembers.get(g.id);
-      this.styleMember(node, g, {
-        first,
-        last: !!members && members[members.length - 1] === t.id,
-        inner: !!members && members[0] !== t.id,
-        style: memberStyle,
-      });
+      // Shown alone: the selected tab of a collapsed group (beside its group tab) or of a pinned group
+      const guest = !!g && t.selected && (!!t.pinGroup || (g.collapsed && guestOn));
+      node.classList.toggle("btabs-guest", guest);
+      if (guest) {
+        this.guests.set(g.id, node);
+        this.styleMember(node, g, { first: true, last: true, inner: false, style: this.guestLook(!!t.pinGroup).own || "none" });
+      }
+      else {
+        this.styleMember(node, g, {
+          first,
+          last: !!members && members[members.length - 1] === t.id,
+          inner: !!members && members[0] !== t.id,
+          style: memberStyle,
+        });
+      }
       const filteredOut = filtering && !t.pinGroup && !this.passesFilter(t, g);
-      node.hidden = !!(g && !t.pinGroup && g.collapsed) || filteredOut;
+      node.hidden = (!!(g && !t.pinGroup && g.collapsed) && !guest) || filteredOut;
       node.classList.toggle("btabs-filtered-out", filteredOut);
       if (g && !t.pinGroup && !filteredOut) {
         visibleHeads.add(g.id);
       }
-      if (g && !t.pinGroup && g.collapsed && t.selected) {
+      if (g && !t.pinGroup && g.collapsed && t.selected && !guest) {
         expandGroup = g.id; // G4: the selected tab must be visible
       }
       firstDoc = false;
@@ -1285,17 +1318,24 @@ ${BetterTabs.PreviewPicker.CSS}
     }
     const group = this.G.get(g.id) || g;
     const color = this.G.colorOf(group);
-    const square = shape === "square";
-    const iconKind = s("pinGroupIcon");
+    // A group without a name stays a square (it has no name to show) and does not unfold on hover;
+    // an initial becomes the group icon
+    const unnamed = this.G.unnamed(group);
+    const square = shape === "square" || unnamed;
+    let iconKind = s("pinGroupIcon");
+    if (unnamed && iconKind === "initial") {
+      iconKind = "folder";
+    }
     let style = this.SB.Marks.headStyle(s, true);
     // An empty square with a dot or square marker would show no color at all: then a border
     if (square && iconKind === "none" && ["dot", "square", "icon", "tintText", "none"].includes(style)) {
       style = "border";
     }
-    el.className = "btabs-head btabs-pin-group btabs-collapsed" + (square ? " btabs-pin-square" : "") + (active && s("pinActiveMark") ? " btabs-pin-active" : "");
+    el.className = "btabs-head btabs-pin-group btabs-collapsed" + (square ? " btabs-pin-square" : "") + (unnamed ? " btabs-unnamed" : "")
+      + this.activeMarkClass(active);
     el.style.setProperty("--g", color);
     el.style.setProperty("--g-text", this.SB.textOn(color));
-    const label = group.name + " · " + this.SB.S("pvTabs", { n: count });
+    const label = this.G.displayName(group) + " · " + this.SB.S("pvTabs", { n: count });
     el.setAttribute("aria-label", label);
     const editing = this.editing && this.editing.groupID === g.id ? this.editing.input : null;
     if (editing && el.contains(editing)) {
@@ -1319,6 +1359,11 @@ ${BetterTabs.PreviewPicker.CSS}
         initial.textContent = iconKind === "count" ? String(count) : (group.name.trim()[0] || "?").toUpperCase();
         el.append(initial);
       }
+      if (unnamed) {
+        this.appendBadge(el, count);
+        this.decorateHead(el, group, style, { pinnedSquare: true });
+        return el;
+      }
       // Unfolds to the full group tab while the pointer rests on it
       const pop = this.h("div", "btabs-libpop btabs-pinpop");
       const popIcon = this.SB.Icons.group(this.doc, 16, this.setting("groupIcon"));
@@ -1333,11 +1378,7 @@ ${BetterTabs.PreviewPicker.CSS}
         pop.append(popCount);
       }
       el.append(pop);
-      if (s("groupCount") === "badge") {
-        const badge = this.h("span", "btabs-badge");
-        badge.textContent = String(count);
-        el.append(badge);
-      }
+      this.appendBadge(el, count);
       this.decorateHead(el, group, style, { pinnedSquare: true });
       return el;
     }
@@ -1461,7 +1502,7 @@ ${BetterTabs.PreviewPicker.CSS}
       }
       const n = this.API.tabsForBar(this.win).filter(t => !t.library && g.members.includes(this.G.keyOf(t.itemID))).length;
       title = SB.S("dwellCloseGroupTitle");
-      text = SB.S(n === 1 ? "dwellCloseGroupText1" : "dwellCloseGroupText", { name: g.name || "…", n });
+      text = SB.S(n === 1 ? "dwellCloseGroupText1" : "dwellCloseGroupText", { name: this.G.displayName(g), n });
       const undo = SB.Shortcuts ? SB.Shortcuts.format(SB.Shortcuts.get("undo")) : "";
       undo && back.push(SB.S("dwellCloseUndo", { key: undo }));
     }
@@ -1706,6 +1747,42 @@ ${BetterTabs.PreviewPicker.CSS}
     return tab;
   }
 
+  /** The number as a badge, if the setting asks for one (squares have no room for a number after a name). */
+  appendBadge(el, count) {
+    if (this.setting("groupCount") === "badge") {
+      const badge = this.h("span", "btabs-badge");
+      badge.textContent = String(count);
+      el.append(badge);
+    }
+  }
+
+  /** Classes of the highlight of a pinned group whose tab is open (setting pinActiveMark). */
+  activeMarkClass(active) {
+    const mode = this.setting("pinActiveMark");
+    return active && mode && mode !== "off" ? " btabs-pin-active btabs-pa-" + mode : "";
+  }
+
+  /**
+   * Marking of a tab shown alone (beside its collapsed group tab, or of a
+   * pinned group), after the setting guestStyle: the style of the tabs of
+   * the group, or a border, a light fill or a bar of its own. Returns the
+   * style for the tab itself and the one drawn across group tab and tab
+   * (span), if any.
+   */
+  guestLook(pinned) {
+    const mode = this.setting("guestStyle");
+    const member = this.setting("memberStyle");
+    const spans = this.SB.Marks.SPAN_STYLES;
+    if (mode === "member") {
+      return spans.includes(member) ? { own: null, span: member } : { own: member, span: null };
+    }
+    if (mode === "border") {
+      // Around group tab and tab together; the tab of a pinned group stands alone: around the tab
+      return pinned ? { own: "border", span: null } : { own: null, span: "borderGroup" };
+    }
+    return { own: mode, span: null };
+  }
+
   appendCount(el, count) {
     if (this.setting("groupCount") === "off") {
       return;
@@ -1771,9 +1848,16 @@ ${BetterTabs.PreviewPicker.CSS}
     head.style.setProperty("--g", color);
     head.style.setProperty("--g-text", this.SB.textOn(color));
     head.setAttribute("aria-expanded", group.collapsed ? "false" : "true");
-    const label = group.name + " · " + this.SB.S("pvTabs", { n: count });
+    const label = this.G.displayName(group) + " · " + this.SB.S("pvTabs", { n: count });
     head.setAttribute("aria-label", label);
-    const style = this.SB.Marks.headStyle(s, group.collapsed);
+    let style = this.SB.Marks.headStyle(s, group.collapsed);
+    // Without a name: a square like a pinned tab, with the group icon (if it is on) or only the marking;
+    // a marking that needs text or would show nothing becomes a border
+    const unnamed = this.G.unnamed(group) && !editing;
+    head.classList.toggle("btabs-unnamed", unnamed);
+    if (unnamed && !this.setting("groupHeadIcon") && ["none", "tintText"].includes(style)) {
+      style = "border";
+    }
     if (editing && head.contains(editing)) {
       // Keep the name field (and its focus); only the count and the look change
       const c = head.querySelector(".btabs-count, .btabs-badge");
@@ -1787,12 +1871,12 @@ ${BetterTabs.PreviewPicker.CSS}
     if (editing) {
       head.append(editing);
     }
-    else {
+    else if (!unnamed) {
       const name = this.h("span", "btabs-head-name");
       name.textContent = group.name;
       head.append(name);
     }
-    this.appendCount(head, count);
+    unnamed ? this.appendBadge(head, count) : this.appendCount(head, count);
     this.decorateHead(head, group, style);
     return head;
   }
@@ -1981,33 +2065,42 @@ ${BetterTabs.PreviewPicker.CSS}
    * scrolls with the tabs.
    */
   updateAreas() {
-    const style = this.setting("memberStyle");
-    const on = this.setting("groupsEnabled") && this.SB.Marks.SPAN_STYLES.includes(style);
-    const seen = new Set();
+    const memberStyle = this.setting("memberStyle");
     const Marks = this.SB.Marks;
-    if (on) {
+    const seen = new Set();
+    if (this.setting("groupsEnabled") && this.needsAreas()) {
       const stripRect = this.strip.getBoundingClientRect();
       const sl = this.strip.scrollLeft;
       const rel = r => ({ left: r.left - stripRect.left + sl, right: r.right - stripRect.left + sl, top: r.top - stripRect.top, bottom: r.bottom - stripRect.top });
-      for (const [id, head] of this.heads) {
-        const g = this.G.get(id);
-        if (!head.isConnected || head.hidden || !g || g.collapsed) {
+      const guests = this.guests || new Map();
+      // The tab of a pinned group shown alone: its marking across itself
+      for (const [id, node] of guests) {
+        const span = this.guestLook(true).span;
+        if (!span || !node.isConnected || node.hidden || this.heads.has(id) && this.heads.get(id).isConnected) {
           continue;
         }
-        const members = this.memberNodes(id).filter(n => !n.hidden);
+        const r = rel(node.getBoundingClientRect());
+        this.placeArea("guest:" + id, span, Marks.spanBox(span, r, [r]), node);
+        seen.add("guest:" + id);
+      }
+      for (const [id, head] of this.heads) {
+        const g = this.G.get(id);
+        if (!head.isConnected || head.hidden || !g) {
+          continue;
+        }
+        // A collapsed group: across its group tab and the tab beside it, if one is shown
+        const guest = g.collapsed ? guests.get(id) : null;
+        const style = g.collapsed ? guest && !guest.hidden && this.guestLook(false).span : Marks.SPAN_STYLES.includes(memberStyle) && memberStyle;
+        head.classList.toggle("btabs-has-guest", !!(guest && !guest.hidden));
+        if (!style) {
+          continue;
+        }
+        const members = g.collapsed ? [guest] : this.memberNodes(id).filter(n => !n.hidden);
         if (!members.length) {
           continue;
         }
         const box = Marks.spanBox(style, rel(head.getBoundingClientRect()), members.map(n => rel(n.getBoundingClientRect())));
-        let area = this.areas.get(id);
-        if (!area) {
-          area = this.h("div", "btabs-area btabs-span");
-          this.areas.set(id, area);
-        }
-        Marks.placeSpan(area, style, box, head);
-        if (area.parentNode !== this.strip) {
-          this.strip.insertBefore(area, this.strip.firstChild);
-        }
+        this.placeArea(id, style, box, head);
         seen.add(id);
       }
     }
@@ -2016,6 +2109,25 @@ ${BetterTabs.PreviewPicker.CSS}
         area.remove();
         this.areas.delete(id);
       }
+    }
+  }
+
+  /** Whether something is drawn across tabs: the style of the tabs of groups, or of a tab shown alone. */
+  needsAreas() {
+    const spans = this.SB.Marks.SPAN_STYLES;
+    return spans.includes(this.setting("memberStyle")) || !!this.guestLook(false).span || !!this.guestLook(true).span;
+  }
+
+  /** An element across tabs (ID: a group, or “guest:” and a group), first in the strip, below the tabs. */
+  placeArea(id, style, box, ref) {
+    let area = this.areas.get(id);
+    if (!area) {
+      area = this.h("div", "btabs-area btabs-span");
+      this.areas.set(id, area);
+    }
+    this.SB.Marks.placeSpan(area, style, box, ref);
+    if (area.parentNode !== this.strip) {
+      this.strip.insertBefore(area, this.strip.firstChild);
     }
   }
 
@@ -2028,7 +2140,7 @@ ${BetterTabs.PreviewPicker.CSS}
    * when the size of the strip or of a tab changes.
    */
   settleAreas() {
-    if (!this.strip || !this.SB.Marks.SPAN_STYLES.includes(this.setting("memberStyle"))) {
+    if (!this.strip || !this.needsAreas()) {
       return;
     }
     this._settleUntil = Date.now() + 1000;
@@ -2059,7 +2171,11 @@ ${BetterTabs.PreviewPicker.CSS}
       return;
     }
     const RO = this.win.ResizeObserver;
-    const ro = RO ? new RO(() => this.settleAreas()) : null;
+    // A tab or the strip that changes its size can make the tabs overflow (or fit again): the arrows follow at once
+    const ro = RO ? new RO(() => {
+      this.updateArrows();
+      this.settleAreas();
+    }) : null;
     const observed = new WeakSet();
     const observeAll = () => {
       if (!ro || !this.strip) {
@@ -2075,6 +2191,7 @@ ${BetterTabs.PreviewPicker.CSS}
     };
     const onTransition = (e) => {
       if (e.target && e.target.parentNode === this.strip) {
+        e.type === "transitionend" && this.updateArrows();
         this.settleAreas();
       }
     };
@@ -2293,7 +2410,10 @@ ${BetterTabs.PreviewPicker.CSS}
   }
 
   collapseGroup(groupID) {
-    this.selectOutside([groupID]);
+    // With “Show a tab of a collapsed group beside it”, the selected tab stays (beside the group tab)
+    if (!this.setting("guestTab")) {
+      this.selectOutside([groupID]);
+    }
     const nodes = this.animationsOn() ? this.memberNodes(groupID) : [];
     if (!nodes.length) {
       this.G.setCollapsed(groupID, true);
@@ -2914,14 +3034,19 @@ ${BetterTabs.PreviewPicker.CSS}
   }
 
   /** Better Tabs' tooltip with lines of text (e.g. the tabs of a closed group); at most twelve. */
-  showLinesTip(anchor, lines, placement = "side") {
-    this.tip?.remove();
-    this.tip = null;
+  showLinesTip(anchor, lines, placement = "side", head = null) {
+    // Nothing that was scheduled or is still on its way (a tab's tooltip, a preview) may follow
+    this.hideTip();
     const list = lines.filter(Boolean);
     if (!list.length || this.drag) {
       return;
     }
     const tip = this.h("div", "btabs-tip");
+    if (head) {
+      const l = this.h("span", "btabs-tip-line btabs-tip-headline");
+      l.textContent = head;
+      tip.append(l);
+    }
     const MAX = 12;
     for (const text of list.slice(0, MAX)) {
       const l = this.h("span", "btabs-tip-line");

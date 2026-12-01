@@ -261,7 +261,7 @@ BetterTabs.Closed = {
   label(entry) {
     const S = (k, a) => this.SB.S(k, a);
     if (entry.kind === "group") {
-      return S("closedGroup", { name: entry.name, n: entry.items.length });
+      return this.SB.Groups.unnamed(entry) ? S("closedGroupUnnamed", { n: entry.items.length }) : S("closedGroup", { name: entry.name.trim(), n: entry.items.length });
     }
     if (entry.kind === "tabs") {
       return S("closedTabs", { n: entry.items.length, title: entry.items[0].title });

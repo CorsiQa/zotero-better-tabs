@@ -474,9 +474,10 @@ Object.assign(BetterTabs.PaneController.prototype, {
       this.previewCard(),
       // Groups: the switch for all of groups, how groups are made and how they move (G1, G3, D3)
       this.featureCard({ title: S("secGroupBehavior"), info: S("infoGroups"), desc: S("cardGroupBehavior"), switchKey: "groupsEnabled",
-        keys: ["dragToGroup", "dragDwell", "animations", "animationDuration", "ignoreReducedMotion", "dwellClose", "dwellCloseDelay", "dwellCloseConfirm"] },
+        keys: ["dragToGroup", "dragDwell", "animations", "animationDuration", "ignoreReducedMotion", "dwellClose", "dwellCloseDelay", "dwellCloseConfirm", "guestTab"] },
         this.h("div", { class: "btabs-checks" },
           this.check("dragToGroup", "optDragToGroup", { info: S("hintDragToGroup"), rerender: true }),
+          this.check("guestTab", "optGuestTab", { info: S("infoGuestTab") }),
           this.check("animations", "optAnimations", { info: S("infoAnimations"), rerender: true })),
         // The system asks for reduced motion: say so, and offer to animate anyway
         SB.setting("animations") && SB.systemReducesMotion(this.win)
@@ -488,7 +489,7 @@ Object.assign(BetterTabs.PaneController.prototype, {
       // Look: markings, icon, colors, number of tabs
       this.featureCard({ title: S("secGroupLook"), info: S("infoGroupLook"), desc: S("cardGroupLook"),
         keys: ["headStyle", "headCollapsedDiffers", "headStyleCollapsed", "memberStyle", "markSize", "markOpacity", "groupSpacing",
-          "groupHeadIcon", "groupIcon", "groupPalette", "customPalette", "groupCount"] },
+          "groupHeadIcon", "groupIcon", "groupPalette", "customPalette", "groupCount", "guestStyle"] },
       ...lookRows,
       this.advanced(lookAdv),
       // The icon is shown by default; switching it off and choosing another one are advanced
@@ -496,7 +497,10 @@ Object.assign(BetterTabs.PaneController.prototype, {
         this.advanced(this.h("div", { class: "btabs-segrow" }, this.groupIconSegs()),
           this.h("div", { class: "btabs-checks" }, this.check("groupHeadIcon", "optGroupHeadIcon")))),
       this.subsection([S("secGroupColors"), S("infoGroupColors")], ...colorRows),
-      this.subsection(S("secGroupCount"), ...countRows)),
+      this.subsection(S("secGroupCount"), ...countRows),
+      // A tab shown alone: beside its collapsed group tab, or of a pinned group
+      this.subsection([S("subGuest"), S("infoGuest")],
+        this.field(S("optGuestStyle"), this.seg("guestStyle", SB.SCHEMA.guestStyle.values, "guest_", { tooltips: true })))),
       this.pinnedGroupsCard(),
       this.featureCard({ title: S("secCollectionMenu"), info: S("infoCollectionMenu"), desc: S("cardCollectionMenu"), switchKey: "collectionMenu",
         keys: ["collectionSubcollections", "collectionOpenLimit"] },
@@ -525,7 +529,7 @@ Object.assign(BetterTabs.PaneController.prototype, {
     if (SB.setting("pinnedGroupShape") === "square") {
       adv.push(this.field(S("optPinGroupIcon"), this.seg("pinGroupIcon", SB.SCHEMA.pinGroupIcon.values, "pinIcon_")));
     }
-    adv.push(this.h("div", { class: "btabs-checks" }, this.check("pinActiveMark", "optPinActiveMark", { info: S("infoPinActiveMark") })));
+    rows.push(this.field(S("optPinActiveMark"), this.seg("pinActiveMark", SB.SCHEMA.pinActiveMark.values, "pinActive_", { tooltips: true }), S("infoPinActiveMark")));
     return this.featureCard({ title: S("secPinnedGroups"), info: S("infoPinnedGroups"), desc: S("cardPinnedGroups"), keys: ["pinnedGroupShape", "pinGroupIcon", "pinActiveMark"] },
       ...rows, this.advanced(adv));
   },

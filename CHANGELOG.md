@@ -8,6 +8,8 @@ The project uses [Semantic Versioning](https://semver.org/).
 Changes for the next release are collected here. The section is renamed to the version number when the release is published.
 
 ### New
+- **Tab of a collapsed group beside it:** a tab of a collapsed group that you select (vertical list, keyboard) appears beside its group tab; the group stays collapsed (Groups → Groups, on by default). Such a tab, and the open tab of a pinned group, shows its group: like the tabs of the group, a border, a light fill or a bar below (Groups → Look → Tab shown alone).
+- **Groups without a name:** an empty name is kept. The group tab is a square with the group icon or only its marking; a pinned group shows the group icon instead of an initial and does not unfold; lists and menus say “Unnamed group”.
 - **Project scaffold:** plugin manifest for Zotero 10 and 11, bootstrap, settings store (`settings.json` in the Zotero data directory), English and German translations, Fluent file for menus, build and release scripts.
 - **Settings page** in the style of Better Annotations with the tabs Tabs, Groups, Pop-ups, General and About. All functions of the roadmap have their cards and defaults already; cards of functions that have no effect yet are marked “Planned” with their roadmap ID.
 - **Live preview** of the tab bar on the tabs Tabs, Groups and Vertical Tabs: labels, widths, text size, library tab, icon, two lines, alignment, separators, pinned tabs and groups, group styles collapsed and expanded, member tabs, counts, palettes and the vertical list of a collapsed group.
@@ -105,6 +107,9 @@ Changes for the next release are collected here. The section is renamed to the v
 - **Menus:** the action menu ends with “Settings…”; Zotero's menu View has “Better Tabs Actions ▸” and “Better Tabs Settings…” below “Show Tabs Menu”.
 - Zotero's settings window opens wide enough for the whole page of Better Tabs and at least two thirds of the screen high.
 ### Changed
+- The highlight of the pinned group whose tab is open is a choice (None, Ring, Stronger fill, Bar below), a ring by default, even on all sides.
+- An unfolded pinned tab or group keeps its color (the tab bar's or the group's, slightly darker) instead of turning white.
+- The tooltip of a closed group in “Recently closed” has a heading with the name and lists the tabs.
 - **Defaults:** groups have a light fill on the group tab and a continuous line below their tabs; no number of tabs; no space between groups; the close button appears after 2 s; the on/off button in the tab bar is off (it can be switched on under General → Tab Bar); the accent color is Zotero's blue.
 - **Accent color** (General → Colors): Zotero Blue, Tab Teal, Gray or a custom color; it also colors the reading progress. Library icon and stack follow it or get a color of their own (advanced).
 - **Number of tabs:** one choice Off / After the name / Badge instead of a switch and a position; “Number when unfolding” is a basic setting.
@@ -166,6 +171,10 @@ Changes for the next release are collected here. The section is renamed to the v
 - New defaults: the close button appears after 1000 ms (was 3000 ms), animations take 120 ms (was 160 ms), the number of tabs is not shown when a group unfolds.
 - Settings preview: drawn smaller (down to 70 %) when the bar does not fit, so that no element covers another; hovering an element names every card that changes it, with the tab of the settings and the part of the card.
 ### Fixed
+- Keyboard shortcuts follow the keyboard layout: on a German keyboard Ctrl+Z was read as Ctrl+Y (also when recording a shortcut).
+- After choosing a search scope with the magnifier, the field keeps the cursor and its list stays open.
+- The scroll arrows appear as soon as the tabs no longer fit, not only after the first scrolling.
+- The tooltip of the tab overview button no longer shows over its own list or menu.
 - The continuous line of a group covered the edge and the shadow of the selected tab; the outer border of a group could be covered by its neighbors.
 - The name of a group being edited ran out of the group tab; its text could not be selected with the mouse and the caret was hidden.
 - The tooltip with a scrollable preview did not appear at all.

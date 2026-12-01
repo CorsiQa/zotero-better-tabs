@@ -192,12 +192,13 @@ BetterTabs.Groups = {
     for (const lg of groups) {
       this._detach(lg.members);
       this._unpinKeys(lg.members);
-      let g = this.data.groups.find(x => x.name === lg.name);
+      // A group of the same name takes the tabs; groups without a name stay apart
+      let g = lg.name ? this.data.groups.find(x => x.name === lg.name) : null;
       if (g) {
         g.members.push(...lg.members.filter(k => !g.members.includes(k)));
       }
       else {
-        g = { id: this.SB.uid("g"), name: lg.name || this._newName(), color: lg.color ?? this._newColor(), collapsed: !!lg.collapsed, members: lg.members.slice() };
+        g = { id: this.SB.uid("g"), name: typeof lg.name === "string" ? lg.name : this._newName(), color: lg.color ?? this._newColor(), collapsed: !!lg.collapsed, members: lg.members.slice() };
         this.data.groups.push(g);
       }
       if (lg.pinned && !this.isPinnedGroup(g.id)) {
@@ -493,6 +494,16 @@ BetterTabs.Groups = {
     this.data.pins = this.data.pins.filter(p => !(p.kind === "tab" && keys.includes(p.key)));
   },
 
+  /** Whether a group has no name (empty or only spaces). */
+  unnamed(g) {
+    return !(g && typeof g.name === "string" && g.name.trim());
+  },
+
+  /** Name of a group for lists and menus: its name, or “Unnamed group”. */
+  displayName(g) {
+    return this.unnamed(g) ? this.SB.S("groupUnnamed") : g.name.trim();
+  },
+
   _newName() {
     const used = new Set(this.data.groups.map(g => g.name));
     let n = 1;
@@ -521,7 +532,8 @@ BetterTabs.Groups = {
     this._unpinKeys(keys);
     const group = {
       id: this.SB.uid("g"),
-      name: name || this._newName(),
+      // A name of its own, also an empty one (a group without a name); none given: “Group n”
+      name: typeof name === "string" ? name.trim() : this._newName(),
       color: color ?? this._newColor(),
       collapsed: false,
       members: keys.slice(),
@@ -630,7 +642,7 @@ BetterTabs.Groups = {
   renameSaved(id, name) {
     const saved = this.getSaved(id);
     name = String(name || "").trim().slice(0, 200);
-    if (!saved || !name || saved.name === name) {
+    if (!saved || saved.name === name) {
       return;
     }
     this.snapshot("undoRename");
@@ -685,10 +697,11 @@ BetterTabs.Groups = {
     this.emit();
   },
 
+  /** A name may be empty (only spaces count as empty): the group then shows its icon or only its marking. */
   rename(groupID, name, { undo = true } = {}) {
     const g = this.get(groupID);
     name = String(name || "").trim().slice(0, 200);
-    if (!g || !name || g.name === name) {
+    if (!g || g.name === name) {
       return;
     }
     if (undo) {

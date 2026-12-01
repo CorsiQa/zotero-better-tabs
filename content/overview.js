@@ -239,7 +239,21 @@ BetterTabs.Overview = class {
   /** The button (and the field pulled out of it) is white like a selected tab while its list or menu is open. */
   markOn(on) {
     for (const el of [this.btn, this.group]) {
-      el && el.classList.toggle("btabs-ov-on", !!on);
+      if (!el) {
+        continue;
+      }
+      el.classList.toggle("btabs-ov-on", !!on);
+      // No tooltip of the button over its own list or menu
+      for (const x of [el, ...el.querySelectorAll("[title], [data-btabs-title]")]) {
+        if (on && x.hasAttribute("title")) {
+          x.dataset.btabsTitle = x.getAttribute("title");
+          x.removeAttribute("title");
+        }
+        else if (!on && x.dataset.btabsTitle !== undefined) {
+          x.setAttribute("title", x.dataset.btabsTitle);
+          delete x.dataset.btabsTitle;
+        }
+      }
     }
   }
 
@@ -631,7 +645,7 @@ BetterTabs.Overview = class {
       const saved = G.data.saved;
       const sg = sub(S("actOpenSaved"), !saved.length);
       for (const x of saved) {
-        const mi = item(sg, x.name + (G.openOf(x.id) ? " · " + S("ovSavedOpen") : ""), () => bar.openSaved(x.id));
+        const mi = item(sg, G.displayName(x) + (G.openOf(x.id) ? " · " + S("ovSavedOpen") : ""), () => bar.openSaved(x.id));
         dot(mi, G.colorOf(x));
       }
     }
@@ -660,6 +674,14 @@ BetterTabs.Overview = class {
   closedTabLabel(x, settings) {
     const d = this.bar.itemData({ itemID: x.itemID });
     return (d && this.SB.Titles.format(d, x.title, settings)) || x.title;
+  }
+
+  /** Heading of the tooltip of a closed group or of several tabs. */
+  closedHead(entry) {
+    const S = (k, a) => this.SB.S(k, a);
+    return entry.kind === "group"
+      ? S("closedGroupHead", { name: this.SB.Groups.displayName(entry), n: entry.items.length })
+      : S("closedTabsHead", { n: entry.items.length });
   }
 
   closedLabel(entry, settings) {
@@ -716,7 +738,7 @@ BetterTabs.Overview = class {
       // Zotero's tooltip with the same lines
       const lines = entry.kind === "tab"
         ? bar.tipLines({ itemID: entry.items[0].itemID, title: entry.items[0].title }, settings)
-        : entry.items.map(x => this.closedTabLabel(x, settings));
+        : [this.closedHead(entry), ...entry.items.map(x => this.closedTabLabel(x, settings))];
       mi.setAttribute("tooltiptext", lines.filter(Boolean).join("\n"));
       return;
     }
@@ -729,8 +751,8 @@ BetterTabs.Overview = class {
         bar.hover.schedule(anchor, x.itemID, "side");
       }
       else {
-        bar.hideTip();
-        bar.showLinesTip(anchor, entry.items.map(x => this.closedTabLabel(x, settings)), "side");
+        // A group or several tabs: a heading and the labels of the tabs, as in the tab bar
+        bar.showLinesTip(anchor, entry.items.map(x => this.closedTabLabel(x, settings)), "side", this.closedHead(entry));
       }
     });
     mi.addEventListener("DOMMenuItemInactive", () => {
@@ -1197,13 +1219,23 @@ BetterTabs.Overview = class {
     const popup = doc.createXULElement("menupopup");
     popup.id = "btabs-scope-menu";
     const current = SB.TabSearch.scope();
+    // The list (and the cursor in the field) come back after the menu, so that the search goes on
+    const input = this.inlineInput;
+    const listOpen = !!(this.panel && this.inline);
+    let chosen = false;
     SB.TabSearch.SCOPES.forEach((scope, i) => {
       const mi = doc.createXULElement("menuitem");
       mi.setAttribute("type", "radio");
       mi.setAttribute("label", SB.S("scope_" + scope));
       scope === current && mi.setAttribute("checked", "true");
       mi.addEventListener("command", () => {
-        this.setScope(scope).catch(e => SB.logError(e));
+        chosen = true;
+        this.setScope(scope).then(() => {
+          if (input && input.isConnected) {
+            input.focus();
+            (listOpen || input.value) && !this.panel && this.open({ inline: true });
+          }
+        }).catch(e => SB.logError(e));
       });
       popup.append(mi);
       // The label of the tab stands apart, as “All Fields & Tags” in Zotero's menu
@@ -1213,6 +1245,11 @@ BetterTabs.Overview = class {
     popup.addEventListener("popuphidden", (e) => {
       if (e.target === popup) {
         popup.remove();
+        // Closed without a choice: back to the field and its list as they were
+        if (!chosen && input && input.isConnected && (listOpen || input.value)) {
+          input.focus();
+          listOpen && !this.panel && this.open({ inline: true });
+        }
       }
     });
     popup.openPopup(anchor, "after_start", 0, 2, false, false);
@@ -1267,7 +1304,7 @@ BetterTabs.Overview = class {
         head.style.setProperty("--g", G.colorOf(g));
         const dot = h("span", "btabs-ovp-dot");
         const name = h("span", "btabs-ovp-gname");
-        name.textContent = g.name;
+        name.textContent = SB.Groups.displayName(g);
         const count = h("span", "btabs-ovp-gcount");
         count.textContent = String(members.length);
         head.append(SB.Icons.make(bar.doc, "chevron", 8), dot, name, count);
@@ -1904,7 +1941,7 @@ BetterTabs.Overview = class {
       icon.classList.add("btabs-ovp-savedicon");
       const text = bar.h("div", "btabs-ovp-text");
       const name = bar.h("span", "btabs-ovp-title");
-      name.textContent = saved.name;
+      name.textContent = SB.Groups.displayName(saved);
       const meta = bar.h("span", "btabs-ovp-meta");
       meta.textContent = S("pvTabs", { n: saved.keys.length }) + (open ? " · " + S("ovSavedOpen") : "");
       text.append(name, meta);
@@ -2085,7 +2122,7 @@ BetterTabs.Overview = class {
     for (const g of SB.Groups.data.groups) {
       const mi = doc.createXULElement("menuitem");
       mi.className = "menuitem-iconic";
-      mi.setAttribute("label", g.name);
+      mi.setAttribute("label", this.SB.Groups.displayName(g));
       mi.setAttribute("image", SB.Menus.dot(SB.Groups.colorOf(g)));
       mi.addEventListener("command", () => {
         SB.Groups.placeMany(bar.markedKeys(), g.id);

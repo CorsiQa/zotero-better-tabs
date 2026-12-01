@@ -89,7 +89,8 @@ var BetterTabs = {
     // In the square: the group icon (key "folder" from the time of the folder icon), the initial, the number or nothing
     pinGroupIcon: { def: "folder", type: "enum", values: ["folder", "initial", "count", "none"], advanced: true },
     // Outline around the pinned group that holds the selected tab
-    pinActiveMark: { def: false, type: "bool", advanced: true },
+    // Highlight of the pinned group whose tab is open: none, a ring, a stronger fill or a bar below (until the twenty-fifth iteration a switch)
+    pinActiveMark: { def: "ring", type: "enum", values: ["off", "ring", "fill", "bar"] },
     // Card “Library Tab”
     libMode: { def: "tab", type: "enum", values: ["tab", "square"] },
     libWidthMode: { def: "flexible", type: "enum", values: ["flexible", "fixed", "fit"], advanced: true },
@@ -155,6 +156,11 @@ var BetterTabs = {
     customPalette: { def: [], type: "colors" },
     // Number of tabs in the group tab: none, after the name or as a badge (until the twenty-fourth iteration a switch and a position)
     groupCount: { def: "off", type: "enum", values: ["off", "after", "badge"] },
+    // The selected tab of a collapsed group appears beside its group tab, without unfolding the group (off: the group unfolds)
+    guestTab: { def: true, type: "bool" },
+    // How a tab shown alone (beside its collapsed group tab, or of a pinned group) belongs to its group:
+    // like the tabs of the group, a border (around group tab and tab), a light fill or a bar below
+    guestStyle: { def: "member", type: "enum", values: ["member", "border", "lightFill", "barBottom"] },
     // Card “Open Collections”
     collectionMenu: { def: true, type: "bool" },
     collectionSubcollections: { def: false, type: "bool" },
@@ -1153,6 +1159,10 @@ BetterTabs.Store = {
           }
         }
       }
+    }
+    // Twenty-sixth iteration: the highlight of the open pinned group is a choice
+    if (typeof s.pinActiveMark === "boolean") {
+      s.pinActiveMark = s.pinActiveMark ? "ring" : "off";
     }
     // Twenty-fifth iteration: the number of tabs is one choice; “gray” icons got the name of the accent color
     if (typeof s.groupCount === "boolean") {

@@ -658,7 +658,8 @@ ${BetterTabs.Swatches.css("")}
     cur.el && cur.el.remove();
     const name = cur.input.value;
     cur.bar.editing = null;
-    if (commit && name.trim() && name.trim() !== cur.startName) {
+    // An empty name (or only spaces) is allowed: the group stays without a name
+    if (commit && name.trim() !== (cur.startName || "").trim()) {
       this.SB.Groups.rename(cur.groupID, name);
     }
     else {

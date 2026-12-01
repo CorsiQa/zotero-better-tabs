@@ -119,8 +119,13 @@ BetterTabs.Shortcuts = {
       mods.push("meta");
     }
     let key = e.key;
-    // With Shift, letters and digits are taken from the key position (layout-independent)
-    if (/^Key[A-Z]$/.test(e.code)) {
+    // Letters follow the keyboard layout (German QWERTZ: the key labelled Z gives Z, not Y); only when the key
+    // gives no Latin letter (another script, Option on macOS) its position decides. Digits from their position,
+    // so that Shift (which gives a symbol) does not change them.
+    if (/^[a-z]$/i.test(key)) {
+      key = key.toUpperCase();
+    }
+    else if (/^Key[A-Z]$/.test(e.code)) {
       key = e.code.slice(3);
     }
     else if (/^Digit[0-9]$/.test(e.code)) {
