@@ -82,19 +82,23 @@ describe("Menus card, card dots and settings page", function () {
     await waitFor(() => bar().groupOfTab && bar().groupOfTab.get(docs[0].id), "the group in the tab bar");
     let m = await tabMenu(docs[0].id);
     assert.include(m.labels, S("menuPinTab"));
+    assert.lengthOf(m.labels.filter(l => l === S("menuPinTab")), 1, "one “Pin Tab” (Zotero 11 has one of its own)");
     assert.include(m.labels, S("menuRemoveFromGroup"));
     assertCleanSeparators(m.visible, "all entries on");
     await closeMenu(m.popup);
 
     await SB().Store.setSettings({ menuTabPin: false, menuTabRemoveFromGroup: false });
     m = await tabMenu(docs[0].id);
-    assert.notInclude(m.labels, S("menuPinTab"), "the entry switched off is gone");
+    // Zotero 11 shows its own “Pin Tab” again when Better Tabs' entry is gone
+    assert.notInclude(m.visible.filter(el => !el.hasAttribute("data-l10n-id")).map(el => el.getAttribute("label")), S("menuPinTab"),
+      "the entry switched off is gone");
     assert.notInclude(m.labels, S("menuRemoveFromGroup"));
     assert.include(m.labels, S("menuMoveToNewGroup"), "the other entries stay");
     await closeMenu(m.popup);
 
     await SB().Store.setSettings({ menuTabNewGroup: false, menuTabAddToGroup: false, menuTabCloseMarked: false, menuTabUndo: false, menuTabPreview: false });
     m = await tabMenu(docs[0].id);
+    m.labels = m.visible.filter(el => !el.hasAttribute("data-l10n-id")).map(el => el.getAttribute("label"));
     for (const k of ["menuPinTab", "menuMoveToNewGroup", "menuNewGroup", "menuRemoveFromGroup", "menuSetPreview", "menuResetPreview"]) {
       assert.notInclude(m.labels, S(k));
     }

@@ -61,7 +61,21 @@ BetterTabs.Menus = {
       pluginID: this.SB.id,
       target: "main/tab",
       menus: [
-        { menuType: "separator", onShowing: (ev, ctx) => ctx.setVisible(any(this.tabOf(ctx), MAIN)) },
+        {
+          menuType: "separator",
+          onShowing: (ev, ctx) => {
+            const tab = this.tabOf(ctx);
+            ctx.setVisible(any(tab, MAIN));
+            // Zotero 11 has its own “Pin Tab”, which does not reach the tab bar of Better Tabs: while Better Tabs
+            // offers its own entry, Zotero's is hidden, so that the menu has one “Pin Tab” (the menu is built anew
+            // each time it opens)
+            const native = tab && V.pin(tab) && ctx.menuElem.parentNode
+              && ctx.menuElem.parentNode.querySelector(':scope > menuitem:is([data-l10n-id="tabs-pin"], [data-l10n-id="tabs-unpin"])');
+            if (native) {
+              native.hidden = true;
+            }
+          },
+        },
         item(tab => S(tab.keys.every(k => G.isPinnedKey(k)) ? "menuUnpinTab" : "menuPinTab"),
           V.pin, tab => G.setPinnedTabs(tab.keys, !tab.keys.every(k => G.isPinnedKey(k)))),
         item(tab => (tab.keys.length > 1 ? SB.S("menuNewGroupN", { n: tab.keys.length })
