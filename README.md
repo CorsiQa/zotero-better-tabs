@@ -1,5 +1,10 @@
 # Better Tabs for Zotero
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/lockup-dark.png">
+  <img src="docs/images/lockup-light.png" width="420" alt="Better Tabs for Zotero">
+</picture>
+
 Groups, pinned tabs and a better tab bar for Zotero.
 
 > [!NOTE]
@@ -47,6 +52,7 @@ The code runs directly in Zotero without a build step.
 node scripts/build.mjs                 # dist/better-tabs-<version>.xpi and dist/updates.json
 node scripts/check-locales.mjs         # all languages complete?
 node scripts/sync-design-tokens.mjs    # regenerate the token blocks from design/tokens.json
+node scripts/sync-family.mjs           # regenerate content/family.js and the logos from design/family.json
 ```
 
 ### Tests

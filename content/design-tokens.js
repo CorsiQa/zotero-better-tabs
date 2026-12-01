@@ -193,6 +193,10 @@ const DESIGN_PLUGIN = Object.freeze({
     "header-indigo": {
       light: "#EDF0FD",
       dark: "#282B38"
+    },
+    "logo-badge": {
+      light: "#01A890",
+      dark: "#01A890"
     }
   }
 });

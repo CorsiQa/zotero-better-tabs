@@ -4,7 +4,7 @@
 //   node scripts/sync-design-tokens.mjs [path/to/tokens.json] [--plugin tabs]
 //
 // Default source: design/tokens.json (a copy of project/tokens.json of the
-// design system). Tokens whose names start with “annotations-” or “tabs-”
+// design system). Tokens whose names start with “annotations-”, “tabs-” or “reader-”
 // belong to one plugin; all others are shared. The shared block is
 // identical in Better Annotations and Better Tabs: copy it unchanged into
 // the other repository (or run this script there with --plugin annotations).
@@ -20,7 +20,7 @@ const pluginArg = args.indexOf("--plugin");
 const plugin = pluginArg >= 0 ? args[pluginArg + 1] : "tabs";
 const source = args.find((a, i) => !a.startsWith("--") && i !== pluginArg + 1) || join(root, "design", "tokens.json");
 const target = join(root, "content", "design-tokens.js");
-const PLUGINS = ["annotations", "tabs"];
+const PLUGINS = ["annotations", "tabs", "reader"];
 
 const tokens = JSON.parse(readFileSync(source, "utf8"));
 const own = name => PLUGINS.find(p => name.startsWith(p + "-"));

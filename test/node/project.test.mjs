@@ -73,3 +73,24 @@ describe("Order of choices (design system “Better for Zotero”)", function ()
     }
   });
 });
+
+describe("Plugin family (design system “Better for Zotero”)", function () {
+  it("has content/family.js and the logos generated from design/family.json", function () {
+    const before = ["content/family.js", "content/icons/icon.svg", "content/icons/icon-16.svg"].map(f => readFileSync(path.join(root, f), "utf8"));
+    execFileSync(process.execPath, [path.join(root, "scripts", "sync-family.mjs")], { cwd: root });
+    const after = ["content/family.js", "content/icons/icon.svg", "content/icons/icon-16.svg"].map(f => readFileSync(path.join(root, f), "utf8"));
+    assert.deepEqual(after, before, "run node scripts/sync-family.mjs");
+  });
+
+  it("lists every plugin with texts in English and German and a logo", function () {
+    const fam = json("design/family.json");
+    assert.includeMembers(fam.plugins.map(p => p.key), ["annotations", "tabs", "reader"]);
+    for (const p of fam.plugins) {
+      for (const lang of ["en", "de"]) {
+        assert.isString(p.tagline[lang], p.key);
+        assert.lengthOf(p.features[lang], 3, p.key);
+      }
+      assert.isOk(readFileSync(path.join(root, "design", "logos", p.logo)), p.key);
+    }
+  });
+});

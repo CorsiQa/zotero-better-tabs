@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <!-- Better Annotations logo, small version for 16 to 24 px (design system “Better for Zotero”); the large logo is fixed. -->
+  <rect x="1" y="1.5" width="14" height="13" rx="2.6" fill="#F4F1EA" stroke="#C9C2B3"/>
+  <rect x="3" y="3.6" width="9" height="1.6" rx="0.8" fill="#FFD400"/>
+  <rect x="3" y="6.3" width="6.6" height="1.6" rx="0.8" fill="#FF6666"/>
+  <rect x="3" y="9" width="5" height="1.6" rx="0.8" fill="#2EA8E5"/>
+  <circle cx="11.6" cy="11.3" r="3.2" fill="#A28AE5" stroke="#F4F1EA" stroke-width="0.8"/>
+  <path d="M10.1 11.3h3M11.6 9.8v3" stroke="#FFFFFF" stroke-width="1" stroke-linecap="round"/>
+</svg>

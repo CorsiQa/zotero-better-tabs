@@ -116,6 +116,9 @@ Changes for the next release are collected here. The section is renamed to the v
 - With the advanced settings hidden, a card whose hidden advanced settings differ from their defaults shows a dot in its head, like the switch in the header.
 - The preview of the tab bar is also shown on the page General.
 
+- **Logo:** the final logo of Better Tabs in the construction of the family “Better for Zotero”: a tab bar over the document (a pinned tab, the active tab in a yellow group, a tab in a blue group) with a teal plus badge; a small version for the settings pane. Lockups for light and dark backgrounds and a social preview in `docs/images/`.
+- The card “More Plugins” takes names, texts and logos from `design/family.json` of the design system (`scripts/sync-family.mjs` generates `content/family.js`); Better Reader shows its new logo.
+
 ### Changed
 - **Strength of the markings:** five steps from 1 to 3 px (half a pixel per step, default 2 px); bars, lines and borders inside and outside are equally thick. Stored strengths keep their width.
 - The selected tab of a pinned group stands directly beside the group, among the pinned tabs, not between the other tabs.

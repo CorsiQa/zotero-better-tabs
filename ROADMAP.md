@@ -1,6 +1,6 @@
 # Roadmap Better Tabs
 
-Verbindliche Funktionsliste mit Status, Kategorie (Ort in den Einstellungen) und Standardwert nach der Installation. Sie wird bei jeder Änderung aktualisiert. Stand: 01.12.2026 (neunundzwanzigste Iteration).
+Verbindliche Funktionsliste mit Status, Kategorie (Ort in den Einstellungen) und Standardwert nach der Installation. Sie wird bei jeder Änderung aktualisiert. Stand: 01.12.2026 (dreißigste Iteration).
 
 ## Rahmen
 
@@ -339,7 +339,7 @@ Alle Einstellungen in der Reihenfolge der Einstellungsseite. Die Tabelle erzeugt
 | E2 | Zurücksetzen auf Standard je Karte (↺ im Kartenkopf, sichtbar bei geänderten Werten) und je Reiter (Button am Ende des Reiters) | alle Reiter | – | F1 | S | niedrig | im Test |
 | F7 | Karte „Weitere Plugins“ unter „Über“: die anderen Plugins der Familie „Better for Zotero“ als Kacheln mit Logo, Name, einer Zeile, drei kurzen Punkten und einem Button zur Seite; noch nicht veröffentlichte Plugins ausgegraut mit „Bald verfügbar“, installierte mit „Installiert“ (Better Annotations, Better Reader) | Über | – | F1 | S | niedrig | im Test |
 | E3 | Karte „Menüs“ unter Allgemein: jeder Eintrag von Better Tabs in Zoteros Menüs einzeln abschaltbar (Kontextmenü eines Tabs: Anheften, Neue Gruppe, Zu Gruppe hinzufügen, Aus Gruppe entfernen, Markierte schließen, Rückgängig, Vorschau festlegen/zurücksetzen; Kontextmenü einer Sammlung: Alle öffnen, Als Gruppe öffnen; Menü „Ansicht“: Aktionen, Einstellungen). Trennlinien erscheinen nur, solange ein Eintrag ihres Teils erscheint | Allgemein | alle an | F2, A1, O9 | S | niedrig | im Test |
-| L1 | Logo von Better Tabs im Designsystem „Better for Zotero“ (derzeit vorläufiges Icon) | – | – | – | S | niedrig | offen |
+| L1 | Logo von Better Tabs im Designsystem „Better for Zotero“: Bauplan der Familie (Karte 80 × 76, Motiv in Palettenfarben, Badge r 13 bei 72/70 mit Ring, Weiß auf dem Badge mindestens 3 : 1, Kleinfassung für 16 bis 24 px); Motiv eine Tableiste über dem Dokument (angepinnter Tab grün, aktiver Tab in gelber Gruppe, Tab in blauer Gruppe), Badge Teal #01A890 mit Plus. Dazu Logo von Better Reader nach dem Bauplan (Lupe als Badge, Signature-Farbe Reader Amber), eine Logo-Gruppe je Plugin, Schriftzüge, Social-Preview, family.json für die Karte „Weitere Plugins“ (scripts/sync-family.mjs) | – | – | F7 | S | niedrig | fertig (01.12.) |
 
 ## Ideen ohne Termin
 

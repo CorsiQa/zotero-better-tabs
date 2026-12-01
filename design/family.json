@@ -1,0 +1,94 @@
+{
+  "name": "Better for Zotero",
+  "version": 1,
+  "about": "The plugins of the family. Kept in the design system (assets/Family/family.json) and copied into each plugin (design/family.json); scripts/sync-family.mjs generates content/family.js and copies the logos.",
+  "plugins": [
+    {
+      "key": "annotations",
+      "name": "Better Annotations",
+      "id": "better-annotations@corsiqa.github.io",
+      "url": "https://github.com/CorsiQa/zotero-better-annotations",
+      "logo": "annotations/logo.svg",
+      "logoSmall": "annotations/logo-16.svg",
+      "brand": {
+        "light": "#6B5BD6",
+        "dark": "#B3A8F2"
+      },
+      "badge": "#A28AE5",
+      "tagline": {
+        "en": "Name and extend annotation colors, switch color profiles and export annotations.",
+        "de": "Annotationsfarben benennen und erweitern, Farbprofile wechseln und Annotationen exportieren."
+      },
+      "features": {
+        "en": [
+          "Names and more colors for annotations",
+          "Color profiles for projects, switched with one click",
+          "Export of annotations by color"
+        ],
+        "de": [
+          "Namen und weitere Farben für Annotationen",
+          "Farbprofile für Projekte, mit einem Klick gewechselt",
+          "Export der Annotationen nach Farben"
+        ]
+      }
+    },
+    {
+      "key": "tabs",
+      "name": "Better Tabs",
+      "id": "better-tabs@corsiqa.github.io",
+      "url": null,
+      "logo": "tabs/logo.svg",
+      "logoSmall": "tabs/logo-16.svg",
+      "brand": {
+        "light": "#027B6F",
+        "dark": "#39C5B3"
+      },
+      "badge": "#01A890",
+      "tagline": {
+        "en": "Groups, pinned tabs and a better tab bar for Zotero.",
+        "de": "Gruppen, angepinnte Tabs und eine bessere Tableiste für Zotero."
+      },
+      "features": {
+        "en": [
+          "Tab groups with colors, collapsing and saving",
+          "Pinned tabs and groups, flexible tab widths",
+          "Tooltips, previews and a searchable tab overview"
+        ],
+        "de": [
+          "Tab-Gruppen mit Farben, zum Einklappen und Speichern",
+          "Angepinnte Tabs und Gruppen, flexible Tabbreiten",
+          "Tooltips, Vorschauen und eine durchsuchbare Tab-Übersicht"
+        ]
+      }
+    },
+    {
+      "key": "reader",
+      "name": "Better Reader",
+      "id": "better-reader@corsiqa.github.io",
+      "url": null,
+      "logo": "reader/logo.svg",
+      "logoSmall": "reader/logo-16.svg",
+      "brand": {
+        "light": "#A45B02",
+        "dark": "#FF972F"
+      },
+      "badge": "#D67F0B",
+      "tagline": {
+        "en": "Fine zoom steps for the mouse wheel and the thumb wheel in Zotero's PDF reader.",
+        "de": "Feine Zoomstufen für Mausrad und Daumenrad im PDF-Reader von Zotero."
+      },
+      "features": {
+        "en": [
+          "Zoom in steps you choose with Ctrl + mouse wheel",
+          "Thumb wheel of mice like the Logitech MX Master",
+          "Zoom around the pointer or the middle of the view"
+        ],
+        "de": [
+          "Zoomen in selbst gewählten Schritten mit Strg + Mausrad",
+          "Daumenrad von Mäusen wie der Logitech MX Master",
+          "Zoomen um den Mauszeiger oder die Mitte der Ansicht"
+        ]
+      }
+    }
+  ]
+}

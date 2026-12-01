@@ -358,17 +358,6 @@ var BetterTabs = {
     credits: [
       ["Better Annotations", "CorsiQa.", "https://github.com/CorsiQa/zotero-better-annotations", "creditBA"],
     ],
-    /**
-     * The other plugins of the family “Better for Zotero” for the card on the
-     * tab “About” (design system, “More plugins”). url: null while a plugin
-     * is not published yet; its entry is grayed out. Strings: fam_<key>Tag
-     * (one line) and fam_<key>Features (three short points, one per line).
-     */
-    family: [
-      { key: "annotations", name: "Better Annotations", id: "better-annotations@corsiqa.github.io", logo: "better-annotations.svg",
-        url: "https://github.com/CorsiQa/zotero-better-annotations" },
-      { key: "reader", name: "Better Reader", id: "better-reader@corsiqa.github.io", logo: "better-reader.svg", url: null },
-    ],
   },
 
   /** Strings per language, loaded from content/locale/*.js. */
@@ -495,7 +484,8 @@ var BetterTabs = {
         id: this.PANE_ID,
         src: rootURI + "content/preferences.xhtml",
         label: this.S("pluginName"),
-        image: rootURI + "content/icons/icon.svg",
+        // The small version of the logo: the pane list shows it at 16 to 20 px
+        image: rootURI + "content/icons/icon-16.svg",
       });
     }
     catch (e) {

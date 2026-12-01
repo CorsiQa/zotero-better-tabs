@@ -1071,18 +1071,20 @@ BetterTabs.PaneController = class {
     const S = (k, a) => this.S(k, a);
     const SB = this.SB;
     const list = this.h("div", { class: "btabs-fam", role: "list" });
-    for (const p of SB.PROJECT.family.filter(x => x.id !== SB.id)) {
+    // Texts in the language of the plugin, English otherwise (content/family.js, generated from the design system)
+    const text = obj => (obj && (obj[SB.lang] || obj.en)) || "";
+    for (const p of SB.FAMILY.plugins.filter(x => x.id !== SB.id)) {
       const soon = !p.url;
       const status = this.h("span", { class: "btabs-fam-badge", hidden: !soon }, soon ? S("famSoon") : "");
       const action = soon
         ? this.button(S("famSoon"), () => {}, { disabled: true })
         : this.button(S("famOpen"), () => this.openURL(p.url), { tooltip: p.url });
       const item = this.h("div", { class: "btabs-fam-item" + (soon ? " btabs-fam-soon" : ""), role: "listitem", "aria-disabled": soon ? "true" : null },
-        this.h("img", { class: "btabs-fam-logo", src: SB.rootURI + "content/icons/" + p.logo, alt: "" }),
+        this.h("img", { class: "btabs-fam-logo", src: SB.rootURI + p.logo, alt: "" }),
         this.h("div", { class: "btabs-fam-main" },
           this.h("div", { class: "btabs-fam-head" }, this.h("span", { class: "btabs-fam-name", text: p.name }), status),
-          this.h("div", { class: "btabs-fam-tag", text: S("fam_" + p.key + "Tag") }),
-          this.h("ul", { class: "btabs-fam-points" }, String(S("fam_" + p.key + "Features")).split("\n").map(t => this.h("li", { text: t })))),
+          this.h("div", { class: "btabs-fam-tag", text: text(p.tagline) }),
+          this.h("ul", { class: "btabs-fam-points" }, (text(p.features) || []).map(t => this.h("li", { text: t })))),
         this.h("div", { class: "btabs-fam-act" }, action));
       list.append(item);
       // Installed already: the badge says so instead of the button's invitation
