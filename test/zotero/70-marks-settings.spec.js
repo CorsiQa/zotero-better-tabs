@@ -137,7 +137,15 @@ describe("Markings, menus and the settings window", function () {
       await waitFor(() => SB().setting("uiAdvanced") === true && !pw.document.querySelector("#btabs-root .btabs-adv-hidden"), "all settings to show");
       // Size of the window: the whole page wide, three quarters of the screen high
       const scr = pw.screen;
-      assert.closeTo(pw.outerHeight, Math.min(scr.availHeight, Math.round(scr.availHeight * 3 / 4)), 4);
+      const want = Math.min(scr.availHeight, Math.round(scr.availHeight * 3 / 4));
+      if (scr.availHeight >= 900) {
+        assert.closeTo(pw.outerHeight, want, 4);
+      }
+      else {
+        // Small screens (Windows test machine 1024 × 768): Zotero's settings window has a smallest height of its own
+        assert.isAtLeast(pw.outerHeight, want - 4);
+        assert.isAtMost(pw.outerHeight, scr.availHeight);
+      }
       const r = pw.document.getElementById("btabs-root").getBoundingClientRect();
       const full = SB().Prefs.current.pageMaxWidth();
       if (scr.availWidth >= r.left + full + 60) {
