@@ -1,0 +1,84 @@
+# Abgleich mit dem Designsystem „Better for Zotero“
+
+Stand: 03.12.2026, Phase 1 (ohne Code). Branch `design/better-for-zotero`, Ausgangspunkt `main` 9aaa963.
+
+Quellen: Designsystem (Artefakt DpnCfitXwwgqLYxa8bsf1x, Version 1.1: README.md, settings-ui.md), Repo CorsiQa/better-for-zotero 71d7604 (Kit 1.1.0: `kit/family-ui.js`, `kit/family-strings.json`, `design/tokens.json`, `design/family.json`), Better Annotations `design/better-for-zotero` cfe35e0. Rangfolge: Designsystem und Kit vor Better Annotations vor Better Tabs.
+
+Status: offen · geklärt (Entscheidung nötig) · erledigt · Ausnahme (begründet, bleibt).
+
+## 1. Abweichungen aus der Vorgabe (D1–D12)
+
+| ID | Befund im aktuellen Stand | Ort | Status | Lösung |
+|---|---|---|---|---|
+| D1 | bestätigt: `--btabs-accent: var(--accent-blue, #2e7bd1)`; außerdem `--accent-blue` ohne `--color-accent` in group-panel.js und overview.js | prefs-style.js:26; group-panel.js:282–283; overview.js:46, 52, 142, 143 | offen | Kit (`--btabs-accent` aus `Kit.UI.accent`), übrige Dateien auf `var(--color-accent, var(--accent-blue, #4072e5))` |
+| D2 | bestätigt: Griff weiß (`--btabs-raise`) mit 1-px-Rahmen | prefs-style.js:289–293 | offen | Kit: Griff 14 px in der Akzentfarbe, Ring in Seitenfarbe, Spur 4 px |
+| D3 | bestätigt, sogar fünf Schatten für Schwebendes: Popover `0 10px 30px .25`, ⓘ `0 6px 20px .22`, Vorschau-Tooltip `0 6px 18px .2`, Muster der Vorschau `0 4px 12px .12`; dazu Schatten von Schaltern und Griffen | prefs-style.js:32, 185, 313, 328, 224, 290, 293 | offen | Token `shadow-float` für Menüs, Popover, ⓘ; `shadow-tip` für eigene Tooltips; `raise`/`knob` aus dem Kit |
+| D4 | bestätigt: Versions-Pille und Update-Badge Radius 10 | prefs-style.js:80, 82 | offen | Kit (`radius-pill` 9) |
+| D5 | bestätigt: Palettenfelder 14 px | prefs-style.js:37 | offen | 10 px, Radius 3,5, Abstand 2 |
+| D6 | Better Tabs zeigt „Advanced settings“. Das entspricht dem Kit (`optShowAdvanced`), aber nicht dem Text in settings-ui.md („Show advanced settings“) | locale/en.js:690 | geklärt (Frage 2) | Kit-Text behalten, settings-ui.md anpassen |
+| D7 | bestätigt: „Installiert“ wird nur bei veröffentlichten Plugins geprüft (`!soon && isInstalled`) | prefs-ui.js:1077–1095 | offen | auch nicht veröffentlichte Plugins prüfen: Badge „Installiert“, Logo farbig, Schaltfläche deaktiviert |
+| D9 | bestätigt: 23 feste px-Schriftgrößen in prefs-style.js, je 1–2 in overview.js, group-panel.js, menu-style.js, tabbar.js, hover-preview.js | prefs-style.js (u. a. 48, 69, 79, 82, 128, 180, 184) | offen | Kit 1.1.0 (`calc(Npx * var(--btabs-fs, 1))`), Faktor aus `Kit.fontScale()`; eigene Popover der Tableiste ebenso |
+| D11 | bestätigt: Verweise wie `{zotero-purple}` (tokens.json:176) werden übernommen statt aufgelöst | scripts/sync-design-tokens.mjs | offen | Auflösung wie in Better Annotations |
+| D12 | bestätigt: `0 12px 0 1px` unter den Reitern | prefs-style.js:113 | offen | Kit: `0 12px 0 0` |
+
+D8 und D10 entfallen laut Vorgabe.
+
+## 2. Weitere Abweichungen
+
+| ID | Befund | Ort | Lösung |
+|---|---|---|---|
+| N1 | Better Tabs nutzt das Familien-Kit nicht: keine `content/family-ui.js`, `family-strings.js`, keine Skripte `sync-family-kit.mjs`/`check-family-kit.mjs`. prefs-style.js definiert den ganzen Rahmen selbst, mit abweichenden Klassennamen (`btabs-actions` statt `-bar`, `-upbadge` statt `-badge`, `-textin` statt `-text`, Reiter ohne `-tab-label`). Das Designsystem verbietet eigene Varianten gemeinsamer Klassen. | prefs-style.js, prefs-ui.js, prefs-pages.js | Kit übernehmen, Klassen umbenennen, prefs-style.js auf die Teile reduzieren, die nur Better Tabs hat |
+| N2 | Kopf: Logo mittig (`align-items: center`) statt oben am Namen; Tagline 3 px statt 2 px Abstand; Versions-Pille 12 px mit `padding: 1px 7px` statt 11 px, Zeilenhöhe 16 px | prefs-style.js:76–83, 89 | Kit |
+| N3 | Badges mit eigenen Farben (`#2f9e44`, `#f08c00`, `#e03131`, `#237032` …) statt Zoteros Statusfarben | prefs-style.js:84–86, 375 | Kit (`--accent-green/orange`, gemischt mit der Textfarbe) |
+| N4 | Gemeinsame Texte: 26 Familientexte stehen in den Sprachdateien von Better Tabs (das Kit-Prüfskript verbietet das), 12 davon weichen vom Kit ab (u. a. `upChecking` „Suche läuft…“ statt „Suche nach Updates…“, `upInstalled`, `upAutoOffHint`, `motionNotice`), 4 Kit-Texte fehlen | locale/en.js, de.js | Texte aus dem Kit, eigene Schlüssel entfernen |
+| N5 | `@media (prefers-reduced-motion)` schaltet in den Einstellungen alle Übergänge ab, auch wenn „Trotzdem animieren“ an ist | prefs-style.js:231 | Kit: Klasse `btabs-nomotion` und `--btabs-anim` aus der Karte „Zeiten und Animationen“ |
+| N6 | Schalter: feste Dauer `.12s` statt `var(--btabs-dur)`; Hover im eingeschalteten Zustand mit `color-mix` statt `brightness(.92)` | prefs-style.js:217–223 | Kit |
+| N7 | Hinweisboxen 7 × 10 px statt 6 × 8 px; Abstand unter der oberen Hinweisbox 10 statt 12 px, in Karten 8 statt 6 px | prefs-style.js:49, 152, 195 | Kit |
+| N8 | Segmente ohne Hover-Zustand; weiße Schrift auf Akzent als `#fff` (auch Chips) | prefs-style.js:48, 252 | Kit (`--btabs-on-accent`) |
+| N9 | Zahlenfeld 3,2 Zeichen breit statt 4 | prefs-style.js:178 | Kit |
+| N10 | Schieberegler: Mindestbreite 220 statt 140 px, keine feste Breite 340 px in Zeilen | prefs-style.js:276, 362 | Kit |
+| N11 | Aufleuchten einer Karte: Kopf mischt mit `transparent` statt mit der Kopffarbe | prefs-style.js:338 | Kit |
+| N12 | × der Warnung 5 statt 6 px vom Rand, Hover ohne Textfarbe | prefs-style.js:61–63 | Kit |
+| N13 | Eigene Menüs: menu-style.js ist eine eigene Kopie von Zoteros Kontextmenü | menu-style.js | `Kit.menuCSS()`, `Kit.menuIcon()`; menu-style.js entfällt |
+| N14 | Fokusring über `var(--focus-border, 2px solid var(--accent-blue))`; `--focus-border` gibt es in Zotero nicht, also greift immer `--accent-blue` ohne `--color-accent` | overview.js:46, 143 | Ring mit `--color-accent` |
+| N15 | check-design.mjs von Better Annotations meldet auf allen Dateien 112 Fundstellen: prefs-style.js 27, group-panel.js 23, tabbar.js 21, menu-style.js 10, hover-preview.js 10, marks.js 7, overview.js 5, preview.js 3, popout.js 3, je 1 in windows.js, menus.js, document-api.js | content/*.js | Werte in Tokens; begründete Werte (Zoteros Tabform, Farbmodell des Farbwählers, Papierfarbe der Vorschau-Seite) mit `design-allow` und Grund |
+| N16 | design-tokens.js nennt Systemversion 1 statt 1.1 und im Kopf `--accent-blue` als Akzentfarbe | design-tokens.js:10, 22 | Synchronisation aus `better-for-zotero/design/tokens.json` |
+| N17 | Das Symbol im Gruppentab lässt sich nur mit erweiterten Einstellungen abschalten. Das Designsystem verlangt: Was man sieht, lässt sich ohne „Erweitert“ abschalten. Außerdem Checkbox plus zweite Auswahl statt Segmenten mit „Aus“ | prefs-pages.js:495–497 | Frage 3 |
+| N18 | Eingeklappter Gruppentab: Checkbox „anders anzeigen“ plus zweite Auswahl statt einer Auswahl | prefs-pages.js:452–460 | Frage 3 |
+| N19 | Karte „Darstellung“: Zeilen ohne Überschrift neben Unterabschnitten, die nur eine Zeile haben („Anzahl der Tabs“, „Einzeln gezeigter Tab“); im Block „Erweitert“ steht „anders anzeigen“ vor Stärke und Deckkraft und der Abstand zwischen Gruppen am Ende | prefs-pages.js:450–502 | Frage 4 |
+| N20 | Einstellungsfenster wird beim Überfahren von „Better Tabs“ in der Navigation breiter. Ursache: Zotero lädt einen Bereich schon beim Überfahren (`_handleNavigationMouseOver` → `_loadPane`, preferences.js); Better Tabs ruft dann `fitWindow()` auf, obwohl der Bereich noch nicht angezeigt wird | prefs-ui.js:827 | Fenster erst anpassen, wenn der Bereich sichtbar wird |
+
+## 3. Fehler, die Better Tabs mit Better Annotations teilt
+
+| ID | Befund | Ort | Lösung |
+|---|---|---|---|
+| F1 | bestätigt: „Plugins verwalten…“ ruft `Zotero.getMainWindow().ZoteroStandalone.openAddonsWindow()` auf; das wirft in Zotero 7 und später | conflicts.js:184 | `Services.prefs.clearUserPref("extensions.ui.lastCategory")` und `Zotero.openInViewer("chrome://mozapps/content/extensions/aboutaddons.html")`, Rückfall auf den Menübefehl |
+| F2 | Reader-API: Better Tabs fügt keine Einträge über `Zotero.Reader.registerEventListener` ein, nicht betroffen. Die Menüs über Zoteros MenuManager (Tab, Sammlung) und das Menü „Ansicht“ blenden ihre Trennlinien mit aus; automatische Tests seit b97576f | menus.js | erledigt |
+
+## 4. Widersprüche und Lücken im Designsystem
+
+Vorschläge, umgesetzt erst nach Freigabe.
+
+| ID | Befund | Vorschlag |
+|---|---|---|
+| W1 | settings-ui.md, „Which control“: „segments with ‘Off’ as the first value“. „Order of choices“: „Off“ zuletzt, nur als Standard zuerst; Beispiel „Push / Overlay / Off“ | Tabelle an „Order of choices“ angleichen |
+| W2 | settings-ui.md nennt den Schalter „Show advanced settings“, das Kit „Advanced settings“ | settings-ui.md an das Kit angleichen |
+| W3 | Beispiel „Icon in the group tab“ als Checkbox widerspricht der Regel „part with variants → segments with Off“ | Beispiel ersetzen durch „Icon: Folder / … / Off“ |
+| W4 | „More plugins“ regelt nicht, wie ein installiertes, noch nicht veröffentlichtes Plugin aussieht (D7) | Zeile ergänzen: Badge „Installiert“, Logo farbig, Schaltfläche deaktiviert |
+| W5 | README: „Both plugins follow it“ (es sind drei) | Text anpassen |
+| L1 | Keine Regel, wann ein Teil einer Karte eine Überschrift bekommt | Regel aus Frage 4 |
+| L2 | Vorschau: keine Regel für Auswahlen, die man in einer Liste trifft | Regel aus Frage 5 |
+| L3 | Gruppenmarkierungen: nichts zu neuen Gruppen, Gruppen ohne Namen und dem × im Gruppentab | Regeln aus Fragen 6 und 7 |
+| L4 | Keine Regel zur Fenstergröße der Einstellungen (Better Tabs passt sie an, Better Annotations nicht) | Regel: anpassen nur beim Anzeigen des Bereichs, nie beim Vorladen |
+
+## 5. Plan für Phase 2
+
+| Iteration | Inhalt |
+|---|---|
+| I1 | Kit übernehmen: `sync-family-kit.mjs`, `check-family-kit.mjs`, `family-ui.js`, `family-strings.js`, FamilyHost und Präfix; Klassen umbenennen; prefs-style.js auf eigene Teile reduzieren; D1–D5, D9, D12, N1–N13; Texte aus dem Kit (N4, D6) |
+| I2 | Tokens und Prüfungen: D11, N16; check-design.mjs übernehmen (alle Dateien mit Oberfläche), in test.yml, release.yml und publish.yml; Fundstellen N14, N15 auflösen oder begründen |
+| I3 | Fehler: F1, D7, N20 |
+| I4 | Einstellungsstruktur: Symbol und eingeklappter Gruppentab (Fragen 3), Karte „Darstellung“ und Regel für Überschriften (Frage 4), Prüfung aller Karten nach der Steuerelement-Tabelle; Migration mit Sicherung |
+| I5 | Vorschau beim Überfahren einer Auswahl (Frage 5) |
+| I6 | Neue Gruppen ohne Namen, Namensfeld (Frage 6); Größe und × namenloser Gruppen, Lösung ohne Symbol (Frage 7) |
+| I7 | Abschluss: Matrix vollständig, Vorschläge zum Designsystem (W1–W5, L1–L4) zur Freigabe |
