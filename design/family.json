@@ -69,10 +69,10 @@
       "logo": "reader/logo.svg",
       "logoSmall": "reader/logo-16.svg",
       "brand": {
-        "light": "#A45B02",
-        "dark": "#FF972F"
+        "light": "#C03B60",
+        "dark": "#F693A6"
       },
-      "badge": "#D67F0B",
+      "badge": "#E46D87",
       "tagline": {
         "en": "Fine zoom steps for the mouse wheel and the thumb wheel in Zotero's PDF reader.",
         "de": "Feine Zoomstufen für Mausrad und Daumenrad im PDF-Reader von Zotero."

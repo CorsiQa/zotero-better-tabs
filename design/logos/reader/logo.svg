@@ -1,14 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
   <!-- Better Reader logo, design system “Better for Zotero” (logo construction of the family): paper card; a page with
-       title, lines and a highlighted line; the badge is a magnifier with a plus in the amber of Better Reader, its
-       handle reaching over the corner of the card. -->
+       title, lines and a highlighted line; the badge is a magnifier in the rose of Better Reader: a colored rim
+       around white glass with a plus, and a handle reaching over the corner of the card. -->
   <rect x="8" y="10" width="80" height="76" rx="14" fill="#F4F1EA" stroke="#C9C2B3" stroke-width="2"/>
   <rect x="18" y="21" width="50" height="7" rx="3.5" fill="#4F5566"/>
   <rect x="18" y="32" width="34" height="7" rx="3.5" fill="#4F5566"/>
   <rect x="18" y="47" width="44" height="5" rx="2.5" fill="#C9C2B3"/>
   <rect x="18" y="57" width="30" height="5" rx="2.5" fill="#FFD400"/>
   <rect x="18" y="67" width="26" height="5" rx="2.5" fill="#C9C2B3"/>
-  <path d="M81.5 79.5l5 5" stroke="#D67F0B" stroke-width="6" stroke-linecap="round"/>
-  <circle cx="72" cy="70" r="13" fill="#D67F0B" stroke="#F4F1EA" stroke-width="3"/>
-  <path d="M66 70h12M72 64v12" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+  <path d="M80.5 78.5l8 8" stroke="#F4F1EA" stroke-width="10" stroke-linecap="round"/>
+  <path d="M80.5 78.5l8 8" stroke="#E46D87" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="72" cy="70" r="14.5" fill="#F4F1EA"/>
+  <circle cx="72" cy="70" r="11" fill="#FFFFFF" stroke="#E46D87" stroke-width="4"/>
+  <path d="M67 70h10M72 65v10" stroke="#E46D87" stroke-width="3" stroke-linecap="round"/>
 </svg>
