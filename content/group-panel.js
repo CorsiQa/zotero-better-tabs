@@ -257,6 +257,7 @@ BetterTabs.GroupPanel = {
 .btabs-head .btabs-head-input { box-sizing: content-box; flex: 0 1 auto; min-width: 2ch; max-width: 100%; margin: 0; padding: 0; border: 0; border-radius: 0;
   font: inherit; font-weight: 600; color: inherit; background: transparent; outline: none; box-shadow: none; -moz-appearance: none; appearance: none;
   -moz-window-dragging: no-drag; caret-color: currentColor; -moz-user-select: text; user-select: text; cursor: text; }
+.btabs-head .btabs-head-input::placeholder { color: var(--fill-secondary); opacity: 1; }
 .btabs-head .btabs-head-input::selection { background: color-mix(in srgb, var(--btabs-accent) 30%, transparent); color: inherit; }
 /* The panel is a menu in the style of Zotero's context menus (menu-style.js) */
 .btabs-gpanel { position: fixed; z-index: 2147483646; min-width: 200px; max-width: 300px; }
@@ -322,6 +323,8 @@ ${BetterTabs.Swatches.css("")}
     input.type = "text";
     input.setAttribute("no-native", "true"); // plain text in the tab, without Zotero's input style
     input.value = group.name;
+    // Without a name: a hint in the field, the group stays without a name unless one is typed
+    input.placeholder = SB.S("groupNamePlaceholder");
     input.spellcheck = false;
     input.setAttribute("aria-label", SB.S("renameText"));
     const cur = { bar, groupID, input, startName: group.name, picker: null, colorSnapshot: false };
@@ -333,7 +336,7 @@ ${BetterTabs.Swatches.css("")}
       const canvas = this._canvas || (this._canvas = doc.createElementNS("http://www.w3.org/1999/xhtml", "canvas"));
       const ctx = canvas.getContext("2d");
       ctx.font = bar.win.getComputedStyle(input).font;
-      input.style.width = Math.ceil(ctx.measureText(input.value || " ").width + 2) + "px";
+      input.style.width = Math.ceil(ctx.measureText(input.value || input.placeholder || " ").width + 2) + "px";
     };
     input.addEventListener("input", fit);
     input.addEventListener("keydown", (e) => {

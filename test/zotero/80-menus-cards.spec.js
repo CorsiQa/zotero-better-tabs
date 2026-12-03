@@ -345,6 +345,79 @@ describe("Menus card, card dots and settings page", function () {
     }
   });
 
+  it("draws a group without a name like a pinned group: same size, close button at the same place, number without icon", async function () {
+    await SB().Store.setSettings({ pinEnabled: true, dwellClose: true });
+    const docs = await openDocs(4);
+    const pinned = G().create([docs[0].key, docs[1].key], { name: "Pinned" });
+    G().setPinnedGroup(pinned.id, true);
+    const loose = G().create([docs[2].key, docs[3].key], { name: "" });
+    const square = await waitFor(() => bar().inner.querySelector(`.btabs-pins > .btabs-pin-group[data-group="${pinned.id}"]`), "the pinned group");
+    const head = await waitFor(() => headNode(loose.id), "the group tab without a name");
+    await settle();
+    const sq = square.getBoundingClientRect();
+    const hr = head.getBoundingClientRect();
+    console.log(`btabs-sizes: pinned group ${sq.width}×${sq.height}, unnamed group ${hr.width}×${hr.height}`);
+    assert.closeTo(hr.width, sq.width, .5, "as wide as a pinned group");
+    assert.closeTo(hr.height, sq.height, .5, "as high as a pinned group");
+    // Close button after dwelling: centered, as in the pinned square
+    const center = (el) => {
+      const r = el.getBoundingClientRect();
+      return r.left + r.width / 2;
+    };
+    const show = (host) => {
+      const hb = { host, btn: null, timer: null };
+      bar().hb = hb;
+      bar().hoverBtnShow(hb);
+    };
+    show(square);
+    const b1 = await waitFor(() => square.querySelector(".btabs-hclose"), "the button on the pinned group");
+    const off1 = center(b1) - center(square);
+    bar().hoverBtnHide();
+    show(head);
+    const b2 = await waitFor(() => head.querySelector(".btabs-hclose"), "the button on the group without a name");
+    assert.closeTo(center(b2) - center(head), off1, .5, "at the same place");
+    bar().hoverBtnHide();
+    // Without the group icon the square shows the number of its tabs
+    await SB().Store.setSetting("groupIcon", "off");
+    const num = await waitFor(() => {
+      const h = headNode(loose.id);
+      return h && h.querySelector(".btabs-pin-num");
+    }, "the number in the square");
+    assert.equal(num.textContent, "2");
+  });
+
+  it("puts the close button of a named group tab without icon at its end, without moving the name", async function () {
+    await SB().Store.setSettings({ dwellClose: true, groupIcon: "off" });
+    const docs = await openDocs(2);
+    const g = G().create([docs[0].key, docs[1].key], { name: "A rather long name" });
+    const head = await waitFor(() => headNode(g.id), "the group tab");
+    await settle();
+    const name = head.querySelector(".btabs-head-name");
+    const before = name.getBoundingClientRect().left;
+    const hb = { host: head, btn: null, timer: null };
+    bar().hb = hb;
+    bar().hoverBtnShow(hb);
+    const btn = await waitFor(() => head.querySelector(".btabs-hclose"), "the close button");
+    const hr = head.getBoundingClientRect();
+    const br = btn.getBoundingClientRect();
+    assert.isAtMost(hr.right - br.right, 8, "at the end of the group tab");
+    assert.closeTo(name.getBoundingClientRect().left, before, .5, "the name stays where it is");
+    bar().hoverBtnHide();
+  });
+
+  it("opens the name field of a group made by dropping a tab on another one; without a name it stays unnamed", async function () {
+    const docs = await openDocs(2);
+    bar().dropTabs({ ids: [docs[1].id], keys: [docs[1].key] }, { into: docs[0].id });
+    const g = await waitFor(() => G().data.groups.find(x => x.members.includes(docs[0].key)), "the new group");
+    assert.equal(g.name, "", "no “Group 1”");
+    const cur = await waitFor(() => SB().GroupPanel.current && SB().GroupPanel.current.groupID === g.id && SB().GroupPanel.current, "the name field");
+    assert.equal(cur.input.value, "");
+    assert.equal(cur.input.placeholder, S("groupNamePlaceholder"));
+    cur.input.dispatchEvent(new (win().KeyboardEvent)("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    await waitFor(() => !SB().GroupPanel.current, "the panel to close");
+    assert.isTrue(G().unnamed(G().get(g.id)), "still without a name");
+  });
+
   it("keeps an empty name of a group and names it “Unnamed group” in lists", async function () {
     const docs = await openDocs(2);
     const g = G().create([docs[0].key, docs[1].key], { name: "" });
