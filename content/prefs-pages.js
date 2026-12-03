@@ -448,33 +448,38 @@ Object.assign(BetterTabs.PaneController.prototype, {
       on: { click: () => this.openPaletteMenu(paletteBtn) },
     }, this.h("span", { class: "btabs-pal-title", text: S(pal.key) }), this.paletteDots(pal.colors, pal.custom));
 
-    // Look (D1, D3, D5): one style for the group tab and one for its tabs; another style while collapsed and the strength are fine values
-    const differs = SB.setting("headCollapsedDiffers");
+    // Look (D1, D3, D5), in the order of the design system: the main choices (style of the group tab and of its tabs), then
+    // what else the group shows (icon, colors, number of tabs, a tab shown alone), each one row with its label and no
+    // heading of its own; the block “Advanced”: strength and opacity of these markings, a style of its own while
+    // collapsed and the space between groups
+    const differs = SB.setting("headStyleCollapsed") !== "same";
     const lookRows = [
       this.field(S(differs ? "optHeadStyleExpanded" : "optHeadStyle"), this.styleMenu("headStyle", true)),
       this.field(S("optMemberStyle"), this.styleMenu("memberStyle", false), S("infoMemberStyle")),
+      this.field(S("optGroupIcon"), this.groupIconSegs(), S("infoGroupIcon")),
+      this.field(S("optPalette"), paletteBtn, S("infoGroupColors")),
     ];
-    const lookAdv = [this.h("div", { class: "btabs-checks" }, this.check("headCollapsedDiffers", "optHeadCollapsedDiffers", { rerender: true }))];
-    if (differs) {
-      lookAdv.push(this.field(S("optHeadStyleCollapsed"), this.styleMenu("headStyleCollapsed", true)));
+    if (pal.custom) {
+      lookRows.push(...this.customPaletteRows());
     }
-    lookAdv.push(
+    lookRows.push(
+      // Number of tabs: one choice of three (off by default)
+      this.field(S("optGroupCount"), this.seg("groupCount", SB.SCHEMA.groupCount.values, "count_")),
+      // A tab shown alone: beside its collapsed group tab, or of a pinned group
+      this.field(S("optGuestStyle"), this.seg("guestStyle", SB.SCHEMA.guestStyle.values, "guest_", { tooltips: true }), S("infoGuest")));
+    const lookAdv = [
       this.field(S("optMarkSize"), this.rangeSingle("markSize", { step: 1 }), S("infoMarkSize")),
       this.field(S("optMarkOpacity"), this.rangeSingle("markOpacity", { step: 5, unit: "%" }), S("infoMarkOpacity")),
-      this.h("div", { class: "btabs-checks" }, this.check("groupSpacing", "optGroupSpacing")));
+      this.field(S("optHeadStyleCollapsed"), this.styleMenu("headStyleCollapsed", true), S("infoHeadStyleCollapsed")),
+      this.h("div", { class: "btabs-checks" }, this.check("groupSpacing", "optGroupSpacing")),
+    ];
 
-    const colorRows = [this.field(S("optPalette"), paletteBtn)];
-    if (pal.custom) {
-      colorRows.push(...this.customPaletteRows());
-    }
-    // Number of tabs: one choice of three (off by default)
-    const countRows = [this.field(S("optGroupCount"), this.seg("groupCount", SB.SCHEMA.groupCount.values, "count_"))];
-
-    // Close button after dwelling on a group tab or a pinned element (its delay is in the card “Timing and Animations”)
-    const dwellRows = [this.h("div", { class: "btabs-checks" }, this.check("dwellClose", "optDwellClose", { rerender: true, info: S("infoDwellCloseTiming") }))];
-    if (SB.setting("dwellClose")) {
-      dwellRows.push(this.h("div", { class: "btabs-checks" }, this.check("dwellCloseConfirm", "optDwellCloseConfirm", { info: S("infoDwellCloseConfirm") })));
-    }
+    // Close button after dwelling on a group tab or a pinned element (its delay is in the card “Timing and Animations”); one
+    // row without a heading (design system: a heading only for a part with two rows or a block “Advanced” of its own),
+    // the question before closing only while the button is on
+    const dwellRow = this.h("div", { class: "btabs-checks" },
+      this.check("dwellClose", "optDwellClose", { rerender: true, info: S("infoDwellClose") + "\n\n" + S("infoDwellCloseTiming") }),
+      SB.setting("dwellClose") ? this.check("dwellCloseConfirm", "optDwellCloseConfirm", { info: S("infoDwellCloseConfirm") }) : null);
 
     panel.append(
       this.previewCard(),
@@ -484,22 +489,13 @@ Object.assign(BetterTabs.PaneController.prototype, {
         this.h("div", { class: "btabs-checks" },
           this.check("dragToGroup", "optDragToGroup", { info: S("hintDragToGroup") }),
           this.check("guestTab", "optGuestTab", { info: S("infoGuestTab") })),
-        this.subsection([S("subDwellClose"), S("infoDwellClose")], ...dwellRows)),
+        dwellRow),
       // Look: markings, icon, colors, number of tabs
       this.featureCard({ title: S("secGroupLook"), info: S("infoGroupLook"), desc: S("cardGroupLook"),
-        keys: ["headStyle", "headCollapsedDiffers", "headStyleCollapsed", "memberStyle", "markSize", "markOpacity", "groupSpacing",
-          "groupHeadIcon", "groupIcon", "groupPalette", "customPalette", "groupCount", "guestStyle"] },
+        keys: ["headStyle", "headStyleCollapsed", "memberStyle", "markSize", "markOpacity", "groupSpacing",
+          "groupIcon", "groupPalette", "customPalette", "groupCount", "guestStyle"] },
       ...lookRows,
-      this.advanced(lookAdv),
-      // The icon is shown by default; switching it off and choosing another one are advanced
-      this.subsection([S("subGroupIcon"), S("infoGroupIcon")],
-        this.advanced(this.h("div", { class: "btabs-segrow" }, this.groupIconSegs()),
-          this.h("div", { class: "btabs-checks" }, this.check("groupHeadIcon", "optGroupHeadIcon")))),
-      this.subsection([S("secGroupColors"), S("infoGroupColors")], ...colorRows),
-      this.subsection(S("secGroupCount"), ...countRows),
-      // A tab shown alone: beside its collapsed group tab, or of a pinned group
-      this.subsection([S("subGuest"), S("infoGuest")],
-        this.field(S("optGuestStyle"), this.seg("guestStyle", SB.SCHEMA.guestStyle.values, "guest_", { tooltips: true })))),
+      this.advanced(lookAdv)),
       this.pinnedGroupsCard(),
       this.featureCard({ title: S("secAutoGroup"), info: S("infoAutoGroupCard"), desc: S("cardAutoGroup"), switchKey: "autoGroupEnabled", keys: ["autoGroup", "autoGroupTags"] }, ...this.autoGroupRows()),
       this.featureCard({ title: S("secSavedGroups"), info: S("infoSavedGroups"), desc: S("cardSavedGroups"), switchKey: "savedGroupsEnabled", keys: ["saveOnClose"] },
@@ -541,7 +537,8 @@ Object.assign(BetterTabs.PaneController.prototype, {
     return this.keyed(this.segments(SB.SCHEMA.groupIcon.values.map(v => ({
       value: v,
       tooltip: this.S("gicon_" + v + "Tip"),
-      label: this.h("span", { class: "btabs-seg-ico" }, SB.Icons.group(this.doc, 16, v), this.h("span", { text: this.S("gicon_" + v) })),
+      label: v === "off" ? this.S("gicon_off")
+        : this.h("span", { class: "btabs-seg-ico" }, SB.Icons.group(this.doc, 16, v), this.h("span", { text: this.S("gicon_" + v) })),
     })), SB.setting("groupIcon"), v => this.set("groupIcon", v), this.S("optGroupIcon")), "groupIcon");
   },
 
@@ -665,6 +662,10 @@ Object.assign(BetterTabs.PaneController.prototype, {
       ? [["lightFill", "fill"], ["dot", "square"], ["barLeft", "barBottom"], ["border", "borderOuter"], ["glow", "icon"], ["tintText"], ["none"]]
       : [["barLeft", "barBottom", "line"], ["dot", "square"], ["border", "borderOuter", "borderGroup"], ["lightFill", "fill", "area"], ["glow", "icon"],
         ["tintText", "selected", "joined"], ["none"]];
+    // A collapsed group tab looks like the expanded one unless it gets a style of its own (default first, design system)
+    if (key === "headStyleCollapsed") {
+      groups.unshift(["same"]);
+    }
     const items = [];
     const shown = new Set(this.levelValues(key, groups.flat()));
     groups.map(g => g.filter(v => shown.has(v))).filter(g => g.length).forEach((g, i) => {
@@ -676,7 +677,7 @@ Object.assign(BetterTabs.PaneController.prototype, {
         items.push({ value: v, label: this.S(label) });
       }
     });
-    return this.keyed(this.menulist(items, this.SB.rawSetting(key), v => this.set(key, v, { rerender: key === "memberStyle" })), key);
+    return this.keyed(this.menulist(items, this.SB.rawSetting(key), v => this.set(key, v, { rerender: key === "memberStyle" || key === "headStyleCollapsed" })), key);
   },
 
   /** Small colors of a palette; the free places of the custom palette as gray squares. */

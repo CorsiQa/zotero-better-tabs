@@ -66,7 +66,8 @@ BetterTabs.Marks = {
 
   /** Style of a group tab in its state. */
   headStyle(get, collapsed) {
-    return collapsed && get("headCollapsedDiffers") ? get("headStyleCollapsed") : get("headStyle");
+    const own = get("headStyleCollapsed");
+    return collapsed && own && own !== "same" ? own : get("headStyle");
   },
 
   /**

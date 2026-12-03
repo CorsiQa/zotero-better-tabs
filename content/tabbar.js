@@ -1925,7 +1925,7 @@ ${BetterTabs.PreviewPicker.CSS}
     // a marking that needs text or would show nothing becomes a border
     const unnamed = this.G.unnamed(group) && !editing;
     head.classList.toggle("btabs-unnamed", unnamed);
-    if (unnamed && !this.setting("groupHeadIcon") && ["none", "tintText"].includes(style)) {
+    if (unnamed && this.setting("groupIcon") === "off" && ["none", "tintText"].includes(style)) {
       style = "border";
     }
     if (editing && head.contains(editing)) {
@@ -1962,7 +1962,7 @@ ${BetterTabs.PreviewPicker.CSS}
     Marks.decorate(head, squareTint ? null : style, (tag, cls) => this.h(tag, cls), { head: true, strongFill: strong });
     head.classList.toggle("btabs-sq-tint", squareTint);
     // The group icon before the name (setting), in the group color with the style “Group icon in the group color”
-    if ((style === "icon" || this.setting("groupHeadIcon")) && !pinnedSquare) {
+    if ((style === "icon" || this.setting("groupIcon") !== "off") && !pinnedSquare) {
       const icon = this.SB.Icons.group(this.doc, 16, this.setting("groupIcon"));
       icon.setAttribute("class", "btabs-head-icon" + (style === "icon" ? " btabs-tinted" : ""));
       head.classList.add("btabs-head-wicon");

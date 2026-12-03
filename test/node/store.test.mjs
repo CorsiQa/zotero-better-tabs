@@ -17,7 +17,7 @@ describe("Store: validation", function () {
     assert.equal(out.settings.pinEnabled, SB.SCHEMA.pinEnabled.def);
     assert.deepEqual(plain(out.settings.titleParts), ["year"]);
     assert.strictEqual(out.settings.tabMinWidth, 120);
-    assert.equal(out.version, 9);
+    assert.equal(out.version, 10);
     // Every key of the schema has a value
     assert.sameMembers(Object.keys(out.settings), Object.keys(SB.SCHEMA));
   });
@@ -86,7 +86,7 @@ describe("Store: settings.json", function () {
     assert.lengthOf(broken, 1);
     assert.equal(env.files.get(broken[0]), "{ broken");
     assert.equal(env.SB.setting("titleFormat"), env.SB.SCHEMA.titleFormat.def);
-    assert.deepEqual(stored(env), { version: 9, settings: {} });
+    assert.deepEqual(stored(env), { version: 10, settings: {} });
   });
 
   it("resets all settings but keeps the language", async function () {
@@ -125,19 +125,35 @@ describe("Store: migration of older files", function () {
     assert.equal(SB.setting("hoverPreviewHeight"), SB.SCHEMA.hoverPreviewHeight.def);
     assert.equal(SB.setting("tabIcon"), "none");
     assert.equal(SB.setting("headStyle"), "fill");
-    assert.equal(SB.setting("headCollapsedDiffers"), true);
     assert.equal(SB.setting("headStyleCollapsed"), "dot");
     assert.equal(SB.setting("memberStyle"), "barLeft");
     assert.equal(SB.setting("titleFormat"), "parts");
     const file = stored(env);
-    assert.equal(file.version, 9);
+    assert.equal(file.version, 10);
     assert.notProperty(file.settings, "showIcon");
     assert.notProperty(file.settings, "animationDuration");
     assert.equal(env.files.get(SETTINGS + ".bak"), raw, "the old file is kept as a backup");
   });
 
+  it("turns the icon checkbox and the collapsed style checkbox into one choice each (version 10), with a backup", async function () {
+    const raw = JSON.stringify({ version: 9, settings: { groupHeadIcon: false, groupIcon: "grid", headCollapsedDiffers: true } });
+    const env = await loadWithStore({ files: { [SETTINGS]: raw } });
+    const { SB } = env;
+    assert.equal(SB.setting("groupIcon"), "off", "the icon switched off becomes the value “off”");
+    assert.equal(SB.setting("headStyleCollapsed"), "fill", "a different look with the old default style");
+    const file = stored(env);
+    assert.notProperty(file.settings, "groupHeadIcon");
+    assert.notProperty(file.settings, "headCollapsedDiffers");
+    assert.equal(env.files.get(SETTINGS + ".bak"), raw, "the old file is kept as a backup");
+    const same = SB.Store.sanitize({ version: 9, settings: { headStyleCollapsed: "dot" } }).settings;
+    assert.equal(same.headStyleCollapsed, "same", "a style that was not in use is dropped");
+    const kept = SB.Store.sanitize({ version: 9, settings: { headCollapsedDiffers: true, headStyleCollapsed: "dot", groupIcon: "grid" } }).settings;
+    assert.equal(kept.headStyleCollapsed, "dot");
+    assert.equal(kept.groupIcon, "grid");
+  });
+
   it("does not rewrite a current file", async function () {
-    const raw = JSON.stringify({ version: 9, settings: { titleFormat: "citation" } }, null, 2);
+    const raw = JSON.stringify({ version: 10, settings: { titleFormat: "citation" } }, null, 2);
     const env = await loadWithStore({ files: { [SETTINGS]: raw } });
     assert.equal(env.files.get(SETTINGS), raw);
     assert.isFalse(env.files.has(SETTINGS + ".bak"));

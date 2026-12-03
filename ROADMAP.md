@@ -123,23 +123,21 @@ Alle Einstellungen in der Reihenfolge der Einstellungsseite. Die Tabelle erzeugt
 | Gruppen | Angepinnte Gruppen | Aufklappen beim Hovern | pinGroupUnfold | Verschieben | Basis | alle |
 | Gruppen | Angepinnte Gruppen | Anzahl beim Aufklappen | pinUnfoldCount | aus | Basis | – |
 | Gruppen | Gruppen | Schalter der Karte | groupsEnabled | an | Basis | – |
-| Gruppen | Gruppen | Einblenden | dwellClose | an | Basis | – |
+| Gruppen | Gruppen | Schließen-Button beim Verweilen | dwellClose | an | Basis | – |
 | Gruppen | Gruppen | Rückfrage | dwellCloseConfirm | an | Basis | – |
 | Gruppen | Gruppen | Gruppieren durch Ziehen | dragToGroup | an | Basis | – |
 | Gruppen | Darstellung | Gruppen-Tab | headStyle | Helle Füllung | Basis | Keine, Punkt, Leiste links, Leiste unten, Rahmen innen, Helle Füllung, Füllung |
 | Gruppen | Darstellung | Tabs der Gruppe | memberStyle | Durchgehende Linie | Basis | Keine, Punkt, Leiste links, Leiste unten, Durchgehende Linie, Rahmen innen, Helle Füllung |
-| Gruppen | Darstellung | Eingeklappt anders darstellen | headCollapsedDiffers | aus | Erweitert | – |
-| Gruppen | Darstellung | Gruppen-Tab eingeklappt | headStyleCollapsed | Füllung | Erweitert | alle |
+| Gruppen | Darstellung | Gruppen-Tab eingeklappt | headStyleCollapsed | Wie ausgeklappt | Erweitert | alle |
 | Gruppen | Darstellung | Stärke | markSize | 3 | Erweitert | – |
 | Gruppen | Darstellung | Deckkraft | markOpacity | 100 % | Erweitert | – |
 | Gruppen | Darstellung | Abstand zwischen Gruppen | groupSpacing | aus | Erweitert | – |
-| Gruppen | Darstellung | Symbol | groupIcon | Stapel | Erweitert | alle |
-| Gruppen | Darstellung | Symbol im Gruppen-Tab | groupHeadIcon | an | Erweitert | – |
-| Gruppen | Darstellung | Palette | groupPalette | Better Tabs | Basis | – |
+| Gruppen | Darstellung | Symbol | groupIcon | Stapel | Basis | alle |
+| Gruppen | Darstellung | Farbpalette | groupPalette | Better Tabs | Basis | – |
 | Gruppen | Darstellung | Palette „Eigene“ | customPalette | leer | Basis | – |
-| Gruppen | Darstellung | Anzeige | groupCount | Aus | Basis | alle |
+| Gruppen | Darstellung | Anzahl der Tabs | groupCount | Aus | Basis | alle |
 | Gruppen | Gruppen | Tab einer eingeklappten Gruppe daneben zeigen | guestTab | an | Basis | – |
-| Gruppen | Darstellung | Kennzeichnung | guestStyle | Wie die Gruppe | Basis | alle |
+| Gruppen | Darstellung | Einzeln gezeigter Tab | guestStyle | Wie die Gruppe | Basis | alle |
 | Gruppen | Automatisch gruppieren | Schalter der Karte | autoGroupEnabled | aus | Basis | – |
 | Gruppen | Automatisch gruppieren | Gruppieren nach | autoGroup | Sammlung | Basis | Sammlung, Untersammlung, Gewählte Tags |
 | Gruppen | Automatisch gruppieren | Tags | autoGroupTags | leer | Basis | – |

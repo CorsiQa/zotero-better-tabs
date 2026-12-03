@@ -151,17 +151,19 @@ var BetterTabs = {
     memberStyle: { def: "line", type: "enum", values: ["none", "dot", "square", "barLeft", "barBottom", "line", "border", "borderOuter", "borderGroup",
       "lightFill", "fill", "area", "glow", "icon", "tintText", "selected", "joined"],
       basic: ["none", "dot", "barLeft", "barBottom", "line", "border", "lightFill"] },
-    headCollapsedDiffers: { def: false, type: "bool", advanced: true },
-    headStyleCollapsed: { def: "fill", type: "enum", values: ["none", "dot", "square", "barLeft", "barBottom", "border", "borderOuter", "lightFill", "fill", "glow", "icon", "tintText"], advanced: true },
+    // Style of a collapsed group tab: “same” as expanded (default) or a style of its own; until version 9 a checkbox
+    // headCollapsedDiffers plus this choice
+    headStyleCollapsed: { def: "same", type: "enum", values: ["same", "none", "dot", "square", "barLeft", "barBottom", "border", "borderOuter", "lightFill", "fill", "glow", "icon", "tintText"], advanced: true },
     // Strength of all markings (1–10: width of bars and borders, size of dots, glow) and their opacity (10–100 %)
     // Strength of the markings in five steps of half a pixel: 1 to 3 px (default 2 px), the same for borders, bars and lines;
     // until the twenty-sixth iteration ten steps from 0.5 px, of which several looked alike
     markSize: { def: 3, type: "int", min: 1, max: 5, advanced: true },
     markOpacity: { def: 100, type: "int", min: 10, max: 100, advanced: true },
     groupSpacing: { def: false, type: "bool", advanced: true },
-    // Icon of groups (group tab, pinned square, vertical list); shown in the group tab before the name
-    groupIcon: { def: "stack", type: "enum", values: ["stack", "tabs", "layers", "grid", "folder"], advanced: true },
-    groupHeadIcon: { def: true, type: "bool", advanced: true },
+    // Icon of groups (group tab, pinned square, vertical list), shown in the group tab before the name; “off” hides it in
+    // the group tab (until version 9 the checkbox groupHeadIcon). Basic: what is visible can be switched off without
+    // advanced settings (design system); six segments with icons are an exception of Better Tabs (design audit)
+    groupIcon: { def: "stack", type: "enum", values: ["stack", "tabs", "layers", "grid", "folder", "off"] },
     groupPalette: { def: "palTabs", type: "string", max: 30 },
     // Palette “Custom”: up to eight colors, without gaps
     customPalette: { def: [], type: "colors" },
@@ -1177,7 +1179,7 @@ BetterTabs.Store = {
   /** Turn unknown or broken content into a valid data object. */
   sanitize(input) {
     const SB = this.SB;
-    const out = { version: 9, settings: SB.DEFAULT_SETTINGS };
+    const out = { version: 10, settings: SB.DEFAULT_SETTINGS };
     const s = Object.assign({}, input && typeof input === "object" && input.settings && typeof input.settings === "object" ? input.settings : {});
     // Values renamed in 1.0.0-beta.1 during development
     for (const k of ["headCollapsedMarker", "headExpandedMarker"]) {
@@ -1301,6 +1303,22 @@ BetterTabs.Store = {
         s.menuCollectionOpenGroup = false;
       }
       delete s.collectionMenu;
+    }
+    // Version 10 (thirtieth iteration, design system “Better for Zotero”): a part that can be off and has variants is one
+    // choice with “Off”, not a checkbox plus a second choice. The icon in the group tab: groupHeadIcon → groupIcon “off”;
+    // the collapsed group tab: headCollapsedDiffers → headStyleCollapsed “same” (the old default of the style was “fill”)
+    if (from < 10) {
+      if (s.groupHeadIcon === false) {
+        s.groupIcon = "off";
+      }
+      delete s.groupHeadIcon;
+      if (s.headCollapsedDiffers === true) {
+        s.headStyleCollapsed = s.headStyleCollapsed || "fill";
+      }
+      else if (s.headCollapsedDiffers !== undefined || s.headStyleCollapsed !== undefined) {
+        delete s.headStyleCollapsed;
+      }
+      delete s.headCollapsedDiffers;
     }
     for (const [key, rule] of Object.entries(SB.SCHEMA)) {
       const v = this.cleanValue(rule, s[key]);
