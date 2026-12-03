@@ -77,6 +77,38 @@ describe("Pictures of the tab bar", function () {
     }
   }
 
+  it("groups without a name beside a pinned group, the close button with and without icon", async function () {
+    await SB().Store.setSettings({ headStyle: "lightFill", memberStyle: "line", pinEnabled: true, dwellClose: true, groupIcon: "stack" });
+    const pinned = G().create([docs[0].key], { name: "Pinned" });
+    G().setPinnedGroup(pinned.id, true);
+    const loose = G().create([docs[1].key, docs[2].key], { name: "" });
+    const named = G().create([docs[4].key, docs[5].key], { name: "Reading list" });
+    await settle(30);
+    await sleep(600);
+    await shot("50-unnamed-and-pinned", barRect());
+    const dwell = async (id, name) => {
+      const host = id === pinned.id ? bar().inner.querySelector(`.btabs-pins > [data-group="${id}"]`) : bar().heads.get(id);
+      const hb = { host, btn: null, timer: null };
+      bar().hb = hb;
+      bar().hoverBtnShow(hb);
+      await sleep(300);
+      await shot(name, barRect());
+      bar().hoverBtnHide();
+    };
+    await dwell(pinned.id, "51-close-pinned");
+    await dwell(loose.id, "52-close-unnamed");
+    await dwell(named.id, "53-close-named-icon");
+    await SB().Store.setSettings({ groupIcon: "off" });
+    await sleep(600);
+    await shot("54-icon-off", barRect());
+    await dwell(loose.id, "55-close-unnamed-icon-off");
+    await dwell(named.id, "56-close-named-icon-off");
+    await SB().Store.setSettings({ groupIcon: "stack" });
+    for (const g of [pinned, loose, named]) {
+      G().ungroup(g.id);
+    }
+  });
+
   it("the settings page, basic and advanced, and the menu “View”", async function () {
     await SB().Store.setSettings({ tabFrame: false, uiAdvanced: false });
     SB().openPrefs();
@@ -95,6 +127,13 @@ describe("Pictures of the tab bar", function () {
     SB().Prefs.current.showTab("groups");
     await sleep(800);
     await shot("32-settings-groups", full, pw, 1);
+    // The card Look below the preview
+    const look = [...pw.document.querySelectorAll("#btabs-root .btabs-card")].find(c => c.dataset.title === SB().S("secGroupLook"));
+    if (look) {
+      look.scrollIntoView({ block: "end" });
+      await sleep(500);
+      await shot("33-settings-look", full, pw, 1);
+    }
     pw.close();
     await SB().Store.setSettings({ uiAdvanced: false });
   });
