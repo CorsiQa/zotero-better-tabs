@@ -73,6 +73,45 @@ describe("Menus card, card dots and settings page", function () {
     await reset();
   });
 
+  it("opens the context menu of a saved group in the tab overview at the pointer", async function () {
+    await SB().Store.setSettings({ savedGroupsEnabled: true });
+    const docs = await openDocs(2);
+    const g = G().create([docs[0].key, docs[1].key], { name: "Kept" });
+    G().saveGroup(g.id);
+    const ov = bar().overview;
+    // The list closes when its window loses the focus (the test runner keeps it): Zotero to the front, also after a
+    // settings window of an earlier test has closed
+    win().focus();
+    await waitFor(() => win().document.hasFocus(), "Zotero's window in front", 5000).catch(() => {});
+    await settle();
+    ov.open();
+    try {
+      await waitFor(() => ov.panel && ov.panel.querySelector(".btabs-ovp-saved"), "the saved group in the list");
+      await settle();
+      assert.isOk(ov.panel, "the list stays open");
+      const row = ov.panel.querySelector(".btabs-ovp-saved");
+      const r = row.getBoundingClientRect();
+      const x = Math.round(r.left + r.width * 0.6);
+      const y = Math.round(r.top + r.height / 2);
+      const ev = new (win().MouseEvent)("contextmenu", { bubbles: true, cancelable: true, clientX: x, clientY: y, button: 2 });
+      row.dispatchEvent(ev);
+      assert.isTrue(ev.defaultPrevented, "the row took the right-click");
+      const el = await waitFor(() => ov.menu && ov.menu.el && ov.menu.el.isConnected && ov.menu.el, "the context menu of the saved group");
+      await settle();
+      const m = el.getBoundingClientRect();
+      const below = Math.abs(m.top - (y + 2)) <= 3;
+      const above = Math.abs(m.bottom - y) <= 4;
+      assert.isTrue(below || above, `at the pointer (menu ${Math.round(m.top)}–${Math.round(m.bottom)}, pointer ${y})`);
+      const p = ov.panel.getBoundingClientRect();
+      const left = Math.max(p.left + 6, Math.min(x, p.right - m.width - 6));
+      assert.closeTo(m.left, left, 3, "beside the pointer, inside the list");
+    }
+    finally {
+      ov.close();
+      runnerToFront();
+    }
+  });
+
   it("removes single entries of the context menu of a tab, and their separator with the last one", async function () {
     if (!SB().TabsAPI.features.menuManager) {
       this.skip();
@@ -281,45 +320,6 @@ describe("Menus card, card dots and settings page", function () {
     }
     finally {
       closeSettings();
-    }
-  });
-
-  it("opens the context menu of a saved group in the tab overview at the pointer", async function () {
-    await SB().Store.setSettings({ savedGroupsEnabled: true });
-    const docs = await openDocs(2);
-    const g = G().create([docs[0].key, docs[1].key], { name: "Kept" });
-    G().saveGroup(g.id);
-    const ov = bar().overview;
-    // The list closes when its window loses the focus (the test runner keeps it): Zotero to the front, also after a
-    // settings window of an earlier test has closed
-    win().focus();
-    await waitFor(() => win().document.hasFocus(), "Zotero's window in front", 5000).catch(() => {});
-    await settle();
-    ov.open();
-    try {
-      await waitFor(() => ov.panel && ov.panel.querySelector(".btabs-ovp-saved"), "the saved group in the list");
-      await settle();
-      assert.isOk(ov.panel, "the list stays open");
-      const row = ov.panel.querySelector(".btabs-ovp-saved");
-      const r = row.getBoundingClientRect();
-      const x = Math.round(r.left + r.width * 0.6);
-      const y = Math.round(r.top + r.height / 2);
-      const ev = new (win().MouseEvent)("contextmenu", { bubbles: true, cancelable: true, clientX: x, clientY: y, button: 2 });
-      row.dispatchEvent(ev);
-      assert.isTrue(ev.defaultPrevented, "the row took the right-click");
-      const el = await waitFor(() => ov.menu && ov.menu.el && ov.menu.el.isConnected && ov.menu.el, "the context menu of the saved group");
-      await settle();
-      const m = el.getBoundingClientRect();
-      const below = Math.abs(m.top - (y + 2)) <= 3;
-      const above = Math.abs(m.bottom - y) <= 4;
-      assert.isTrue(below || above, `at the pointer (menu ${Math.round(m.top)}–${Math.round(m.bottom)}, pointer ${y})`);
-      const p = ov.panel.getBoundingClientRect();
-      const left = Math.max(p.left + 6, Math.min(x, p.right - m.width - 6));
-      assert.closeTo(m.left, left, 3, "beside the pointer, inside the list");
-    }
-    finally {
-      ov.close();
-      runnerToFront();
     }
   });
 
