@@ -323,6 +323,28 @@ describe("Menus card, card dots and settings page", function () {
     }
   });
 
+  it("shows the entry under the pointer of a list in the preview and keeps the old value when the list closes without a choice", async function () {
+    const { root, pane } = await openSettings();
+    try {
+      pane.showTab("groups");
+      const ml = await waitFor(() => root.querySelector("menulist[data-btabs-keys='headStyle']"), "the choice of the group tab's style");
+      const heads = () => [...root.querySelectorAll(".btabs-pvframe .btabs-head:not(.btabs-pin-group)")];
+      await waitFor(() => heads().length, "group tabs in the preview");
+      const has = st => heads().every(h => h.classList.contains("btabs-st-" + st));
+      assert.isTrue(has("lightFill"), "the stored style (default)");
+      const popup = ml.menupopup || ml.querySelector("menupopup");
+      const item = popup.querySelector("menuitem[value='dot']");
+      item.dispatchEvent(new (pane.win.Event)("DOMMenuItemActive", { bubbles: true }));
+      await waitFor(() => has("dot"), "the style under the pointer in the preview");
+      assert.equal(SB().setting("headStyle"), "lightFill", "nothing is stored yet");
+      popup.dispatchEvent(new (pane.win.Event)("popuphidden"));
+      await waitFor(() => has("lightFill"), "the stored style again after closing without a choice");
+    }
+    finally {
+      closeSettings();
+    }
+  });
+
   it("keeps an empty name of a group and names it “Unnamed group” in lists", async function () {
     const docs = await openDocs(2);
     const g = G().create([docs[0].key, docs[1].key], { name: "" });

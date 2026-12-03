@@ -121,7 +121,7 @@ Object.assign(BetterTabs.PaneController.prototype, {
   menu(key, values, labelPrefix, { rerender = false } = {}) {
     values = this.levelValues(key, values);
     return this.keyed(this.menulist(values.map(v => ({ value: v, label: this.S(labelPrefix + v) })), this.SB.setting(key),
-      v => this.set(key, v, { rerender })), key);
+      v => this.set(key, v, { rerender }), key), key);
   },
 
   /** Parts as buttons, switched on in the order of the clicks; the number shows the position. */
@@ -677,7 +677,7 @@ Object.assign(BetterTabs.PaneController.prototype, {
         items.push({ value: v, label: this.S(label) });
       }
     });
-    return this.keyed(this.menulist(items, this.SB.rawSetting(key), v => this.set(key, v, { rerender: key === "memberStyle" || key === "headStyleCollapsed" })), key);
+    return this.keyed(this.menulist(items, this.SB.rawSetting(key), v => this.set(key, v, { rerender: key === "memberStyle" || key === "headStyleCollapsed" }), key), key);
   },
 
   /** Small colors of a palette; the free places of the custom palette as gray squares. */
@@ -713,6 +713,9 @@ Object.assign(BetterTabs.PaneController.prototype, {
             this.closePopover();
             this.set("groupPalette", pal.key, { rerender: true });
           },
+          // The preview shows the palette under the pointer
+          mouseenter: () => this.previewChoice("groupPalette", pal.key),
+          focus: () => this.previewChoice("groupPalette", pal.key),
         },
       }, this.h("span", { class: "btabs-pal-title", text: this.S(pal.key) }), this.paletteDots(pal.colors, pal.custom)));
     }

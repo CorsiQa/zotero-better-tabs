@@ -142,6 +142,18 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
   }
 
   update() {
+    // A value under the pointer in a list of the settings is drawn as if it were chosen (design system, preview pattern);
+    // only while this preview draws, the real tab bar keeps the stored values
+    BetterTabs.previewValues = this.pane.previewValues || null;
+    try {
+      this.draw();
+    }
+    finally {
+      BetterTabs.previewValues = null;
+    }
+  }
+
+  draw() {
     const s = this.settings();
     this.s = s;
     this.colors = BetterTabs.palette(s.groupPalette).colors;
@@ -150,7 +162,16 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
     const frame = this.renderBar(s);
     this.el.replaceChildren(frame);
     this.bindTargets(frame);
-    this.pane.win.requestAnimationFrame(() => this.afterLayout());
+    const values = this.pane.previewValues || null;
+    this.pane.win.requestAnimationFrame(() => {
+      BetterTabs.previewValues = values;
+      try {
+        this.afterLayout();
+      }
+      finally {
+        BetterTabs.previewValues = null;
+      }
+    });
   }
 
   /** Mark an element with the cards that change it ("tab:titleKey"). */

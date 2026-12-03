@@ -124,7 +124,7 @@ BetterTabs.PaneController = class {
   }
 
   /** A XUL menulist from [{ value, label }] that calls onSelect with the chosen value. */
-  menulist(items, selected, onSelect) {
+  menulist(items, selected, onSelect, previewKey = null) {
     const doc = this.doc;
     const ml = doc.createXULElement("menulist");
     const popup = doc.createXULElement("menupopup");
@@ -149,8 +149,36 @@ BetterTabs.PaneController = class {
       const item = ml.selectedItem;
       onSelect(item ? item.getAttribute("value") : null);
     });
+    // The preview shows the entry under the pointer; closed without a choice, the old value stays
+    if (previewKey) {
+      popup.addEventListener("DOMMenuItemActive", (e) => {
+        const mi = e.target && e.target.closest && e.target.closest("menuitem");
+        mi && this.previewChoice(previewKey, mi.getAttribute("value"));
+      });
+      popup.addEventListener("popuphidden", (e) => e.target === popup && this.endPreviewChoice());
+    }
     this.SB.setTimeout(() => this.selectMenu(ml, selected), 0);
     return ml;
+  }
+
+  /**
+   * Preview of a choice before it is made (design system “Better for Zotero”, preview pattern): the previews of the page
+   * draw value for key while the pointer is on it in a list; endPreviewChoice() returns to the stored values.
+   */
+  previewChoice(key, value) {
+    const cur = this.previewValues;
+    if (cur && cur[key] === value) {
+      return;
+    }
+    this.previewValues = { [key]: value };
+    this.refreshPreviews();
+  }
+
+  endPreviewChoice() {
+    if (this.previewValues) {
+      this.previewValues = null;
+      this.refreshPreviews();
+    }
   }
 
   selectMenu(ml, value) {
@@ -1371,6 +1399,7 @@ BetterTabs.PaneController = class {
 
   // --- Popover (palette menu) -----------------------------------------
   closePopover() {
+    this.endPreviewChoice();
     if (this.popover) {
       this.popover.cleanup();
       this.popover.el.remove();

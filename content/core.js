@@ -439,6 +439,10 @@ var BetterTabs = {
   },
 
   rawSetting(key) {
+    // While the preview of the settings draws a value under the pointer in a list (it is not chosen yet)
+    if (this.previewValues && key in this.previewValues) {
+      return this.previewValues[key];
+    }
     const s = this.Store && this.Store.data ? this.Store.data.settings : {};
     if (key in s) {
       return s[key];
