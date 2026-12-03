@@ -9,7 +9,10 @@ Changes for the next release are collected here. The section is renamed to the v
 
 ### New
 - **Tab of a collapsed group beside it:** a tab of a collapsed group that you select (vertical list, keyboard) appears beside its group tab; the group stays collapsed (Groups → Groups, on by default). Such a tab, and the open tab of a pinned group, shows its group: like the tabs of the group, a border, a light fill or a bar below (Groups → Look → Tab shown alone).
-- **Groups without a name:** an empty name is kept. The group tab is a square with the group icon or only its marking; a pinned group shows the group icon instead of an initial and does not unfold; lists and menus say “Unnamed group”.
+- **Groups without a name:** an empty name is kept. The group tab is the square of a pinned group (same size) with the group icon or, while the icon is off, the number of its tabs; a pinned group shows the group icon instead of an initial and does not unfold; lists and menus say “Unnamed group”.
+- **New groups start without a name:** a group made by dropping a tab on a tab, from the context menu, with the shortcut or in the tab overview opens its name field (hint “Name”); without a name typed it stays unnamed. “Group 1” and the like are gone.
+- **Preview of a choice:** the lists of the settings (styles, labels, palettes) show the entry under the pointer in the tab bar preview; closed without a choice, the old value stays.
+- **Group icon “Off”:** the icon is a basic setting with six segments, “Off” last.
 - **Project scaffold:** plugin manifest for Zotero 10 and 11, bootstrap, settings store (`settings.json` in the Zotero data directory), English and German translations, Fluent file for menus, build and release scripts.
 - **Settings page** in the style of Better Annotations with the tabs Tabs, Groups, Pop-ups, General and About. All functions of the roadmap have their cards and defaults already; cards of functions that have no effect yet are marked “Planned” with their roadmap ID.
 - **Live preview** of the tab bar on the tabs Tabs, Groups and Vertical Tabs: labels, widths, text size, library tab, icon, two lines, alignment, separators, pinned tabs and groups, group styles collapsed and expanded, member tabs, counts, palettes and the vertical list of a collapsed group.
@@ -120,6 +123,9 @@ Changes for the next release are collected here. The section is renamed to the v
 - The card “More Plugins” takes names, texts and logos from `design/family.json` of the design system (`scripts/sync-family.mjs` generates `content/family.js`); Better Reader shows its new logo (salmon pink, a magnifier with rim, glass and handle).
 
 ### Changed
+- **Design system “Better for Zotero”:** the settings page uses the family kit (frame, controls, menus, shared texts); see docs/design-audit.md. Header with the logo at the top, segments with a hover state, slider handle in Zotero's accent color, one shadow for floating elements, palette swatches 10 px, version pill and badges with radius 9 and Zotero's status colors, font sizes that follow Zotero's font size, transitions that follow “Timing and Animations”.
+- **Card Look:** rows without headings (group tab, tabs of the group, icon, color palette, number of tabs, tab shown alone); Advanced: strength, opacity, collapsed group tab (“Same as expanded” first), space between groups. Data version 10 turns the checkboxes “Icon in the group tab” and “Different look while collapsed” into these choices (the old settings.json stays as settings.json.bak).
+- **Close button when resting on a group tab:** centered in the square of a group without a name, like a pinned group; without the group icon at the end of the group tab, with the name fading below it.
 - **Strength of the markings:** five steps from 1 to 3 px (half a pixel per step, default 2 px); bars, lines and borders inside and outside are equally thick. Stored strengths keep their width.
 - The selected tab of a pinned group stands directly beside the group, among the pinned tabs, not between the other tabs.
 - The highlight of the open pinned group uses the strength and color of the markings (ring like “Border outside”, bar like “Bar below”).
@@ -195,6 +201,9 @@ Changes for the next release are collected here. The section is renamed to the v
 - **Order of choices:** scales keep their natural order (small to large, short to long, left to right); every other choice starts with its default and ends with “Off” or “None”. Unfolding: Push / Overlay / Off; highlight of the open pinned group: Ring / Stronger Fill / Bar Below / None; list size: Small / Normal; tab overview: Left / Right. The style menus of groups start with the group of the default and end with “None”.
 - The widths of “Flexible” are named in the explanation (ⓘ) of the row “Width”, no longer in a line below it.
 ### Fixed
+- “Manage Plugins…” in the conflict warning did nothing (Zotero 7 and later); it opens Zotero's plugin list now.
+- The settings window became wider when the pointer only rested on “Better Tabs” in the list of settings (Zotero loads the page early); it changes its size only when the page is shown.
+- “More plugins”: an installed plugin that is not published yet shows “Installed” and its logo in color.
 - A pinned tab that unfolds (“Push”) showed its icon twice, once in the middle.
 - Dragging the edge of the library tab (or of the search field) moved the whole Zotero window.
 - Keyboard shortcuts follow the keyboard layout: on a German keyboard Ctrl+Z was read as Ctrl+Y (also when recording a shortcut).
@@ -236,6 +245,7 @@ Changes for the next release are collected here. The section is renamed to the v
 - Zotero 11: the entries of Better Tabs were missing in the context menu of a tab; Zotero's own “Pin Tab” is hidden while Better Tabs shows its entry, so that the menu has one.
 - Widths kept while closing tabs with the mouse now end as soon as a tab opens, not only when the pointer leaves the tab bar; until then flexible tabs did not scroll.
 ### Development
+- **Family kit:** `scripts/sync-family-kit.mjs`, `scripts/check-family-kit.mjs`, `content/family-ui.js`, `content/family-strings.js` from CorsiQa/better-for-zotero; `scripts/check-design.mjs` from Better Annotations checks every file of `content/`. Both run in the test, release and publish workflows (`npm run check:design`). `content/menu-style.js` is gone (Kit.menuCSS()).
 - **Automatic tests:** fast Node tests of the settings store (validation, migration, only changed values), the data model of the groups, undo, labels, search and shortcuts, and tests in a real Zotero with zotero-plugin-scaffold, Mocha and Chai that open PDFs and check the tab bar (groups, collapsing, pinning, closing, undo, shortcuts, labels, search) in the DOM, in `groups.json` and in `settings.json`. GitHub Actions runs them on every push on Linux with Zotero's release and beta channel, and weekly or by hand on Windows. Node and the test tools are development tools only; the `.xpi` is unchanged.
 - **Automatic tests, second stage:** dragging in the tab bar (reorder, into and out of groups, grouping by resting on a tab, whole groups, marked tabs, pin and unpin) and document windows (Zotero 10: tab bar in reader windows, window groups by dragging, switching, closing, dragging back onto the main tab bar; Zotero 11: a second main window). The test runner collects garbage between tests and keeps the last log lines of Better Tabs for failed tests.
 - **Automatic tests, third stage:** the card Menus (entries of the tab, collection and View menus removed one by one, separators), the dot in the head of a card with its switch and reset, the preview on General, the widths of “Flexible” in the info, the context menu of a saved group at the pointer, groups without a name, the tab beside its collapsed group and flexible widths.

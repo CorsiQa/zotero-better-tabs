@@ -1522,7 +1522,7 @@ ${BetterTabs.PreviewPicker.CSS}
         // Without the group icon: at the end of the group tab, where tabs have their close button; the name fades out
         // below it and the number of tabs gives way, so that nothing moves
         btn.style.insetInlineEnd = Math.max(4, (parseFloat(this.win.getComputedStyle(host).paddingInlineEnd) || 8) - 4) + "px";
-        btn.classList.add("btabs-hclose-solid", "btabs-hclose-end");
+        btn.classList.add("btabs-hclose-end");
         host.classList.add("btabs-hb-end");
       }
     }
