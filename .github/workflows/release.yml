@@ -44,6 +44,11 @@ jobs:
       - name: Check translations
         run: node scripts/check-locales.mjs
 
+      - name: Check the family kit and the design rules
+        run: |
+          node scripts/check-family-kit.mjs
+          node scripts/check-design.mjs
+
       - name: Build
         run: node scripts/build.mjs
 

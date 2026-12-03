@@ -25,7 +25,7 @@ BetterTabs.ColorPicker = class {
   constructor(host, { color, onInput, onDone, onRemove = null }) {
     this.host = host;
     this.onRemove = onRemove;
-    this.initial = BetterTabs.normalize(color) || "#2ea8e5";
+    this.initial = BetterTabs.normalize(color) || BetterTabs.Design.color("zotero-blue");
     this.color = this.initial;
     this.hsv = BetterTabs.hexToHsv(this.initial);
     this.onInput = onInput;
@@ -230,8 +230,8 @@ BetterTabs.Swatches = {
     return `
 ${s}.btabs-sw { appearance: none; -moz-appearance: none; box-sizing: border-box; flex: none; display: inline-flex; align-items: center; justify-content: center;
   width: 16px; height: 16px; margin: 0; padding: 0; border: 0; border-radius: 4px; background: var(--c);
-  box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); color: var(--c-text, #fff); cursor: pointer; }
-${s}.btabs-sw:hover { box-shadow: inset 0 0 0 1px rgba(0,0,0,.4); }
+  box-shadow: inset 0 0 0 1px var(--btabs-swatch-line); color: var(--c-text, #fff); cursor: pointer; }
+${s}.btabs-sw:hover { box-shadow: inset 0 0 0 1px var(--btabs-swatch-line-hover); }
 ${s}.btabs-sw:focus-visible { outline: 2px solid var(--color-accent, var(--accent-blue, #4072e5)); outline-offset: 1px; }
 ${s}.btabs-sw > svg { display: block; }
 ${s}.btabs-sw-custom { background: var(--fill-quarternary, rgba(0,0,0,.12)); color: var(--fill-primary, #333); box-shadow: none; }
@@ -264,23 +264,23 @@ BetterTabs.GroupPanel = {
 ${BetterTabs.Swatches.css("")}
 .btabs-cp { display: flex; flex-direction: column; gap: 7px; padding: 2px 12px 8px; }
 .btabs-cp-sv { position: relative; height: 112px; border-radius: 5px; cursor: crosshair; touch-action: none;
-  background-image: linear-gradient(to top, #000, rgba(0,0,0,0)), linear-gradient(to right, #fff, rgba(255,255,255,0)); }
+  background-image: linear-gradient(to top, #000, rgba(0,0,0,0)), linear-gradient(to right, #fff, rgba(255,255,255,0)); } /* design-allow: color model of the color picker */
 .btabs-cp-hue { position: relative; height: 10px; border-radius: 5px; cursor: pointer; touch-action: none;
-  background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); }
+  background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); } /* design-allow: color model of the color picker */
 .btabs-cp-knob { position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; box-sizing: border-box;
-  border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.4), 0 1px 3px rgba(0,0,0,.4); pointer-events: none; }
+  border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.4), 0 1px 3px rgba(0,0,0,.4); pointer-events: none; } /* design-allow: knob visible on every color of the picker */
 .btabs-cp-hue .btabs-cp-knob { top: 50%; }
 .btabs-cp-row { display: flex; align-items: center; gap: 5px; }
-.btabs-cp-preview { display: flex; flex: none; width: 30px; height: 20px; border-radius: 4px; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
+.btabs-cp-preview { display: flex; flex: none; width: 30px; height: 20px; border-radius: 4px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--btabs-swatch-line); }
 .btabs-cp-preview > span { flex: 1; }
-.btabs-cp-hex { width: 7ch; flex: 1 1 7ch; min-width: 0; height: 22px; box-sizing: border-box; margin: 0; padding: 1px 5px; font: 11.5px ui-monospace, Menlo, Consolas, monospace;
+.btabs-cp-hex { width: 7ch; flex: 1 1 7ch; min-width: 0; height: 22px; box-sizing: border-box; margin: 0; padding: 1px 5px; font: calc(11.5px * var(--btabs-fs, 1)) ui-monospace, Menlo, Consolas, monospace;
   color: var(--fill-primary, #1a1a1a); border-radius: 4px; border: 1px solid var(--fill-quarternary, rgba(0,0,0,.18)); background: var(--material-button, #fff); outline: none; box-shadow: none; }
 .btabs-cp-hex:focus { border-color: var(--btabs-accent); }
 .btabs-cp-btn { appearance: none; -moz-appearance: none; flex: none; margin: 0; padding: 1px 8px; min-height: 22px; font: inherit; color: inherit; border-radius: 4px;
   border: 1px solid var(--fill-quarternary, rgba(0,0,0,.18)); background: var(--material-button, #fff); }
 .btabs-cp-btn:hover { background: color-mix(in srgb, var(--material-button, #fff) 90%, var(--fill-primary, #000)); }
-.btabs-cp-done { background: var(--accent-blue, #4072e5); border-color: transparent; color: #fff; }
-.btabs-cp-done:hover { background: color-mix(in srgb, var(--accent-blue, #4072e5) 88%, #000); }
+.btabs-cp-done { background: var(--color-accent, var(--accent-blue, #4072e5)); border-color: transparent; color: var(--btabs-on-accent); }
+.btabs-cp-done:hover { filter: brightness(.92); }
 .btabs-cp-native { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .btabs-cp-label { color: var(--fill-secondary, #666); font-size: .92em; }
 /* Choice of the palette: a dropdown that shows the colors of each palette */
@@ -293,7 +293,7 @@ ${BetterTabs.Swatches.css("")}
 .btabs-cp-pal > svg { flex: none; color: var(--fill-secondary, #666); transition: transform .12s ease-out; }
 .btabs-cp-pal[aria-expanded="true"] > svg { transform: rotate(180deg); }
 .btabs-cp-mini { display: flex; gap: 2px; flex: none; }
-.btabs-cp-mini > span { width: 10px; height: 10px; border-radius: 3px; background: var(--c); box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
+.btabs-cp-mini > span { width: 10px; height: 10px; border-radius: 3.5px; background: var(--c); box-shadow: inset 0 0 0 1px var(--btabs-swatch-line); }
 .btabs-cp-mini > span.btabs-cp-free { background: var(--fill-quarternary, rgba(0,0,0,.12)); box-shadow: none; }
 .btabs-cp-pals { display: flex; flex-direction: column; padding: 3px; border-radius: 6px; border: 1px solid var(--fill-quarternary, rgba(0,0,0,.14));
   background: var(--material-button, #fff); }

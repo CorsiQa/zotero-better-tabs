@@ -216,7 +216,7 @@ BetterTabs.DocumentAPI = {
     await this.query("pdf.renderAnnotations", {
       libraryID: 0,
       buf,
-      annotations: [{ id: key, color: "#000000", position: { pageIndex, rects: [rect] } }],
+      annotations: [{ id: key, color: "#000000", position: { pageIndex, rects: [rect] } }], // design-allow: data of a hidden annotation used to render a page region
     }, [buf]);
     const png = this._captured.get(key);
     this._captured.delete(key);

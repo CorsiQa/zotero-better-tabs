@@ -55,7 +55,7 @@ ${scope} .tab-bar-inner-container { display: flex; }
 ${scope} .tab { box-sizing: border-box; max-width: 200px; flex: 1 1 200px; position: relative; color: var(--fill-primary); text-align: center; min-width: 100px;
   height: 28px; line-height: 16px; padding-inline-end: 22px; padding-inline-start: 6px; display: flex; align-items: center; border-radius: 5px;
   transition: background-color .1s ease-out; cursor: default; }
-${scope} .tab.selected { background: var(--material-button, #fff); box-shadow: 0 0 0 .5px rgba(0,0,0,.05), 0 .5px 2.5px 0 rgba(0,0,0,.3); }
+${scope} .tab.selected { background: var(--material-button, #fff); box-shadow: ${BetterTabs.Marks.SEL}; }
 ${scope} .tab:not(.selected):hover { background-color: var(--fill-quinary, rgba(0,0,0,.05)); }
 ${scope} .tab:first-child { padding: 6px; }
 ${scope} .tab:first-child .tab-close { display: none; }
@@ -106,7 +106,7 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
 .btabs-pvframe .btabs-bar:not([data-icon-color="zotero"]) .btabs-lib .btabs-pv-z-collection { background: var(--btabs-icon-color) !important;
   mask: url("chrome://zotero/skin/collection-tree/16/light/collection.svg") center / contain no-repeat; }
 /* Without the shadow of the selected tab (setting) */
-.btabs-pvframe .btabs-bar.btabs-nosel { --btabs-sel: 0 0 #0000; }
+.btabs-pvframe .btabs-bar.btabs-nosel { --btabs-sel: 0 0 transparent; }
 .btabs-pvframe .btabs-bar.btabs-nosel:not(.btabs-frame) .tab.selected:not([class*='btabs-st-']) { box-shadow: none; }
 /* Space before the library tab as in Zotero's tab bar */
 #btabs-root .btabs-pvframe .btabs-fixed { padding-inline-start: 6px; }

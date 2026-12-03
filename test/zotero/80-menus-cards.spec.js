@@ -250,6 +250,37 @@ describe("Menus card, card dots and settings page", function () {
     }
   });
 
+  it("does not resize the settings window while Zotero only preloads the page (pointer on its entry)", async function () {
+    closeSettings();
+    await waitFor(() => !Services.wm.getMostRecentWindow("zotero:pref"), "no settings window");
+    win().Zotero.Utilities.Internal.openPreferences("zotero-prefpane-general");
+    const pw = await waitFor(() => {
+      const w = Services.wm.getMostRecentWindow("zotero:pref");
+      return w && w.document.readyState === "complete" && w.Zotero_Preferences && w.Zotero_Preferences.navigation ? w : null;
+    }, "Zotero's settings window", 20000);
+    try {
+      pw.resizeTo(700, pw.outerHeight);
+      await waitFor(() => Math.abs(pw.outerWidth - 700) < 30, "the narrow window");
+      const width = pw.outerWidth;
+      const entry = await waitFor(() => [...pw.document.querySelectorAll("richlistitem")].find(i => i.value === SB().PANE_ID),
+        "the entry of Better Tabs");
+      entry.dispatchEvent(new pw.MouseEvent("mouseover", { bubbles: true }));
+      const root = await waitFor(() => {
+        const r = pw.document.getElementById("btabs-root");
+        return r && r.hasAttribute("data-ready") ? r : null;
+      }, "the preloaded page", 20000);
+      await new Promise(r => pw.setTimeout(r, 600));
+      assert.equal(root.getClientRects().length, 0, "the page is not shown yet");
+      assert.closeTo(pw.outerWidth, width, 2, "the window keeps its width while the page is only preloaded");
+      // Shown: now the window makes room for the page
+      pw.Zotero_Preferences.navigation.value = SB().PANE_ID;
+      await waitFor(() => pw.outerWidth > width + 20, "the window to make room for the page", 10000);
+    }
+    finally {
+      closeSettings();
+    }
+  });
+
   it("opens the context menu of a saved group in the tab overview at the pointer", async function () {
     await SB().Store.setSettings({ savedGroupsEnabled: true });
     const docs = await openDocs(2);

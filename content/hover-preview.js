@@ -441,18 +441,18 @@ BetterTabs.HoverPreview = class {
 .btabs-hp-fig.btabs-hps { background: var(--fill-quinary, #e8e8e8); }
 .btabs-hps-scroll { position: absolute; inset: 0; overflow-x: hidden; overflow-y: scroll; scrollbar-width: none; overscroll-behavior: contain; }
 .btabs-hps-track { position: relative; }
-.btabs-hps-page { position: absolute; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.08); overflow: hidden; }
+.btabs-hps-page { position: absolute; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.08); overflow: hidden; } /* design-allow: white paper of a PDF page */
 .btabs-hps-page > img { display: block; width: 100%; height: auto; }
-.btabs-hps-page.btabs-hps-wait { background: #fff linear-gradient(var(--fill-quinary, rgba(127,127,127,.12)), var(--fill-quinary, rgba(127,127,127,.12))); }
+.btabs-hps-page.btabs-hps-wait { background: #fff linear-gradient(var(--fill-quinary, rgba(127,127,127,.12)), var(--fill-quinary, rgba(127,127,127,.12))); } /* design-allow: white paper of a PDF page */
 .btabs-hps-no { position: absolute; left: 6px; bottom: 6px; z-index: 1; padding: 1px 6px; border-radius: 5px; font: message-box; font-size: 11px;
   line-height: 16px; color: var(--fill-secondary, #666); background: color-mix(in srgb, var(--fill-primary, #000) 9%, var(--material-button, #fff));
   pointer-events: none; font-variant-numeric: tabular-nums; }
 .btabs-hp { position: fixed; z-index: 2147483646; pointer-events: none; box-sizing: border-box; padding: 5px; border-radius: 8px;
   background-color: Canvas; background-image: linear-gradient(var(--material-menu, Canvas), var(--material-menu, Canvas));
-  border: var(--material-border-quarternary, 1px solid rgba(127,127,127,.35)); box-shadow: 0 8px 24px rgba(0,0,0,.22);
+  border: var(--material-border-quarternary, 1px solid rgba(127,127,127,.35)); box-shadow: var(--btabs-shadow-float);
   opacity: 0; transition: opacity .12s ease-out; }
 .btabs-hp.btabs-hp-on { opacity: 1; }
-.btabs-hp-fig { position: relative; display: block; overflow: hidden; border-radius: 4px; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.08); }
+.btabs-hp-fig { position: relative; display: block; overflow: hidden; border-radius: 4px; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.08); } /* design-allow: white paper of a PDF page */
 .btabs-hp-fig > img { display: block; position: absolute; left: 0; top: 0; max-width: none; }
 .btabs-hp-fig.btabs-hp-contain > img { position: static; width: 100%; height: 100%; object-fit: contain; }
 .btabs-tip.btabs-tip-hp { width: var(--btabs-hp-w); box-sizing: content-box; max-width: none; }
@@ -846,19 +846,19 @@ BetterTabs.PreviewPicker = {
   },
 
   CSS: `
-.btabs-pick { position: fixed; z-index: 2147483646; cursor: crosshair; background: rgba(0,0,0,.18); -moz-window-dragging: no-drag; }
+.btabs-pick { position: fixed; z-index: 2147483646; cursor: crosshair; background: rgba(0,0,0,.18); -moz-window-dragging: no-drag; } /* design-allow: page dimmed while a region is chosen (design audit, exception A3) */
 .btabs-pick-box { position: absolute; border: 1.5px solid var(--btabs-accent, #027b6f); border-radius: 2px; pointer-events: none;
-  box-shadow: 0 0 0 9999px rgba(0,0,0,.25); background: transparent; }
+  box-shadow: 0 0 0 9999px rgba(0,0,0,.25); background: transparent; } /* design-allow: page dimmed around the chosen region (exception A3) */
 .btabs-pick.btabs-pick-drawing { background: transparent; }
 .btabs-pick-hint { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 10px;
   padding: 6px 8px 6px 12px; border-radius: 8px; font: message-box; color: var(--fill-primary, MenuText); pointer-events: auto; cursor: default;
   background-color: Canvas; background-image: linear-gradient(var(--material-menu, Canvas), var(--material-menu, Canvas));
-  border: var(--material-border-quarternary, 1px solid rgba(127,127,127,.35)); box-shadow: 0 8px 24px rgba(0,0,0,.22); white-space: nowrap; }
+  border: var(--material-border-quarternary, 1px solid rgba(127,127,127,.35)); box-shadow: var(--btabs-shadow-float); white-space: nowrap; }
 .btabs-pick-hint button { appearance: none; margin: 0; padding: 2px 10px; font: inherit; color: inherit; border-radius: 5px;
   border: 1px solid var(--fill-quarternary, rgba(0,0,0,.25)); background: var(--material-button, ButtonFace); }
 .btabs-pick-done { position: fixed; z-index: 2147483646; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 8px 14px; border-radius: 8px;
   font: message-box; pointer-events: none; background-color: Canvas; color: var(--fill-primary, MenuText);
-  border: var(--material-border-quarternary, 1px solid rgba(127,127,127,.35)); box-shadow: 0 8px 24px rgba(0,0,0,.22); }
+  border: var(--material-border-quarternary, 1px solid rgba(127,127,127,.35)); box-shadow: var(--btabs-shadow-float); }
 `,
 
   /** Start choosing for a tab (its reader is opened and selected first). */

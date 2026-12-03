@@ -823,8 +823,10 @@ BetterTabs.PaneController = class {
     this.root.setAttribute("data-ready", "1");
     this.injectStyle();
     this.render();
-    // After the first layout: room for the whole width of the page and three quarters of the screen's height
-    this.win.requestAnimationFrame(() => this.win.setTimeout(() => this.fitWindow(), 0));
+    // After the first layout: room for the whole width of the page and three quarters of the screen's height. Zotero
+    // loads a pane already when the pointer rests on its entry in the list (preferences.js, _handleNavigationMouseOver);
+    // the window changes its size only once the pane is shown (Zotero sends “showing” to the children of the pane)
+    this.fitWhenShown();
     this._unlisten = this.Store.onChange(what => this.onStoreChange(what));
     this._unlistenUpdates = this.SB.Updates.onChange(() => this.updateBadge());
     this._unlistenConflicts = this.SB.Conflicts.onChange(() => this.renderConflictWarning());
@@ -843,10 +845,29 @@ BetterTabs.PaneController = class {
    * Zotero's list of panes) and at least two thirds of the screen high,
    * within the screen. Never smaller than it is; a maximized window stays.
    */
+  /** Fits the window once, when the page is shown for the first time (not while Zotero only preloads it). */
+  fitWhenShown() {
+    const shown = () => this.root.isConnected && this.root.getClientRects().length > 0;
+    const fit = () => this.win.requestAnimationFrame(() => this.win.setTimeout(() => this.fitWindow(), 0));
+    if (shown()) {
+      fit();
+      return;
+    }
+    const onShowing = (e) => {
+      if (e.target && e.target.contains && e.target.contains(this.root)) {
+        this.win.removeEventListener("showing", onShowing, true);
+        fit();
+      }
+    };
+    // Capture: “showing” does not bubble
+    this.win.addEventListener("showing", onShowing, true);
+  }
+
   fitWindow() {
     const win = this.win;
     try {
-      if (!this.root.isConnected || win.windowState === win.STATE_MAXIMIZED || win.windowState === win.STATE_FULLSCREEN) {
+      if (!this.root.isConnected || !this.root.getClientRects().length
+        || win.windowState === win.STATE_MAXIMIZED || win.windowState === win.STATE_FULLSCREEN) {
         return;
       }
       const r = this.root.getBoundingClientRect();
@@ -1092,12 +1113,15 @@ BetterTabs.PaneController = class {
           this.h("ul", { class: "btabs-fam-points" }, (text(p.features) || []).map(t => this.h("li", { text: t })))),
         this.h("div", { class: "btabs-fam-act" }, action));
       list.append(item);
-      // Installed already: the badge says so instead of the button's invitation
-      !soon && this.isInstalled(p.id).then((on) => {
+      // Installed already, also before it is published (a test version): badge “Installed” and the logo in color; the
+      // button of a plugin that is not published stays disabled
+      this.isInstalled(p.id).then((on) => {
         if (on && item.isConnected) {
           status.textContent = S("famInstalled");
           status.hidden = false;
           status.classList.add("btabs-fam-on");
+          item.classList.remove("btabs-fam-soon");
+          item.removeAttribute("aria-disabled");
         }
       });
     }

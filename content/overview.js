@@ -43,13 +43,13 @@ BetterTabs.Overview = class {
 .btabs-ov-part.btabs-ov-list { padding: 0 6px; }
 .btabs-ov-part:hover { background: var(--fill-quinary, rgba(0,0,0,.07)); }
 .btabs-ov-part:focus { outline: none; }
-.btabs-ov-part:focus-visible { outline: var(--focus-border, 2px solid var(--accent-blue)); outline-offset: -1px; }
+.btabs-ov-part:focus-visible { outline: 2px solid var(--color-accent, var(--accent-blue, #4072e5)); outline-offset: -1px; }
 /* The line between the parts: from top to bottom as the line between field and button */
 .btabs-ov-sep { flex: none; align-self: stretch; width: 1px; margin: 0 var(--btabs-ov-inset); background: var(--fill-quarternary, rgba(0,0,0,.15)); }
 .btabs-ovp:focus { outline: none; }
 .btabs-ov .btabs-ov-count { display: block; min-width: 1ch; text-align: center; }
 /* Stack in the color of the library icon (setting “Color of the icons”) */
-.btabs-ov .btabs-ov-stack, .btabs-ovp-tool .btabs-ov-stack { color: var(--btabs-icon-color, var(--accent-blue)); }
+.btabs-ov .btabs-ov-stack, .btabs-ovp-tool .btabs-ov-stack { color: var(--btabs-icon-color, var(--color-accent, var(--accent-blue, #4072e5))); }
 /* A filter hides tabs: a dot on the button */
 .btabs-filtering .btabs-ov::after { content: ""; position: absolute; top: 2px; inset-inline-end: 2px; width: 6px; height: 6px; border-radius: 50%;
   background: var(--btabs-accent); box-shadow: 0 0 0 1.5px var(--material-button); }
@@ -59,7 +59,7 @@ BetterTabs.Overview = class {
 .btabs-ovp { position: fixed; z-index: 2147483645; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; width: 380px; padding: 8px;
   max-height: calc(100vh - 16px); border-radius: 8px; overflow: visible; font: menu; color: var(--fill-primary, MenuText);
   background-color: Canvas; background-image: linear-gradient(var(--material-sidepane, Canvas), var(--material-sidepane, Canvas));
-  border: var(--material-border-quarternary, 1px solid rgba(127,127,127,.35)); box-shadow: 0 8px 24px rgba(0,0,0,.24); -moz-window-dragging: no-drag; }
+  border: var(--material-border-quarternary, 1px solid rgba(127,127,127,.35)); box-shadow: var(--btabs-shadow-float); -moz-window-dragging: no-drag; }
 /* Search field: magnifier and text inside one rounded frame; the text field itself has no look of its
    own (no-native, no border, no background), so it blends into the frame as the name field of a group tab.
    The frame shows the focus ring in Zotero's accent color. */
@@ -139,11 +139,11 @@ BetterTabs.Overview = class {
 .btabs-ovp-tool:hover { background: var(--fill-quinary, rgba(0,0,0,.07)); color: var(--fill-primary); }
 .btabs-ovp-tool.btabs-on { background: var(--fill-quarternary, rgba(0,0,0,.12)); color: var(--fill-primary); }
 .btabs-ovp-tool.btabs-active-filter::after { content: ""; position: absolute; top: 3px; inset-inline-end: 3px; width: 6px; height: 6px; border-radius: 50%;
-  background: var(--btabs-accent, var(--accent-blue)); box-shadow: 0 0 0 1.5px var(--material-sidepane, Canvas); }
-.btabs-ovp-tool:focus-visible { outline: var(--focus-border, 2px solid var(--accent-blue)); outline-offset: -2px; }
+  background: var(--btabs-accent, var(--color-accent, var(--accent-blue, #4072e5))); box-shadow: 0 0 0 1.5px var(--material-sidepane, Canvas); }
+.btabs-ovp-tool:focus-visible { outline: 2px solid var(--color-accent, var(--accent-blue, #4072e5)); outline-offset: -2px; }
 .btabs-ovp-menu { position: absolute; z-index: 3; min-width: 220px; max-width: 300px; overflow-y: auto; scrollbar-width: thin; }
 .btabs-mi .btabs-ovp-dot { flex: none; }
-.btabs-ovp-mhint { padding: 4px 9px 2px 33px; font-size: 11px; color: var(--fill-secondary, GrayText); white-space: normal; }
+.btabs-ovp-mhint { padding: 4px 9px 2px 33px; font-size: calc(11px * var(--btabs-fs, 1)); color: var(--fill-secondary, GrayText); white-space: normal; }
 .btabs-ovp-mhint.btabs-ovp-mnote { padding-top: 0; margin-top: -2px; }
 /* Tags and rankings: one line until opened, then indented below it */
 .btabs-mi-expander .btabs-mi-chev { flex: none; margin-inline-start: 6px; color: var(--fill-secondary, GrayText); transform: rotate(-90deg); transition: transform .12s ease-out; }

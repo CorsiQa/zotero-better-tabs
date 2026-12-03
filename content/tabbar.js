@@ -191,6 +191,7 @@ BetterTabs.TabBar = class {
     this.style?.remove();
     this.container?.classList.remove("btabs-active", ...this.heightClasses());
     this.doc?.documentElement.classList.remove("btabs-still");
+    this.doc?.documentElement.style.removeProperty("--btabs-fs");
     this.nodes.clear();
     this.heads.clear();
     this.pinNodes.clear();
@@ -244,17 +245,18 @@ BetterTabs.TabBar = class {
   accentCSS() {
     const mode = this.setting("accentMode");
     if (mode === "zotero") {
-      return ".btabs-bar { --btabs-accent: var(--accent-blue, #4072e5); }";
+      // The choice “Zotero Blue” of the card Colors is Zotero's blue itself, not the system's accent color
+      return ".btabs-bar { --btabs-accent: var(--accent-blue, #4072e5); }"; // design-allow: choice “Zotero Blue” (card Colors)
     }
     if (mode === "gray") {
       return ".btabs-bar { --btabs-accent: var(--fill-secondary, #8c8c8c); }";
     }
     if (mode === "custom") {
-      return `.btabs-bar { --btabs-accent: ${this.SB.normalize(this.setting("accentColor")) || "#027b6f"}; }`;
+      return `.btabs-bar { --btabs-accent: ${this.SB.normalize(this.setting("accentColor")) || this.SB.Design.color("brand", "light")}; }`;
     }
     const D = this.SB.Design;
-    const light = (D && D.color && D.color("brand", "light")) || "#027b6f";
-    const dark = (D && D.color && D.color("brand", "dark")) || "#39c5b3";
+    const light = D.color("brand", "light");
+    const dark = D.color("brand", "dark");
     return `.btabs-bar { --btabs-accent: ${light}; }
 @media (prefers-color-scheme: dark) { .btabs-bar { --btabs-accent: ${dark}; } }`;
   }
@@ -287,6 +289,8 @@ BetterTabs.TabBar = class {
     const motion = this.SB.motionAllowed(this.win);
     bar.style.setProperty("--btabs-anim", (motion ? s("animationDuration") : 0) + "ms");
     this.doc.documentElement.classList.toggle("btabs-still", !motion);
+    // Text of the own pop-ups follows Zotero's font size (family kit 1.1.0)
+    this.doc.documentElement.style.setProperty("--btabs-fs", String(this.SB.Kit.fontScale(this.doc.documentElement)));
     bar.style.setProperty("--btabs-icon-custom", icon.color);
     // Pinned zone before or after the strip
     if (s("pinAlign") === "end") {
@@ -316,7 +320,12 @@ BetterTabs.TabBar = class {
     const [libMin, libMax] = path ? [140, 340] : [90, 240];
     // Better Tabs' button replaces Zotero's “List All Tabs”; with “Zotero's button” the plugin shows none
     const hideZoteroMenu = s("overviewEnabled");
+    const Kit = this.SB.Kit;
     return `
+/* Values of the design system for the elements of Better Tabs in the window (the settings page sets its own) */
+:root { --btabs-shadow-float: ${this.SB.Design.shared.shadow["shadow-float"]}; --btabs-shadow-tip: ${Kit.UI.tip}; --btabs-shadow-knob: ${Kit.UI.knob};
+  --btabs-on-accent: ${Kit.UI.onAccent}; --btabs-swatch-line: ${Kit.UI.swatchLine}; --btabs-swatch-line-hover: ${Kit.UI.swatchLineHover};
+  --btabs-tab-shadow: ${this.SB.Marks.SEL}; }
 #tab-bar-container.btabs-active > :not(.btabs-bar) { display: none !important; }
 #tab-bar-container.btabs-active { min-height: ${tabH + 8}px; }
 /* While a panel of the plugin is open the window frame takes no clicks, so a click on the tab bar or title bar closes it */
@@ -354,7 +363,7 @@ ${size.icon !== 1 ? `.btabs-bar .tab-icon, .btabs-bar .btabs-pin-icon, .btabs-ov
   background-color: color-mix(in srgb, var(--btabs-accent) 10%, var(--material-tabbar)); }
 .btabs-bar .tab.btabs-marked.selected { background-color: var(--material-button); }
 /* Without the shadow of the selected tab (setting): only its white surface stays */
-.btabs-bar.btabs-nosel { --btabs-sel: 0 0 #0000; }
+.btabs-bar.btabs-nosel { --btabs-sel: 0 0 transparent; }
 .btabs-bar.btabs-nosel:not(.btabs-frame) .tab.selected:not([class*='btabs-st-']), .btabs-bar.btabs-nosel:not(.btabs-frame) .tab.btabs-pv-sel:not([class*='btabs-st-']) { box-shadow: none !important; }
 /* T3: icon of the document type */
 .btabs-noicon .btabs-strip > .tab .tab-icon { display: none; }
@@ -387,7 +396,7 @@ ${size.icon !== 1 ? `.btabs-bar .tab-icon, .btabs-bar .btabs-pin-icon, .btabs-ov
 .btabs-libpop { display: none; }
 .btabs-lib-expand .tab.btabs-lib .btabs-libpop { display: flex; align-items: center; gap: 4px; position: absolute; inset-inline-start: 0; top: 0; height: 100%;
   box-sizing: border-box; padding: 0 10px 0 6px; width: max-content; max-width: calc(100vw - 16px); border-radius: 5px; white-space: nowrap; overflow: hidden;
-  background: var(--material-button); box-shadow: 0 0 0 .5px rgba(0,0,0,.05), 0 .5px 2.5px rgba(0,0,0,.3); z-index: 5; pointer-events: none;
+  background: var(--material-button); box-shadow: var(--btabs-tab-shadow); z-index: 5; pointer-events: none;
   opacity: 0; transform: scaleX(.85); transform-origin: left center; transition: opacity calc(var(--btabs-anim, 240ms) * .6) ease-out 0s, transform calc(var(--btabs-anim, 240ms) * .6) ease-out 0s;
   color: var(--fill-primary); font-weight: 600; }
 .btabs-lib-expand .tab.btabs-lib:hover .btabs-libpop { opacity: 1; transform: none; transition-delay: ${nameDelay}ms; }
@@ -423,12 +432,12 @@ ${size.icon !== 1 ? `.btabs-bar .tab-icon, .btabs-bar .btabs-pin-icon, .btabs-ov
 ${UF.all(" > .btabs-pinpop")} { display: flex; align-items: center; gap: 4px; position: absolute; box-sizing: border-box;
   padding: 0 10px 0 calc((var(--btabs-h) - 16px) / 2); border-radius: 5px; white-space: nowrap; overflow: hidden; z-index: 5; pointer-events: none;
   background-color: var(--material-tabbar, #f2f2f2); background-image: linear-gradient(var(--fill-quinary, rgba(0,0,0,.05)), var(--fill-quinary, rgba(0,0,0,.05)));
-  box-shadow: 0 0 0 .5px rgba(0,0,0,.08); color: var(--fill-primary); font-weight: 400;
+  box-shadow: 0 0 0 .5px rgba(0,0,0,.08); color: var(--fill-primary); font-weight: 400; /* design-allow: outline of Zotero's unselected tab on hover */
   opacity: 0; transition: opacity calc(var(--btabs-anim, 240ms) * .4) ease-out 0s; }
 /* The unfolded label keeps the look of the element (no white surface): the color of the tab bar with the gray of hovering,
    white for the selected tab, the color of a filled group, slightly darker */
 ${UF.tab}.selected > .btabs-pinpop { background-color: var(--material-button); background-image: none;
-  box-shadow: 0 0 0 .5px rgba(0,0,0,.05), 0 .5px 2.5px rgba(0,0,0,.3); }
+  box-shadow: var(--btabs-tab-shadow); }
 ${UF.group}.btabs-st-lightFill > .btabs-pinpop, ${UF.group}.btabs-st-fill > .btabs-pinpop { background-color: inherit; color: inherit; }
 ${UF.group}.btabs-st-tintText > .btabs-pinpop { color: inherit; }
 ${UF.all(" > .btabs-pinpop", "push")} { inset: 0; background: transparent; box-shadow: none; color: inherit; }
@@ -501,9 +510,9 @@ ${UF.all(":hover > .btabs-pinpop")} {
 .btabs-bar .tab.btabs-hit { box-shadow: inset 0 0 0 1.5px var(--btabs-accent, #027b6f); background-color: color-mix(in srgb, var(--btabs-accent, #027b6f) 12%, transparent); }
 /* Color of the library icon and of the stack on the button with the open tabs: Zotero's blue (Zotero's own icon),
    Tab Teal, or gray like the other icons. Zotero's library icon is a colored picture: recolored through a mask. */
-.btabs-bar { --btabs-icon-color: var(--accent-blue, #4072e5); }
-.btabs-bar[data-icon-color="teal"] { --btabs-icon-color: ${this.SB.Design && this.SB.Design.color ? this.SB.Design.color("brand", "light") || "#027b6f" : "#027b6f"}; }
-@media (prefers-color-scheme: dark) { .btabs-bar[data-icon-color="teal"] { --btabs-icon-color: ${this.SB.Design && this.SB.Design.color ? this.SB.Design.color("brand", "dark") || "#39c5b3" : "#39c5b3"}; } }
+.btabs-bar { --btabs-icon-color: var(--accent-blue, #4072e5); } /* design-allow: the blue of Zotero's own library icon */
+.btabs-bar[data-icon-color="teal"] { --btabs-icon-color: ${this.SB.Design.color("brand", "light")}; }
+@media (prefers-color-scheme: dark) { .btabs-bar[data-icon-color="teal"] { --btabs-icon-color: ${this.SB.Design.color("brand", "dark")}; } }
 .btabs-bar[data-icon-color="gray"] { --btabs-icon-color: var(--fill-secondary); }
 .btabs-bar[data-icon-color="custom"] { --btabs-icon-color: var(--btabs-icon-custom, #027b6f); }
 ${["library", "library-group", "collection", "unfiled", "duplicates", "trash", "trash-full", "publications", "search", "feed", "feed-library", "retracted", "groups"]
@@ -594,7 +603,7 @@ ${this.SB.Marks.css(".btabs-bar", ".tab", ".btabs-head")}
 .btabs-bar .tab.btabs-drop-into, .btabs-bar .btabs-head.btabs-drop-into { outline: 1.5px solid var(--btabs-accent); outline-offset: 0;
   background-image: radial-gradient(closest-side, color-mix(in srgb, var(--btabs-accent) 14%, transparent), transparent); }
 .btabs-dropplus { position: fixed; z-index: 2147483647; display: flex; align-items: center; justify-content: center; width: 16px; height: 16px;
-  border-radius: 50%; pointer-events: none; color: #fff; background: var(--btabs-accent); box-shadow: 0 1px 2px rgba(0,0,0,.3); }
+  border-radius: 50%; pointer-events: none; color: var(--btabs-on-accent); background: var(--btabs-accent); box-shadow: var(--btabs-shadow-knob); }
 /* Buttons at the edge: flat, like Zotero's toolbar buttons */
 .btabs-tools { display: flex; align-items: center; padding: 0 4px; gap: 2px; -moz-window-dragging: no-drag; }
 .btabs-tools:empty { display: none; }
@@ -603,7 +612,7 @@ ${this.SB.Marks.css(".btabs-bar", ".tab", ".btabs-head")}
   margin: 0; padding: 0; border: 0; border-radius: 5px; background: transparent; color: var(--fill-secondary); }
 .btabs-tool:hover { background-color: var(--fill-quinary); }
 .btabs-tool:active { background-color: var(--fill-quarternary); }
-.btabs-tool:focus-visible { outline: var(--focus-border, 2px solid var(--accent-blue)); outline-offset: -2px; }
+.btabs-tool:focus-visible { outline: 2px solid var(--color-accent, var(--accent-blue, #4072e5)); outline-offset: -2px; }
 .btabs-power:hover { color: var(--accent-red, #db2c3a); }
 ${BetterTabs.Overview.CSS}
 ${this.SB.GroupPanel.CSS}
@@ -614,12 +623,12 @@ ${BetterTabs.PreviewPicker.CSS}
 /* T10: full title without delay (as in Better Annotations) */
 /* W1: label beside the pointer where letting go opens a window */
 .btabs-tearhint { position: fixed; z-index: 2147483647; pointer-events: none; display: flex; align-items: center; gap: 5px; padding: 3px 8px;
-  border-radius: 5px; font: menu; font-size: 12px; color: #fff; background: var(--btabs-accent, #027b6f); box-shadow: 0 2px 8px rgba(0,0,0,.25); white-space: nowrap; }
+  border-radius: 5px; font: menu; font-size: calc(12px * var(--btabs-fs, 1)); color: var(--btabs-on-accent); background: var(--btabs-accent, #027b6f); box-shadow: var(--btabs-shadow-tip); white-space: nowrap; }
 .btabs-tearhint[hidden] { display: none; }
 .btabs-tip { position: fixed; z-index: 2147483647; pointer-events: none; display: flex; flex-direction: column; gap: 2px;
-  box-sizing: border-box; width: max-content; max-width: 440px; padding: 4px 8px; border-radius: 5px; font: 12px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif;
+  box-sizing: border-box; width: max-content; max-width: 440px; padding: 4px 8px; border-radius: 5px; font: calc(12px * var(--btabs-fs, 1))/1.35 system-ui, -apple-system, "Segoe UI", sans-serif;
   background-color: Canvas; background-image: linear-gradient(var(--material-menu, Canvas), var(--material-menu, Canvas)); color: var(--fill-primary, CanvasText);
-  border: var(--material-border-quarternary, 1px solid rgba(127,127,127,.35)); box-shadow: 0 4px 12px rgba(0,0,0,.18); }
+  border: var(--material-border-quarternary, 1px solid rgba(127,127,127,.35)); box-shadow: var(--btabs-shadow-tip); }
 .btabs-tip-line1 { font-weight: 600; }
 .btabs-tip-line2 { color: var(--fill-secondary, GrayText); }
 .btabs-tip-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -62,6 +62,12 @@ jobs:
         if: steps.version.outputs.new == 'true'
         run: node scripts/check-locales.mjs
 
+      - name: Check the family kit and the design rules
+        if: steps.version.outputs.new == 'true'
+        run: |
+          node scripts/check-family-kit.mjs
+          node scripts/check-design.mjs
+
       - name: Build
         if: steps.version.outputs.new == 'true'
         run: node scripts/build.mjs
