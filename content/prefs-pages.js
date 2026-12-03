@@ -615,7 +615,7 @@ Object.assign(BetterTabs.PaneController.prototype, {
     }
     // Delete all own colors: a button after the last place
     const del = this.h("button", {
-      class: "btabs-iconbtn btabs-cpal-del",
+      class: "btabs-icon-btn btabs-cpal-del",
       title: S("cpalClear"),
       "aria-label": S("cpalClear"),
       on: {
@@ -641,7 +641,7 @@ Object.assign(BetterTabs.PaneController.prototype, {
     if (auto === "tags") {
       const input = this.h("input", {
         type: "text",
-        class: "btabs-textin",
+        class: "btabs-text",
         value: (SB.setting("autoGroupTags") || []).join(", "),
         placeholder: S("optAutoGroupTagsPlaceholder"),
         on: {
@@ -779,11 +779,11 @@ Object.assign(BetterTabs.PaneController.prototype, {
       this.featureCard({ title: S("secTabBar"), info: S("infoTabBar"), desc: S("cardTabBar"), switchKey: "customTabBar", keys: ["emergencyButton"] },
         this.h("div", { class: "btabs-checks" }, this.check("emergencyButton", "optEmergencyButton"))),
       this.featureCard({ title: S("secBackup"), info: S("infoBackup"), desc: S("cardBackup") },
-        this.h("div", { class: "btabs-actions" },
+        this.h("div", { class: "btabs-bar" },
           this.button(S("btnExportSettings"), () => this.exportSettings()),
           this.button(S("btnImportSettings"), () => this.importSettings()))),
       this.featureCard({ title: S("secReset"), desc: S("cardReset") },
-        this.h("div", { class: "btabs-actions" }, this.button(S("btnReset"), () => this.onReset()))),
+        this.h("div", { class: "btabs-bar" }, this.button(S("btnReset"), () => this.onReset()))),
     );
   },
 

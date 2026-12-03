@@ -917,6 +917,11 @@ BetterTabs.PaneController = class {
     this.sharedPreview = null;
     const S = (k, a) => this.S(k, a);
     const settings = this.Store.data.settings;
+    // Font sizes follow Zotero's font size (family kit 1.1.0); transitions follow “Timing and Animations”
+    this.root.style.setProperty("--btabs-fs", String(this.SB.Kit.fontScale(this.root.parentElement || this.root)));
+    const motion = this.SB.motionAllowed(this.root.ownerDocument.defaultView);
+    this.root.style.setProperty("--btabs-anim", (motion ? this.SB.setting("animationDuration") : 0) + "ms");
+    this.root.classList.toggle("btabs-nomotion", !motion);
 
     this.root.append(this.renderHeader());
 
@@ -933,7 +938,7 @@ BetterTabs.PaneController = class {
         role: "tab",
         "data-tab": id,
         on: { click: () => this.showTab(id) },
-      }, S(key));
+      }, this.h("span", { class: "btabs-tab-label" }, S(key)));
       this.tabButtons.set(id, b);
       nav.append(b);
       this.panels.set(id, this.h("div", { class: "btabs-panel", role: "tabpanel", "data-tab": id }));
@@ -1031,7 +1036,7 @@ BetterTabs.PaneController = class {
       ),
       this.familyCard(),
       this.card(S("secLinks"), null, null,
-        this.h("div", { class: "btabs-actions" },
+        this.h("div", { class: "btabs-bar" },
           link(S("btnDocs"), P.docs),
           link(S("btnReleaseNotes"), P.releases),
           link(S("btnReportIssue"), P.bugReport),
@@ -1053,7 +1058,7 @@ BetterTabs.PaneController = class {
           " (" + author + "): " + S(key)))),
       ),
       this.card(S("secData"), null, S("infoData"),
-        this.h("div", { class: "btabs-actions" },
+        this.h("div", { class: "btabs-bar" },
           this.h("span", { class: "btabs-hint btabs-grow" }, S("storageLocation") + " ", this.h("code", { class: "btabs-path", text: this.Store.dir })),
           this.button(S("btnShowFolder"), () => this.showFolder())),
       ),
@@ -1121,7 +1126,7 @@ BetterTabs.PaneController = class {
     const S = (k, a) => this.S(k, a);
     const SB = this.SB;
     const icon = this.h("img", { class: "btabs-logo", src: SB.rootURI + "content/icons/icon.svg", alt: "" });
-    this.badge = this.h("span", { class: "btabs-upbadge" });
+    this.badge = this.h("span", { class: "btabs-badge" });
     this.updateBtn = this.button(S("btnCheckUpdates"), () => this.onUpdateButton());
     const languageMenu = this.menulist(
       SB.LANGUAGES.map(([value, label]) => ({ value, label: value === "auto" ? S("langAuto") : label })),
@@ -1142,7 +1147,7 @@ BetterTabs.PaneController = class {
         this.h("div", { class: "btabs-tagline", text: S("tagline") }),
         this.updateHint = this.h("div", { class: "btabs-update-hint", hidden: true },
           this.updateHintText = this.h("span"),
-          this.h("div", { class: "btabs-actions btabs-actions-end" },
+          this.h("div", { class: "btabs-bar btabs-end" },
             this.button(S("btnEnableAutoUpdates"), () => this.onEnableAutoUpdates())),
         ),
       ),
@@ -1290,7 +1295,7 @@ BetterTabs.PaneController = class {
     };
     const [text, kind] = map[st.status] || map.idle;
     this.badge.textContent = text;
-    this.badge.className = "btabs-upbadge" + (kind ? " btabs-upbadge-" + kind : "");
+    this.badge.className = "btabs-badge" + (kind ? " btabs-badge-" + kind : "");
     this.badge.hidden = !text;
     if (st.status === "error") {
       this.badge.setAttribute("title", S("upErrorTip"));
@@ -1424,7 +1429,7 @@ BetterTabs.PaneController = class {
     }, this.SB.Icons.make(this.doc, "close", 16));
     const el = this.h("div", { class: "btabs-warning", role: "note" },
       this.h("div", { class: "btabs-prose" }, ...C.warningText(plugins).split("\n\n").map(t => this.h("p", { text: t }))),
-      this.h("div", { class: "btabs-actions btabs-warning-actions" },
+      this.h("div", { class: "btabs-bar btabs-warning-actions" },
         this.button(S("btnManagePlugins"), () => C.openPluginManager())),
       close);
     if (old) {
@@ -1438,8 +1443,10 @@ BetterTabs.PaneController = class {
 
   injectStyle() {
     const style = this.h("style", {});
-    // The color picker and the swatches of the group panel are used here too (accent color)
-    style.textContent = BetterTabs.PREFS_CSS + "\n" + BetterTabs.GroupPanel.CSS + "\n" + BetterTabs.Design.cssVariables("#btabs-root");
+    // Frame and menus of the family UI kit, then the parts of Better Tabs; the color picker and the swatches of the
+    // group panel are used here too (accent color)
+    const Kit = BetterTabs.Kit;
+    style.textContent = Kit.css() + "\n" + BetterTabs.PREFS_CSS + "\n" + Kit.menuCSS() + "\n" + BetterTabs.GroupPanel.CSS;
     this.root.append(style);
   }
 };

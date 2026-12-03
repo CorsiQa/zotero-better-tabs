@@ -1543,7 +1543,7 @@ BetterTabs.Overview = class {
     // As in Zotero: items that can be checked keep a 16 px place for the check mark or dot
     if (checked !== null) {
       const slot = bar.h("span", "btabs-mi-icon");
-      checked && slot.append(this.SB.MenuStyle.icon(bar.doc, radio ? "radio" : "check"));
+      checked && slot.append(this.SB.Kit.menuIcon(bar.doc, radio ? "radio" : "check"));
       b.append(slot);
     }
     if (swatch) {

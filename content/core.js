@@ -402,7 +402,12 @@ var BetterTabs = {
   /** Get a translated string; {placeholders} are replaced. */
   S(key, args) {
     const table = this.STRINGS[this.lang] || this.STRINGS.en;
-    let text = key in table ? table[key] : (this.STRINGS.en[key] ?? key);
+    let text = key in table ? table[key] : this.STRINGS.en[key];
+    // Texts shared by the family (content/family-strings.js) come from the family UI kit
+    if (text === undefined) {
+      text = this.Kit ? this.Kit.text(this.lang, key, table.pluginName || this.STRINGS.en.pluginName) : undefined;
+    }
+    text ??= key;
     if (args && typeof text === "string") {
       for (const [k, v] of Object.entries(args)) {
         text = text.split("{" + k + "}").join(String(v));
@@ -1579,3 +1584,7 @@ BetterTabs.Updates = {
     }
   },
 };
+
+// Namespace of the family UI kit (content/family-ui.js, shared by all plugins of “Better for Zotero”)
+var FamilyHost = BetterTabs;
+BetterTabs.KIT_PREFIX = "btabs";

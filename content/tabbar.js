@@ -609,7 +609,7 @@ ${BetterTabs.Overview.CSS}
 ${this.SB.GroupPanel.CSS}
 ${BetterTabs.Popout.CSS}
 ${BetterTabs.HoverPreview.CSS}
-${BetterTabs.MenuStyle.CSS}
+${BetterTabs.Kit.menuCSS()}
 ${BetterTabs.PreviewPicker.CSS}
 /* T10: full title without delay (as in Better Annotations) */
 /* W1: label beside the pointer where letting go opens a window */

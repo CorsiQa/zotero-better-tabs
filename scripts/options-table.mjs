@@ -12,7 +12,9 @@ import vm from "node:vm";
 const R = new URL("../content/", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
 const ctx=vm.createContext({});vm.runInContext('var BetterTabs={STRINGS:{}};',ctx);
 for(const f of ['locale/en','locale/de'])vm.runInContext(fs.readFileSync(R+f+'.js','utf8'),ctx);
-const L=ctx.BetterTabs.STRINGS.de;
+// Texts shared by the family come from the kit (design/family-strings.json)
+const FAM=JSON.parse(fs.readFileSync(R+'../design/family-strings.json','utf8')).strings.de;
+const L=Object.assign(Object.fromEntries(Object.entries(FAM).map(([k,v])=>[k,String(v).split('{plugin}').join('Better Tabs')])),ctx.BetterTabs.STRINGS.de);
 const core=fs.readFileSync(R+'core.js','utf8');const body=core.slice(core.indexOf('SCHEMA: {')+8);let d=0,i=0;for(;i<body.length;i++){if(body[i]=='{')d++;if(body[i]=='}'){d--;if(!d)break;}}
 const SCH=eval('('+body.slice(0,i+1)+')');
 const src=fs.readFileSync(R+'prefs-pages.js','utf8');

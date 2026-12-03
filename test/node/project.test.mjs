@@ -15,7 +15,7 @@ describe("Project files", function () {
 
   it("bootstrap.js loads every file of content/", function () {
     const bootstrap = readFileSync(path.join(root, "bootstrap.js"), "utf8");
-    const list = JSON.parse(bootstrap.match(/for \(const file of (\[[^\]]+\])\)/)[1]);
+    const list = [...bootstrap.matchAll(/for \(const file of (\[[^\]]+\])\)/g)].flatMap(m => JSON.parse(m[1]));
     const js = readdirSync(path.join(root, "content")).filter(f => f.endsWith(".js") && f !== "core.js").map(f => f.replace(/\.js$/, ""));
     assert.sameMembers(list, js);
   });
