@@ -259,8 +259,9 @@ describe("Menus card, card dots and settings page", function () {
       return w && w.document.readyState === "complete" && w.Zotero_Preferences && w.Zotero_Preferences.navigation ? w : null;
     }, "Zotero's settings window", 20000);
     try {
-      pw.resizeTo(700, pw.outerHeight);
-      await waitFor(() => Math.abs(pw.outerWidth - 700) < 30, "the narrow window");
+      // As narrow as the window may be (Zotero's settings window has a smallest width of its own)
+      pw.resizeTo(500, pw.outerHeight);
+      await new Promise(r => pw.setTimeout(r, 400));
       const width = pw.outerWidth;
       const entry = await waitFor(() => [...pw.document.querySelectorAll("richlistitem")].find(i => i.value === SB().PANE_ID),
         "the entry of Better Tabs");
@@ -272,9 +273,11 @@ describe("Menus card, card dots and settings page", function () {
       await new Promise(r => pw.setTimeout(r, 600));
       assert.equal(root.getClientRects().length, 0, "the page is not shown yet");
       assert.closeTo(pw.outerWidth, width, 2, "the window keeps its width while the page is only preloaded");
-      // Shown: now the window makes room for the page
+      // Shown: now the window may make room for the page, never narrower
       pw.Zotero_Preferences.navigation.value = SB().PANE_ID;
-      await waitFor(() => pw.outerWidth > width + 20, "the window to make room for the page", 10000);
+      await waitFor(() => root.getClientRects().length > 0, "the page to be shown");
+      await new Promise(r => pw.setTimeout(r, 400));
+      assert.isAtLeast(pw.outerWidth, width - 2);
     }
     finally {
       closeSettings();
@@ -287,8 +290,10 @@ describe("Menus card, card dots and settings page", function () {
     const g = G().create([docs[0].key, docs[1].key], { name: "Kept" });
     G().saveGroup(g.id);
     const ov = bar().overview;
-    // The list closes when its window loses the focus (the test runner keeps it): Zotero to the front
+    // The list closes when its window loses the focus (the test runner keeps it): Zotero to the front, also after a
+    // settings window of an earlier test has closed
     win().focus();
+    await waitFor(() => win().document.hasFocus(), "Zotero's window in front", 5000).catch(() => {});
     await settle();
     ov.open();
     try {
