@@ -357,7 +357,9 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
   pinnedGroup(group, count) {
     const s = this.s;
     const square = s.pinnedGroupShape === "square";
-    const iconKind = s.pinGroupIcon;
+    const iconOff = s.groupIcon === "off";
+    // Group icon “Off”: the square with “Icon” stays empty (as in the tab bar)
+    const iconKind = s.pinGroupIcon === "folder" && iconOff ? "none" : s.pinGroupIcon;
     const el = this.h("div", "btabs-head btabs-pin-group btabs-collapsed" + (square ? " btabs-pin-square" : ""));
     const color = BetterTabs.Groups.colorOf(group);
     el.style.setProperty("--g", color);
@@ -379,9 +381,12 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
         el.append(this.h("span", "btabs-pin-initial btabs-pin-num", String(count)));
       }
       const pop = this.h("div", "btabs-libpop btabs-pinpop");
-      const f = BetterTabs.Icons.group(this.pane.doc, 16, s.groupIcon);
-      f.setAttribute("class", "btabs-pin-folder");
-      pop.append(f, this.h("span", "btabs-libpop-text", group.name));
+      if (!iconOff) {
+        const f = BetterTabs.Icons.group(this.pane.doc, 16, s.groupIcon);
+        f.setAttribute("class", "btabs-pin-folder");
+        pop.append(f);
+      }
+      pop.append(this.h("span", "btabs-libpop-text", group.name));
       s.pinUnfoldCount && !(s.groupCount === "badge") && pop.append(this.h("span", "btabs-count", "· " + count));
       el.append(pop);
       if (s.groupCount === "badge") {

@@ -8,6 +8,7 @@ The project uses [Semantic Versioning](https://semver.org/).
 Changes for the next release are collected here. The section is renamed to the version number when the release is published.
 
 ### New
+- **Enlarge when scrolling** (Pop-ups → Preview, advanced, needs “Scroll through the document”): once you scroll in the preview, it grows by 1.5×, 2× or 3× of its size, at most to 90 % of the window, and the pages are drawn again in the new size. Off by default.
 - **Tab of a collapsed group beside it:** a tab of a collapsed group that you select (vertical list, keyboard) appears beside its group tab; the group stays collapsed (Groups → Groups, on by default). Such a tab, and the open tab of a pinned group, shows its group: like the tabs of the group, a border, a light fill or a bar below (Groups → Look → Tab shown alone).
 - **Groups without a name:** an empty name is kept. The group tab is the square of a pinned group (same size) with the group icon or, while the icon is off, the number of its tabs; a pinned group shows the group icon instead of an initial and does not unfold; lists and menus say “Unnamed group”.
 - **New groups start without a name:** a group made by dropping a tab on a tab, from the context menu, with the shortcut or in the tab overview opens its name field (hint “Name”); without a name typed it stays unnamed. “Group 1” and the like are gone.
@@ -123,6 +124,10 @@ Changes for the next release are collected here. The section is renamed to the v
 - The card “More Plugins” takes names, texts and logos from `design/family.json` of the design system (`scripts/sync-family.mjs` generates `content/family.js`); Better Reader shows its new logo (salmon pink, a magnifier with rim, glass and handle).
 
 ### Changed
+- **Tab Teal is the default accent color** and stands first in the card Colors; the library icon, the stack of the tab overview and the panels outside the tab bar (tab overview, popouts) follow it. Zotero Blue stays a choice. Without a stored choice the accent changes from Zotero Blue to Tab Teal.
+- **Animations** last 200 ms by default (before 120 ms), as in all plugins of the family.
+- **Group icon “Off”** also empties the square of a pinned group that shows the icon: only its group color remains; an unnamed group shows the number of its tabs.
+- **Sliders** of the settings are filled up to a light knob again (family kit 1.4.1).
 - **Design system “Better for Zotero”:** the settings page uses the family kit (frame, controls, menus, shared texts); see docs/design-audit.md. Header with the logo at the top, segments with a hover state, slider handle in Zotero's accent color, one shadow for floating elements, palette swatches 10 px, version pill and badges with radius 9 and Zotero's status colors, font sizes that follow Zotero's font size, transitions that follow “Timing and Animations”.
 - **Card Look:** rows without headings (group tab, tabs of the group, icon, color palette, number of tabs, tab shown alone); Advanced: strength, opacity, collapsed group tab (“Same as expanded” first), space between groups. Data version 10 turns the checkboxes “Icon in the group tab” and “Different look while collapsed” into these choices (the old settings.json stays as settings.json.bak).
 - **Close button when resting on a group tab:** centered in the square of a group without a name, like a pinned group; without the group icon at the end of the group tab, with the name fading below it.
@@ -201,6 +206,8 @@ Changes for the next release are collected here. The section is renamed to the v
 - **Order of choices:** scales keep their natural order (small to large, short to long, left to right); every other choice starts with its default and ends with “Off” or “None”. Unfolding: Push / Overlay / Off; highlight of the open pinned group: Ring / Stronger Fill / Bar Below / None; list size: Small / Normal; tab overview: Left / Right. The style menus of groups start with the group of the default and end with “None”.
 - The widths of “Flexible” are named in the explanation (ⓘ) of the row “Width”, no longer in a line below it.
 ### Fixed
+- Collapsing a group whose tab is open folded that tab in and showed it again afterwards; now only the other tabs fold in, and expanding leaves it in place.
+- The tab bar of the settings preview was shifted: some of its classes had the same names as classes of the family kit.
 - “Manage Plugins…” in the conflict warning did nothing (Zotero 7 and later); it opens Zotero's plugin list now.
 - The settings window became wider when the pointer only rested on “Better Tabs” in the list of settings (Zotero loads the page early); it changes its size only when the page is shown.
 - “More plugins”: an installed plugin that is not published yet shows “Installed” and its logo in color.

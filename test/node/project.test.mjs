@@ -44,6 +44,7 @@ describe("Order of choices (design system “Better for Zotero”)", function ()
     overviewPosition: ["start", "end"],
     progressPosition: ["top", "bottom"],
     searchScope: ["label", "titleCreator", "fields", "notes", "fulltext", "all"],
+    hoverPreviewGrow: ["off", "1.5", "2", "3"],
   };
   // Dropdowns in groups of related styles (order in prefs-pages.js styleMenu)
   const GROUPED = new Set(["headStyle", "memberStyle", "headStyleCollapsed"]);

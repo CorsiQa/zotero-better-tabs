@@ -11,7 +11,7 @@ Status: offen · geklärt (Entscheidung nötig) · erledigt · Ausnahme (begrün
 | ID | Befund im aktuellen Stand | Ort | Status | Lösung |
 |---|---|---|---|---|
 | D1 | bestätigt: `--btabs-accent: var(--accent-blue, #2e7bd1)`; außerdem `--accent-blue` ohne `--color-accent` in group-panel.js und overview.js | prefs-style.js:26; group-panel.js:282–283; overview.js:46, 52, 142, 143 | erledigt | Kit (`--btabs-accent` aus `Kit.UI.accent`), übrige Dateien auf `var(--color-accent, var(--accent-blue, #4072e5))` |
-| D2 | bestätigt: Griff weiß (`--btabs-raise`) mit 1-px-Rahmen | prefs-style.js:289–293 | erledigt | Kit: Griff 14 px in der Akzentfarbe, Ring in Seitenfarbe, Spur 4 px |
+| D2 | bestätigt: Griff weiß (`--btabs-raise`) mit 1-px-Rahmen | prefs-style.js:289–293 | erledigt | Kit 1.4.0: Spur 4 px bis zum Griff in der Akzentfarbe gefüllt, Griff hell mit 1-px-Linie und kleinem Schatten (wie vorher; Entscheidung 04.12.2026) |
 | D3 | bestätigt, sogar fünf Schatten für Schwebendes: Popover `0 10px 30px .25`, ⓘ `0 6px 20px .22`, Vorschau-Tooltip `0 6px 18px .2`, Muster der Vorschau `0 4px 12px .12`; dazu Schatten von Schaltern und Griffen | prefs-style.js:32, 185, 313, 328, 224, 290, 293 | erledigt | Token `shadow-float` für Menüs, Popover, ⓘ; `shadow-tip` für eigene Tooltips; `raise`/`knob` aus dem Kit |
 | D4 | bestätigt: Versions-Pille und Update-Badge Radius 10 | prefs-style.js:80, 82 | erledigt | Kit (`radius-pill` 9) |
 | D5 | bestätigt: Palettenfelder 14 px | prefs-style.js:37 | erledigt | 10 px, Radius 3,5, Abstand 2 |
@@ -70,6 +70,10 @@ Alle Vorschläge freigegeben (03.12.2026) und im Designsystem umgesetzt (Artefak
 | L2 | Vorschau: keine Regel für Auswahlen, die man in einer Liste trifft | settings-ui.md, Preview pattern: Listen zeigen den Eintrag unter dem Zeiger, Segmente nicht |
 | L3 | Gruppenmarkierungen: nichts zu neuen Gruppen, Gruppen ohne Namen und dem × im Gruppentab | README.md, Group markers: neue Gruppen ohne Namen, unbenannte Gruppe als Quadrat, Ort des × |
 | L4 | Keine Regel zur Fenstergröße der Einstellungen (Better Tabs passt sie an, Better Annotations nicht) | settings-ui.md, Page layout: Fenstergröße nur beim Anzeigen |
+| L5 | Keine Regel für Symbole und Hervorhebungen in Elementen, die das Plugin selbst zeichnet (Bibliothekssymbol, Stapel, Popups außerhalb der Tableiste) | settings-ui.md, Color rules: sie folgen der Plugin-Akzentfarbe, Standard Signature-Farbe; Hover grau, Fokus und Einstellungen Zoteros Akzent (04.12.2026, Designsystem 1.3) |
+| L6 | Gruppensymbol „Aus“ ließ das Quadrat angepinnter Gruppen mit „Symbol“ offen | README.md, Group markers: das Quadrat zeigt dann nur die Gruppenfarbe, eine unbenannte Gruppe die Zahl ihrer Tabs (04.12.2026) |
+| W6 | Schieberegler ohne Füllung mit farbigem Griff (Kit 1.3.0) gegen den Wunsch nach dem früheren Aussehen | Designsystem geändert: Füllung und heller Griff (Kit 1.4.0, 04.12.2026) |
+| W7 | Animationsdauer 120 ms wirkte zu kurz | Designsystem geändert: 200 ms für alle Plugins (04.12.2026) |
 
 ## 5. Begründete Ausnahmen
 
@@ -78,7 +82,7 @@ Alle Vorschläge freigegeben (03.12.2026) und im Designsystem umgesetzt (Artefak
 | A1 | Gruppensymbol als sechs Segmente statt Dropdown | Die Symbole sind die Auswahl und müssen nebeneinander sichtbar bleiben (abgestimmt 03.12.2026; als Regel „A choice of icons“ ins Designsystem übernommen) | prefs-pages.js, groupIconSegs |
 | A2 | Farben des Musters einer PDF-Seite (weißes Papier, graue Zeilen) in hellem und dunklem Modus | Das Muster zeigt eine gedruckte Seite wie die echte Vorschau | prefs-style.js, hover-preview.js (`design-allow`) |
 | A3 | Abdunkeln der Seite beim Wählen eines Ausschnitts (`rgba(0,0,0,.18/.25)`) | Abdunkeln ohne Token im Designsystem; Wert wie Zoteros eigene Auswahl | hover-preview.js (`design-allow`) |
-| A4 | „Zotero Blue“ der Karte „Farben“ und die Farbe des Bibliothekssymbols als `--accent-blue` ohne `--color-accent` | Die Auswahl heißt ausdrücklich Zoteros Blau, nicht die Akzentfarbe des Systems | tabbar.js (`design-allow`) |
+| A4 | Auswahl „Zotero Blue“ der Karte „Farben“ (auch für das Bibliothekssymbol) als `--accent-blue` ohne `--color-accent` | Die Auswahl heißt ausdrücklich Zoteros Blau, nicht die Akzentfarbe des Systems. Seit 04.12.2026 ist Tab Teal Standard, das Blau nur noch auf Wunsch | tabbar.js (`colorVarCSS`, `design-allow`) |
 | A5 | Schatten und Umriss von Zoteros ausgewähltem bzw. überfahrenem Tab | Werte von Zoteros Tableiste, einmal als `Marks.SEL` | marks.js, tabbar.js (`design-allow`) |
 | A6 | Farbmodell und Griff des Farbwählers | Farbverläufe des Farbraums; Griff auf jeder Farbe sichtbar | group-panel.js (`design-allow`) |
 
@@ -92,7 +96,8 @@ Alle Vorschläge freigegeben (03.12.2026) und im Designsystem umgesetzt (Artefak
 | I4 | Einstellungsstruktur: Symbol und eingeklappter Gruppentab , Karte „Darstellung“ und Regel für Überschriften, Prüfung aller Karten nach der Steuerelement-Tabelle; Migration mit Sicherung | 7dca7ff |
 | I5 | Vorschau beim Überfahren einer Auswahl | bf34957 |
 | I6 | Neue Gruppen ohne Namen, Namensfeld; Größe und × namenloser Gruppen, Lösung ohne Symbol | bf34957 |
-| I7 | Abschluss: Matrix vollständig, Vorschläge zum Designsystem (W1–W5, L1–L4) zur Freigabe | dieser Stand |
+| I7 | Abschluss: Matrix vollständig, Vorschläge zum Designsystem (W1–W5, L1–L4) zur Freigabe | 7dca7ff ff. |
+| I8 | Rückmeldung 04.12.2026: Klassen der Vorschau-Tableiste kollidierten mit dem Kit; Tab Teal als Standard, Akzent auch in Popups; Schieberegler (W6); Symbol „Aus“ bei angepinnten Gruppen (L6); Einklappen mit offenem Tab, 200 ms (W7); Vergrößern beim Scrollen in der Vorschau | dieser Stand |
 
 Abweichung von der Empfehlung zu Frage 6: Gruppen aus „Als Gruppe öffnen“ (Sammlung) behalten den Namen der Sammlung, markiert im offenen Namensfeld, statt ohne Namen zu starten. Der Name trägt hier Information; mit einer Taste ist er ersetzt.
 

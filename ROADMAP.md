@@ -79,6 +79,8 @@ Die Vorschau (WYSIWYG) zeigt alle visuellen Einstellungen sofort und bewegt sich
 
 Änderung vom 03.12.2026 (einunddreißigste Iteration, abgestimmt): Abgleich mit dem Designsystem „Better for Zotero“ (docs/design-audit.md). Die Einstellungsseite nutzt das Familien-Kit. Datenversion 10: „Symbol im Gruppen-Tab“ wird der Wert „Aus“ des Gruppensymbols (Basis), „Eingeklappt anders darstellen“ wird der Wert „Wie ausgeklappt“ von „Gruppen-Tab eingeklappt“ (erweitert, Dropdown). Karte „Darstellung“ ohne Unterabschnitte: Gruppen-Tab, Tabs der Gruppe, Symbol, Farbpalette, Anzahl der Tabs, Einzeln gezeigter Tab; erweitert Stärke, Deckkraft, Gruppen-Tab eingeklappt, Abstand zwischen Gruppen. Der Schließen-Button beim Verweilen ist eine Checkbox ohne Überschrift in der Karte „Gruppen“. Neue Gruppen haben keinen Namen mehr („Gruppe 1“ entfällt); ihr Namensfeld öffnet sich. Unbenannte Gruppen haben die Größe angepinnter Gruppen und zeigen ohne Symbol die Zahl ihrer Tabs. Dropdowns und die Palettenliste zeigen den Eintrag unter dem Mauszeiger in der Vorschau.
 
+Änderung vom 04.12.2026 (zweiunddreißigste Iteration, abgestimmt): Tab Teal ist die Standard-Akzentfarbe und steht in der Karte „Farben“ zuerst; Bibliothekssymbol, Stapel, Markierungen und die Popups außerhalb der Tableiste folgen ihr (Designsystem 1.3). Gruppensymbol „Aus“ leert auch das Quadrat angepinnter Gruppen mit „Symbol“ (nur die Gruppenfarbe; eine unbenannte Gruppe zeigt die Zahl ihrer Tabs). Beim Einklappen einer Gruppe mit offenem Tab klappen nur die anderen Tabs ein. Animationen standardmäßig 200 ms (bisher 120 ms). Neue erweiterte Einstellung der Vorschau „Beim Scrollen vergrößern“ (Aus, 1,5×, 2×, 3×; höchstens 90 % des Fensters).
+
 ## Optionen: Standardwert und Ebene
 
 Alle Einstellungen in der Reihenfolge der Einstellungsseite. Die Tabelle erzeugt `node scripts/options-table.mjs` aus dem SCHEMA (content/core.js) und den Karten (content/prefs-pages.js); nach jeder Änderung neu erzeugen. „Schalter der Karte“ ist der Schalter im Kartenkopf. Ebene Basis: immer sichtbar; Erweitert: im Bereich „Erweitert“ der Karte, später nur mit „Erweiterte Einstellungen anzeigen“.
@@ -173,6 +175,7 @@ Alle Einstellungen in der Reihenfolge der Einstellungsseite. Die Tabelle erzeugt
 | Einblendungen | Vorschau | Breite (ganze Seite) | hoverPreviewPageWidth | 260 px | Erweitert | – |
 | Einblendungen | Vorschau | Im Dokument scrollen | hoverPreviewScroll | aus | Basis | – |
 | Einblendungen | Vorschau | Seitenzahl | hoverPreviewPageNumber | an | Erweitert | – |
+| Einblendungen | Vorschau | Beim Scrollen vergrößern | hoverPreviewGrow | Aus | Erweitert | alle |
 | Einblendungen | Vertikale Tabs | Schalter der Karte | popoutEnabled | an | Basis | – |
 | Einblendungen | Vertikale Tabs | Größe | popoutSize | Normal | Basis | alle |
 | Einblendungen | Vertikale Tabs | Breite | popoutWidthMode | Passend | Erweitert | alle |
@@ -206,7 +209,7 @@ Alle Einstellungen in der Reihenfolge der Einstellungsseite. Die Tabelle erzeugt
 | Allgemein | Zeiten und Animationen | Schließen-Button nach | dwellCloseDelay | 1000 ms | Basis | – |
 | Allgemein | Zeiten und Animationen | Gruppieren beim Ziehen nach | dragDwell | 300 ms | Erweitert | – |
 | Allgemein | Zeiten und Animationen | Animationen | animations | an | Basis | – |
-| Allgemein | Zeiten und Animationen | Dauer der Animationen | animationDuration | 120 ms | Erweitert | – |
+| Allgemein | Zeiten und Animationen | Dauer der Animationen | animationDuration | 200 ms | Erweitert | – |
 | Allgemein | Zeiten und Animationen | Trotzdem animieren | ignoreReducedMotion | an | Basis | – |
 | Allgemein | Tastenkürzel | Schalter der Karte | shortcutsEnabled | an | Basis | – |
 | Allgemein | Rückgängig | Schalter der Karte | undoEnabled | an | Basis | – |

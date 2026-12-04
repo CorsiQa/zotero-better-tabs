@@ -390,7 +390,8 @@ Object.assign(BetterTabs.PaneController.prototype, {
     // H3: scroll through the document in the preview (an additional function); the page number is an advanced option
     const scroll = SB.setting("hoverPreviewScroll");
     const scrollRow = this.h("div", { class: "btabs-checks" }, this.check("hoverPreviewScroll", "optHoverPreviewScroll", { rerender: true, info: this.S("infoHoverPreviewScroll") }));
-    scroll && adv.push(this.h("div", { class: "btabs-checks" }, this.check("hoverPreviewPageNumber", "optHoverPreviewPageNumber")));
+    scroll && adv.push(this.h("div", { class: "btabs-checks" }, this.check("hoverPreviewPageNumber", "optHoverPreviewPageNumber")),
+      this.field(this.S("optHoverPreviewGrow"), this.seg("hoverPreviewGrow", SB.SCHEMA.hoverPreviewGrow.values, "hpGrow_"), this.S("infoHoverPreviewGrow")));
     rows.push(this.hint(this.S(custom ? "infoHoverPreviewCustom" : "infoHoverPreviewPage")), sample, scrollRow, this.advanced(adv));
     return rows;
   },
@@ -750,7 +751,7 @@ Object.assign(BetterTabs.PaneController.prototype, {
       this.field(S("optTooltipLine2"), this.partsChips("tooltipLine2", "optTooltipLine2"), S("infoTooltipLine2")),
       this.advanced(tipAdv)),
       this.featureCard({ title: S("secHoverPreview"), info: S("infoHoverPreview"), desc: S("cardHoverPreview"), switchKey: "hoverPreview",
-        keys: ["hoverPreviewSize", "hoverPreviewWidth", "hoverPreviewHeight", "hoverPreviewPageWidth", "hoverPreviewScroll", "hoverPreviewPageNumber"] },
+        keys: ["hoverPreviewSize", "hoverPreviewWidth", "hoverPreviewHeight", "hoverPreviewPageWidth", "hoverPreviewScroll", "hoverPreviewPageNumber", "hoverPreviewGrow"] },
       ...this.hoverPreviewRows()),
       this.featureCard({ title: S("secPopout"), info: S("infoPopout"), desc: S("cardPopout"), switchKey: "popoutEnabled",
         keys: ["popoutSize", "popoutWidthMode", "popoutWidth", "popoutOverflow", "popoutTooltip"] },

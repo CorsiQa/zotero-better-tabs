@@ -1394,6 +1394,12 @@ ${BetterTabs.PreviewPicker.CSS}
     if (unnamed && iconKind === "initial") {
       iconKind = "folder";
     }
+    // Group icon “Off”: the square with “Icon” stays empty, only its color shows (decision of 2026-12-04)
+    const iconOff = s("groupIcon") === "off";
+    // A group without a name shows the number of its tabs instead, as its group tab does
+    if (iconKind === "folder" && iconOff) {
+      iconKind = unnamed ? "count" : "none";
+    }
     let style = this.SB.Marks.headStyle(s, true);
     // An empty square with a dot or square marker would show no color at all: then a border
     if (square && iconKind === "none" && ["dot", "square", "icon", "tintText", "none"].includes(style)) {
@@ -1434,11 +1440,14 @@ ${BetterTabs.PreviewPicker.CSS}
       }
       // Unfolds to the full group tab while the pointer rests on it
       const pop = this.h("div", "btabs-libpop btabs-pinpop");
-      const popIcon = this.SB.Icons.group(this.doc, 16, this.setting("groupIcon"));
-      popIcon.setAttribute("class", "btabs-pin-folder");
+      if (!iconOff) {
+        const popIcon = this.SB.Icons.group(this.doc, 16, this.setting("groupIcon"));
+        popIcon.setAttribute("class", "btabs-pin-folder");
+        pop.append(popIcon);
+      }
       const popText = this.h("span", "btabs-libpop-text");
       popText.textContent = group.name;
-      pop.append(popIcon, popText);
+      pop.append(popText);
       // The number appears once: not in the unfolded name while the badge shows it
       if (s("pinUnfoldCount") && !(s("groupCount") === "badge")) {
         const popCount = this.h("span", "btabs-count");
@@ -2594,7 +2603,10 @@ ${BetterTabs.PreviewPicker.CSS}
     if (!this.setting("guestTab")) {
       this.selectOutside([groupID]);
     }
-    const nodes = this.animationsOn() ? this.memberNodes(groupID) : [];
+    // The selected tab that stays beside the group tab does not fold: only the other tabs move in
+    // (before, it folded in and appeared again at the end)
+    const stays = this.setting("guestTab") && !this.G.isPinnedGroup(groupID);
+    const nodes = this.animationsOn() ? this.memberNodes(groupID).filter(n => !(stays && n.classList.contains("selected"))) : [];
     if (!nodes.length) {
       this.G.setCollapsed(groupID, true);
       return;
@@ -2615,11 +2627,14 @@ ${BetterTabs.PreviewPicker.CSS}
     if (!g || !g.collapsed) {
       return;
     }
+    // The tab shown beside the collapsed group tab is already there: it does not unfold again
+    const guest = this.guests && this.guests.get(groupID);
+    const guestID = guest && !guest.hidden ? guest.dataset.id : null;
     this.G.setCollapsed(groupID, false);
     if (!this.animationsOn()) {
       return;
     }
-    const nodes = this.memberNodes(groupID);
+    const nodes = this.memberNodes(groupID).filter(n => !guestID || n.dataset.id !== guestID);
     if (!nodes.length) {
       return;
     }

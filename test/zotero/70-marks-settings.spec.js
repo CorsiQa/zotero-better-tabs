@@ -180,6 +180,35 @@ describe("Markings, menus and the settings window", function () {
     }
   });
 
+  it("enlarges the preview by the chosen factor once scrolling starts, at most to 90 % of the window", async function () {
+    await SB().Store.setSettings({ hoverPreview: true, hoverPreviewScroll: true, hoverPreviewSize: "page", hoverPreviewPageWidth: 160,
+      hoverPreviewGrow: "1.5", previewWithTooltip: false });
+    const [doc] = await openDocs(1, "Grow", { pages: 3 });
+    const pic = await waitFor(() => SB().Previews.get(doc.att.id), "the preview", 30000);
+    const fig = bar().hover.figure(pic);
+    bar().bar.append(fig.fig);
+    try {
+      const scroller = await waitFor(() => fig.fig.querySelector(".btabs-hps-scroll"), "the view of the pages");
+      await settle();
+      const w0 = fig.fig.getBoundingClientRect().width;
+      let grown = 0;
+      fig.fig.btabsGrow = (w2) => {
+        grown = w2;
+      };
+      scroller.dispatchEvent(new (win().WheelEvent)("wheel", { deltaY: 30, bubbles: true }));
+      await waitFor(() => grown, "the larger preview");
+      const cap = Math.min(1.5, (win().innerWidth * .9 - 12) / 160, (win().innerHeight * .9 - 12) / fig.h);
+      assert.closeTo(grown, Math.round(160 * cap), 1, "the new width");
+      assert.closeTo(parseFloat(fig.fig.style.width), grown, 1);
+      assert.isAbove(grown, w0 - 1);
+      assert.closeTo(parseFloat(fig.fig.querySelector(".btabs-hps-page").style.width), grown, 1, "the pages fill the new width");
+    }
+    finally {
+      fig.fig.remove();
+      await SB().Store.setSettings({ hoverPreviewGrow: "off" });
+    }
+  });
+
   it("shows the tooltip with a preview that can be scrolled", async function () {
     await SB().Store.setSettings({ hoverPreview: true, hoverPreviewScroll: true, previewWithTooltip: true, instantTooltip: true, hoverPreviewSize: "page" });
     const [doc] = await openDocs(1, "Tip", { pages: 3 });

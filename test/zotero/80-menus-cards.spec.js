@@ -382,6 +382,13 @@ describe("Menus card, card dots and settings page", function () {
       return h && h.querySelector(".btabs-pin-num");
     }, "the number in the square");
     assert.equal(num.textContent, "2");
+    // The pinned group with the choice “Icon” shows no icon then, neither in the square nor when it unfolds
+    const sq2 = await waitFor(() => {
+      const el = bar().inner.querySelector(`.btabs-pins > .btabs-pin-group[data-group="${pinned.id}"]`);
+      return el && !el.querySelector(".btabs-pin-folder") && el;
+    }, "the pinned group without icon");
+    assert.isNull(sq2.querySelector(".btabs-pinpop svg"), "no icon in the unfolded name");
+    assert.equal(SB().setting("pinGroupIcon"), "folder");
   });
 
   it("puts the close button of a named group tab without icon at its end, without moving the name", async function () {

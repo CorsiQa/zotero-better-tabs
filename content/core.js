@@ -201,6 +201,8 @@ var BetterTabs = {
     // H3: the preview can be scrolled through the document (pages below each other); the page number below left
     hoverPreviewScroll: { def: false, type: "bool" },
     hoverPreviewPageNumber: { def: true, type: "bool", advanced: true },
+    // The preview that can be scrolled grows by this factor once scrolling starts (up to 90 % of the window)
+    hoverPreviewGrow: { def: "off", type: "enum", values: ["off", "1.5", "2", "3"], advanced: true },
     // Card “Vertical Tabs”
     popoutEnabled: { def: true, type: "bool" },
     popoutSize: { def: "normal", type: "enum", values: ["small", "normal"] },
@@ -252,7 +254,7 @@ var BetterTabs = {
     dragDwell: { def: 300, type: "int", min: 100, max: 1000, advanced: true },
     animations: { def: true, type: "bool" },
     // Duration of animations (collapsing and expanding groups, unfolding)
-    animationDuration: { def: 120, type: "int", min: 50, max: 400, advanced: true },
+    animationDuration: { def: 200, type: "int", min: 50, max: 400, advanced: true },
     // Animate even if the system asks for reduced motion (on by default since the twenty-eighth iteration; a notice
     // after the installation says so once)
     ignoreReducedMotion: { def: true, type: "bool" },

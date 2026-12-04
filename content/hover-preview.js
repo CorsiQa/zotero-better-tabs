@@ -439,6 +439,8 @@ BetterTabs.HoverPreview = class {
 /* H3: the preview can be scrolled: pages one below the other with a gap, as in the reader; the number of the page below left */
 .btabs-tip.btabs-tip-live, .btabs-hp.btabs-hp-live { pointer-events: auto; }
 .btabs-hp-fig.btabs-hps { background: var(--fill-quinary, #e8e8e8); }
+.btabs-hp-fig.btabs-hps.btabs-hp-grow { transition: width var(--btabs-anim, 200ms) ease-out, height var(--btabs-anim, 200ms) ease-out; }
+.btabs-hp.btabs-hp-grow { transition: opacity .12s ease-out, left var(--btabs-anim, 200ms) ease-out, top var(--btabs-anim, 200ms) ease-out; }
 .btabs-hps-scroll { position: absolute; inset: 0; overflow-x: hidden; overflow-y: scroll; scrollbar-width: none; overscroll-behavior: contain; }
 .btabs-hps-track { position: relative; }
 .btabs-hps-page { position: absolute; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.08); overflow: hidden; } /* design-allow: white paper of a PDF page */
@@ -527,8 +529,10 @@ BetterTabs.HoverPreview = class {
     const win = bar.win;
     const GAP = 8;
     const itemID = SB.DocumentAPI.pdfItem && this.itemOf(pic);
-    // Every page as wide as the frame, so that it is seen whole
-    const pageW = w;
+    // Every page as wide as the frame, so that it is seen whole (wider once the preview grows)
+    let pageW = w;
+    let frameH = h;
+    let grown = false;
     const left = 0;
     let start = 0;
     const fromTitle = SB.setting("hoverPreviewSize") === "custom" && !pic.custom;
@@ -559,13 +563,15 @@ BetterTabs.HoverPreview = class {
       }
       track.style.height = Math.max(0, y - GAP) + "px";
     };
-    const px = Math.round(pageW * (win.devicePixelRatio || 1));
+    let px = Math.round(pageW * (win.devicePixelRatio || 1));
     const load = (i) => {
       const p = pages[i];
       if (!p || p.state !== "new") {
         return;
       }
       p.state = "loading";
+      // After growing: the sharper picture replaces the old one once it is loaded
+      const old = p.el.querySelector(":scope > img");
       const done = (url) => {
         if (!url) {
           // No such page: the document ends before it
@@ -591,12 +597,13 @@ BetterTabs.HoverPreview = class {
             above && (scroller.scrollTop += delta);
           }
           p.el.classList.remove("btabs-hps-wait");
+          old && old.remove();
           p.state = "done";
         }, { once: true });
         im.src = url;
         p.el.append(im);
       };
-      if (i === (pic.pageIndex || 0) && !pic.custom) {
+      if (i === (pic.pageIndex || 0) && !pic.custom && !grown) {
         done(pic.url);
       }
       else {
@@ -613,6 +620,7 @@ BetterTabs.HoverPreview = class {
     start = pages[P].top + Math.max(0, topPart * est - (pic.custom ? 4 : 0));
     const update = () => {
       const top = scroller.scrollTop;
+      const h = frameH;
       const bottom = top + h;
       // More pages below, until the end of the document
       while (pages.length < end && pages[pages.length - 1].top < bottom + 2 * h) {
@@ -645,6 +653,36 @@ BetterTabs.HoverPreview = class {
     fig.append(scroller);
     no && fig.append(no);
     scroller.addEventListener("scroll", update, { passive: true });
+    // Setting “Enlarge when scrolling”: the first turn of the wheel makes the preview larger by the chosen factor,
+    // at most 90 % of the window; pages, gap and position scale along, the pictures are made again in the new size
+    const factor = Number(SB.setting("hoverPreviewGrow")) || 0;
+    if (factor > 1) {
+      const grow = () => {
+        const s = Math.min(factor, (win.innerWidth * .9 - 12) / w, (win.innerHeight * .9 - 12) / h);
+        if (!(s > 1.05) || !scroller.isConnected) {
+          return;
+        }
+        grown = true;
+        const ratio = scroller.scrollTop / Math.max(1, track.offsetHeight);
+        pageW = Math.round(w * s);
+        frameH = Math.round(h * s);
+        px = Math.round(pageW * (win.devicePixelRatio || 1));
+        for (const p of pages) {
+          p.h *= s;
+          p.el.style.width = pageW + "px";
+          if (p.state === "done" || p.state === "loading") {
+            p.state = "new";
+          }
+        }
+        layout();
+        scroller.scrollTop = ratio * track.offsetHeight;
+        fig.style.width = pageW + "px";
+        fig.style.height = frameH + "px";
+        fig.btabsGrow && fig.btabsGrow(pageW, frameH);
+        update();
+      };
+      scroller.addEventListener("wheel", grow, { once: true, passive: true });
+    }
     // Once the frame is in the document: start at the place of the picture
     const place = () => {
       if (!scroller.isConnected) {
@@ -782,9 +820,19 @@ BetterTabs.HoverPreview = class {
     const { fig, w, h } = this.figure(pic);
     // With Better Tabs' tooltip on the same element, the picture becomes part of the tooltip
     const tip = bar.tip;
+    const animate = bar.animationsOn();
     if (tip && tip.isConnected && tip.btabsAnchor === anchor) {
       tip.classList.add("btabs-tip-hp");
       tip.style.setProperty("--btabs-hp-w", w + "px");
+      // Grown when scrolling starts: the tooltip takes the new width and is placed again
+      fig.btabsGrow = (w2) => {
+        if (!tip.isConnected) {
+          return;
+        }
+        fig.classList.toggle("btabs-hp-grow", animate);
+        tip.style.setProperty("--btabs-hp-w", w2 + "px");
+        bar.placeTip(tip, anchor, placement);
+      };
       tip.append(fig);
       tip.btabsSync && tip.btabsSync();
       bar.placeTip(tip, anchor, placement);
@@ -811,23 +859,35 @@ BetterTabs.HoverPreview = class {
       });
     }
     bar.bar.append(el);
-    const r = anchor.getBoundingClientRect();
-    const full = { w: w + 12, h: h + 12 };
-    let left;
-    let top;
-    if (placement === "side") {
-      left = r.right + 8;
-      if (left + full.w > win.innerWidth - 4) {
-        left = Math.max(4, r.left - full.w - 8);
+    const place = (fw, fh) => {
+      const r = anchor.getBoundingClientRect();
+      const full = { w: fw + 12, h: fh + 12 };
+      let left;
+      let top;
+      if (placement === "side") {
+        left = r.right + 8;
+        if (left + full.w > win.innerWidth - 4) {
+          left = Math.max(4, r.left - full.w - 8);
+        }
+        top = Math.max(4, Math.min(r.top - 5, win.innerHeight - full.h - 4));
       }
-      top = Math.max(4, Math.min(r.top - 5, win.innerHeight - full.h - 4));
-    }
-    else {
-      left = Math.max(4, Math.min(r.left, win.innerWidth - full.w - 4));
-      top = r.bottom + 4;
-    }
-    el.style.left = left + "px";
-    el.style.top = top + "px";
+      else {
+        left = Math.max(4, Math.min(r.left, win.innerWidth - full.w - 4));
+        top = Math.max(4, Math.min(r.bottom + 4, win.innerHeight - full.h - 4));
+      }
+      el.style.left = left + "px";
+      el.style.top = top + "px";
+    };
+    place(w, h);
+    // Grown when scrolling starts: placed again so that it stays in the window
+    fig.btabsGrow = (w2, h2) => {
+      if (this.el !== el) {
+        return;
+      }
+      fig.classList.toggle("btabs-hp-grow", animate);
+      el.classList.toggle("btabs-hp-grow", animate);
+      place(w2, h2);
+    };
     this.el = el;
     win.requestAnimationFrame(() => el.classList.add("btabs-hp-on"));
   }
