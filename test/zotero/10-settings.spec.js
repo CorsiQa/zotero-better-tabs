@@ -51,7 +51,7 @@ describe("Settings", function () {
   it("gives the tab bar back to Zotero when it is switched off, and mounts it again", async function () {
     const container = win().document.getElementById("tab-bar-container");
     await SB().Store.setSetting("customTabBar", false);
-    await waitFor(() => !bar() && !container.querySelector(".btabs-bar"), "the tab bar of Better Tabs to go");
+    await waitFor(() => !bar() && !container.querySelector(".btabs-tabbar"), "the tab bar of Better Tabs to go");
     assert.isFalse(container.classList.contains("btabs-active"));
     await SB().Store.setSetting("customTabBar", true);
     await waitFor(() => bar() && container.firstElementChild === bar().bar, "the tab bar of Better Tabs to come back");

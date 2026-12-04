@@ -16,7 +16,7 @@
  *
  * Structure inside #tab-bar-container (ours comes first, so that
  * querySelector finds our tabs before the hidden React ones):
- *   div.btabs-bar
+ *   div.btabs-tabbar
  *     div.tab-bar-inner-container.btabs-inner      (.scrollable as in Zotero)
  *       div.btabs-tools.btabs-tools-start  button with the open tabs (position “left”)
  *       div.btabs-fixed       library tab and the line after it
@@ -98,7 +98,7 @@ BetterTabs.TabBar = class {
     this.style = this.h("style", null, { id: "btabs-tabbar-style" });
     this.doc.documentElement.append(this.style);
 
-    this.bar = this.h("div", "btabs-bar");
+    this.bar = this.h("div", "btabs-tabbar");
     this.inner = this.h("div", "tab-bar-inner-container btabs-inner");
     this.startTools = this.h("div", "btabs-tools btabs-tools-start");
     this.fixed = this.h("div", "btabs-fixed");
@@ -246,19 +246,19 @@ BetterTabs.TabBar = class {
     const mode = this.setting("accentMode");
     if (mode === "zotero") {
       // The choice “Zotero Blue” of the card Colors is Zotero's blue itself, not the system's accent color
-      return ".btabs-bar { --btabs-accent: var(--accent-blue, #4072e5); }"; // design-allow: choice “Zotero Blue” (card Colors)
+      return ".btabs-tabbar { --btabs-accent: var(--accent-blue, #4072e5); }"; // design-allow: choice “Zotero Blue” (card Colors)
     }
     if (mode === "gray") {
-      return ".btabs-bar { --btabs-accent: var(--fill-secondary, #8c8c8c); }";
+      return ".btabs-tabbar { --btabs-accent: var(--fill-secondary, #8c8c8c); }";
     }
     if (mode === "custom") {
-      return `.btabs-bar { --btabs-accent: ${this.SB.normalize(this.setting("accentColor")) || this.SB.Design.color("brand", "light")}; }`;
+      return `.btabs-tabbar { --btabs-accent: ${this.SB.normalize(this.setting("accentColor")) || this.SB.Design.color("brand", "light")}; }`;
     }
     const D = this.SB.Design;
     const light = D.color("brand", "light");
     const dark = D.color("brand", "dark");
-    return `.btabs-bar { --btabs-accent: ${light}; }
-@media (prefers-color-scheme: dark) { .btabs-bar { --btabs-accent: ${dark}; } }`;
+    return `.btabs-tabbar { --btabs-accent: ${light}; }
+@media (prefers-color-scheme: dark) { .btabs-tabbar { --btabs-accent: ${dark}; } }`;
   }
 
   /** Settings that change the look; called on mount and after every change. */
@@ -271,7 +271,7 @@ BetterTabs.TabBar = class {
     bar.dataset.iconColor = icon.mode;
     bar.classList.toggle("btabs-two", !!s("twoLines"));
     bar.classList.toggle("btabs-nosel", !s("selectedShadow"));
-    bar.classList.toggle("btabs-end", s("tabAlign") === "end");
+    bar.classList.toggle("btabs-align-end", s("tabAlign") === "end");
     bar.classList.toggle("btabs-sep-lib", !!s("separatorLibrary"));
     bar.classList.toggle("btabs-sep-pin", !!s("separatorPinned"));
     bar.classList.toggle("btabs-lib-square", s("libMode") === "square");
@@ -326,13 +326,13 @@ BetterTabs.TabBar = class {
 :root { --btabs-shadow-float: ${this.SB.Design.shared.shadow["shadow-float"]}; --btabs-shadow-tip: ${Kit.UI.tip}; --btabs-shadow-knob: ${Kit.UI.knob};
   --btabs-on-accent: ${Kit.UI.onAccent}; --btabs-swatch-line: ${Kit.UI.swatchLine}; --btabs-swatch-line-hover: ${Kit.UI.swatchLineHover};
   --btabs-tab-shadow: ${this.SB.Marks.SEL}; }
-#tab-bar-container.btabs-active > :not(.btabs-bar) { display: none !important; }
+#tab-bar-container.btabs-active > :not(.btabs-tabbar) { display: none !important; }
 #tab-bar-container.btabs-active { min-height: ${tabH + 8}px; }
 /* While a panel of the plugin is open the window frame takes no clicks, so a click on the tab bar or title bar closes it */
 :root.btabs-nodrag, :root.btabs-nodrag * { -moz-window-dragging: no-drag !important; }
 ${hideZoteroMenu ? "#zotero-tb-tabs-menu { display: none !important; }" : ""}
 ${this.accentCSS()}
-.btabs-bar { display: flex; flex-grow: 1; min-width: 0; --btabs-h: ${tabH}px; }
+.btabs-tabbar { display: flex; flex-grow: 1; min-width: 0; --btabs-h: ${tabH}px; }
 .btabs-inner { flex: 1; min-width: 0; }
 .btabs-fixed { display: flex; align-items: center; gap: 4px; padding: 4px 4px 4px 0; flex: none; }
 .btabs-pins { display: flex; align-items: center; gap: 4px; padding: 4px 4px; flex: none; position: relative; -moz-window-dragging: drag; }
@@ -342,29 +342,29 @@ ${this.accentCSS()}
 .btabs-strip { display: flex; align-items: center; position: absolute; inset: 0; overflow: hidden; padding: 4px 4px;
   column-gap: 4px; -moz-window-dragging: drag; scroll-padding: 2px; }
 /* Tabs, group tabs, the library tab and the button with the open tabs have one height at every text size */
-.btabs-bar .tab, .btabs-bar .btabs-head, .btabs-bar .btabs-fixed > .tab.btabs-lib { height: var(--btabs-h); min-height: var(--btabs-h); max-height: var(--btabs-h); }
+.btabs-tabbar .tab, .btabs-tabbar .btabs-head, .btabs-tabbar .btabs-fixed > .tab.btabs-lib { height: var(--btabs-h); min-height: var(--btabs-h); max-height: var(--btabs-h); }
 /* Zotero hides the close button of the first tab (its library tab); in the strip every tab can be closed */
-.btabs-bar .btabs-strip > .tab:first-child { padding-inline: 6px 22px; }
-.btabs-bar .btabs-strip > .tab:first-child .tab-close { display: block; }
-${size.font ? `.btabs-bar .tab, .btabs-bar .btabs-head, .btabs-ov, .btabs-ovs { font-size: ${size.font}; }` : ""}
-${size.icon !== 1 ? `.btabs-bar .tab-icon, .btabs-bar .btabs-pin-icon, .btabs-ovs-field > svg { zoom: ${size.icon}; }` : ""}
+.btabs-tabbar .btabs-strip > .tab:first-child { padding-inline: 6px 22px; }
+.btabs-tabbar .btabs-strip > .tab:first-child .tab-close { display: block; }
+${size.font ? `.btabs-tabbar .tab, .btabs-tabbar .btabs-head, .btabs-ov, .btabs-ovs { font-size: ${size.font}; }` : ""}
+${size.icon !== 1 ? `.btabs-tabbar .tab-icon, .btabs-tabbar .btabs-pin-icon, .btabs-ovs-field > svg { zoom: ${size.icon}; }` : ""}
 .btabs-strip > .tab { min-width: ${min}px; max-width: ${max}px; flex: 1 1 ${max}px; }
 /* Flexible width: once the tabs do not fit at their smallest width, the strip scrolls and the tabs get a more
    comfortable width (class set by updateFlex after each change of size) */
 .btabs-flex-scroll .btabs-strip > .tab:not(.btabs-locked) { flex: none; width: ${scroll}px; min-width: ${scroll}px; max-width: ${scroll}px; }
 .btabs-strip > .tab.btabs-locked { flex-grow: 0; }
-.btabs-strip > .btabs-spacer { flex: none; height: 1px; }
-.btabs-bar .tab.dragging, .btabs-bar .btabs-head.dragging { opacity: .45; }
-.btabs-bar .tab[hidden], .btabs-bar .btabs-head[hidden] { display: none !important; }
-.btabs-bar .tab .tab-name > .btabs-text { display: inline; }
-.btabs-bar .btabs-sepchar { font-weight: 800; padding: 0 .05em; }
+.btabs-strip > .btabs-strip-spacer { flex: none; height: 1px; }
+.btabs-tabbar .tab.dragging, .btabs-tabbar .btabs-head.dragging { opacity: .45; }
+.btabs-tabbar .tab[hidden], .btabs-tabbar .btabs-head[hidden] { display: none !important; }
+.btabs-tabbar .tab .tab-name > .btabs-tab-text { display: inline; }
+.btabs-tabbar .btabs-sepchar { font-weight: 800; padding: 0 .05em; }
 /* T12: tabs marked with Ctrl/Cmd or Shift – an outline at the outer edge of the tab */
-.btabs-bar .tab.btabs-marked { outline: 1.5px solid var(--btabs-accent); outline-offset: 0;
+.btabs-tabbar .tab.btabs-marked { outline: 1.5px solid var(--btabs-accent); outline-offset: 0;
   background-color: color-mix(in srgb, var(--btabs-accent) 10%, var(--material-tabbar)); }
-.btabs-bar .tab.btabs-marked.selected { background-color: var(--material-button); }
+.btabs-tabbar .tab.btabs-marked.selected { background-color: var(--material-button); }
 /* Without the shadow of the selected tab (setting): only its white surface stays */
-.btabs-bar.btabs-nosel { --btabs-sel: 0 0 transparent; }
-.btabs-bar.btabs-nosel:not(.btabs-frame) .tab.selected:not([class*='btabs-st-']), .btabs-bar.btabs-nosel:not(.btabs-frame) .tab.btabs-pv-sel:not([class*='btabs-st-']) { box-shadow: none !important; }
+.btabs-tabbar.btabs-nosel { --btabs-sel: 0 0 transparent; }
+.btabs-tabbar.btabs-nosel:not(.btabs-frame) .tab.selected:not([class*='btabs-st-']), .btabs-tabbar.btabs-nosel:not(.btabs-frame) .tab.btabs-pv-sel:not([class*='btabs-st-']) { box-shadow: none !important; }
 /* T3: icon of the document type */
 .btabs-noicon .btabs-strip > .tab .tab-icon { display: none; }
 .btabs-noicon .btabs-strip > .tab .tab-name { margin-inline-start: 0; }
@@ -373,7 +373,7 @@ ${size.icon !== 1 ? `.btabs-bar .tab-icon, .btabs-bar .btabs-pin-icon, .btabs-ov
   -webkit-line-clamp: 2; line-height: 1.2; font-size: .88em; }
 .btabs-two .btabs-strip > .tab .tab-name.overflowing { mask-image: none; }
 /* T6: right aligned */
-.btabs-end .btabs-strip > .btabs-first-doc { margin-inline-start: auto; }
+.btabs-align-end .btabs-strip > .btabs-first-doc { margin-inline-start: auto; }
 /* T7, P3: lines after the library tab and between pinned and other tabs */
 .btabs-sep { display: none; flex: none; width: 1px; height: 16px; background: var(--fill-quarternary, rgba(0,0,0,.2)); }
 /* After the library tab: the line to the pinned tabs while there are some at the start, otherwise the line to the document tabs */
@@ -382,14 +382,14 @@ ${size.icon !== 1 ? `.btabs-bar .tab-icon, .btabs-bar .btabs-pin-icon, .btabs-ov
 .btabs-pins > .btabs-sep { order: 99; margin-inline-start: 2px; }
 .btabs-pins-end .btabs-pins > .btabs-sep { order: -1; margin-inline: 0 2px; }
 /* T8: library tab – flexible (follows its label within limits), fixed width, fitting the label, or a square */
-.btabs-bar .tab.btabs-lib { position: relative; flex: none; }
+.btabs-tabbar .tab.btabs-lib { position: relative; flex: none; }
 /* Flexible: as wide as its label, but only as far as the document tabs still fit without scrolling (--btabs-lib-room,
    measured after each layout); fitting: always the whole label */
-.btabs-bar[data-lib-width="flexible"] .tab.btabs-lib { width: max-content; min-width: ${libMin}px; max-width: var(--btabs-lib-room, ${libMax}px); }
-.btabs-bar[data-lib-width="fixed"] .tab.btabs-lib { width: ${s("libWidth")}px; min-width: 0; max-width: none; }
-.btabs-bar[data-lib-width="fit"] .tab.btabs-lib { width: max-content; min-width: 0; max-width: none; }
-.btabs-bar[data-lib-width="flexible"] .btabs-lib .tab-name, .btabs-bar[data-lib-width="fit"] .btabs-lib .tab-name { flex: 0 1 auto; }
-.btabs-bar .btabs-lib .btabs-pathsep { opacity: .55; padding: 0 .3em; }
+.btabs-tabbar[data-lib-width="flexible"] .tab.btabs-lib { width: max-content; min-width: ${libMin}px; max-width: var(--btabs-lib-room, ${libMax}px); }
+.btabs-tabbar[data-lib-width="fixed"] .tab.btabs-lib { width: ${s("libWidth")}px; min-width: 0; max-width: none; }
+.btabs-tabbar[data-lib-width="fit"] .tab.btabs-lib { width: max-content; min-width: 0; max-width: none; }
+.btabs-tabbar[data-lib-width="flexible"] .btabs-lib .tab-name, .btabs-tabbar[data-lib-width="fit"] .btabs-lib .tab-name { flex: 0 1 auto; }
+.btabs-tabbar .btabs-lib .btabs-pathsep { opacity: .55; padding: 0 .3em; }
 .btabs-lib-square .tab.btabs-lib { width: var(--btabs-h) !important; min-width: 0 !important; max-width: none !important;
   padding: 0 !important; justify-content: center; }
 .btabs-lib-square .tab.btabs-lib .tab-name { display: none; }
@@ -413,7 +413,7 @@ ${size.icon !== 1 ? `.btabs-bar .tab-icon, .btabs-bar .btabs-pin-icon, .btabs-ov
   background-color .1s ease-out; }
 .btabs-lib-push:not(.btabs-lib-square) .btabs-fixed > .tab.btabs-lib:not(.btabs-nounfold):not(:has(> .btabs-lib-grip:hover)):hover {
   max-width: var(--btabs-unfold, none) !important; transition-delay: ${nameDelay}ms, ${nameDelay}ms, 0s; }
-.btabs-bar[data-lib-width="fixed"].btabs-lib-push:not(.btabs-lib-square) .btabs-fixed > .tab.btabs-lib:not(.btabs-nounfold):not(:has(> .btabs-lib-grip:hover)):hover {
+.btabs-tabbar[data-lib-width="fixed"].btabs-lib-push:not(.btabs-lib-square) .btabs-fixed > .tab.btabs-lib:not(.btabs-nounfold):not(:has(> .btabs-lib-grip:hover)):hover {
   width: var(--btabs-unfold, auto) !important; }
 .btabs-lib-push:not(.btabs-lib-square) .btabs-fixed > .tab.btabs-lib:not(.btabs-nounfold):hover .tab-name.overflowing { mask-image: none; }
 /* Grip at the right edge of the library tab: drag to change its width */
@@ -477,21 +477,21 @@ ${UF.all(":hover > .btabs-pinpop")} {
   background-color: var(--material-tabbar, #f2f2f2); }
 /* Close button at the end of a group tab without icon: the name fades out below it, the number gives way */
 .btabs-hb-on.btabs-hb-end > .btabs-head-name { mask-image: linear-gradient(to left, transparent 0, transparent 22px, black 34px); }
-.btabs-hb-on.btabs-hb-end > .btabs-count, .btabs-hb-on.btabs-hb-end > .btabs-badge { visibility: hidden; }
+.btabs-hb-on.btabs-hb-end > .btabs-count, .btabs-hb-on.btabs-hb-end > .btabs-count-badge { visibility: hidden; }
 .btabs-hb-on > .btabs-head-icon, .btabs-hb-on > .tab-icon, .btabs-hb-on > .btabs-pin-folder, .btabs-hb-on > .btabs-pin-initial,
-.btabs-bar:not(.btabs-pins-end) .btabs-hb-on > .btabs-pinpop > .tab-icon, .btabs-bar:not(.btabs-pins-end) .btabs-hb-on > .btabs-pinpop > .btabs-pin-folder,
-.btabs-bar:not(.btabs-pins-end) .btabs-hb-on > .btabs-pinpop > svg:first-child { visibility: hidden; }
+.btabs-tabbar:not(.btabs-pins-end) .btabs-hb-on > .btabs-pinpop > .tab-icon, .btabs-tabbar:not(.btabs-pins-end) .btabs-hb-on > .btabs-pinpop > .btabs-pin-folder,
+.btabs-tabbar:not(.btabs-pins-end) .btabs-hb-on > .btabs-pinpop > svg:first-child { visibility: hidden; }
 @keyframes btabs-hb-in { from { opacity: 0; } to { opacity: 1; } }
 /* Without animations (setting, or the system's reduced motion unless “Animate anyway”): class of the window */
 :root.btabs-still .btabs-hclose { animation: none; }
 /* T14: reading progress. A line (bar, dot, visible part) at the top or bottom edge with rounded ends, over a gray
    track; or a tint of the whole tab under its content. --btabs-p progress, --btabs-a/-b visible part (0–1),
    --btabs-pc color, --btabs-po opacity, --btabs-pm smallest size of the visible part. */
-.btabs-bar .tab.btabs-hasprog, .btabs-pop-row.btabs-hasprog { position: relative; }
+.btabs-tabbar .tab.btabs-hasprog, .btabs-pop-row.btabs-hasprog { position: relative; }
 .btabs-hasprog.btabs-prog-tint { isolation: isolate; }
 .btabs-progress { position: absolute; inset-inline: 7px; height: var(--btabs-pt, 2px); border-radius: calc(var(--btabs-pt, 2px) / 2);
   pointer-events: none; opacity: var(--btabs-po, 1); }
-.btabs-bar .tab.btabs-pin > .btabs-progress { inset-inline: 4px; }
+.btabs-tabbar .tab.btabs-pin > .btabs-progress { inset-inline: 4px; }
 /* The line stays where it is for every style (the dot is centered on it) */
 .btabs-progress.btabs-pp-top { top: 2px; }
 .btabs-progress.btabs-pp-bottom { bottom: 2px; }
@@ -510,28 +510,28 @@ ${UF.all(":hover > .btabs-pinpop")} {
 .btabs-ps-fill > .btabs-pmark { border-radius: 0; background: color-mix(in srgb, var(--btabs-pc, #027b6f) 24%, transparent); }
 .btabs-ps-fill.btabs-pgray > .btabs-pmark { background: var(--fill-quinary, rgba(0,0,0,.05)); }
 .btabs-pf-progress > .btabs-pmark { inset-inline-start: 0; width: calc(var(--btabs-p, 0) * 100%); }
-.btabs-bar .tab.btabs-hit { box-shadow: inset 0 0 0 1.5px var(--btabs-accent, #027b6f); background-color: color-mix(in srgb, var(--btabs-accent, #027b6f) 12%, transparent); }
+.btabs-tabbar .tab.btabs-hit { box-shadow: inset 0 0 0 1.5px var(--btabs-accent, #027b6f); background-color: color-mix(in srgb, var(--btabs-accent, #027b6f) 12%, transparent); }
 /* Color of the library icon and of the stack on the button with the open tabs: Zotero's blue (Zotero's own icon),
    Tab Teal, or gray like the other icons. Zotero's library icon is a colored picture: recolored through a mask. */
-.btabs-bar { --btabs-icon-color: var(--accent-blue, #4072e5); } /* design-allow: the blue of Zotero's own library icon */
-.btabs-bar[data-icon-color="teal"] { --btabs-icon-color: ${this.SB.Design.color("brand", "light")}; }
-@media (prefers-color-scheme: dark) { .btabs-bar[data-icon-color="teal"] { --btabs-icon-color: ${this.SB.Design.color("brand", "dark")}; } }
-.btabs-bar[data-icon-color="gray"] { --btabs-icon-color: var(--fill-secondary); }
-.btabs-bar[data-icon-color="custom"] { --btabs-icon-color: var(--btabs-icon-custom, #027b6f); }
+.btabs-tabbar { --btabs-icon-color: var(--accent-blue, #4072e5); } /* design-allow: the blue of Zotero's own library icon */
+.btabs-tabbar[data-icon-color="teal"] { --btabs-icon-color: ${this.SB.Design.color("brand", "light")}; }
+@media (prefers-color-scheme: dark) { .btabs-tabbar[data-icon-color="teal"] { --btabs-icon-color: ${this.SB.Design.color("brand", "dark")}; } }
+.btabs-tabbar[data-icon-color="gray"] { --btabs-icon-color: var(--fill-secondary); }
+.btabs-tabbar[data-icon-color="custom"] { --btabs-icon-color: var(--btabs-icon-custom, #027b6f); }
 ${["library", "library-group", "collection", "unfiled", "duplicates", "trash", "trash-full", "publications", "search", "feed", "feed-library", "retracted", "groups"]
-    .map(n => `.btabs-bar:not([data-icon-color="zotero"]) .tab.btabs-lib .icon-css.icon-${n} { background: var(--btabs-icon-color) !important;
+    .map(n => `.btabs-tabbar:not([data-icon-color="zotero"]) .tab.btabs-lib .icon-css.icon-${n} { background: var(--btabs-icon-color) !important;
   mask: url("chrome://zotero/skin/collection-tree/16/light/${n}.svg") center / contain no-repeat; }`).join("\n")}
 .btabs-pinpop > svg, .btabs-pinpop > .tab-icon, .btabs-pinpop > .btabs-pin-folder, .btabs-pinpop > .btabs-count { flex: none; }
 /* P1, P2: pinned tabs (squares) and pinned groups (squares with the initial, or with the name) */
-.btabs-bar .tab.btabs-pin { position: relative; flex: none; width: var(--btabs-h); min-width: 0; max-width: none; padding: 0; justify-content: center; }
-.btabs-bar .tab.btabs-pin .tab-name, .btabs-bar .tab.btabs-pin .tab-close { display: none; }
-.btabs-bar .tab.btabs-pin .tab-icon { margin: 0; }
+.btabs-tabbar .tab.btabs-pin { position: relative; flex: none; width: var(--btabs-h); min-width: 0; max-width: none; padding: 0; justify-content: center; }
+.btabs-tabbar .tab.btabs-pin .tab-name, .btabs-tabbar .tab.btabs-pin .tab-close { display: none; }
+.btabs-tabbar .tab.btabs-pin .tab-icon { margin: 0; }
 .btabs-pin-group.btabs-pin-square { width: var(--btabs-h); padding: 0 !important; justify-content: center; gap: 0; }
 .btabs-pin-group .btabs-pin-initial { font-weight: 700; }
 .btabs-pin-group .btabs-pin-initial.btabs-pin-num, .btabs-unnamed > .btabs-pin-initial.btabs-pin-num { font-weight: 600; font-variant-numeric: tabular-nums; }
 .btabs-unnamed.btabs-sq-tint > .btabs-pin-initial, .btabs-unnamed.btabs-st-tintText > .btabs-pin-initial { color: var(--gc, var(--g)); }
 .btabs-pin-group.btabs-pin-square > .btabs-count { display: none; }
-.btabs-bar .btabs-pin-folder { flex: none; width: 16px; height: 16px; color: var(--fill-secondary); }
+.btabs-tabbar .btabs-pin-folder { flex: none; width: 16px; height: 16px; color: var(--fill-secondary); }
 .btabs-pin-square.btabs-sq-tint > .btabs-pin-folder, .btabs-pin-square.btabs-sq-tint > .btabs-pin-initial { color: var(--gc); }
 .btabs-pin-square.btabs-on-fill > .btabs-pin-folder { color: var(--g-text); }
 /* The group icon of the unfolded name has the color of the icon in the square (gray as in a group tab, in the group
@@ -540,7 +540,7 @@ ${["library", "library-group", "collection", "unfiled", "duplicates", "trash", "
 .btabs-sq-tint .btabs-pinpop .btabs-pin-folder { color: var(--gc); }
 .btabs-on-fill .btabs-pinpop .btabs-pin-folder, .btabs-pa-fill .btabs-pinpop .btabs-pin-folder { color: var(--g-text); }
 /* Pinned tab without document icon: a darker gray square */
-.btabs-bar .tab-icon.btabs-pin-ph { display: block; flex: 0 0 10px; width: 10px; height: 10px; border-radius: 3px; margin: 0 auto;
+.btabs-tabbar .tab-icon.btabs-pin-ph { display: block; flex: 0 0 10px; width: 10px; height: 10px; border-radius: 3px; margin: 0 auto;
   background: var(--fill-tertiary, rgba(0,0,0,.4)); }
 /* The pinned group whose tab is open (setting): drawn like the markings of tabs, with their strength (--mk-w) and
    color (--gc): the ring like “Border outside” (at the edge, as wide on all sides), the bar like “Bar below” */
@@ -551,13 +551,13 @@ ${["library", "library-group", "collection", "unfiled", "duplicates", "trash", "
 .btabs-pin-group.btabs-pa-fill { background-color: color-mix(in srgb, var(--g) 42%, var(--material-tabbar, #f2f2f2)) !important; }
 .btabs-pin-group.btabs-pa-fill > .btabs-pin-folder, .btabs-pin-group.btabs-pa-fill > .btabs-pin-initial { color: var(--g-text) !important; }
 /* A group without a name: a square like a pinned tab, with the group icon or only its marking */
-.btabs-bar .btabs-head.btabs-unnamed { flex: none; width: var(--btabs-h); min-width: var(--btabs-h); max-width: var(--btabs-h); padding: 0 !important;
+.btabs-tabbar .btabs-head.btabs-unnamed { flex: none; width: var(--btabs-h); min-width: var(--btabs-h); max-width: var(--btabs-h); padding: 0 !important;
   justify-content: center; gap: 0; }
-.btabs-bar .btabs-head.btabs-unnamed > .btabs-head-icon { margin: 0; }
+.btabs-tabbar .btabs-head.btabs-unnamed > .btabs-head-icon { margin: 0; }
 ${UF.groupPush}.btabs-unnamed:hover { width: var(--btabs-h); }
 /* A tab shown alone beside its collapsed group tab: no space between them; the space of the group follows the tab */
 .btabs-spacing .btabs-strip > .btabs-head.btabs-collapsed.btabs-has-guest { margin-inline-end: 0; }
-.btabs-bar .tab.btabs-pin-member { flex: 0 1 ${max}px; }
+.btabs-tabbar .tab.btabs-pin-member { flex: 0 1 ${max}px; }
 /* G1, D1: group tab and its members; --g is the group color, --g-text the text on a fill */
 .btabs-head { box-sizing: border-box; position: relative; flex: none; display: flex; align-items: center; gap: 5px; max-width: 16em;
   padding: 0 8px; border-radius: 5px; line-height: 16px; color: var(--fill-primary); font-weight: 600; cursor: default;
@@ -569,17 +569,17 @@ ${UF.groupPush}.btabs-unnamed:hover { width: var(--btabs-h); }
 .btabs-count { flex: none; font-weight: 400; color: var(--fill-secondary); font-variant-numeric: tabular-nums; }
 /* Count as a small badge: scales with the text size. Its top and outer edge stay where they were; it grew to the
    inside and downwards so that the digits keep clear of its edge. Two digits make it longer in the middle (a pill). */
-.btabs-badge { position: absolute; top: -.3em; inset-inline-end: -.3em; z-index: 6; display: flex; align-items: center; justify-content: center;
+.btabs-count-badge { position: absolute; top: -.3em; inset-inline-end: -.3em; z-index: 6; display: flex; align-items: center; justify-content: center;
   min-width: 1.5em; height: 1.5em; padding: 0 .38em; box-sizing: border-box; border-radius: .75em;
   font-size: .72em; line-height: 1; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap;
   background: var(--g); color: color-mix(in srgb, var(--g-text) 72%, var(--g)); box-shadow: 0 0 0 1.5px var(--material-tabbar); }
 /* A pinned group that unfolds over the other tabs: the badge moves with its right edge */
-${UF.groupOverlay} > .btabs-badge {
+${UF.groupOverlay} > .btabs-count-badge {
   transition: transform calc(var(--btabs-anim, 240ms) * .6) ease-out 0s; }
-${UF.sel("group", "overlay", ":not(.btabs-pins-end)")}:hover > .btabs-badge {
+${UF.sel("group", "overlay", ":not(.btabs-pins-end)")}:hover > .btabs-count-badge {
   transform: translateX(calc(var(--btabs-unfold, var(--btabs-h)) - var(--btabs-h))); transition-delay: ${nameDelay}ms; }
-.btabs-st-fill .btabs-badge { background: var(--material-tabbar); color: var(--fill-secondary); box-shadow: 0 0 0 1px var(--g); }
-${this.SB.Marks.css(".btabs-bar", ".tab", ".btabs-head")}
+.btabs-st-fill .btabs-count-badge { background: var(--material-tabbar); color: var(--fill-secondary); box-shadow: 0 0 0 1px var(--g); }
+${this.SB.Marks.css(".btabs-tabbar", ".tab", ".btabs-head")}
 /* Groups set apart: closer tabs inside a group, more space around it */
 .btabs-spacing .btabs-strip > .btabs-head:not(.btabs-first-doc) { margin-inline-start: 6px; }
 .btabs-spacing .btabs-strip > .tab.btabs-mb-in { margin-inline-start: -2px; }
@@ -592,9 +592,9 @@ ${this.SB.Marks.css(".btabs-bar", ".tab", ".btabs-head")}
 .btabs-head.btabs-editing { overflow: hidden; }
 /* Collapsing and expanding */
 /* Drawer: the content of a tab stays at its right edge while the tab grows or shrinks */
-.btabs-bar .tab.btabs-anim { overflow: hidden; justify-content: flex-end; padding-inline: 0 !important; }
-.btabs-bar .tab.btabs-anim > :not(.btabs-edge):not(.tab-close) { flex-shrink: 0; }
-.btabs-bar .tab.btabs-anim > .tab-name { margin-inline-end: 22px; }
+.btabs-tabbar .tab.btabs-anim { overflow: hidden; justify-content: flex-end; padding-inline: 0 !important; }
+.btabs-tabbar .tab.btabs-anim > :not(.btabs-edge):not(.tab-close) { flex-shrink: 0; }
+.btabs-tabbar .tab.btabs-anim > .tab-name { margin-inline-end: 22px; }
 /* G3: where a dragged tab lands – a fine line with a wedge, the outline of the group, a glow with “+” */
 .btabs-drop { position: absolute; top: 3px; bottom: 5px; width: 9px; margin-inline-start: -4.5px; pointer-events: none; z-index: 6;
   display: flex; flex-direction: column; align-items: center; }
@@ -604,7 +604,7 @@ ${this.SB.Marks.css(".btabs-bar", ".tab", ".btabs-head")}
 .btabs-drop[hidden], .btabs-dropplus[hidden], .btabs-dropgroup[hidden] { display: none !important; }
 .btabs-dropgroup { position: absolute; top: 2px; bottom: 2px; border-radius: 7px; pointer-events: none; z-index: 5;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--g) 85%, transparent); background: color-mix(in srgb, var(--g) 6%, transparent); }
-.btabs-bar .tab.btabs-drop-into, .btabs-bar .btabs-head.btabs-drop-into { outline: 1.5px solid var(--btabs-accent); outline-offset: 0;
+.btabs-tabbar .tab.btabs-drop-into, .btabs-tabbar .btabs-head.btabs-drop-into { outline: 1.5px solid var(--btabs-accent); outline-offset: 0;
   background-image: radial-gradient(closest-side, color-mix(in srgb, var(--btabs-accent) 14%, transparent), transparent); }
 .btabs-dropplus { position: fixed; z-index: 2147483647; display: flex; align-items: center; justify-content: center; width: 16px; height: 16px;
   border-radius: 50%; pointer-events: none; color: var(--btabs-on-accent); background: var(--btabs-accent); box-shadow: var(--btabs-shadow-knob); }
@@ -937,7 +937,7 @@ ${BetterTabs.PreviewPicker.CSS}
       }
     }
     if (!this.spacer) {
-      this.spacer = this.h("div", "btabs-spacer");
+      this.spacer = this.h("div", "btabs-strip-spacer");
     }
     wanted.push(this.spacer);
 
@@ -1727,7 +1727,7 @@ ${BetterTabs.PreviewPicker.CSS}
     }
 
     const name = this.h("div", "tab-name");
-    const text = this.h("span", "btabs-text");
+    const text = this.h("span", "btabs-tab-text");
     let plain;
     const libExpands = t.library && settings.libUnfold !== "off";
     if (t.library) {
@@ -1823,7 +1823,7 @@ ${BetterTabs.PreviewPicker.CSS}
   /** The number as a badge, if the setting asks for one (squares have no room for a number after a name). */
   appendBadge(el, count) {
     if (this.setting("groupCount") === "badge") {
-      const badge = this.h("span", "btabs-badge");
+      const badge = this.h("span", "btabs-count-badge");
       badge.textContent = String(count);
       el.append(badge);
     }
@@ -1866,7 +1866,7 @@ ${BetterTabs.PreviewPicker.CSS}
       return;
     }
     if (this.setting("groupCount") === "badge") {
-      const badge = this.h("span", "btabs-badge");
+      const badge = this.h("span", "btabs-count-badge");
       badge.textContent = String(count);
       el.append(badge);
     }
@@ -1936,9 +1936,9 @@ ${BetterTabs.PreviewPicker.CSS}
     const unnamedNum = unnamed && this.setting("groupIcon") === "off" && style !== "icon";
     if (editing && head.contains(editing)) {
       // Keep the name field (and its focus); only the count and the look change
-      const c = head.querySelector(".btabs-count, .btabs-badge");
+      const c = head.querySelector(".btabs-count, .btabs-count-badge");
       if (c) {
-        c.textContent = c.classList.contains("btabs-badge") ? String(count) : "· " + count;
+        c.textContent = c.classList.contains("btabs-count-badge") ? String(count) : "· " + count;
       }
       this.decorateHead(head, group, style);
       return head;

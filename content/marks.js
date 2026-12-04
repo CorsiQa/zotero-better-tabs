@@ -97,7 +97,7 @@ BetterTabs.Marks = {
   },
 
   /**
-   * Rules for the markings. scope: selector of the area (e.g. ".btabs-bar"),
+   * Rules for the markings. scope: selector of the area (e.g. ".btabs-tabbar"),
    * tab: selector of a tab inside it, head: selector of a group tab.
    * Shadows are combined through variables, so that a border, a glow and the
    * shadow of the selected tab can stand together.

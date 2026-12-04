@@ -759,7 +759,7 @@ BetterTabs.Windows = {
       const d = this.drag;
       // A place that takes the drop says so through dropEffect after the event (tab bars, groups)
       const free = d && d.win === win && !d.handled && !this.nearBar(win, bar.bar, e.screenX, e.screenY)
-        && !(e.target && e.target.closest && e.target.closest(".btabs-bar, .btabs-ovp, .btabs-popout"));
+        && !(e.target && e.target.closest && e.target.closest(".btabs-tabbar, .btabs-ovp, .btabs-popout"));
       hint.hidden = !free;
       if (free) {
         hint.style.left = (e.clientX + 16) + "px";
@@ -1065,7 +1065,7 @@ BetterTabs.DocBar = class {
     }
     this.style = this.h("style", null, { id: "btabs-docbar-style" });
     this.doc.documentElement.append(this.style);
-    this.bar = this.h("div", "btabs-bar btabs-docbar", { role: "tablist" });
+    this.bar = this.h("div", "btabs-tabbar btabs-docbar", { role: "tablist" });
     this.strip = this.h("div", "btabs-docstrip");
     this.dropLine = this.h("div", "btabs-drop");
     this.dropLine.hidden = true;
@@ -1123,7 +1123,7 @@ ${accent}
 .btabs-docbar .tab:first-child { padding-inline: 6px 22px; }
 .btabs-docbar .tab:first-child .tab-close { display: block; }
 .btabs-docbar .tab.dragging { opacity: .45; }
-.btabs-docbar .tab .tab-name > .btabs-text { display: inline; }
+.btabs-docbar .tab .tab-name > .btabs-tab-text { display: inline; }
 .btabs-docbar .btabs-sepchar { font-weight: 800; padding: 0 .05em; }
 ${size.font ? `.btabs-docbar .tab { font-size: ${size.font}; }` : ""}
 ${size.icon !== 1 ? `.btabs-docbar .tab-icon { zoom: ${size.icon}; }` : ""}
@@ -1175,7 +1175,7 @@ ${size.icon !== 1 ? `.btabs-docbar .tab-icon { zoom: ${size.icon}; }` : ""}
     tab.append(icon);
 
     const name = this.h("div", "tab-name");
-    const text = this.h("span", "btabs-text");
+    const text = this.h("span", "btabs-tab-text");
     let data = null;
     try {
       const item = itemID && Zotero.Items.get(itemID);

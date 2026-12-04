@@ -50,7 +50,7 @@ BetterTabs.Preview = class {
     return `@layer btabs-zotero {
 ${scope} { display: flex; position: relative; box-sizing: border-box; background: var(--material-tabbar, #f2f2f2); border-radius: 6px;
   border: 1px solid var(--btabs-line, rgba(0,0,0,.1)); color: var(--fill-primary, #1a1a1a); font: message-box; -moz-window-dragging: no-drag; }
-${scope} > .btabs-bar { flex-grow: 1; min-width: 0; }
+${scope} > .btabs-tabbar { flex-grow: 1; min-width: 0; }
 ${scope} .tab-bar-inner-container { display: flex; }
 ${scope} .tab { box-sizing: border-box; max-width: 200px; flex: 1 1 200px; position: relative; color: var(--fill-primary); text-align: center; min-width: 100px;
   height: 28px; line-height: 16px; padding-inline-end: 22px; padding-inline-start: 6px; display: flex; align-items: center; border-radius: 5px;
@@ -103,11 +103,11 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
 .btabs-pvframe .btabs-pv-z-collection { background-image: url("chrome://zotero/skin/collection-tree/16/light/collection.svg"); }
 .btabs-pvframe .btabs-pv-z-article { background-image: url("chrome://zotero/skin/item-type/16/light/journal-article.svg"); }
 /* Color of the icons (setting): the library icon recolored as in the tab bar */
-.btabs-pvframe .btabs-bar:not([data-icon-color="zotero"]) .btabs-lib .btabs-pv-z-collection { background: var(--btabs-icon-color) !important;
+.btabs-pvframe .btabs-tabbar:not([data-icon-color="zotero"]) .btabs-lib .btabs-pv-z-collection { background: var(--btabs-icon-color) !important;
   mask: url("chrome://zotero/skin/collection-tree/16/light/collection.svg") center / contain no-repeat; }
 /* Without the shadow of the selected tab (setting) */
-.btabs-pvframe .btabs-bar.btabs-nosel { --btabs-sel: 0 0 transparent; }
-.btabs-pvframe .btabs-bar.btabs-nosel:not(.btabs-frame) .tab.selected:not([class*='btabs-st-']) { box-shadow: none; }
+.btabs-pvframe .btabs-tabbar.btabs-nosel { --btabs-sel: 0 0 transparent; }
+.btabs-pvframe .btabs-tabbar.btabs-nosel:not(.btabs-frame) .tab.selected:not([class*='btabs-st-']) { box-shadow: none; }
 /* Space before the library tab as in Zotero's tab bar */
 #btabs-root .btabs-pvframe .btabs-fixed { padding-inline-start: 6px; }
 @media (prefers-color-scheme: dark) {
@@ -293,7 +293,7 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
     }
     el.append(icon);
     const name = this.h("div", "tab-name");
-    const text = this.h("span", "btabs-text");
+    const text = this.h("span", "btabs-tab-text");
     const pieces = BetterTabs.Titles.pieces(doc, doc.title, s);
     if (pieces) {
       BetterTabs.Titles.fill(text, pieces);
@@ -385,7 +385,7 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
       s.pinUnfoldCount && !(s.groupCount === "badge") && pop.append(this.h("span", "btabs-count", "· " + count));
       el.append(pop);
       if (s.groupCount === "badge") {
-        el.append(this.h("span", "btabs-badge", String(count)));
+        el.append(this.h("span", "btabs-count-badge", String(count)));
       }
     }
     else {
@@ -405,7 +405,7 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
     const el = this.h("div", "tab btabs-lib");
     const icon = this.zicon("collection");
     const name = this.h("div", "tab-name");
-    const text = this.h("span", "btabs-text");
+    const text = this.h("span", "btabs-tab-text");
     path.forEach((part, i) => {
       if (i) {
         text.append(this.h("span", "btabs-pathsep", "›"));
@@ -484,9 +484,9 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
     const tabH = s.twoLines ? size.two : size.tab;
 
     // The same classes as the real bar after applySettings()
-    const bar = this.h("div", "btabs-bar btabs-pvbar");
+    const bar = this.h("div", "btabs-tabbar btabs-pvbar");
     const cls = {
-      "btabs-noicon": s.tabIcon === "none", "btabs-two": s.twoLines, "btabs-end": s.tabAlign === "end",
+      "btabs-noicon": s.tabIcon === "none", "btabs-two": s.twoLines, "btabs-align-end": s.tabAlign === "end",
       "btabs-sep-lib": s.separatorLibrary, "btabs-sep-pin": s.separatorPinned, "btabs-lib-square": s.libMode === "square",
       "btabs-spacing": s.groupSpacing && s.groupsEnabled, "btabs-pins-end": s.pinAlign === "end", "btabs-sep-libpin": s.separatorLibPinned,
       "btabs-lib-pins": s.pinEnabled && s.pinAlign !== "end",
@@ -551,7 +551,7 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
     else {
       strip.append(this.tab(D.kt, { selected: true }), this.tab(D.gr));
     }
-    strip.append(this.tab(D.va), this.h("div", "btabs-spacer"));
+    strip.append(this.tab(D.va), this.h("div", "btabs-strip-spacer"));
     const firstEl = strip.firstChild;
     firstEl && firstEl.classList.add("btabs-first-doc");
 
@@ -620,7 +620,7 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
       let n = 0;
       for (const el of strip ? strip.children : []) {
         const st = win.getComputedStyle(el);
-        if (st.display === "none" || st.position === "absolute" || el.classList.contains("btabs-spacer")) {
+        if (st.display === "none" || st.position === "absolute" || el.classList.contains("btabs-strip-spacer")) {
           continue;
         }
         const min = widths.flex ? widths.min : parseFloat(st.minWidth);
