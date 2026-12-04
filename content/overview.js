@@ -49,7 +49,7 @@ BetterTabs.Overview = class {
 .btabs-ovp:focus { outline: none; }
 .btabs-ov .btabs-ov-count { display: block; min-width: 1ch; text-align: center; }
 /* Stack in the color of the library icon (setting “Color of the icons”) */
-.btabs-ov .btabs-ov-stack, .btabs-ovp-tool .btabs-ov-stack { color: var(--btabs-icon-color, var(--color-accent, var(--accent-blue, #4072e5))); }
+.btabs-ov .btabs-ov-stack, .btabs-ovp-tool .btabs-ov-stack { color: var(--btabs-icon-color, #027b6f); }
 /* A filter hides tabs: a dot on the button */
 .btabs-filtering .btabs-ov::after { content: ""; position: absolute; top: 2px; inset-inline-end: 2px; width: 6px; height: 6px; border-radius: 50%;
   background: var(--btabs-accent); box-shadow: 0 0 0 1.5px var(--material-button); }

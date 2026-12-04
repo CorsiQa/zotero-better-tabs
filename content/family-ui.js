@@ -30,7 +30,14 @@
 /* global DESIGN_SHARED */
 
 FamilyHost.Kit = {
-  VERSION: "1.1.0",
+  VERSION: "1.4.1",
+
+  /**
+   * Developer of all plugins of the family. The card “Credits” of every
+   * plugin starts with “Developed by” and this name, linked to the GitHub
+   * account (design system, section “Credits”).
+   */
+  DEVELOPER: Object.freeze({ name: "CorsiQa.", url: "https://github.com/CorsiQa" }),
 
   /**
    * Factor of the font size of a context: its inherited size against the 13 px
@@ -47,6 +54,41 @@ FamilyHost.Kit = {
     catch (e) {
       return 1;
     }
+  },
+
+  /**
+   * Run fn once the element is shown. Zotero loads a settings pane already
+   * when the pointer passes over its entry in the navigation and keeps it
+   * hidden; building the page only when it is shown keeps that hover free
+   * of work and of any effect on the window (family rule since kit 1.3.0).
+   */
+  whenShown(el, fn) {
+    const win = el.ownerDocument.defaultView;
+    const shown = () => !!(el.isConnected && el.getClientRects().length);
+    if (shown()) {
+      fn();
+      return;
+    }
+    let done = false;
+    const check = () => {
+      if (done || !shown()) {
+        return;
+      }
+      done = true;
+      observer.disconnect();
+      win.clearInterval(timer);
+      fn();
+    };
+    // The pane container gets its “hidden” attribute removed when it is shown
+    const observer = new win.MutationObserver(check);
+    for (let node = el; node; node = node.parentElement) {
+      observer.observe(node, { attributes: true, attributeFilter: ["hidden", "style", "class"] });
+    }
+    const timer = win.setInterval(check, 250);
+    win.addEventListener("unload", () => {
+      observer.disconnect();
+      win.clearInterval(timer);
+    }, { once: true });
   },
 
   /**
@@ -115,7 +157,7 @@ ${R} { position: relative; max-width: 820px;
   /* Zotero's orange for “unsaved”, mixed with the text color so that text and dot keep their contrast in light mode */
   --${p}-unsaved: color-mix(in srgb, var(--accent-orange, #ff8c19) 62%, var(--fill-primary, CanvasText));
   /* Duration of the animations (“Timing and Animations”); 0 when they are off */
-  --${p}-dur: var(--${p}-anim, 120ms); }
+  --${p}-dur: var(--${p}-anim, 200ms); }
 ${R}.${p}-nomotion *, ${R}.${p}-nomotion *::before, ${R}.${p}-nomotion *::after { transition: none !important; }
 
 /* ---- General ---------------------------------------------------------------- */
@@ -320,16 +362,18 @@ ${R} .${p}-range-unit { color: var(--${p}-muted); font-size: calc(11.5px * var(-
 ${R} .${p}-range { position: relative; flex: 1; min-width: 140px; height: 20px; }
 ${R} .${p}-range-track, ${R} .${p}-range-fill { position: absolute; top: 50%; height: 4px; margin-top: -2px; border-radius: 2px; }
 ${R} .${p}-range-track { left: 0; right: 0; background: var(--${p}-line); }
+/* The track is filled up to the handle in the accent color; the handle is a light knob with a thin line and a small
+   shadow (design system, Controls → Slider, kit 1.4.0) */
 ${R} .${p}-range-fill { background: var(--${p}-accent); }
 ${R} .${p}-range-input { -moz-appearance: none; appearance: none; position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0;
   background: transparent; }
 ${R} .${p}-range-input::-moz-range-track { background: transparent; border: 0; }
 ${R} .${p}-range-input::-moz-range-progress { background: transparent; }
-${R} .${p}-range-input::-moz-range-thumb { width: 14px; height: 14px; box-sizing: border-box; border-radius: 50%;
-  border: 2px solid var(--${p}-bg); background: var(--${p}-accent); box-shadow: var(--${p}-shadow-knob); cursor: grab; }
+${R} .${p}-range-input::-moz-range-thumb { pointer-events: auto; width: 14px; height: 14px; box-sizing: border-box; border-radius: 50%;
+  border: 1px solid var(--${p}-border); background: var(--${p}-raise); box-shadow: var(--${p}-shadow-knob); cursor: grab; }
 ${R} .${p}-range-input::-webkit-slider-runnable-track { background: transparent; border: 0; height: 100%; }
 ${R} .${p}-range-input::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: 3px; box-sizing: border-box;
-  border-radius: 50%; border: 2px solid var(--${p}-bg); background: var(--${p}-accent); box-shadow: var(--${p}-shadow-knob); cursor: grab; }
+  border-radius: 50%; border: 1px solid var(--${p}-border); background: var(--${p}-raise); box-shadow: var(--${p}-shadow-knob); cursor: grab; }
 ${R} .${p}-range-input:focus-visible { outline: none; }
 ${R} .${p}-range-input:focus-visible::-moz-range-thumb { outline: 2px solid var(--${p}-accent); outline-offset: 1px; }
 ${R} .${p}-range-input:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--${p}-accent); outline-offset: 1px; }
@@ -363,6 +407,14 @@ ${R} .${p}-icon-btn { -moz-appearance: none; appearance: none; display: inline-f
 ${R} .${p}-icon-btn:hover:not(:disabled) { background: var(--${p}-border); color: inherit; }
 ${R} .${p}-icon-btn:disabled { opacity: .3; }
 ${R} .${p}-icon-btn:focus-visible { outline: 2px solid var(--${p}-accent); outline-offset: -1px; }
+/* + and × in a list row (add below, delete): like the close button, 20 × 20 px, icon 14 px with 1.5 px lines */
+${R} .${p}-row-btn { -moz-appearance: none; appearance: none; display: inline-flex; align-items: center; justify-content: center; flex: none;
+  width: 20px; height: 20px; min-width: 0; margin: 0; padding: 0; border: none; border-radius: 5px; background: transparent;
+  color: var(--${p}-muted); font: inherit; line-height: 1; cursor: default; }
+${R} .${p}-row-btn > svg { width: 14px; height: 14px; }
+${R} .${p}-row-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--${p}-muted) 16%, transparent); color: var(--fill-primary, CanvasText); }
+${R} .${p}-row-btn:focus-visible { outline: 2px solid var(--${p}-accent); outline-offset: -1px; }
+${R} .${p}-row-btn:disabled { opacity: .3; }
 
 
 /* ---- About: “More plugins” ------------------------------------------------------- */

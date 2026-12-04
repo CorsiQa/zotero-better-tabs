@@ -179,7 +179,7 @@ Alle Einstellungen in der Reihenfolge der Einstellungsseite. Die Tabelle erzeugt
 | Einblendungen | Vertikale Tabs | Feste Breite | popoutWidth | 280 px | Erweitert | – |
 | Einblendungen | Vertikale Tabs | Viele Tabs | popoutOverflow | Scrollen | Erweitert | alle |
 | Einblendungen | Vertikale Tabs | Tooltips in der Liste | popoutTooltip | an | Erweitert | – |
-| Allgemein | Farben | Akzentfarbe | accentMode | Zotero-Blau | Basis | alle |
+| Allgemein | Farben | Akzentfarbe | accentMode | Tab Teal | Basis | alle |
 | Allgemein | Farben | Eigene Farbe | accentColor | #027b6f | Basis | – |
 | Allgemein | Farben | Symbole | iconColor | Akzentfarbe | Erweitert | alle |
 | Allgemein | Farben | Farbe der Symbole | iconColorCustom | #027b6f | Erweitert | – |

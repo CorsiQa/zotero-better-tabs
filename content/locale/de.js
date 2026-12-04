@@ -36,7 +36,6 @@ BetterTabs.STRINGS.de = {
   "btnSourceCode": "Quellcode",
   "secCredits": "Danksagung",
   "aboutCredits": "Baut auf Code und Gestaltung von diesem Plugin auf:",
-  "creditBA": "Einstellungsseite, Farbwähler, Paletten, Übersetzungen, Konfliktwarnung und Build-Skripte",
   "secData": "Daten und Speicherort",
   "infoData": "Die Einstellungen liegen als JSON-Datei in deinem Zotero-Datenverzeichnis, nicht in der Zotero-Datenbank.",
   "storageLocation": "Speicherort:",

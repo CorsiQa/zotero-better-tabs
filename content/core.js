@@ -212,10 +212,12 @@ var BetterTabs = {
 
     // Tab “General”
     // Accent color of Better Tabs' own highlights (dragging, marked tabs, reading progress); Zotero's blue by default
-    accentMode: { def: "zotero", type: "enum", values: ["zotero", "teal", "gray", "custom"] },
+    // Accent color of Better Tabs (marked tabs, drop line, drop target, hover highlights and, by default, the icons of the
+    // tab bar): the signature color Tab Teal by default, first in the choice (design system, decision of 2026-12-04)
+    accentMode: { def: "teal", type: "enum", values: ["teal", "zotero", "gray", "custom"] },
     accentColor: { def: "#027b6f", type: "color" },
     // Color of the library icon and of the stack in the tab overview: the accent color or one of its own
-    iconColor: { def: "accent", type: "enum", values: ["accent", "zotero", "teal", "gray", "custom"], advanced: true },
+    iconColor: { def: "accent", type: "enum", values: ["accent", "teal", "zotero", "gray", "custom"], advanced: true },
     iconColorCustom: { def: "#027b6f", type: "color", advanced: true },
     // Card “Menus” (General, twenty-ninth iteration): every entry Better Tabs adds to Zotero's menus can be removed.
     // Context menu of a tab
@@ -357,9 +359,8 @@ var BetterTabs = {
     license: "AGPL-3.0-or-later",
     zoteroMin: "10",
     zoteroMax: "11",
-    credits: [
-      ["Better Annotations", "CorsiQa.", "https://github.com/CorsiQa/zotero-better-annotations", "creditBA"],
-    ],
+    // Projects of others only; the plugins of the family are not credited (design system, kit 1.2.0)
+    credits: [],
   },
 
   /** Strings per language, loaded from content/locale/*.js. */

@@ -57,7 +57,8 @@
       "hintReducedMotion": "Your system asks for reduced motion (on Windows: Settings → Accessibility → Visual effects → Animation effects). {plugin} therefore shows no animations.",
       "hintReducedMotionOn": "Your system asks for reduced motion (on Windows: Settings → Accessibility → Visual effects → Animation effects). {plugin} animates anyway. Switch this off to follow the system.",
       "motionNotice": "Your system asks for reduced motion (on Windows: animation effects off). {plugin} animates anyway. You can change this in the settings of {plugin} under General → Timing and Animations.",
-      "secMenus": "Menus"
+      "secMenus": "Menus",
+      "aboutDeveloper": "Developed by {author}"
     },
     "de": {
       "langAuto": "Zotero-Sprache",
@@ -101,7 +102,8 @@
       "hintReducedMotion": "Dein System verlangt reduzierte Bewegung (unter Windows: Einstellungen → Barrierefreiheit → Visuelle Effekte → Animationseffekte). {plugin} zeigt deshalb keine Animationen.",
       "hintReducedMotionOn": "Dein System verlangt reduzierte Bewegung (unter Windows: Einstellungen → Barrierefreiheit → Visuelle Effekte → Animationseffekte). {plugin} animiert trotzdem. Schalte das aus, um der Systemeinstellung zu folgen.",
       "motionNotice": "Dein System verlangt reduzierte Bewegung (unter Windows: Animationseffekte aus). {plugin} animiert trotzdem. Das kannst du in den Einstellungen von {plugin} unter Allgemein → Zeiten und Animationen ändern.",
-      "secMenus": "Menüs"
+      "secMenus": "Menüs",
+      "aboutDeveloper": "Entwickelt von {author}"
     },
     "es": {
       "langAuto": "Idioma de Zotero",
@@ -145,7 +147,8 @@
       "hintReducedMotion": "Tu sistema pide movimiento reducido (en Windows: Configuración → Accesibilidad → Efectos visuales → Efectos de animación). Por eso {plugin} no muestra animaciones.",
       "hintReducedMotionOn": "Tu sistema pide movimiento reducido (en Windows: Configuración → Accesibilidad → Efectos visuales → Efectos de animación). {plugin} anima de todos modos. Desactívalo para seguir al sistema.",
       "motionNotice": "Tu sistema pide movimiento reducido (en Windows: efectos de animación desactivados). {plugin} anima de todos modos. Puedes cambiarlo en los ajustes de {plugin}, en General → Tiempos y animaciones.",
-      "secMenus": "Menús"
+      "secMenus": "Menús",
+      "aboutDeveloper": "Desarrollado por {author}"
     },
     "fr": {
       "langAuto": "Langue de Zotero",
@@ -189,7 +192,8 @@
       "hintReducedMotion": "Votre système demande des animations réduites (sous Windows : Paramètres → Accessibilité → Effets visuels → Effets d’animation). {plugin} n’affiche donc pas d’animations.",
       "hintReducedMotionOn": "Votre système demande des animations réduites (sous Windows : Paramètres → Accessibilité → Effets visuels → Effets d’animation). {plugin} anime quand même. Désactivez ceci pour suivre le système.",
       "motionNotice": "Votre système demande des animations réduites (sous Windows : effets d’animation désactivés). {plugin} anime quand même. Vous pouvez le changer dans les réglages de {plugin} sous Général → Délais et animations.",
-      "secMenus": "Menus"
+      "secMenus": "Menus",
+      "aboutDeveloper": "Développé par {author}"
     },
     "it": {
       "langAuto": "Lingua di Zotero",
@@ -233,7 +237,8 @@
       "hintReducedMotion": "Il tuo sistema chiede movimento ridotto (su Windows: Impostazioni → Accessibilità → Effetti visivi → Effetti di animazione). {plugin} quindi non mostra animazioni.",
       "hintReducedMotionOn": "Il tuo sistema chiede movimento ridotto (su Windows: Impostazioni → Accessibilità → Effetti visivi → Effetti di animazione). {plugin} anima comunque. Disattiva questa opzione per seguire il sistema.",
       "motionNotice": "Il tuo sistema chiede movimento ridotto (su Windows: effetti di animazione disattivati). {plugin} anima comunque. Puoi cambiarlo nelle impostazioni di {plugin} in Generale → Tempi e animazioni.",
-      "secMenus": "Menu"
+      "secMenus": "Menu",
+      "aboutDeveloper": "Sviluppato da {author}"
     },
     "ja": {
       "langAuto": "Zotero の言語",
@@ -277,7 +282,8 @@
       "hintReducedMotion": "システムで動きを減らす設定がオンです（Windows：設定 → アクセシビリティ → 視覚効果 → アニメーション効果）。そのため {plugin} はアニメーションを表示しません。",
       "hintReducedMotionOn": "システムで動きを減らす設定がオンです（Windows：設定 → アクセシビリティ → 視覚効果 → アニメーション効果）。{plugin} はそれでもアニメーションを表示します。システムに従うにはオフにしてください。",
       "motionNotice": "システムで動きを減らす設定がオンです（Windows：アニメーション効果オフ）。{plugin} はそれでもアニメーションを表示します。{plugin} の設定の「一般 → タイミングとアニメーション」で変更できます。",
-      "secMenus": "メニュー"
+      "secMenus": "メニュー",
+      "aboutDeveloper": "開発: {author}"
     },
     "pl": {
       "langAuto": "Język Zotero",
@@ -321,7 +327,8 @@
       "hintReducedMotion": "Twój system prosi o ograniczenie ruchu (w Windows: Ustawienia → Ułatwienia dostępu → Efekty wizualne → Efekty animacji). Dlatego {plugin} nie pokazuje animacji.",
       "hintReducedMotionOn": "Twój system prosi o ograniczenie ruchu (w Windows: Ustawienia → Ułatwienia dostępu → Efekty wizualne → Efekty animacji). {plugin} mimo to animuje. Wyłącz to, aby stosować ustawienie systemu.",
       "motionNotice": "Twój system prosi o ograniczenie ruchu (w Windows: efekty animacji wyłączone). {plugin} mimo to animuje. Możesz to zmienić w ustawieniach {plugin} w Ogólne → Czasy i animacje.",
-      "secMenus": "Menu"
+      "secMenus": "Menu",
+      "aboutDeveloper": "Autor: {author}"
     },
     "pt": {
       "langAuto": "Idioma do Zotero",
@@ -365,7 +372,8 @@
       "hintReducedMotion": "Seu sistema pede movimento reduzido (no Windows: Configurações → Acessibilidade → Efeitos visuais → Efeitos de animação). Por isso o {plugin} não mostra animações.",
       "hintReducedMotionOn": "Seu sistema pede movimento reduzido (no Windows: Configurações → Acessibilidade → Efeitos visuais → Efeitos de animação). O {plugin} anima mesmo assim. Desative isto para seguir o sistema.",
       "motionNotice": "Seu sistema pede movimento reduzido (no Windows: efeitos de animação desativados). O {plugin} anima mesmo assim. Você pode mudar isso nas configurações do {plugin} em Geral → Tempos e animações.",
-      "secMenus": "Menus"
+      "secMenus": "Menus",
+      "aboutDeveloper": "Desenvolvido por {author}"
     },
     "ru": {
       "langAuto": "Язык Zotero",
@@ -409,7 +417,8 @@
       "hintReducedMotion": "Ваша система просит уменьшить движение (в Windows: Параметры → Специальные возможности → Визуальные эффекты → Эффекты анимации). Поэтому {plugin} не показывает анимации.",
       "hintReducedMotionOn": "Ваша система просит уменьшить движение (в Windows: Параметры → Специальные возможности → Визуальные эффекты → Эффекты анимации). {plugin} всё равно показывает анимации. Отключите это, чтобы следовать настройке системы.",
       "motionNotice": "Ваша система просит уменьшить движение (в Windows: эффекты анимации выключены). {plugin} всё равно показывает анимации. Это можно изменить в настройках {plugin}: Общие → Задержки и анимации.",
-      "secMenus": "Меню"
+      "secMenus": "Меню",
+      "aboutDeveloper": "Разработчик: {author}"
     },
     "zh": {
       "langAuto": "Zotero 语言",
@@ -453,7 +462,8 @@
       "hintReducedMotion": "你的系统要求减少动态效果（Windows：设置 → 辅助功能 → 视觉效果 → 动画效果）。因此 {plugin} 不显示动画。",
       "hintReducedMotionOn": "你的系统要求减少动态效果（Windows：设置 → 辅助功能 → 视觉效果 → 动画效果）。{plugin} 仍会显示动画。关闭此项即可遵循系统设置。",
       "motionNotice": "你的系统要求减少动态效果（Windows：动画效果已关闭）。{plugin} 仍会显示动画。可在 {plugin} 设置的“常规 → 时间与动画”中更改。",
-      "secMenus": "菜单"
+      "secMenus": "菜单",
+      "aboutDeveloper": "开发者：{author}"
     },
     "zh-TW": {
       "langAuto": "Zotero 的語言",
@@ -497,7 +507,8 @@
       "hintReducedMotion": "你的系統要求減少動態效果（Windows：設定 → 協助工具 → 視覺效果 → 動畫效果）。因此 {plugin} 不顯示動畫。",
       "hintReducedMotionOn": "你的系統要求減少動態效果（Windows：設定 → 協助工具 → 視覺效果 → 動畫效果）。{plugin} 仍會顯示動畫。關閉此項即可遵循系統設定。",
       "motionNotice": "你的系統要求減少動態效果（Windows：動畫效果已關閉）。{plugin} 仍會顯示動畫。可在 {plugin} 設定的「一般 → 時間與動畫」中變更。",
-      "secMenus": "選單"
+      "secMenus": "選單",
+      "aboutDeveloper": "開發者：{author}"
     }
   }
 }

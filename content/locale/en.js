@@ -36,7 +36,6 @@ BetterTabs.STRINGS.en = {
   "btnSourceCode": "Source Code",
   "secCredits": "Credits",
   "aboutCredits": "Builds on the code and design of:",
-  "creditBA": "settings page, color picker, palettes, translations, conflict notice and build scripts",
   "secData": "Data and Storage",
   "infoData": "Settings are stored as a JSON file in your Zotero data directory, not in the Zotero database.",
   "storageLocation": "Location:",

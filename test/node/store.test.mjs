@@ -212,7 +212,7 @@ describe("Store: one choice for the number of tabs, accent color (twenty-fifth i
     assert.notProperty(S({ groupCountPosition: "badge" }), "groupCountPosition");
   });
 
-  it("keeps gray icons and makes Zotero's blue the accent color", function () {
+  it("keeps gray icons and makes Tab Teal the accent color", function () {
     const { SB } = load();
     const S = v => SB.Store.sanitize({ version: 5, settings: v }).settings;
     assert.equal(S({ iconColor: "none" }).iconColor, "gray");
@@ -226,7 +226,8 @@ describe("Store: one choice for the number of tabs, accent color (twenty-fifth i
     assert.equal(S({ markSize: 1 }).markSize, 1);
     assert.equal(S({ markSize: 10 }).markSize, 5);
     assert.equal(SB.Store.sanitize({ version: 7, settings: { markSize: 4 } }).settings.markSize, 4);
-    assert.equal(S({}).accentMode, "zotero");
+    // Since the design alignment the signature color is the default (decision of 2026-12-04)
+    assert.equal(S({}).accentMode, "teal");
     assert.equal(S({}).iconColor, "accent");
   });
 });

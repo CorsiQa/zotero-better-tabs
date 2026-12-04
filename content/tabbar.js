@@ -241,24 +241,29 @@ BetterTabs.TabBar = class {
     return ["btabs-h-small", "btabs-h-normal", "btabs-h-large", "btabs-h-two"];
   }
 
-  /** Accent color of Better Tabs' own highlights: Zotero's blue, Tab Teal, gray or a chosen color. */
-  accentCSS() {
-    const mode = this.setting("accentMode");
+  /**
+   * One color of Better Tabs' own drawing (rule “Plugin accent” of the design system): Tab Teal, Zotero's blue,
+   * gray or a chosen color, for the variable `name`. Set on the window and on the tab bar, so the panels and
+   * menus the plugin draws outside the tab bar (overview, popouts, preview) follow it as well.
+   */
+  colorVarCSS(name, mode, custom) {
+    const sel = ":root, .btabs-tabbar";
     if (mode === "zotero") {
       // The choice “Zotero Blue” of the card Colors is Zotero's blue itself, not the system's accent color
-      return ".btabs-tabbar { --btabs-accent: var(--accent-blue, #4072e5); }"; // design-allow: choice “Zotero Blue” (card Colors)
+      return `${sel} { ${name}: var(--accent-blue, #4072e5); }`; // design-allow: choice “Zotero Blue” (card Colors)
     }
-    if (mode === "gray") {
-      return ".btabs-tabbar { --btabs-accent: var(--fill-secondary, #8c8c8c); }";
-    }
-    if (mode === "custom") {
-      return `.btabs-tabbar { --btabs-accent: ${this.SB.normalize(this.setting("accentColor")) || this.SB.Design.color("brand", "light")}; }`;
-    }
+    if (mode === "gray") return `${sel} { ${name}: var(--fill-secondary, #8c8c8c); }`;
     const D = this.SB.Design;
-    const light = D.color("brand", "light");
-    const dark = D.color("brand", "dark");
-    return `.btabs-tabbar { --btabs-accent: ${light}; }
-@media (prefers-color-scheme: dark) { .btabs-tabbar { --btabs-accent: ${dark}; } }`;
+    if (mode === "custom") return `${sel} { ${name}: ${this.SB.normalize(custom) || D.color("brand", "light")}; }`;
+    return `${sel} { ${name}: ${D.color("brand", "light")}; }
+@media (prefers-color-scheme: dark) { ${sel} { ${name}: ${D.color("brand", "dark")}; } }`;
+  }
+
+  /** Accent color of Better Tabs' own highlights and the color of the library icon and the stack. */
+  accentCSS() {
+    const icon = this.SB.iconLook(k => this.setting(k));
+    return this.colorVarCSS("--btabs-accent", this.setting("accentMode"), this.setting("accentColor")) + "\n"
+      + this.colorVarCSS("--btabs-icon-color", icon.mode, icon.color);
   }
 
   /** Settings that change the look; called on mount and after every change. */
@@ -291,7 +296,6 @@ BetterTabs.TabBar = class {
     this.doc.documentElement.classList.toggle("btabs-still", !motion);
     // Text of the own pop-ups follows Zotero's font size (family kit 1.1.0)
     this.doc.documentElement.style.setProperty("--btabs-fs", String(this.SB.Kit.fontScale(this.doc.documentElement)));
-    bar.style.setProperty("--btabs-icon-custom", icon.color);
     // Pinned zone before or after the strip
     if (s("pinAlign") === "end") {
       this.inner.insertBefore(this.pinZone, this.tools);
@@ -511,13 +515,8 @@ ${UF.all(":hover > .btabs-pinpop")} {
 .btabs-ps-fill.btabs-pgray > .btabs-pmark { background: var(--fill-quinary, rgba(0,0,0,.05)); }
 .btabs-pf-progress > .btabs-pmark { inset-inline-start: 0; width: calc(var(--btabs-p, 0) * 100%); }
 .btabs-tabbar .tab.btabs-hit { box-shadow: inset 0 0 0 1.5px var(--btabs-accent, #027b6f); background-color: color-mix(in srgb, var(--btabs-accent, #027b6f) 12%, transparent); }
-/* Color of the library icon and of the stack on the button with the open tabs: Zotero's blue (Zotero's own icon),
-   Tab Teal, or gray like the other icons. Zotero's library icon is a colored picture: recolored through a mask. */
-.btabs-tabbar { --btabs-icon-color: var(--accent-blue, #4072e5); } /* design-allow: the blue of Zotero's own library icon */
-.btabs-tabbar[data-icon-color="teal"] { --btabs-icon-color: ${this.SB.Design.color("brand", "light")}; }
-@media (prefers-color-scheme: dark) { .btabs-tabbar[data-icon-color="teal"] { --btabs-icon-color: ${this.SB.Design.color("brand", "dark")}; } }
-.btabs-tabbar[data-icon-color="gray"] { --btabs-icon-color: var(--fill-secondary); }
-.btabs-tabbar[data-icon-color="custom"] { --btabs-icon-color: var(--btabs-icon-custom, #027b6f); }
+/* Color of the library icon and of the stack on the button with the open tabs (--btabs-icon-color, see accentCSS):
+   with “Zotero Blue” Zotero's own icon stays; otherwise the colored picture is recolored through a mask. */
 ${["library", "library-group", "collection", "unfiled", "duplicates", "trash", "trash-full", "publications", "search", "feed", "feed-library", "retracted", "groups"]
     .map(n => `.btabs-tabbar:not([data-icon-color="zotero"]) .tab.btabs-lib .icon-css.icon-${n} { background: var(--btabs-icon-color) !important;
   mask: url("chrome://zotero/skin/collection-tree/16/light/${n}.svg") center / contain no-repeat; }`).join("\n")}

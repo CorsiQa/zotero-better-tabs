@@ -848,12 +848,16 @@ BetterTabs.PaneController = class {
   // Startup and rendering
   // -------------------------------------------------------------------
   start() {
+    // Zotero loads a pane already when the pointer rests on its entry in the list (preferences.js,
+    // _handleNavigationMouseOver); the page is built, and the window sized, only once it is shown (family kit 1.3.0)
+    this.SB.Kit.whenShown(this.root, () => this.build());
+  }
+
+  build() {
     this.root.setAttribute("data-ready", "1");
     this.injectStyle();
     this.render();
-    // After the first layout: room for the whole width of the page and three quarters of the screen's height. Zotero
-    // loads a pane already when the pointer rests on its entry in the list (preferences.js, _handleNavigationMouseOver);
-    // the window changes its size only once the pane is shown (Zotero sends “showing” to the children of the pane)
+    // After the first layout: room for the whole width of the page and three quarters of the screen's height
     this.fitWhenShown();
     this._unlisten = this.Store.onChange(what => this.onStoreChange(what));
     this._unlistenUpdates = this.SB.Updates.onChange(() => this.updateBadge());
@@ -1071,6 +1075,25 @@ BetterTabs.PaneController = class {
     return null;
   }
 
+  /**
+   * “Developed by CorsiQa.” with the name linked to the GitHub account (Kit.DEVELOPER); taken from Better Annotations
+   * (content/prefs-pages.js, branch design/better-for-zotero).
+   */
+  developerLine() {
+    const dev = this.SB.Kit.DEVELOPER;
+    const [before, after] = String(this.S("aboutDeveloper", { author: "\u0000" })).split("\u0000");
+    const a = this.h("a", {
+      href: dev.url,
+      on: {
+        click: (e) => {
+          e.preventDefault();
+          this.openURL(dev.url);
+        },
+      },
+    }, dev.name);
+    return this.h("p", { class: "btabs-about-text btabs-developer" }, before || "", a, after || "");
+  }
+
   renderAbout(panel) {
     const S = (k, a) => this.S(k, a);
     const SB = this.SB;
@@ -1093,8 +1116,11 @@ BetterTabs.PaneController = class {
           link(S("btnSourceCode"), P.repo),
         ),
       ),
-      this.card(S("secCredits"), null, S("aboutCredits"),
-        this.h("ul", { class: "btabs-credits" }, P.credits.map(([name, author, url, key]) => this.h("li", {},
+      // Credits (design system, kit 1.2.0): first the developer, then only projects of others; the plugins of the family
+      // are not listed
+      this.card(S("secCredits"), null, P.credits.length ? S("aboutCredits") : null,
+        this.developerLine(),
+        P.credits.length ? this.h("ul", { class: "btabs-credits" }, P.credits.map(([name, author, url, key]) => this.h("li", {},
           this.h("a", {
             href: url,
             on: {
@@ -1104,7 +1130,7 @@ BetterTabs.PaneController = class {
               },
             },
           }, name),
-          " (" + author + "): " + S(key)))),
+          " (" + author + "): " + S(key)))) : null,
       ),
       this.card(S("secData"), null, S("infoData"),
         this.h("div", { class: "btabs-bar" },

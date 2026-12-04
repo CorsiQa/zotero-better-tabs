@@ -305,16 +305,14 @@ describe("Menus card, card dots and settings page", function () {
       const entry = await waitFor(() => [...pw.document.querySelectorAll("richlistitem")].find(i => i.value === SB().PANE_ID),
         "the entry of Better Tabs");
       entry.dispatchEvent(new pw.MouseEvent("mouseover", { bubbles: true }));
-      const root = await waitFor(() => {
-        const r = pw.document.getElementById("btabs-root");
-        return r && r.hasAttribute("data-ready") ? r : null;
-      }, "the preloaded page", 20000);
+      const root = await waitFor(() => pw.document.getElementById("btabs-root"), "the preloaded pane", 20000);
       await new Promise(r => pw.setTimeout(r, 600));
       assert.equal(root.getClientRects().length, 0, "the page is not shown yet");
+      assert.isFalse(root.hasAttribute("data-ready"), "and not built while it is only preloaded (Kit.whenShown)");
       assert.closeTo(pw.outerWidth, width, 2, "the window keeps its width while the page is only preloaded");
       // Shown: now the window may make room for the page, never narrower
       pw.Zotero_Preferences.navigation.value = SB().PANE_ID;
-      await waitFor(() => root.getClientRects().length > 0, "the page to be shown");
+      await waitFor(() => root.getClientRects().length > 0 && root.hasAttribute("data-ready"), "the page to be shown and built");
       await new Promise(r => pw.setTimeout(r, 400));
       assert.isAtLeast(pw.outerWidth, width - 2);
     }

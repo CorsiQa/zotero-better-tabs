@@ -504,7 +504,6 @@ ${scope} .tab .tab-close > .btabs-pv-x { display: block; width: 16px; height: 16
     bar.dataset.libWidth = s.libWidthMode;
     const icon = BetterTabs.iconLook(k => s[k]);
     bar.dataset.iconColor = icon.mode;
-    bar.style.setProperty("--btabs-icon-custom", icon.color);
     bar.dataset.size = s.tabTextSize;
     this.bar = this.fakeBar(bar);
     this.heads = [];
