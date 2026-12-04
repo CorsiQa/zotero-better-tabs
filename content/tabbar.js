@@ -261,9 +261,11 @@ BetterTabs.TabBar = class {
 
   /** Accent color of Better Tabs' own highlights and the color of the library icon and the stack. */
   accentCSS() {
+    // Also called on the tab bar of a document window (windows.js) with only setting and SB
+    const color = BetterTabs.TabBar.prototype.colorVarCSS.bind(this);
     const icon = this.SB.iconLook(k => this.setting(k));
-    return this.colorVarCSS("--btabs-accent", this.setting("accentMode"), this.setting("accentColor")) + "\n"
-      + this.colorVarCSS("--btabs-icon-color", icon.mode, icon.color);
+    return color("--btabs-accent", this.setting("accentMode"), this.setting("accentColor")) + "\n"
+      + color("--btabs-icon-color", icon.mode, icon.color);
   }
 
   /** Settings that change the look; called on mount and after every change. */
