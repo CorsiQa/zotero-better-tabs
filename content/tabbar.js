@@ -373,6 +373,9 @@ ${size.icon !== 1 ? `.btabs-tabbar .tab-icon, .btabs-tabbar .btabs-pin-icon, .bt
 .btabs-tabbar.btabs-nosel:not(.btabs-frame) .tab.selected:not([class*='btabs-st-']), .btabs-tabbar.btabs-nosel:not(.btabs-frame) .tab.btabs-pv-sel:not([class*='btabs-st-']) { box-shadow: none !important; }
 /* T3: icon of the document type */
 .btabs-noicon .btabs-strip > .tab .tab-icon { display: none; }
+/* Icons have their width also when the width of an element follows its content (library tab “flexible”, the labels
+   that unfold): Zotero gives .tab-icon only a flex basis, which counts nothing there, so the label lost 16 px */
+.btabs-tabbar .tab-icon:not(.btabs-pin-ph) { width: 16px; min-width: 16px; }
 .btabs-noicon .btabs-strip > .tab .tab-name { margin-inline-start: 0; }
 /* T4: two lines, slightly smaller text */
 .btabs-two .btabs-strip > .tab .tab-name { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical;

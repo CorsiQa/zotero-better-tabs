@@ -287,8 +287,15 @@ describe("Markings, menus and the settings window", function () {
         move(5, w.innerHeight - 5);
         await sleep(300);
         stacks.length = 0;
+        // Zotero's window in front (on Windows a window in the back gets no hover)
+        w.focus();
+        await waitFor(() => w.document.hasFocus(), "Zotero's window in front", 5000).catch(() => {});
         const tab = tabNode(d.id);
+        tab.scrollIntoView({ block: "nearest", inline: "nearest" });
+        await sleep(100);
         const r = tab.getBoundingClientRect();
+        move(r.left + r.width / 2 - 3, r.top + r.height / 2);
+        await sleep(50);
         move(r.left + r.width / 2, r.top + r.height / 2);
         const tip = await waitFor(() => b.tip && b.tip.btabsAnchor === tabNode(d.id) && b.tip.classList.contains("btabs-tip-live") && b.tip,
           "the tooltip with the pages of " + d.key, 15000);
