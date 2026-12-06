@@ -11,7 +11,7 @@ import vm from "node:vm";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 
 /** The files that work without a window, in the order of bootstrap.js. */
-export const FILES = ["core", "locale/en", "locale/de", "titles", "groups", "shortcuts", "search"];
+export const FILES = ["core", "design-tokens", "family-ui", "family-strings", "locale/en", "locale/de", "titles", "groups", "shortcuts", "search"];
 
 /**
  * A fresh plugin scope. Returns { SB, Zotero, files, logs, errors, run }.

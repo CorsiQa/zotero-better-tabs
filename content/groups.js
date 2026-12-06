@@ -198,7 +198,7 @@ BetterTabs.Groups = {
         g.members.push(...lg.members.filter(k => !g.members.includes(k)));
       }
       else {
-        g = { id: this.SB.uid("g"), name: typeof lg.name === "string" ? lg.name : this._newName(), color: lg.color ?? this._newColor(), collapsed: !!lg.collapsed, members: lg.members.slice() };
+        g = { id: this.SB.uid("g"), name: typeof lg.name === "string" ? lg.name : "", color: lg.color ?? this._newColor(), collapsed: !!lg.collapsed, members: lg.members.slice() };
         this.data.groups.push(g);
       }
       if (lg.pinned && !this.isPinnedGroup(g.id)) {
@@ -504,15 +504,6 @@ BetterTabs.Groups = {
     return this.unnamed(g) ? this.SB.S("groupUnnamed") : g.name.trim();
   },
 
-  _newName() {
-    const used = new Set(this.data.groups.map(g => g.name));
-    let n = 1;
-    while (used.has(this.SB.S("groupDefaultName", { n }))) {
-      n++;
-    }
-    return this.SB.S("groupDefaultName", { n });
-  },
-
   _newColor() {
     const used = this.data.groups.map(g => g.color);
     // An incomplete custom palette: only its own colors
@@ -533,7 +524,8 @@ BetterTabs.Groups = {
     const group = {
       id: this.SB.uid("g"),
       // A name of its own, also an empty one (a group without a name); none given: “Group n”
-      name: typeof name === "string" ? name.trim() : this._newName(),
+      // A new group has no name until one is typed into its name field (no “Group 1”)
+      name: typeof name === "string" ? name.trim() : "",
       color: color ?? this._newColor(),
       collapsed: false,
       members: keys.slice(),

@@ -124,7 +124,7 @@ BetterTabs.PaneController = class {
   }
 
   /** A XUL menulist from [{ value, label }] that calls onSelect with the chosen value. */
-  menulist(items, selected, onSelect) {
+  menulist(items, selected, onSelect, previewKey = null) {
     const doc = this.doc;
     const ml = doc.createXULElement("menulist");
     const popup = doc.createXULElement("menupopup");
@@ -149,8 +149,36 @@ BetterTabs.PaneController = class {
       const item = ml.selectedItem;
       onSelect(item ? item.getAttribute("value") : null);
     });
+    // The preview shows the entry under the pointer; closed without a choice, the old value stays
+    if (previewKey) {
+      popup.addEventListener("DOMMenuItemActive", (e) => {
+        const mi = e.target && e.target.closest && e.target.closest("menuitem");
+        mi && this.previewChoice(previewKey, mi.getAttribute("value"));
+      });
+      popup.addEventListener("popuphidden", (e) => e.target === popup && this.endPreviewChoice());
+    }
     this.SB.setTimeout(() => this.selectMenu(ml, selected), 0);
     return ml;
+  }
+
+  /**
+   * Preview of a choice before it is made (design system “Better for Zotero”, preview pattern): the previews of the page
+   * draw value for key while the pointer is on it in a list; endPreviewChoice() returns to the stored values.
+   */
+  previewChoice(key, value) {
+    const cur = this.previewValues;
+    if (cur && cur[key] === value) {
+      return;
+    }
+    this.previewValues = { [key]: value };
+    this.refreshPreviews();
+  }
+
+  endPreviewChoice() {
+    if (this.previewValues) {
+      this.previewValues = null;
+      this.refreshPreviews();
+    }
   }
 
   selectMenu(ml, value) {
@@ -820,11 +848,18 @@ BetterTabs.PaneController = class {
   // Startup and rendering
   // -------------------------------------------------------------------
   start() {
+    // Zotero loads a pane already when the pointer rests on its entry in the list (preferences.js,
+    // _handleNavigationMouseOver); the page is built, and the window sized, only once it is shown (family kit 1.3.0)
+    this.SB.Kit.whenShown(this.root, () => this.build());
+  }
+
+  build() {
     this.root.setAttribute("data-ready", "1");
     this.injectStyle();
     this.render();
     // After the first layout: room for the whole width of the page and three quarters of the screen's height
-    this.win.requestAnimationFrame(() => this.win.setTimeout(() => this.fitWindow(), 0));
+    // Size of the window: the kit's rule for all plugins (design system 1.8), once per settings window
+    this.win.requestAnimationFrame(() => this.SB.Kit.fitSettingsWindow(this.root));
     this._unlisten = this.Store.onChange(what => this.onStoreChange(what));
     this._unlistenUpdates = this.SB.Updates.onChange(() => this.updateBadge());
     this._unlistenConflicts = this.SB.Conflicts.onChange(() => this.renderConflictWarning());
@@ -834,48 +869,28 @@ BetterTabs.PaneController = class {
       this._unlistenUpdates();
       this._unlistenConflicts();
       this.closePopover();
+      this.stopEdges();
     });
   }
 
   /**
-   * Zotero's settings window, when it shows Better Tabs: as wide as the
-   * page of Better Tabs at its full width (the root's max-width beside
-   * Zotero's list of panes) and at least two thirds of the screen high,
-   * within the screen. Never smaller than it is; a maximized window stays.
+   * Lower edge of the head zone (design system 1.4–1.7): the line below the tabs, or below the preview on pages that
+   * have one (its last sticky element), while content lies below it.
    */
-  fitWindow() {
-    const win = this.win;
-    try {
-      if (!this.root.isConnected || win.windowState === win.STATE_MAXIMIZED || win.windowState === win.STATE_FULLSCREEN) {
-        return;
-      }
-      const r = this.root.getBoundingClientRect();
-      const maxW = this.pageMaxWidth();
-      // Room right of the page: padding of Zotero's pane and the scrollbar
-      const right = Math.max(24, win.innerWidth - r.right);
-      const needInner = Math.ceil(r.left + maxW + right);
-      const scr = win.screen;
-      const availW = scr.availWidth;
-      const availH = scr.availHeight;
-      const w = Math.max(win.outerWidth, Math.min(availW, needInner + (win.outerWidth - win.innerWidth)));
-      // Always three quarters of the screen's height
-      const h = Math.min(availH, Math.round(availH * 3 / 4));
-      if (w === win.outerWidth && h === win.outerHeight) {
-        return;
-      }
-      win.resizeTo(w, h);
-      // Keep the window on the screen
-      const left = scr.availLeft || 0;
-      const top = scr.availTop || 0;
-      const x = Math.max(left, Math.min(win.screenX, left + availW - w));
-      const y = Math.max(top, Math.min(win.screenY, top + availH - h));
-      if (x !== win.screenX || y !== win.screenY) {
-        win.moveTo(x, y);
-      }
+  watchEdges() {
+    this.stopEdges();
+    const Kit = this.SB.Kit;
+    if (!Kit || !Kit.stickyEdge || !this.navEl) {
+      return;
     }
-    catch (e) {
-      this.SB.logError(e);
+    this._edges = [this.navEl, ...this.root.querySelectorAll(".btabs-pv-sticky")].map(el => Kit.stickyEdge(el));
+  }
+
+  stopEdges() {
+    for (const stop of this._edges || []) {
+      stop();
     }
+    this._edges = [];
   }
 
   /**
@@ -917,6 +932,11 @@ BetterTabs.PaneController = class {
     this.sharedPreview = null;
     const S = (k, a) => this.S(k, a);
     const settings = this.Store.data.settings;
+    // Font sizes follow Zotero's font size (family kit 1.1.0); transitions follow “Timing and Animations”
+    this.root.style.setProperty("--btabs-fs", String(this.SB.Kit.fontScale(this.root.parentElement || this.root)));
+    const motion = this.SB.motionAllowed(this.root.ownerDocument.defaultView);
+    this.root.style.setProperty("--btabs-anim", (motion ? this.SB.setting("animationDuration") : 0) + "ms");
+    this.root.classList.toggle("btabs-nomotion", !motion);
 
     this.root.append(this.renderHeader());
 
@@ -933,7 +953,7 @@ BetterTabs.PaneController = class {
         role: "tab",
         "data-tab": id,
         on: { click: () => this.showTab(id) },
-      }, S(key));
+      }, this.h("span", { class: "btabs-tab-label" }, S(key)));
       this.tabButtons.set(id, b);
       nav.append(b);
       this.panels.set(id, this.h("div", { class: "btabs-panel", role: "tabpanel", "data-tab": id }));
@@ -962,6 +982,7 @@ BetterTabs.PaneController = class {
     if (scroller) {
       scroller.scrollTop = scrollTop;
     }
+    this.watchEdges();
   }
 
   /**
@@ -1017,6 +1038,25 @@ BetterTabs.PaneController = class {
     return null;
   }
 
+  /**
+   * “Developed by CorsiQa.” with the name linked to the GitHub account (Kit.DEVELOPER); taken from Better Annotations
+   * (content/prefs-pages.js, branch design/better-for-zotero).
+   */
+  developerLine() {
+    const dev = this.SB.Kit.DEVELOPER;
+    const [before, after] = String(this.S("aboutDeveloper", { author: "\u0000" })).split("\u0000");
+    const a = this.h("a", {
+      href: dev.url,
+      on: {
+        click: (e) => {
+          e.preventDefault();
+          this.openURL(dev.url);
+        },
+      },
+    }, dev.name);
+    return this.h("p", { class: "btabs-about-text btabs-developer" }, before || "", a, after || "");
+  }
+
   renderAbout(panel) {
     const S = (k, a) => this.S(k, a);
     const SB = this.SB;
@@ -1031,7 +1071,7 @@ BetterTabs.PaneController = class {
       ),
       this.familyCard(),
       this.card(S("secLinks"), null, null,
-        this.h("div", { class: "btabs-actions" },
+        this.h("div", { class: "btabs-bar" },
           link(S("btnDocs"), P.docs),
           link(S("btnReleaseNotes"), P.releases),
           link(S("btnReportIssue"), P.bugReport),
@@ -1039,8 +1079,11 @@ BetterTabs.PaneController = class {
           link(S("btnSourceCode"), P.repo),
         ),
       ),
-      this.card(S("secCredits"), null, S("aboutCredits"),
-        this.h("ul", { class: "btabs-credits" }, P.credits.map(([name, author, url, key]) => this.h("li", {},
+      // Credits (design system, kit 1.2.0): first the developer, then only projects of others; the plugins of the family
+      // are not listed
+      this.card(S("secCredits"), null, P.credits.length ? S("aboutCredits") : null,
+        this.developerLine(),
+        P.credits.length ? this.h("ul", { class: "btabs-credits" }, P.credits.map(([name, author, url, key]) => this.h("li", {},
           this.h("a", {
             href: url,
             on: {
@@ -1050,10 +1093,10 @@ BetterTabs.PaneController = class {
               },
             },
           }, name),
-          " (" + author + "): " + S(key)))),
+          " (" + author + "): " + S(key)))) : null,
       ),
       this.card(S("secData"), null, S("infoData"),
-        this.h("div", { class: "btabs-actions" },
+        this.h("div", { class: "btabs-bar" },
           this.h("span", { class: "btabs-hint btabs-grow" }, S("storageLocation") + " ", this.h("code", { class: "btabs-path", text: this.Store.dir })),
           this.button(S("btnShowFolder"), () => this.showFolder())),
       ),
@@ -1087,12 +1130,15 @@ BetterTabs.PaneController = class {
           this.h("ul", { class: "btabs-fam-points" }, (text(p.features) || []).map(t => this.h("li", { text: t })))),
         this.h("div", { class: "btabs-fam-act" }, action));
       list.append(item);
-      // Installed already: the badge says so instead of the button's invitation
-      !soon && this.isInstalled(p.id).then((on) => {
+      // Installed already, also before it is published (a test version): badge “Installed” and the logo in color; the
+      // button of a plugin that is not published stays disabled
+      this.isInstalled(p.id).then((on) => {
         if (on && item.isConnected) {
           status.textContent = S("famInstalled");
           status.hidden = false;
           status.classList.add("btabs-fam-on");
+          item.classList.remove("btabs-fam-soon");
+          item.removeAttribute("aria-disabled");
         }
       });
     }
@@ -1121,7 +1167,7 @@ BetterTabs.PaneController = class {
     const S = (k, a) => this.S(k, a);
     const SB = this.SB;
     const icon = this.h("img", { class: "btabs-logo", src: SB.rootURI + "content/icons/icon.svg", alt: "" });
-    this.badge = this.h("span", { class: "btabs-upbadge" });
+    this.badge = this.h("span", { class: "btabs-badge" });
     this.updateBtn = this.button(S("btnCheckUpdates"), () => this.onUpdateButton());
     const languageMenu = this.menulist(
       SB.LANGUAGES.map(([value, label]) => ({ value, label: value === "auto" ? S("langAuto") : label })),
@@ -1142,7 +1188,7 @@ BetterTabs.PaneController = class {
         this.h("div", { class: "btabs-tagline", text: S("tagline") }),
         this.updateHint = this.h("div", { class: "btabs-update-hint", hidden: true },
           this.updateHintText = this.h("span"),
-          this.h("div", { class: "btabs-actions btabs-actions-end" },
+          this.h("div", { class: "btabs-bar btabs-end" },
             this.button(S("btnEnableAutoUpdates"), () => this.onEnableAutoUpdates())),
         ),
       ),
@@ -1183,7 +1229,11 @@ BetterTabs.PaneController = class {
         this.SB.logError(e);
       }
     }
-    this.win.requestAnimationFrame(() => this.updateSticky());
+    this.win.requestAnimationFrame(() => {
+      this.updateSticky();
+      // The edge of the zone of the page now shown (its preview was hidden before)
+      this._edges && this._edges.length && this.watchEdges();
+    });
     if (persist && this.Store.data.settings.uiTab !== id) {
       this.own(() => this.Store.setSetting("uiTab", id));
     }
@@ -1290,7 +1340,7 @@ BetterTabs.PaneController = class {
     };
     const [text, kind] = map[st.status] || map.idle;
     this.badge.textContent = text;
-    this.badge.className = "btabs-upbadge" + (kind ? " btabs-upbadge-" + kind : "");
+    this.badge.className = "btabs-badge" + (kind ? " btabs-badge-" + kind : "");
     this.badge.hidden = !text;
     if (st.status === "error") {
       this.badge.setAttribute("title", S("upErrorTip"));
@@ -1342,6 +1392,7 @@ BetterTabs.PaneController = class {
 
   // --- Popover (palette menu) -----------------------------------------
   closePopover() {
+    this.endPreviewChoice();
     if (this.popover) {
       this.popover.cleanup();
       this.popover.el.remove();
@@ -1424,7 +1475,7 @@ BetterTabs.PaneController = class {
     }, this.SB.Icons.make(this.doc, "close", 16));
     const el = this.h("div", { class: "btabs-warning", role: "note" },
       this.h("div", { class: "btabs-prose" }, ...C.warningText(plugins).split("\n\n").map(t => this.h("p", { text: t }))),
-      this.h("div", { class: "btabs-actions btabs-warning-actions" },
+      this.h("div", { class: "btabs-bar btabs-warning-actions" },
         this.button(S("btnManagePlugins"), () => C.openPluginManager())),
       close);
     if (old) {
@@ -1438,8 +1489,10 @@ BetterTabs.PaneController = class {
 
   injectStyle() {
     const style = this.h("style", {});
-    // The color picker and the swatches of the group panel are used here too (accent color)
-    style.textContent = BetterTabs.PREFS_CSS + "\n" + BetterTabs.GroupPanel.CSS + "\n" + BetterTabs.Design.cssVariables("#btabs-root");
+    // Frame and menus of the family UI kit, then the parts of Better Tabs; the color picker and the swatches of the
+    // group panel are used here too (accent color)
+    const Kit = BetterTabs.Kit;
+    style.textContent = Kit.css() + "\n" + BetterTabs.PREFS_CSS + "\n" + Kit.menuCSS() + "\n" + BetterTabs.GroupPanel.CSS;
     this.root.append(style);
   }
 };

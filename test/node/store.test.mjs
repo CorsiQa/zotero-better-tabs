@@ -17,7 +17,7 @@ describe("Store: validation", function () {
     assert.equal(out.settings.pinEnabled, SB.SCHEMA.pinEnabled.def);
     assert.deepEqual(plain(out.settings.titleParts), ["year"]);
     assert.strictEqual(out.settings.tabMinWidth, 120);
-    assert.equal(out.version, 9);
+    assert.equal(out.version, 11);
     // Every key of the schema has a value
     assert.sameMembers(Object.keys(out.settings), Object.keys(SB.SCHEMA));
   });
@@ -49,9 +49,9 @@ describe("Store: settings.json", function () {
     const env = await loadWithStore();
     const { SB } = env;
     assert.deepEqual(stored(env).settings, {}, "a new installation stores no values");
-    await SB.Store.setSetting("titleFormat", "citation");
+    await SB.Store.setSetting("titleFormat", "parts");
     await SB.Store.setSetting("undoSteps", 12);
-    assert.deepEqual(stored(env).settings, { titleFormat: "citation", undoSteps: 12 });
+    assert.deepEqual(stored(env).settings, { titleFormat: "parts", undoSteps: 12 });
     await SB.Store.setSetting("titleFormat", SB.SCHEMA.titleFormat.def);
     assert.deepEqual(stored(env).settings, { undoSteps: 12 }, "a value set back to the default is no longer stored");
     assert.equal(SB.setting("titleFormat"), SB.SCHEMA.titleFormat.def);
@@ -86,7 +86,7 @@ describe("Store: settings.json", function () {
     assert.lengthOf(broken, 1);
     assert.equal(env.files.get(broken[0]), "{ broken");
     assert.equal(env.SB.setting("titleFormat"), env.SB.SCHEMA.titleFormat.def);
-    assert.deepEqual(stored(env), { version: 9, settings: {} });
+    assert.deepEqual(stored(env), { version: 11, settings: {} });
   });
 
   it("resets all settings but keeps the language", async function () {
@@ -125,19 +125,47 @@ describe("Store: migration of older files", function () {
     assert.equal(SB.setting("hoverPreviewHeight"), SB.SCHEMA.hoverPreviewHeight.def);
     assert.equal(SB.setting("tabIcon"), "none");
     assert.equal(SB.setting("headStyle"), "fill");
-    assert.equal(SB.setting("headCollapsedDiffers"), true);
     assert.equal(SB.setting("headStyleCollapsed"), "dot");
     assert.equal(SB.setting("memberStyle"), "barLeft");
     assert.equal(SB.setting("titleFormat"), "parts");
     const file = stored(env);
-    assert.equal(file.version, 9);
+    assert.equal(file.version, 11);
     assert.notProperty(file.settings, "showIcon");
     assert.notProperty(file.settings, "animationDuration");
     assert.equal(env.files.get(SETTINGS + ".bak"), raw, "the old file is kept as a backup");
   });
 
+  it("turns the icon checkbox and the collapsed style checkbox into one choice each (version 10), with a backup", async function () {
+    const raw = JSON.stringify({ version: 9, settings: { groupHeadIcon: false, groupIcon: "grid", headCollapsedDiffers: true } });
+    const env = await loadWithStore({ files: { [SETTINGS]: raw } });
+    const { SB } = env;
+    assert.equal(SB.setting("groupIcon"), "off", "the icon switched off becomes the value “off”");
+    assert.equal(SB.setting("headStyleCollapsed"), "fill", "a different look with the old default style");
+    const file = stored(env);
+    assert.notProperty(file.settings, "groupHeadIcon");
+    assert.notProperty(file.settings, "headCollapsedDiffers");
+    assert.equal(env.files.get(SETTINGS + ".bak"), raw, "the old file is kept as a backup");
+    const same = SB.Store.sanitize({ version: 9, settings: { headStyleCollapsed: "dot" } }).settings;
+    assert.equal(same.headStyleCollapsed, "same", "a style that was not in use is dropped");
+    const kept = SB.Store.sanitize({ version: 9, settings: { headCollapsedDiffers: true, headStyleCollapsed: "dot", groupIcon: "grid" } }).settings;
+    assert.equal(kept.headStyleCollapsed, "dot");
+    assert.equal(kept.groupIcon, "grid");
+  });
+
+  it("lets a stored former default duration of animations follow the new default of 160 ms (version 11), with a backup", async function () {
+    for (const old of [120, 200]) {
+      const raw = JSON.stringify({ version: 10, settings: { animationDuration: old, titleFormat: "citation" } });
+      const env = await loadWithStore({ files: { [SETTINGS]: raw } });
+      assert.equal(env.SB.setting("animationDuration"), 160, old + " ms becomes the default");
+      assert.notProperty(stored(env).settings, "animationDuration");
+      assert.equal(env.files.get(SETTINGS + ".bak"), raw, "the old file is kept as a backup");
+    }
+    const kept = (await loadWithStore({ files: { [SETTINGS]: JSON.stringify({ version: 10, settings: { animationDuration: 300 } }) } })).SB;
+    assert.equal(kept.setting("animationDuration"), 300, "a chosen duration stays");
+  });
+
   it("does not rewrite a current file", async function () {
-    const raw = JSON.stringify({ version: 9, settings: { titleFormat: "citation" } }, null, 2);
+    const raw = JSON.stringify({ version: 11, settings: { titleFormat: "citation" } }, null, 2);
     const env = await loadWithStore({ files: { [SETTINGS]: raw } });
     assert.equal(env.files.get(SETTINGS), raw);
     assert.isFalse(env.files.has(SETTINGS + ".bak"));
@@ -196,7 +224,7 @@ describe("Store: one choice for the number of tabs, accent color (twenty-fifth i
     assert.notProperty(S({ groupCountPosition: "badge" }), "groupCountPosition");
   });
 
-  it("keeps gray icons and makes Zotero's blue the accent color", function () {
+  it("keeps gray icons and makes Zotero Blue the accent color", function () {
     const { SB } = load();
     const S = v => SB.Store.sanitize({ version: 5, settings: v }).settings;
     assert.equal(S({ iconColor: "none" }).iconColor, "gray");
@@ -210,6 +238,7 @@ describe("Store: one choice for the number of tabs, accent color (twenty-fifth i
     assert.equal(S({ markSize: 1 }).markSize, 1);
     assert.equal(S({ markSize: 10 }).markSize, 5);
     assert.equal(SB.Store.sanitize({ version: 7, settings: { markSize: 4 } }).settings.markSize, 4);
+    // Zotero Blue by default for all plugins (design system 1.6, decision of 2026-12-06)
     assert.equal(S({}).accentMode, "zotero");
     assert.equal(S({}).iconColor, "accent");
   });

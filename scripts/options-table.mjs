@@ -12,7 +12,9 @@ import vm from "node:vm";
 const R = new URL("../content/", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
 const ctx=vm.createContext({});vm.runInContext('var BetterTabs={STRINGS:{}};',ctx);
 for(const f of ['locale/en','locale/de'])vm.runInContext(fs.readFileSync(R+f+'.js','utf8'),ctx);
-const L=ctx.BetterTabs.STRINGS.de;
+// Texts shared by the family come from the kit (design/family-strings.json)
+const FAM=JSON.parse(fs.readFileSync(R+'../design/family-strings.json','utf8')).strings.de;
+const L=Object.assign(Object.fromEntries(Object.entries(FAM).map(([k,v])=>[k,String(v).split('{plugin}').join('Better Tabs')])),ctx.BetterTabs.STRINGS.de);
 const core=fs.readFileSync(R+'core.js','utf8');const body=core.slice(core.indexOf('SCHEMA: {')+8);let d=0,i=0;for(;i<body.length;i++){if(body[i]=='{')d++;if(body[i]=='}'){d--;if(!d)break;}}
 const SCH=eval('('+body.slice(0,i+1)+')');
 const src=fs.readFileSync(R+'prefs-pages.js','utf8');
@@ -35,10 +37,10 @@ for(const m of src.matchAll(/check\("(\w+)", "(\w+)"/g))label[m[1]]=L[m[2]];
 for(const m of src.matchAll(/number\("(\w+)", "(\w+)"/g))label[m[1]]=L[m[2]];
 for(const m of src.matchAll(/field\(S\("(\w+)"\)[^\n]*?(?:seg|rangeSingle|menu|styleMenu|partsChips)\("(\w+)"(?:, SB\.SCHEMA\.\w+\.values, "(\w+)")?/g)){label[m[2]]??=L[m[1]];if(m[3])prefix[m[2]]=m[3];}
 for(const m of src.matchAll(/(?:seg|menu)\("(\w+)", SB\.SCHEMA\.\w+\.values, "(\w+)"/g))prefix[m[1]]??=m[2];
-const manual={titleSeparator:L.optTitleSeparator,hoverPreviewSize:L.optHoverPreviewSize,hoverDelay:L.optHoverDelay,dwellCloseDelay:L.optDwellCloseDelay,
+const manual={titleSeparator:L.optTitleSeparator,hoverPreviewSize:L.optHoverPreviewSize,hoverPreviewGrow:L.optHoverPreviewGrow,hoverDelay:L.optHoverDelay,dwellCloseDelay:L.optDwellCloseDelay,
  tooltipDelay:'Verzögerung Tooltip',hoverPreviewDelay:'Verzögerung Vorschau',popoutDelay:'Verzögerung Liste einer Gruppe',pinnedNameDelay:'Verzögerung Aufklappen',hideDelay:L.optHideDelay,dragDwell:L.optDragDwell,animationDuration:L.optAnimationDuration,tabMinWidth:'Breite der Tabs (min.)',tabMaxWidth:'Breite der Tabs (max.)',instantTooltip:L.optTooltipKind,overviewEnabled:L.optOverviewButton,
  hoverPreviewWidth:'Breite (Ausschnitt)',hoverPreviewHeight:'Höhe (Ausschnitt)',hoverPreviewPageWidth:'Breite (ganze Seite)',groupPalette:L.optPalette,customPalette:'Palette „Eigene“',
- accentColor:L.optAccentColor,iconColorCustom:L.optIconColorCustom,shortcuts:'Tastenkürzel',autoGroup:L.optAutoGroup||'Gruppieren nach',autoGroupTags:L.optAutoGroupTags||'Tags',groupIcon:L.subGroupIcon,headStyle:L.optHeadStyle,sortReading:L.optSortReading,sortRanking:L.optSortRanking,progressColor:L.optProgressColorPick,overviewInlineWidth:'Breite der Liste aus dem Suchfeld (Ziehen am Rand; 0 = kleinste)'};
+ accentColor:L.optAccentColor,iconColorCustom:L.optIconColorCustom,shortcuts:'Tastenkürzel',autoGroup:L.optAutoGroup||'Gruppieren nach',autoGroupTags:L.optAutoGroupTags||'Tags',groupIcon:L.optGroupIcon,headStyle:L.optHeadStyle,sortReading:L.optSortReading,sortRanking:L.optSortRanking,progressColor:L.optProgressColorPick,overviewInlineWidth:'Breite der Liste aus dem Suchfeld (Ziehen am Rand; 0 = kleinste)'};
 const unit={tabMinWidth:' px',tabMaxWidth:' px',libWidth:' px',overviewWidth:' px',overviewSearchWidth:' px',hoverPreviewWidth:' px',hoverPreviewHeight:' px',hoverPreviewPageWidth:' px',popoutWidth:' px',markOpacity:' %',progressOpacity:' %',tabFrameStrength:' %',progressMinSize:' px',dwellCloseDelay:' ms',
  dragDwell:' ms',animationDuration:' ms',tooltipDelay:' ms',hoverPreviewDelay:' ms',popoutDelay:' ms',pinnedNameDelay:' ms',hoverDelay:' ms',hideDelay:' ms'};
 const fmt=(k,r)=>{const v=r.def;

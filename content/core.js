@@ -42,7 +42,8 @@ var BetterTabs = {
     uiAdvanced: { def: false, type: "bool" },
 
     // Tab “Tabs”, card “Labels”
-    titleFormat: { def: "zotero", type: "enum", values: ["zotero", "parts", "citation"] },
+    // Authors and year by default since 2026-12-06 (before Zotero's label), first in the choice
+    titleFormat: { def: "citation", type: "enum", values: ["citation", "zotero", "parts"] },
     titleParts: { def: ["year", "title"], type: "list", values: ["author", "year", "title", "shortTitle", "publication"] },
     titleSeparator: { def: "dot", type: "enum", values: ["dot", "dash", "comma", "space"], advanced: true },
     citationLength: { def: "short", type: "enum", values: ["short", "long"] },
@@ -151,17 +152,19 @@ var BetterTabs = {
     memberStyle: { def: "line", type: "enum", values: ["none", "dot", "square", "barLeft", "barBottom", "line", "border", "borderOuter", "borderGroup",
       "lightFill", "fill", "area", "glow", "icon", "tintText", "selected", "joined"],
       basic: ["none", "dot", "barLeft", "barBottom", "line", "border", "lightFill"] },
-    headCollapsedDiffers: { def: false, type: "bool", advanced: true },
-    headStyleCollapsed: { def: "fill", type: "enum", values: ["none", "dot", "square", "barLeft", "barBottom", "border", "borderOuter", "lightFill", "fill", "glow", "icon", "tintText"], advanced: true },
+    // Style of a collapsed group tab: “same” as expanded (default) or a style of its own; until version 9 a checkbox
+    // headCollapsedDiffers plus this choice
+    headStyleCollapsed: { def: "same", type: "enum", values: ["same", "none", "dot", "square", "barLeft", "barBottom", "border", "borderOuter", "lightFill", "fill", "glow", "icon", "tintText"], advanced: true },
     // Strength of all markings (1–10: width of bars and borders, size of dots, glow) and their opacity (10–100 %)
     // Strength of the markings in five steps of half a pixel: 1 to 3 px (default 2 px), the same for borders, bars and lines;
     // until the twenty-sixth iteration ten steps from 0.5 px, of which several looked alike
     markSize: { def: 3, type: "int", min: 1, max: 5, advanced: true },
     markOpacity: { def: 100, type: "int", min: 10, max: 100, advanced: true },
     groupSpacing: { def: false, type: "bool", advanced: true },
-    // Icon of groups (group tab, pinned square, vertical list); shown in the group tab before the name
-    groupIcon: { def: "stack", type: "enum", values: ["stack", "tabs", "layers", "grid", "folder"], advanced: true },
-    groupHeadIcon: { def: true, type: "bool", advanced: true },
+    // Icon of groups (group tab, pinned square, vertical list), shown in the group tab before the name; “off” hides it in
+    // the group tab (until version 9 the checkbox groupHeadIcon). Basic: what is visible can be switched off without
+    // advanced settings (design system); six segments with icons are an exception of Better Tabs (design audit)
+    groupIcon: { def: "stack", type: "enum", values: ["stack", "tabs", "layers", "grid", "folder", "off"] },
     groupPalette: { def: "palTabs", type: "string", max: 30 },
     // Palette “Custom”: up to eight colors, without gaps
     customPalette: { def: [], type: "colors" },
@@ -197,8 +200,11 @@ var BetterTabs = {
     hoverPreviewHeight: { def: 180, type: "int", min: 80, max: 600, advanced: true },
     hoverPreviewPageWidth: { def: 260, type: "int", min: 160, max: 560, advanced: true },
     // H3: the preview can be scrolled through the document (pages below each other); the page number below left
-    hoverPreviewScroll: { def: false, type: "bool" },
+    hoverPreviewScroll: { def: true, type: "bool" },
     hoverPreviewPageNumber: { def: true, type: "bool", advanced: true },
+    // The preview that can be scrolled grows by this factor after a few lines of scrolling (the tooltip widens to the
+    // right, its text keeps its size) and shrinks again at the top of the first page; not if it would not fit
+    hoverPreviewGrow: { def: "off", type: "enum", values: ["off", "1.5", "2", "3"], advanced: true },
     // Card “Vertical Tabs”
     popoutEnabled: { def: true, type: "bool" },
     popoutSize: { def: "normal", type: "enum", values: ["small", "normal"] },
@@ -209,9 +215,11 @@ var BetterTabs = {
     popoutTooltip: { def: true, type: "bool", advanced: true },
 
     // Tab “General”
-    // Accent color of Better Tabs' own highlights (dragging, marked tabs, reading progress); Zotero's blue by default
-    accentMode: { def: "zotero", type: "enum", values: ["zotero", "teal", "gray", "custom"] },
-    accentColor: { def: "#027b6f", type: "color" },
+    // Accent color of Better Tabs (marked tabs, drop line, drop target, reading progress and, by default, the library
+    // icon and the stack): Zotero Blue by default and first, the card is advanced (design system 1.6, decision of
+    // 2026-12-06; Tab Teal from 2026-12-04 to 2026-12-06). A saved choice stays.
+    accentMode: { def: "zotero", type: "enum", values: ["zotero", "teal", "gray", "custom"], advanced: true },
+    accentColor: { def: "#027b6f", type: "color", advanced: true },
     // Color of the library icon and of the stack in the tab overview: the accent color or one of its own
     iconColor: { def: "accent", type: "enum", values: ["accent", "zotero", "teal", "gray", "custom"], advanced: true },
     iconColorCustom: { def: "#027b6f", type: "color", advanced: true },
@@ -248,7 +256,7 @@ var BetterTabs = {
     dragDwell: { def: 300, type: "int", min: 100, max: 1000, advanced: true },
     animations: { def: true, type: "bool" },
     // Duration of animations (collapsing and expanding groups, unfolding)
-    animationDuration: { def: 120, type: "int", min: 50, max: 400, advanced: true },
+    animationDuration: { def: 160, type: "int", min: 50, max: 400, advanced: true },
     // Animate even if the system asks for reduced motion (on by default since the twenty-eighth iteration; a notice
     // after the installation says so once)
     ignoreReducedMotion: { def: true, type: "bool" },
@@ -355,9 +363,8 @@ var BetterTabs = {
     license: "AGPL-3.0-or-later",
     zoteroMin: "10",
     zoteroMax: "11",
-    credits: [
-      ["Better Annotations", "CorsiQa.", "https://github.com/CorsiQa/zotero-better-annotations", "creditBA"],
-    ],
+    // Projects of others only; the plugins of the family are not credited (design system, kit 1.2.0)
+    credits: [],
   },
 
   /** Strings per language, loaded from content/locale/*.js. */
@@ -368,11 +375,23 @@ var BetterTabs = {
     ["auto", null],
     ["en", "English", "en-US"],
     ["de", "Deutsch", "de-DE"],
+    ["es", "Español", "es-ES"],
+    ["fr", "Français", "fr-FR"],
+    ["it", "Italiano", "it-IT"],
+    ["ja", "日本語", "ja-JP"],
+    ["pl", "Polski", "pl-PL"],
+    ["pt", "Português", "pt-BR"],
+    ["ru", "Русский", "ru-RU"],
+    ["zh", "简体中文", "zh-CN"],
+    ["zh-TW", "繁體中文", "zh-TW"],
   ],
 
-  /** Map a Zotero locale (e.g. "de-AT") to a plugin language. */
+  /** Map a Zotero locale (e.g. "de-AT") to a plugin language (as in Better Annotations). */
   mapLocale(locale) {
     const l = String(locale || "en").replace("_", "-").toLowerCase();
+    if (/^zh-(tw|hk|mo|hant)/.test(l)) {
+      return "zh-TW";
+    }
     return l.split("-")[0];
   },
 
@@ -402,7 +421,12 @@ var BetterTabs = {
   /** Get a translated string; {placeholders} are replaced. */
   S(key, args) {
     const table = this.STRINGS[this.lang] || this.STRINGS.en;
-    let text = key in table ? table[key] : (this.STRINGS.en[key] ?? key);
+    let text = key in table ? table[key] : this.STRINGS.en[key];
+    // Texts shared by the family (content/family-strings.js) come from the family UI kit
+    if (text === undefined) {
+      text = this.Kit ? this.Kit.text(this.lang, key, table.pluginName || this.STRINGS.en.pluginName) : undefined;
+    }
+    text ??= key;
     if (args && typeof text === "string") {
       for (const [k, v] of Object.entries(args)) {
         text = text.split("{" + k + "}").join(String(v));
@@ -432,6 +456,10 @@ var BetterTabs = {
   },
 
   rawSetting(key) {
+    // While the preview of the settings draws a value under the pointer in a list (it is not chosen yet)
+    if (this.previewValues && key in this.previewValues) {
+      return this.previewValues[key];
+    }
     const s = this.Store && this.Store.data ? this.Store.data.settings : {};
     if (key in s) {
       return s[key];
@@ -1172,7 +1200,7 @@ BetterTabs.Store = {
   /** Turn unknown or broken content into a valid data object. */
   sanitize(input) {
     const SB = this.SB;
-    const out = { version: 9, settings: SB.DEFAULT_SETTINGS };
+    const out = { version: 11, settings: SB.DEFAULT_SETTINGS };
     const s = Object.assign({}, input && typeof input === "object" && input.settings && typeof input.settings === "object" ? input.settings : {});
     // Values renamed in 1.0.0-beta.1 during development
     for (const k of ["headCollapsedMarker", "headExpandedMarker"]) {
@@ -1296,6 +1324,28 @@ BetterTabs.Store = {
         s.menuCollectionOpenGroup = false;
       }
       delete s.collectionMenu;
+    }
+    // Version 10 (thirtieth iteration, design system “Better for Zotero”): a part that can be off and has variants is one
+    // choice with “Off”, not a checkbox plus a second choice. The icon in the group tab: groupHeadIcon → groupIcon “off”;
+    // the collapsed group tab: headCollapsedDiffers → headStyleCollapsed “same” (the old default of the style was “fill”)
+    if (from < 10) {
+      if (s.groupHeadIcon === false) {
+        s.groupIcon = "off";
+      }
+      delete s.groupHeadIcon;
+      if (s.headCollapsedDiffers === true) {
+        s.headStyleCollapsed = s.headStyleCollapsed || "fill";
+      }
+      else if (s.headCollapsedDiffers !== undefined || s.headStyleCollapsed !== undefined) {
+        delete s.headStyleCollapsed;
+      }
+      delete s.headCollapsedDiffers;
+    }
+    // Version 11 (2026-12-06): animations last 160 ms in all plugins (design system 1.8). A stored duration that was a
+    // default before (120 ms until 2026-12-04, 200 ms in the test versions of 2026-12-04 to 2026-12-06) follows the new
+    // default; any other chosen duration stays.
+    if (from < 11 && (s.animationDuration === 120 || s.animationDuration === 200)) {
+      delete s.animationDuration;
     }
     for (const [key, rule] of Object.entries(SB.SCHEMA)) {
       const v = this.cleanValue(rule, s[key]);
@@ -1579,3 +1629,7 @@ BetterTabs.Updates = {
     }
   },
 };
+
+// Namespace of the family UI kit (content/family-ui.js, shared by all plugins of “Better for Zotero”)
+var FamilyHost = BetterTabs;
+BetterTabs.KIT_PREFIX = "btabs";

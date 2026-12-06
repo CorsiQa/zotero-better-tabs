@@ -35,7 +35,7 @@ BetterTabs.Popout = class {
 .btabs-pop { position: fixed; z-index: 2147483644; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px; padding: 4px;
   max-height: calc(100vh - 16px); overflow-y: auto; overflow-x: hidden; border-radius: 8px; font: menu; color: var(--fill-primary, MenuText);
   background-color: Canvas; background-image: linear-gradient(var(--material-sidepane, Canvas), var(--material-sidepane, Canvas));
-  border: var(--material-border-quarternary, 1px solid rgba(127,127,127,.35)); box-shadow: 0 8px 24px rgba(0,0,0,.22);
+  border: var(--material-border-quarternary, 1px solid rgba(127,127,127,.35)); box-shadow: var(--btabs-shadow-float);
   -moz-window-dragging: no-drag; scrollbar-width: thin; }
 .btabs-pop.btabs-pop-matrix { display: grid; grid-auto-flow: column; grid-template-rows: repeat(var(--rows), auto); overflow-x: auto; overflow-y: hidden; max-width: calc(100vw - 16px); }
 .btabs-pop-head { display: flex; align-items: center; gap: 6px; padding: 3px 6px 4px; font-weight: 600; color: var(--fill-primary); }
@@ -44,7 +44,7 @@ BetterTabs.Popout = class {
   border-radius: 5px; cursor: default; white-space: nowrap; }
 .btabs-pop-small .btabs-pop-row { height: 22px; font-size: .92em; }
 .btabs-pop-row:hover { background: var(--fill-quinary, rgba(0,0,0,.07)); }
-.btabs-pop-row.btabs-cur { background: var(--material-button, #fff); box-shadow: 0 0 0 .5px rgba(0,0,0,.05), 0 .5px 2.5px rgba(0,0,0,.3); }
+.btabs-pop-row.btabs-cur { background: var(--material-button, #fff); box-shadow: var(--btabs-tab-shadow); }
 .btabs-pop-row.dragging { opacity: .45; }
 .btabs-pop-row::before { content: ""; position: absolute; left: 2px; top: 6px; bottom: 6px; width: 2px; border-radius: 1px; background: var(--g); }
 .btabs-pop-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }

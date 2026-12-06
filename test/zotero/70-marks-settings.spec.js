@@ -180,6 +180,73 @@ describe("Markings, menus and the settings window", function () {
     }
   });
 
+  it("enlarges the whole tooltip after a few lines of scrolling and makes it small again at the top of the first page", async function () {
+    await SB().Store.setSettings({ hoverPreview: true, hoverPreviewScroll: true, hoverPreviewSize: "page", hoverPreviewPageWidth: 160,
+      hoverPreviewGrow: "1.5", previewWithTooltip: true, instantTooltip: true, tooltipEnabled: true, hoverPreviewPageNumber: true });
+    const [doc] = await openDocs(1, "Grow", { pages: 4 });
+    assert.ok(await SB().Previews.get(doc.att.id), "a preview of the document");
+    const t = SB().TabsAPI.tabsForBar(win()).find(x => x.id === doc.id);
+    await bar().showTipWithPreview(tabNode(doc.id), t, null, "below");
+    const tip = await waitFor(() => bar().tip, "the tooltip");
+    const scroller = await waitFor(() => tip.querySelector(".btabs-hps-scroll"), "the pages in the tooltip");
+    await settle();
+    try {
+      // Firefox 143 and later do not show the property to scripts (Zotero 11); it still works in Zotero's styles
+      const drag = win().getComputedStyle(tip).getPropertyValue("-moz-window-dragging");
+      if (drag) {
+        assert.equal(drag, "no-drag", "the tooltip is no place to drag the window");
+      }
+      const wheel = lines => scroller.dispatchEvent(new (win().WheelEvent)("wheel", { deltaY: lines, deltaMode: 1, bubbles: true,
+        clientX: tip.getBoundingClientRect().left + 20 }));
+      const page = scroller.querySelector(".btabs-hps-page");
+      const fig = tip.querySelector(".btabs-hps");
+      const title = tip.querySelector(".btabs-tip-line, .btabs-tip-title, b, div");
+      const font0 = title ? win().getComputedStyle(title).fontSize : "";
+      const w0 = fig.offsetWidth;
+      const left0 = tip.getBoundingClientRect().left;
+      // One line is not enough
+      scroller.scrollTop = page.offsetHeight * 0.5;
+      wheel(1);
+      await sleep(100);
+      assert.closeTo(fig.offsetWidth, w0, 1, "still its size after one line");
+      wheel(2);
+      // Only the preview grows, to the right; the text keeps its size, and so does the page number
+      await waitFor(() => Math.abs(fig.offsetWidth - Math.round(w0 * 1.5)) <= 2, "the larger preview", 5000, 50, () => fig.offsetWidth + " px");
+      await sleep(SB().setting("animationDuration") + 100);
+      if (title) {
+        assert.equal(win().getComputedStyle(title).fontSize, font0, "the text keeps its size");
+      }
+      const no = tip.querySelector(".btabs-hps-no");
+      assert.equal(no.getBoundingClientRect().height, 18, "the page number keeps its size");
+      if (left0 + tip.offsetWidth + 8 < win().innerWidth) {
+        assert.closeTo(tip.getBoundingClientRect().left, left0, 1, "grows to the right");
+      }
+      // Back in the top quarter of the first page: its size again
+      scroller.scrollTop = 0;
+      await waitFor(() => Math.abs(fig.offsetWidth - w0) <= 1, "the preview in its size again", 5000, 50, () => fig.offsetWidth + " px");
+      // A factor that does not fit into the window: it stays as it is
+      await SB().Store.setSettings({ hoverPreviewGrow: "3", hoverPreviewPageWidth: 560 });
+      bar().hideTip();
+      await bar().showTipWithPreview(tabNode(doc.id), t, null, "below");
+      const tip2 = await waitFor(() => bar().tip !== tip && bar().tip, "the second tooltip");
+      const sc2 = await waitFor(() => tip2.querySelector(".btabs-hps-scroll"), "its pages");
+      await settle();
+      const fig2 = tip2.querySelector(".btabs-hps");
+      const w2 = fig2.offsetWidth;
+      const big = tip2.offsetHeight + fig2.offsetHeight * 2 > win().innerHeight - 8 || tip2.offsetWidth + w2 * 2 > win().innerWidth - 8;
+      sc2.scrollTop = sc2.querySelector(".btabs-hps-page").offsetHeight * 0.5;
+      sc2.dispatchEvent(new (win().WheelEvent)("wheel", { deltaY: 5, deltaMode: 1, bubbles: true }));
+      await sleep(SB().setting("animationDuration") + 150);
+      if (big) {
+        assert.closeTo(fig2.offsetWidth, w2, 1, "too large for the window: not enlarged");
+      }
+    }
+    finally {
+      bar().hideTip();
+      await SB().Store.setSettings({ hoverPreviewGrow: "off", hoverPreviewPageWidth: 260 });
+    }
+  });
+
   it("shows the tooltip with a preview that can be scrolled", async function () {
     await SB().Store.setSettings({ hoverPreview: true, hoverPreviewScroll: true, previewWithTooltip: true, instantTooltip: true, hoverPreviewSize: "page" });
     const [doc] = await openDocs(1, "Tip", { pages: 3 });
@@ -190,6 +257,67 @@ describe("Markings, menus and the settings window", function () {
     await waitFor(() => tip.querySelector(".btabs-hps-scroll"), "the pages in the tooltip");
     assert.isTrue(tip.classList.contains("btabs-tip-live"), "the tooltip takes the pointer");
     bar().hideTip();
+  });
+
+  it("keeps the tooltip with a preview that can be scrolled while the pointer moves from a tab onto it, also in a group", async function () {
+    await SB().Store.setSettings({ hoverPreview: true, hoverPreviewScroll: true, previewWithTooltip: true, instantTooltip: true,
+      tooltipEnabled: true, hoverPreviewSize: "page", hoverPreviewPageWidth: 160 });
+    const docs = await openDocs(3, "Move", { pages: 3 });
+    for (const d of docs) {
+      assert.ok(await SB().Previews.get(d.att.id), "a preview of the document");
+    }
+    const g = G().create([docs[1].key, docs[2].key], { name: "Pair" });
+    await settle(30);
+    const w = win();
+    const utils = w.windowUtils;
+    if (!utils || typeof utils.sendMouseEvent !== "function") {
+      this.skip();
+    }
+    const move = (x, y) => utils.sendMouseEvent("mousemove", x, y, 0, 0, 0);
+    // Who hid the tooltip, for the message of a failure
+    const stacks = [];
+    const b = bar();
+    const orig = b.hideTip;
+    b.hideTip = function () {
+      stacks.push(String(new Error().stack).split("\n").slice(1, 6).join(" < "));
+      return orig.apply(this, arguments);
+    };
+    try {
+      for (const d of [docs[0], docs[2]]) {
+        move(5, w.innerHeight - 5);
+        await sleep(300);
+        stacks.length = 0;
+        // Zotero's window in front (on Windows a window in the back gets no hover)
+        w.focus();
+        await waitFor(() => w.document.hasFocus(), "Zotero's window in front", 5000).catch(() => {});
+        const tab = tabNode(d.id);
+        tab.scrollIntoView({ block: "nearest", inline: "nearest" });
+        await sleep(100);
+        const r = tab.getBoundingClientRect();
+        move(r.left + r.width / 2 - 3, r.top + r.height / 2);
+        await sleep(50);
+        move(r.left + r.width / 2, r.top + r.height / 2);
+        const tip = await waitFor(() => b.tip && b.tip.btabsAnchor === tabNode(d.id) && b.tip.classList.contains("btabs-tip-live") && b.tip,
+          "the tooltip with the pages of " + d.key, 15000);
+        await sleep(300);
+        // Down through the gap onto the tooltip, in small steps like a hand
+        const tr = tip.getBoundingClientRect();
+        const x = Math.max(tr.left + 10, Math.min(r.left + r.width / 2, tr.right - 10));
+        for (let y = r.top + r.height / 2; y < tr.top + 30; y += 3) {
+          move(x, y);
+          await sleep(16);
+        }
+        await sleep(600);
+        assert.strictEqual(b.tip, tip, (d === docs[2] ? "in the group: " : "single tab: ") + "the tooltip stays; hidden by " + stacks.join(" || "));
+        move(5, w.innerHeight - 5);
+        await sleep(600);
+      }
+    }
+    finally {
+      b.hideTip = orig;
+      b.hideTip();
+      G().ungroup(g.id);
+    }
   });
 
   it("draws the reading progress as thin as set, the dot two pixels larger, and gray on request", async function () {

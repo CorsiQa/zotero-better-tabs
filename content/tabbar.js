@@ -16,7 +16,7 @@
  *
  * Structure inside #tab-bar-container (ours comes first, so that
  * querySelector finds our tabs before the hidden React ones):
- *   div.btabs-bar
+ *   div.btabs-tabbar
  *     div.tab-bar-inner-container.btabs-inner      (.scrollable as in Zotero)
  *       div.btabs-tools.btabs-tools-start  button with the open tabs (position “left”)
  *       div.btabs-fixed       library tab and the line after it
@@ -98,7 +98,7 @@ BetterTabs.TabBar = class {
     this.style = this.h("style", null, { id: "btabs-tabbar-style" });
     this.doc.documentElement.append(this.style);
 
-    this.bar = this.h("div", "btabs-bar");
+    this.bar = this.h("div", "btabs-tabbar");
     this.inner = this.h("div", "tab-bar-inner-container btabs-inner");
     this.startTools = this.h("div", "btabs-tools btabs-tools-start");
     this.fixed = this.h("div", "btabs-fixed");
@@ -191,6 +191,7 @@ BetterTabs.TabBar = class {
     this.style?.remove();
     this.container?.classList.remove("btabs-active", ...this.heightClasses());
     this.doc?.documentElement.classList.remove("btabs-still");
+    this.doc?.documentElement.style.removeProperty("--btabs-fs");
     this.nodes.clear();
     this.heads.clear();
     this.pinNodes.clear();
@@ -240,23 +241,31 @@ BetterTabs.TabBar = class {
     return ["btabs-h-small", "btabs-h-normal", "btabs-h-large", "btabs-h-two"];
   }
 
-  /** Accent color of Better Tabs' own highlights: Zotero's blue, Tab Teal, gray or a chosen color. */
-  accentCSS() {
-    const mode = this.setting("accentMode");
+  /**
+   * One color of Better Tabs' own drawing (rule “Plugin accent” of the design system): Tab Teal, Zotero's blue,
+   * gray or a chosen color, for the variable `name`. Set on the window and on the tab bar, so the panels and
+   * menus the plugin draws outside the tab bar (overview, popouts, preview) follow it as well.
+   */
+  colorVarCSS(name, mode, custom) {
+    const sel = ":root, .btabs-tabbar";
     if (mode === "zotero") {
-      return ".btabs-bar { --btabs-accent: var(--accent-blue, #4072e5); }";
+      // The choice “Zotero Blue” of the card Colors is Zotero's blue itself, not the system's accent color
+      return `${sel} { ${name}: var(--accent-blue, #4072e5); }`; // design-allow: choice “Zotero Blue” (card Colors)
     }
-    if (mode === "gray") {
-      return ".btabs-bar { --btabs-accent: var(--fill-secondary, #8c8c8c); }";
-    }
-    if (mode === "custom") {
-      return `.btabs-bar { --btabs-accent: ${this.SB.normalize(this.setting("accentColor")) || "#027b6f"}; }`;
-    }
+    if (mode === "gray") return `${sel} { ${name}: var(--fill-secondary, #8c8c8c); }`;
     const D = this.SB.Design;
-    const light = (D && D.color && D.color("brand", "light")) || "#027b6f";
-    const dark = (D && D.color && D.color("brand", "dark")) || "#39c5b3";
-    return `.btabs-bar { --btabs-accent: ${light}; }
-@media (prefers-color-scheme: dark) { .btabs-bar { --btabs-accent: ${dark}; } }`;
+    if (mode === "custom") return `${sel} { ${name}: ${this.SB.normalize(custom) || D.color("brand", "light")}; }`;
+    return `${sel} { ${name}: ${D.color("brand", "light")}; }
+@media (prefers-color-scheme: dark) { ${sel} { ${name}: ${D.color("brand", "dark")}; } }`;
+  }
+
+  /** Accent color of Better Tabs' own highlights and the color of the library icon and the stack. */
+  accentCSS() {
+    // Also called on the tab bar of a document window (windows.js) with only setting and SB
+    const color = BetterTabs.TabBar.prototype.colorVarCSS.bind(this);
+    const icon = this.SB.iconLook(k => this.setting(k));
+    return color("--btabs-accent", this.setting("accentMode"), this.setting("accentColor")) + "\n"
+      + color("--btabs-icon-color", icon.mode, icon.color);
   }
 
   /** Settings that change the look; called on mount and after every change. */
@@ -269,7 +278,7 @@ BetterTabs.TabBar = class {
     bar.dataset.iconColor = icon.mode;
     bar.classList.toggle("btabs-two", !!s("twoLines"));
     bar.classList.toggle("btabs-nosel", !s("selectedShadow"));
-    bar.classList.toggle("btabs-end", s("tabAlign") === "end");
+    bar.classList.toggle("btabs-align-end", s("tabAlign") === "end");
     bar.classList.toggle("btabs-sep-lib", !!s("separatorLibrary"));
     bar.classList.toggle("btabs-sep-pin", !!s("separatorPinned"));
     bar.classList.toggle("btabs-lib-square", s("libMode") === "square");
@@ -287,7 +296,8 @@ BetterTabs.TabBar = class {
     const motion = this.SB.motionAllowed(this.win);
     bar.style.setProperty("--btabs-anim", (motion ? s("animationDuration") : 0) + "ms");
     this.doc.documentElement.classList.toggle("btabs-still", !motion);
-    bar.style.setProperty("--btabs-icon-custom", icon.color);
+    // Text of the own pop-ups follows Zotero's font size (family kit 1.1.0)
+    this.doc.documentElement.style.setProperty("--btabs-fs", String(this.SB.Kit.fontScale(this.doc.documentElement)));
     // Pinned zone before or after the strip
     if (s("pinAlign") === "end") {
       this.inner.insertBefore(this.pinZone, this.tools);
@@ -316,14 +326,19 @@ BetterTabs.TabBar = class {
     const [libMin, libMax] = path ? [140, 340] : [90, 240];
     // Better Tabs' button replaces Zotero's “List All Tabs”; with “Zotero's button” the plugin shows none
     const hideZoteroMenu = s("overviewEnabled");
+    const Kit = this.SB.Kit;
     return `
-#tab-bar-container.btabs-active > :not(.btabs-bar) { display: none !important; }
+/* Values of the design system for the elements of Better Tabs in the window (the settings page sets its own) */
+:root { --btabs-shadow-float: ${this.SB.Design.shared.shadow["shadow-float"]}; --btabs-shadow-tip: ${Kit.UI.tip}; --btabs-shadow-knob: ${Kit.UI.knob};
+  --btabs-on-accent: ${Kit.UI.onAccent}; --btabs-swatch-line: ${Kit.UI.swatchLine}; --btabs-swatch-line-hover: ${Kit.UI.swatchLineHover};
+  --btabs-tab-shadow: ${this.SB.Marks.SEL}; }
+#tab-bar-container.btabs-active > :not(.btabs-tabbar) { display: none !important; }
 #tab-bar-container.btabs-active { min-height: ${tabH + 8}px; }
 /* While a panel of the plugin is open the window frame takes no clicks, so a click on the tab bar or title bar closes it */
 :root.btabs-nodrag, :root.btabs-nodrag * { -moz-window-dragging: no-drag !important; }
 ${hideZoteroMenu ? "#zotero-tb-tabs-menu { display: none !important; }" : ""}
 ${this.accentCSS()}
-.btabs-bar { display: flex; flex-grow: 1; min-width: 0; --btabs-h: ${tabH}px; }
+.btabs-tabbar { display: flex; flex-grow: 1; min-width: 0; --btabs-h: ${tabH}px; }
 .btabs-inner { flex: 1; min-width: 0; }
 .btabs-fixed { display: flex; align-items: center; gap: 4px; padding: 4px 4px 4px 0; flex: none; }
 .btabs-pins { display: flex; align-items: center; gap: 4px; padding: 4px 4px; flex: none; position: relative; -moz-window-dragging: drag; }
@@ -333,38 +348,41 @@ ${this.accentCSS()}
 .btabs-strip { display: flex; align-items: center; position: absolute; inset: 0; overflow: hidden; padding: 4px 4px;
   column-gap: 4px; -moz-window-dragging: drag; scroll-padding: 2px; }
 /* Tabs, group tabs, the library tab and the button with the open tabs have one height at every text size */
-.btabs-bar .tab, .btabs-bar .btabs-head, .btabs-bar .btabs-fixed > .tab.btabs-lib { height: var(--btabs-h); min-height: var(--btabs-h); max-height: var(--btabs-h); }
+.btabs-tabbar .tab, .btabs-tabbar .btabs-head, .btabs-tabbar .btabs-fixed > .tab.btabs-lib { height: var(--btabs-h); min-height: var(--btabs-h); max-height: var(--btabs-h); }
 /* Zotero hides the close button of the first tab (its library tab); in the strip every tab can be closed */
-.btabs-bar .btabs-strip > .tab:first-child { padding-inline: 6px 22px; }
-.btabs-bar .btabs-strip > .tab:first-child .tab-close { display: block; }
-${size.font ? `.btabs-bar .tab, .btabs-bar .btabs-head, .btabs-ov, .btabs-ovs { font-size: ${size.font}; }` : ""}
-${size.icon !== 1 ? `.btabs-bar .tab-icon, .btabs-bar .btabs-pin-icon, .btabs-ovs-field > svg { zoom: ${size.icon}; }` : ""}
+.btabs-tabbar .btabs-strip > .tab:first-child { padding-inline: 6px 22px; }
+.btabs-tabbar .btabs-strip > .tab:first-child .tab-close { display: block; }
+${size.font ? `.btabs-tabbar .tab, .btabs-tabbar .btabs-head, .btabs-ov, .btabs-ovs { font-size: ${size.font}; }` : ""}
+${size.icon !== 1 ? `.btabs-tabbar .tab-icon, .btabs-tabbar .btabs-pin-icon, .btabs-ovs-field > svg { zoom: ${size.icon}; }` : ""}
 .btabs-strip > .tab { min-width: ${min}px; max-width: ${max}px; flex: 1 1 ${max}px; }
 /* Flexible width: once the tabs do not fit at their smallest width, the strip scrolls and the tabs get a more
    comfortable width (class set by updateFlex after each change of size) */
 .btabs-flex-scroll .btabs-strip > .tab:not(.btabs-locked) { flex: none; width: ${scroll}px; min-width: ${scroll}px; max-width: ${scroll}px; }
 .btabs-strip > .tab.btabs-locked { flex-grow: 0; }
-.btabs-strip > .btabs-spacer { flex: none; height: 1px; }
-.btabs-bar .tab.dragging, .btabs-bar .btabs-head.dragging { opacity: .45; }
-.btabs-bar .tab[hidden], .btabs-bar .btabs-head[hidden] { display: none !important; }
-.btabs-bar .tab .tab-name > .btabs-text { display: inline; }
-.btabs-bar .btabs-sepchar { font-weight: 800; padding: 0 .05em; }
+.btabs-strip > .btabs-strip-spacer { flex: none; height: 1px; }
+.btabs-tabbar .tab.dragging, .btabs-tabbar .btabs-head.dragging { opacity: .45; }
+.btabs-tabbar .tab[hidden], .btabs-tabbar .btabs-head[hidden] { display: none !important; }
+.btabs-tabbar .tab .tab-name > .btabs-tab-text { display: inline; }
+.btabs-tabbar .btabs-sepchar { font-weight: 800; padding: 0 .05em; }
 /* T12: tabs marked with Ctrl/Cmd or Shift – an outline at the outer edge of the tab */
-.btabs-bar .tab.btabs-marked { outline: 1.5px solid var(--btabs-accent); outline-offset: 0;
+.btabs-tabbar .tab.btabs-marked { outline: 1.5px solid var(--btabs-accent); outline-offset: 0;
   background-color: color-mix(in srgb, var(--btabs-accent) 10%, var(--material-tabbar)); }
-.btabs-bar .tab.btabs-marked.selected { background-color: var(--material-button); }
+.btabs-tabbar .tab.btabs-marked.selected { background-color: var(--material-button); }
 /* Without the shadow of the selected tab (setting): only its white surface stays */
-.btabs-bar.btabs-nosel { --btabs-sel: 0 0 #0000; }
-.btabs-bar.btabs-nosel:not(.btabs-frame) .tab.selected:not([class*='btabs-st-']), .btabs-bar.btabs-nosel:not(.btabs-frame) .tab.btabs-pv-sel:not([class*='btabs-st-']) { box-shadow: none !important; }
+.btabs-tabbar.btabs-nosel { --btabs-sel: 0 0 transparent; }
+.btabs-tabbar.btabs-nosel:not(.btabs-frame) .tab.selected:not([class*='btabs-st-']), .btabs-tabbar.btabs-nosel:not(.btabs-frame) .tab.btabs-pv-sel:not([class*='btabs-st-']) { box-shadow: none !important; }
 /* T3: icon of the document type */
 .btabs-noicon .btabs-strip > .tab .tab-icon { display: none; }
+/* Icons have their width also when the width of an element follows its content (library tab “flexible”, the labels
+   that unfold): Zotero gives .tab-icon only a flex basis, which counts nothing there, so the label lost 16 px */
+.btabs-tabbar .tab-icon:not(.btabs-pin-ph) { width: 16px; min-width: 16px; }
 .btabs-noicon .btabs-strip > .tab .tab-name { margin-inline-start: 0; }
 /* T4: two lines, slightly smaller text */
 .btabs-two .btabs-strip > .tab .tab-name { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical;
   -webkit-line-clamp: 2; line-height: 1.2; font-size: .88em; }
 .btabs-two .btabs-strip > .tab .tab-name.overflowing { mask-image: none; }
 /* T6: right aligned */
-.btabs-end .btabs-strip > .btabs-first-doc { margin-inline-start: auto; }
+.btabs-align-end .btabs-strip > .btabs-first-doc { margin-inline-start: auto; }
 /* T7, P3: lines after the library tab and between pinned and other tabs */
 .btabs-sep { display: none; flex: none; width: 1px; height: 16px; background: var(--fill-quarternary, rgba(0,0,0,.2)); }
 /* After the library tab: the line to the pinned tabs while there are some at the start, otherwise the line to the document tabs */
@@ -373,38 +391,38 @@ ${size.icon !== 1 ? `.btabs-bar .tab-icon, .btabs-bar .btabs-pin-icon, .btabs-ov
 .btabs-pins > .btabs-sep { order: 99; margin-inline-start: 2px; }
 .btabs-pins-end .btabs-pins > .btabs-sep { order: -1; margin-inline: 0 2px; }
 /* T8: library tab – flexible (follows its label within limits), fixed width, fitting the label, or a square */
-.btabs-bar .tab.btabs-lib { position: relative; flex: none; }
+.btabs-tabbar .tab.btabs-lib { position: relative; flex: none; }
 /* Flexible: as wide as its label, but only as far as the document tabs still fit without scrolling (--btabs-lib-room,
    measured after each layout); fitting: always the whole label */
-.btabs-bar[data-lib-width="flexible"] .tab.btabs-lib { width: max-content; min-width: ${libMin}px; max-width: var(--btabs-lib-room, ${libMax}px); }
-.btabs-bar[data-lib-width="fixed"] .tab.btabs-lib { width: ${s("libWidth")}px; min-width: 0; max-width: none; }
-.btabs-bar[data-lib-width="fit"] .tab.btabs-lib { width: max-content; min-width: 0; max-width: none; }
-.btabs-bar[data-lib-width="flexible"] .btabs-lib .tab-name, .btabs-bar[data-lib-width="fit"] .btabs-lib .tab-name { flex: 0 1 auto; }
-.btabs-bar .btabs-lib .btabs-pathsep { opacity: .55; padding: 0 .3em; }
+.btabs-tabbar[data-lib-width="flexible"] .tab.btabs-lib { width: max-content; min-width: ${libMin}px; max-width: var(--btabs-lib-room, ${libMax}px); }
+.btabs-tabbar[data-lib-width="fixed"] .tab.btabs-lib { width: ${s("libWidth")}px; min-width: 0; max-width: none; }
+.btabs-tabbar[data-lib-width="fit"] .tab.btabs-lib { width: max-content; min-width: 0; max-width: none; }
+.btabs-tabbar[data-lib-width="flexible"] .btabs-lib .tab-name, .btabs-tabbar[data-lib-width="fit"] .btabs-lib .tab-name { flex: 0 1 auto; }
+.btabs-tabbar .btabs-lib .btabs-pathsep { opacity: .55; padding: 0 .3em; }
 .btabs-lib-square .tab.btabs-lib { width: var(--btabs-h) !important; min-width: 0 !important; max-width: none !important;
   padding: 0 !important; justify-content: center; }
 .btabs-lib-square .tab.btabs-lib .tab-name { display: none; }
 .btabs-libpop { display: none; }
 .btabs-lib-expand .tab.btabs-lib .btabs-libpop { display: flex; align-items: center; gap: 4px; position: absolute; inset-inline-start: 0; top: 0; height: 100%;
   box-sizing: border-box; padding: 0 10px 0 6px; width: max-content; max-width: calc(100vw - 16px); border-radius: 5px; white-space: nowrap; overflow: hidden;
-  background: var(--material-button); box-shadow: 0 0 0 .5px rgba(0,0,0,.05), 0 .5px 2.5px rgba(0,0,0,.3); z-index: 5; pointer-events: none;
-  opacity: 0; transform: scaleX(.85); transform-origin: left center; transition: opacity calc(var(--btabs-anim, 240ms) * .6) ease-out 0s, transform calc(var(--btabs-anim, 240ms) * .6) ease-out 0s;
+  background: var(--material-button); box-shadow: var(--btabs-tab-shadow); z-index: 5; pointer-events: none;
+  opacity: 0; transform: scaleX(.85); transform-origin: left center; transition: opacity var(--btabs-anim, 160ms) ease-out 0s, transform var(--btabs-anim, 160ms) ease-out 0s;
   color: var(--fill-primary); font-weight: 600; }
 .btabs-lib-expand .tab.btabs-lib:hover .btabs-libpop { opacity: 1; transform: none; transition-delay: ${nameDelay}ms; }
 /* The square library tab pushes the other elements aside (setting), like pinned tabs */
-.btabs-lib-push.btabs-lib-square .tab.btabs-lib .btabs-libpop { inset: 0; width: auto; max-width: none; transform: none; transition: opacity calc(var(--btabs-anim, 240ms) * .4) ease-out 0s; }
-.btabs-lib-push.btabs-lib-square .btabs-fixed > .tab.btabs-lib { transition: width calc(var(--btabs-anim, 240ms) * .6) cubic-bezier(.2, .8, .2, 1) 0s, background-color .1s ease-out; }
+.btabs-lib-push.btabs-lib-square .tab.btabs-lib .btabs-libpop { inset: 0; width: auto; max-width: none; transform: none; transition: opacity calc(var(--btabs-anim, 160ms) * .4) ease-out 0s; }
+.btabs-lib-push.btabs-lib-square .btabs-fixed > .tab.btabs-lib { transition: width var(--btabs-anim, 160ms) cubic-bezier(.2, .8, .2, 1) 0s, background-color .1s ease-out; }
 .btabs-lib-push.btabs-lib-square .btabs-fixed > .tab.btabs-lib:hover { width: var(--btabs-unfold, var(--btabs-h)) !important; transition-delay: ${nameDelay}ms, 0s; }
 /* A library tab with its label unfolds only while the label is cut off (no class btabs-nounfold, measured after the
    layout). “Push”: the tab itself grows to its whole label (flexible: its largest width, fixed: its width);
    “overlay”: the label lies over the neighbors as with the square */
 .tab.btabs-lib.btabs-nounfold > .btabs-libpop, .btabs-lib-push:not(.btabs-lib-square) .tab.btabs-lib > .btabs-libpop { display: none !important; }
 .btabs-lib-push:not(.btabs-lib-square) .btabs-fixed > .tab.btabs-lib {
-  transition: max-width calc(var(--btabs-anim, 240ms) * .6) cubic-bezier(.2, .8, .2, 1) 0s, width calc(var(--btabs-anim, 240ms) * .6) cubic-bezier(.2, .8, .2, 1) 0s,
+  transition: max-width var(--btabs-anim, 160ms) cubic-bezier(.2, .8, .2, 1) 0s, width var(--btabs-anim, 160ms) cubic-bezier(.2, .8, .2, 1) 0s,
   background-color .1s ease-out; }
 .btabs-lib-push:not(.btabs-lib-square) .btabs-fixed > .tab.btabs-lib:not(.btabs-nounfold):not(:has(> .btabs-lib-grip:hover)):hover {
   max-width: var(--btabs-unfold, none) !important; transition-delay: ${nameDelay}ms, ${nameDelay}ms, 0s; }
-.btabs-bar[data-lib-width="fixed"].btabs-lib-push:not(.btabs-lib-square) .btabs-fixed > .tab.btabs-lib:not(.btabs-nounfold):not(:has(> .btabs-lib-grip:hover)):hover {
+.btabs-tabbar[data-lib-width="fixed"].btabs-lib-push:not(.btabs-lib-square) .btabs-fixed > .tab.btabs-lib:not(.btabs-nounfold):not(:has(> .btabs-lib-grip:hover)):hover {
   width: var(--btabs-unfold, auto) !important; }
 .btabs-lib-push:not(.btabs-lib-square) .btabs-fixed > .tab.btabs-lib:not(.btabs-nounfold):hover .tab-name.overflowing { mask-image: none; }
 /* Grip at the right edge of the library tab: drag to change its width */
@@ -423,28 +441,28 @@ ${size.icon !== 1 ? `.btabs-bar .tab-icon, .btabs-bar .btabs-pin-icon, .btabs-ov
 ${UF.all(" > .btabs-pinpop")} { display: flex; align-items: center; gap: 4px; position: absolute; box-sizing: border-box;
   padding: 0 10px 0 calc((var(--btabs-h) - 16px) / 2); border-radius: 5px; white-space: nowrap; overflow: hidden; z-index: 5; pointer-events: none;
   background-color: var(--material-tabbar, #f2f2f2); background-image: linear-gradient(var(--fill-quinary, rgba(0,0,0,.05)), var(--fill-quinary, rgba(0,0,0,.05)));
-  box-shadow: 0 0 0 .5px rgba(0,0,0,.08); color: var(--fill-primary); font-weight: 400;
-  opacity: 0; transition: opacity calc(var(--btabs-anim, 240ms) * .4) ease-out 0s; }
+  box-shadow: 0 0 0 .5px rgba(0,0,0,.08); color: var(--fill-primary); font-weight: 400; /* design-allow: outline of Zotero's unselected tab on hover */
+  opacity: 0; transition: opacity calc(var(--btabs-anim, 160ms) * .4) ease-out 0s; }
 /* The unfolded label keeps the look of the element (no white surface): the color of the tab bar with the gray of hovering,
    white for the selected tab, the color of a filled group, slightly darker */
 ${UF.tab}.selected > .btabs-pinpop { background-color: var(--material-button); background-image: none;
-  box-shadow: 0 0 0 .5px rgba(0,0,0,.05), 0 .5px 2.5px rgba(0,0,0,.3); }
+  box-shadow: var(--btabs-tab-shadow); }
 ${UF.group}.btabs-st-lightFill > .btabs-pinpop, ${UF.group}.btabs-st-fill > .btabs-pinpop { background-color: inherit; color: inherit; }
 ${UF.group}.btabs-st-tintText > .btabs-pinpop { color: inherit; }
 ${UF.all(" > .btabs-pinpop", "push")} { inset: 0; background: transparent; box-shadow: none; color: inherit; }
 /* “Push”: while the element grows and its label fades in, its own icon (centered in the square) fades out, so that
    only the icon at the start of the label is seen */
 ${UF.tabPush} > .tab-icon, ${UF.groupPush} > .btabs-pin-folder,
-${UF.groupPush} > .btabs-pin-initial { transition: opacity calc(var(--btabs-anim, 240ms) * .3) ease-out 0s; }
+${UF.groupPush} > .btabs-pin-initial { transition: opacity calc(var(--btabs-anim, 160ms) * .3) ease-out 0s; }
 ${UF.tabPush}:hover > .tab-icon, ${UF.groupPush}:not(.btabs-unnamed):hover > .btabs-pin-folder,
 ${UF.groupPush}:not(.btabs-unnamed):hover > .btabs-pin-initial { opacity: 0; transition-delay: ${nameDelay}ms; }
 ${UF.tabPush}, ${UF.groupPush} {
-  transition: width calc(var(--btabs-anim, 240ms) * .6) cubic-bezier(.2, .8, .2, 1) 0s, background-color .1s ease-out; }
+  transition: width var(--btabs-anim, 160ms) cubic-bezier(.2, .8, .2, 1) 0s, background-color .1s ease-out; }
 ${UF.tabPush}:hover, ${UF.groupPush}:hover {
   width: var(--btabs-unfold, var(--btabs-h)); transition-delay: ${nameDelay}ms, 0s; }
 ${UF.all(" > .btabs-pinpop", "overlay")} { top: 0; height: 100%; inset-inline-start: 0; width: var(--btabs-unfold, max-content);
   transform: scaleX(.85); transform-origin: left center;
-  transition: opacity calc(var(--btabs-anim, 240ms) * .6) ease-out 0s, transform calc(var(--btabs-anim, 240ms) * .6) ease-out 0s; }
+  transition: opacity var(--btabs-anim, 160ms) ease-out 0s, transform var(--btabs-anim, 160ms) ease-out 0s; }
 ${UF.all(" > .btabs-pinpop", "overlay", ".btabs-pins-end")} { inset-inline: auto 0; transform-origin: right center; }
 ${UF.all(":hover > .btabs-pinpop")} {
   opacity: 1; transform: none; transition-delay: ${nameDelay}ms; }
@@ -466,20 +484,23 @@ ${UF.all(":hover > .btabs-pinpop")} {
 .btabs-hclose.btabs-hclose-sq { inset-inline-start: calc(var(--btabs-h) / 2 - 8px); }
 .btabs-hclose.btabs-hclose-solid { background-image: linear-gradient(var(--fill-quinary, rgba(0,0,0,.06)), var(--fill-quinary, rgba(0,0,0,.06)));
   background-color: var(--material-tabbar, #f2f2f2); }
+/* Close button at the end of a group tab without icon: the name fades out below it, the number gives way */
+.btabs-hb-on.btabs-hb-end > .btabs-head-name { mask-image: linear-gradient(to left, transparent 0, transparent 22px, black 34px); }
+.btabs-hb-on.btabs-hb-end > .btabs-count, .btabs-hb-on.btabs-hb-end > .btabs-count-badge { visibility: hidden; }
 .btabs-hb-on > .btabs-head-icon, .btabs-hb-on > .tab-icon, .btabs-hb-on > .btabs-pin-folder, .btabs-hb-on > .btabs-pin-initial,
-.btabs-bar:not(.btabs-pins-end) .btabs-hb-on > .btabs-pinpop > .tab-icon, .btabs-bar:not(.btabs-pins-end) .btabs-hb-on > .btabs-pinpop > .btabs-pin-folder,
-.btabs-bar:not(.btabs-pins-end) .btabs-hb-on > .btabs-pinpop > svg:first-child { visibility: hidden; }
+.btabs-tabbar:not(.btabs-pins-end) .btabs-hb-on > .btabs-pinpop > .tab-icon, .btabs-tabbar:not(.btabs-pins-end) .btabs-hb-on > .btabs-pinpop > .btabs-pin-folder,
+.btabs-tabbar:not(.btabs-pins-end) .btabs-hb-on > .btabs-pinpop > svg:first-child { visibility: hidden; }
 @keyframes btabs-hb-in { from { opacity: 0; } to { opacity: 1; } }
 /* Without animations (setting, or the system's reduced motion unless “Animate anyway”): class of the window */
 :root.btabs-still .btabs-hclose { animation: none; }
 /* T14: reading progress. A line (bar, dot, visible part) at the top or bottom edge with rounded ends, over a gray
    track; or a tint of the whole tab under its content. --btabs-p progress, --btabs-a/-b visible part (0–1),
    --btabs-pc color, --btabs-po opacity, --btabs-pm smallest size of the visible part. */
-.btabs-bar .tab.btabs-hasprog, .btabs-pop-row.btabs-hasprog { position: relative; }
+.btabs-tabbar .tab.btabs-hasprog, .btabs-pop-row.btabs-hasprog { position: relative; }
 .btabs-hasprog.btabs-prog-tint { isolation: isolate; }
 .btabs-progress { position: absolute; inset-inline: 7px; height: var(--btabs-pt, 2px); border-radius: calc(var(--btabs-pt, 2px) / 2);
   pointer-events: none; opacity: var(--btabs-po, 1); }
-.btabs-bar .tab.btabs-pin > .btabs-progress { inset-inline: 4px; }
+.btabs-tabbar .tab.btabs-pin > .btabs-progress { inset-inline: 4px; }
 /* The line stays where it is for every style (the dot is centered on it) */
 .btabs-progress.btabs-pp-top { top: 2px; }
 .btabs-progress.btabs-pp-bottom { bottom: 2px; }
@@ -498,27 +519,23 @@ ${UF.all(":hover > .btabs-pinpop")} {
 .btabs-ps-fill > .btabs-pmark { border-radius: 0; background: color-mix(in srgb, var(--btabs-pc, #027b6f) 24%, transparent); }
 .btabs-ps-fill.btabs-pgray > .btabs-pmark { background: var(--fill-quinary, rgba(0,0,0,.05)); }
 .btabs-pf-progress > .btabs-pmark { inset-inline-start: 0; width: calc(var(--btabs-p, 0) * 100%); }
-.btabs-bar .tab.btabs-hit { box-shadow: inset 0 0 0 1.5px var(--btabs-accent, #027b6f); background-color: color-mix(in srgb, var(--btabs-accent, #027b6f) 12%, transparent); }
-/* Color of the library icon and of the stack on the button with the open tabs: Zotero's blue (Zotero's own icon),
-   Tab Teal, or gray like the other icons. Zotero's library icon is a colored picture: recolored through a mask. */
-.btabs-bar { --btabs-icon-color: var(--accent-blue, #4072e5); }
-.btabs-bar[data-icon-color="teal"] { --btabs-icon-color: ${this.SB.Design && this.SB.Design.color ? this.SB.Design.color("brand", "light") || "#027b6f" : "#027b6f"}; }
-@media (prefers-color-scheme: dark) { .btabs-bar[data-icon-color="teal"] { --btabs-icon-color: ${this.SB.Design && this.SB.Design.color ? this.SB.Design.color("brand", "dark") || "#39c5b3" : "#39c5b3"}; } }
-.btabs-bar[data-icon-color="gray"] { --btabs-icon-color: var(--fill-secondary); }
-.btabs-bar[data-icon-color="custom"] { --btabs-icon-color: var(--btabs-icon-custom, #027b6f); }
+.btabs-tabbar .tab.btabs-hit { box-shadow: inset 0 0 0 1.5px var(--btabs-accent, #027b6f); background-color: color-mix(in srgb, var(--btabs-accent, #027b6f) 12%, transparent); }
+/* Color of the library icon and of the stack on the button with the open tabs (--btabs-icon-color, see accentCSS):
+   with “Zotero Blue” Zotero's own icon stays; otherwise the colored picture is recolored through a mask. */
 ${["library", "library-group", "collection", "unfiled", "duplicates", "trash", "trash-full", "publications", "search", "feed", "feed-library", "retracted", "groups"]
-    .map(n => `.btabs-bar:not([data-icon-color="zotero"]) .tab.btabs-lib .icon-css.icon-${n} { background: var(--btabs-icon-color) !important;
+    .map(n => `.btabs-tabbar:not([data-icon-color="zotero"]) .tab.btabs-lib .icon-css.icon-${n} { background: var(--btabs-icon-color) !important;
   mask: url("chrome://zotero/skin/collection-tree/16/light/${n}.svg") center / contain no-repeat; }`).join("\n")}
 .btabs-pinpop > svg, .btabs-pinpop > .tab-icon, .btabs-pinpop > .btabs-pin-folder, .btabs-pinpop > .btabs-count { flex: none; }
 /* P1, P2: pinned tabs (squares) and pinned groups (squares with the initial, or with the name) */
-.btabs-bar .tab.btabs-pin { position: relative; flex: none; width: var(--btabs-h); min-width: 0; max-width: none; padding: 0; justify-content: center; }
-.btabs-bar .tab.btabs-pin .tab-name, .btabs-bar .tab.btabs-pin .tab-close { display: none; }
-.btabs-bar .tab.btabs-pin .tab-icon { margin: 0; }
+.btabs-tabbar .tab.btabs-pin { position: relative; flex: none; width: var(--btabs-h); min-width: 0; max-width: none; padding: 0; justify-content: center; }
+.btabs-tabbar .tab.btabs-pin .tab-name, .btabs-tabbar .tab.btabs-pin .tab-close { display: none; }
+.btabs-tabbar .tab.btabs-pin .tab-icon { margin: 0; }
 .btabs-pin-group.btabs-pin-square { width: var(--btabs-h); padding: 0 !important; justify-content: center; gap: 0; }
 .btabs-pin-group .btabs-pin-initial { font-weight: 700; }
-.btabs-pin-group .btabs-pin-initial.btabs-pin-num { font-weight: 600; font-variant-numeric: tabular-nums; }
+.btabs-pin-group .btabs-pin-initial.btabs-pin-num, .btabs-unnamed > .btabs-pin-initial.btabs-pin-num { font-weight: 600; font-variant-numeric: tabular-nums; }
+.btabs-unnamed.btabs-sq-tint > .btabs-pin-initial, .btabs-unnamed.btabs-st-tintText > .btabs-pin-initial { color: var(--gc, var(--g)); }
 .btabs-pin-group.btabs-pin-square > .btabs-count { display: none; }
-.btabs-bar .btabs-pin-folder { flex: none; width: 16px; height: 16px; color: var(--fill-secondary); }
+.btabs-tabbar .btabs-pin-folder { flex: none; width: 16px; height: 16px; color: var(--fill-secondary); }
 .btabs-pin-square.btabs-sq-tint > .btabs-pin-folder, .btabs-pin-square.btabs-sq-tint > .btabs-pin-initial { color: var(--gc); }
 .btabs-pin-square.btabs-on-fill > .btabs-pin-folder { color: var(--g-text); }
 /* The group icon of the unfolded name has the color of the icon in the square (gray as in a group tab, in the group
@@ -527,7 +544,7 @@ ${["library", "library-group", "collection", "unfiled", "duplicates", "trash", "
 .btabs-sq-tint .btabs-pinpop .btabs-pin-folder { color: var(--gc); }
 .btabs-on-fill .btabs-pinpop .btabs-pin-folder, .btabs-pa-fill .btabs-pinpop .btabs-pin-folder { color: var(--g-text); }
 /* Pinned tab without document icon: a darker gray square */
-.btabs-bar .tab-icon.btabs-pin-ph { display: block; flex: 0 0 10px; width: 10px; height: 10px; border-radius: 3px; margin: 0 auto;
+.btabs-tabbar .tab-icon.btabs-pin-ph { display: block; flex: 0 0 10px; width: 10px; height: 10px; border-radius: 3px; margin: 0 auto;
   background: var(--fill-tertiary, rgba(0,0,0,.4)); }
 /* The pinned group whose tab is open (setting): drawn like the markings of tabs, with their strength (--mk-w) and
    color (--gc): the ring like “Border outside” (at the edge, as wide on all sides), the bar like “Bar below” */
@@ -538,13 +555,13 @@ ${["library", "library-group", "collection", "unfiled", "duplicates", "trash", "
 .btabs-pin-group.btabs-pa-fill { background-color: color-mix(in srgb, var(--g) 42%, var(--material-tabbar, #f2f2f2)) !important; }
 .btabs-pin-group.btabs-pa-fill > .btabs-pin-folder, .btabs-pin-group.btabs-pa-fill > .btabs-pin-initial { color: var(--g-text) !important; }
 /* A group without a name: a square like a pinned tab, with the group icon or only its marking */
-.btabs-bar .btabs-head.btabs-unnamed { flex: none; width: var(--btabs-h); min-width: var(--btabs-h); max-width: var(--btabs-h); padding: 0 !important;
+.btabs-tabbar .btabs-head.btabs-unnamed { flex: none; width: var(--btabs-h); min-width: var(--btabs-h); max-width: var(--btabs-h); padding: 0 !important;
   justify-content: center; gap: 0; }
-.btabs-bar .btabs-head.btabs-unnamed > .btabs-head-icon { margin: 0; }
+.btabs-tabbar .btabs-head.btabs-unnamed > .btabs-head-icon { margin: 0; }
 ${UF.groupPush}.btabs-unnamed:hover { width: var(--btabs-h); }
 /* A tab shown alone beside its collapsed group tab: no space between them; the space of the group follows the tab */
 .btabs-spacing .btabs-strip > .btabs-head.btabs-collapsed.btabs-has-guest { margin-inline-end: 0; }
-.btabs-bar .tab.btabs-pin-member { flex: 0 1 ${max}px; }
+.btabs-tabbar .tab.btabs-pin-member { flex: 0 1 ${max}px; }
 /* G1, D1: group tab and its members; --g is the group color, --g-text the text on a fill */
 .btabs-head { box-sizing: border-box; position: relative; flex: none; display: flex; align-items: center; gap: 5px; max-width: 16em;
   padding: 0 8px; border-radius: 5px; line-height: 16px; color: var(--fill-primary); font-weight: 600; cursor: default;
@@ -556,17 +573,17 @@ ${UF.groupPush}.btabs-unnamed:hover { width: var(--btabs-h); }
 .btabs-count { flex: none; font-weight: 400; color: var(--fill-secondary); font-variant-numeric: tabular-nums; }
 /* Count as a small badge: scales with the text size. Its top and outer edge stay where they were; it grew to the
    inside and downwards so that the digits keep clear of its edge. Two digits make it longer in the middle (a pill). */
-.btabs-badge { position: absolute; top: -.3em; inset-inline-end: -.3em; z-index: 6; display: flex; align-items: center; justify-content: center;
+.btabs-count-badge { position: absolute; top: -.3em; inset-inline-end: -.3em; z-index: 6; display: flex; align-items: center; justify-content: center;
   min-width: 1.5em; height: 1.5em; padding: 0 .38em; box-sizing: border-box; border-radius: .75em;
   font-size: .72em; line-height: 1; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap;
   background: var(--g); color: color-mix(in srgb, var(--g-text) 72%, var(--g)); box-shadow: 0 0 0 1.5px var(--material-tabbar); }
 /* A pinned group that unfolds over the other tabs: the badge moves with its right edge */
-${UF.groupOverlay} > .btabs-badge {
-  transition: transform calc(var(--btabs-anim, 240ms) * .6) ease-out 0s; }
-${UF.sel("group", "overlay", ":not(.btabs-pins-end)")}:hover > .btabs-badge {
+${UF.groupOverlay} > .btabs-count-badge {
+  transition: transform var(--btabs-anim, 160ms) ease-out 0s; }
+${UF.sel("group", "overlay", ":not(.btabs-pins-end)")}:hover > .btabs-count-badge {
   transform: translateX(calc(var(--btabs-unfold, var(--btabs-h)) - var(--btabs-h))); transition-delay: ${nameDelay}ms; }
-.btabs-st-fill .btabs-badge { background: var(--material-tabbar); color: var(--fill-secondary); box-shadow: 0 0 0 1px var(--g); }
-${this.SB.Marks.css(".btabs-bar", ".tab", ".btabs-head")}
+.btabs-st-fill .btabs-count-badge { background: var(--material-tabbar); color: var(--fill-secondary); box-shadow: 0 0 0 1px var(--g); }
+${this.SB.Marks.css(".btabs-tabbar", ".tab", ".btabs-head")}
 /* Groups set apart: closer tabs inside a group, more space around it */
 .btabs-spacing .btabs-strip > .btabs-head:not(.btabs-first-doc) { margin-inline-start: 6px; }
 .btabs-spacing .btabs-strip > .tab.btabs-mb-in { margin-inline-start: -2px; }
@@ -579,9 +596,9 @@ ${this.SB.Marks.css(".btabs-bar", ".tab", ".btabs-head")}
 .btabs-head.btabs-editing { overflow: hidden; }
 /* Collapsing and expanding */
 /* Drawer: the content of a tab stays at its right edge while the tab grows or shrinks */
-.btabs-bar .tab.btabs-anim { overflow: hidden; justify-content: flex-end; padding-inline: 0 !important; }
-.btabs-bar .tab.btabs-anim > :not(.btabs-edge):not(.tab-close) { flex-shrink: 0; }
-.btabs-bar .tab.btabs-anim > .tab-name { margin-inline-end: 22px; }
+.btabs-tabbar .tab.btabs-anim { overflow: hidden; justify-content: flex-end; padding-inline: 0 !important; }
+.btabs-tabbar .tab.btabs-anim > :not(.btabs-edge):not(.tab-close) { flex-shrink: 0; }
+.btabs-tabbar .tab.btabs-anim > .tab-name { margin-inline-end: 22px; }
 /* G3: where a dragged tab lands – a fine line with a wedge, the outline of the group, a glow with “+” */
 .btabs-drop { position: absolute; top: 3px; bottom: 5px; width: 9px; margin-inline-start: -4.5px; pointer-events: none; z-index: 6;
   display: flex; flex-direction: column; align-items: center; }
@@ -591,10 +608,10 @@ ${this.SB.Marks.css(".btabs-bar", ".tab", ".btabs-head")}
 .btabs-drop[hidden], .btabs-dropplus[hidden], .btabs-dropgroup[hidden] { display: none !important; }
 .btabs-dropgroup { position: absolute; top: 2px; bottom: 2px; border-radius: 7px; pointer-events: none; z-index: 5;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--g) 85%, transparent); background: color-mix(in srgb, var(--g) 6%, transparent); }
-.btabs-bar .tab.btabs-drop-into, .btabs-bar .btabs-head.btabs-drop-into { outline: 1.5px solid var(--btabs-accent); outline-offset: 0;
+.btabs-tabbar .tab.btabs-drop-into, .btabs-tabbar .btabs-head.btabs-drop-into { outline: 1.5px solid var(--btabs-accent); outline-offset: 0;
   background-image: radial-gradient(closest-side, color-mix(in srgb, var(--btabs-accent) 14%, transparent), transparent); }
 .btabs-dropplus { position: fixed; z-index: 2147483647; display: flex; align-items: center; justify-content: center; width: 16px; height: 16px;
-  border-radius: 50%; pointer-events: none; color: #fff; background: var(--btabs-accent); box-shadow: 0 1px 2px rgba(0,0,0,.3); }
+  border-radius: 50%; pointer-events: none; color: var(--btabs-on-accent); background: var(--btabs-accent); box-shadow: var(--btabs-shadow-knob); }
 /* Buttons at the edge: flat, like Zotero's toolbar buttons */
 .btabs-tools { display: flex; align-items: center; padding: 0 4px; gap: 2px; -moz-window-dragging: no-drag; }
 .btabs-tools:empty { display: none; }
@@ -603,23 +620,26 @@ ${this.SB.Marks.css(".btabs-bar", ".tab", ".btabs-head")}
   margin: 0; padding: 0; border: 0; border-radius: 5px; background: transparent; color: var(--fill-secondary); }
 .btabs-tool:hover { background-color: var(--fill-quinary); }
 .btabs-tool:active { background-color: var(--fill-quarternary); }
-.btabs-tool:focus-visible { outline: var(--focus-border, 2px solid var(--accent-blue)); outline-offset: -2px; }
+.btabs-tool:focus-visible { outline: 2px solid var(--color-accent, var(--accent-blue, #4072e5)); outline-offset: -2px; }
 .btabs-power:hover { color: var(--accent-red, #db2c3a); }
 ${BetterTabs.Overview.CSS}
 ${this.SB.GroupPanel.CSS}
 ${BetterTabs.Popout.CSS}
 ${BetterTabs.HoverPreview.CSS}
-${BetterTabs.MenuStyle.CSS}
+${BetterTabs.Kit.menuCSS()}
 ${BetterTabs.PreviewPicker.CSS}
 /* T10: full title without delay (as in Better Annotations) */
 /* W1: label beside the pointer where letting go opens a window */
 .btabs-tearhint { position: fixed; z-index: 2147483647; pointer-events: none; display: flex; align-items: center; gap: 5px; padding: 3px 8px;
-  border-radius: 5px; font: menu; font-size: 12px; color: #fff; background: var(--btabs-accent, #027b6f); box-shadow: 0 2px 8px rgba(0,0,0,.25); white-space: nowrap; }
+  border-radius: 5px; font: menu; font-size: calc(12px * var(--btabs-fs, 1)); color: var(--btabs-on-accent); background: var(--btabs-accent, #027b6f); box-shadow: var(--btabs-shadow-tip); white-space: nowrap; }
 .btabs-tearhint[hidden] { display: none; }
-.btabs-tip { position: fixed; z-index: 2147483647; pointer-events: none; display: flex; flex-direction: column; gap: 2px;
-  box-sizing: border-box; width: max-content; max-width: 440px; padding: 4px 8px; border-radius: 5px; font: 12px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif;
+/* The tooltip lies partly over the tab bar, which Zotero makes a place to drag the window (-moz-window-dragging: drag).
+   On Windows the system then owns the pointer there: it never reached a tooltip that can be scrolled, which closed.
+   So the tooltip is no place to drag, and a bridge covers the gap to its tab. */
+.btabs-tip { position: fixed; z-index: 2147483647; pointer-events: none; display: flex; flex-direction: column; gap: 2px; -moz-window-dragging: no-drag;
+  box-sizing: border-box; width: max-content; max-width: 440px; padding: 4px 8px; border-radius: 5px; font: calc(12px * var(--btabs-fs, 1))/1.35 system-ui, -apple-system, "Segoe UI", sans-serif;
   background-color: Canvas; background-image: linear-gradient(var(--material-menu, Canvas), var(--material-menu, Canvas)); color: var(--fill-primary, CanvasText);
-  border: var(--material-border-quarternary, 1px solid rgba(127,127,127,.35)); box-shadow: 0 4px 12px rgba(0,0,0,.18); }
+  border: var(--material-border-quarternary, 1px solid rgba(127,127,127,.35)); box-shadow: var(--btabs-shadow-tip); }
 .btabs-tip-line1 { font-weight: 600; }
 .btabs-tip-line2 { color: var(--fill-secondary, GrayText); }
 .btabs-tip-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -924,7 +944,7 @@ ${BetterTabs.PreviewPicker.CSS}
       }
     }
     if (!this.spacer) {
-      this.spacer = this.h("div", "btabs-spacer");
+      this.spacer = this.h("div", "btabs-strip-spacer");
     }
     wanted.push(this.spacer);
 
@@ -1382,6 +1402,12 @@ ${BetterTabs.PreviewPicker.CSS}
     if (unnamed && iconKind === "initial") {
       iconKind = "folder";
     }
+    // Group icon “Off”: the square with “Icon” stays empty, only its color shows (decision of 2026-12-04)
+    const iconOff = s("groupIcon") === "off";
+    // A group without a name shows the number of its tabs instead, as its group tab does
+    if (iconKind === "folder" && iconOff) {
+      iconKind = unnamed ? "count" : "none";
+    }
     let style = this.SB.Marks.headStyle(s, true);
     // An empty square with a dot or square marker would show no color at all: then a border
     if (square && iconKind === "none" && ["dot", "square", "icon", "tintText", "none"].includes(style)) {
@@ -1422,11 +1448,14 @@ ${BetterTabs.PreviewPicker.CSS}
       }
       // Unfolds to the full group tab while the pointer rests on it
       const pop = this.h("div", "btabs-libpop btabs-pinpop");
-      const popIcon = this.SB.Icons.group(this.doc, 16, this.setting("groupIcon"));
-      popIcon.setAttribute("class", "btabs-pin-folder");
+      if (!iconOff) {
+        const popIcon = this.SB.Icons.group(this.doc, 16, this.setting("groupIcon"));
+        popIcon.setAttribute("class", "btabs-pin-folder");
+        pop.append(popIcon);
+      }
       const popText = this.h("span", "btabs-libpop-text");
       popText.textContent = group.name;
-      pop.append(popIcon, popText);
+      pop.append(popText);
       // The number appears once: not in the unfolded name while the badge shows it
       if (s("pinUnfoldCount") && !(s("groupCount") === "badge")) {
         const popCount = this.h("span", "btabs-count");
@@ -1487,7 +1516,8 @@ ${BetterTabs.PreviewPicker.CSS}
     if (!pinnedTab && !groupID) {
       return;
     }
-    const square = pinnedTab || host.classList.contains("btabs-pin-square");
+    // A group without a name is a square like a pinned group: the button at the same place, centered
+    const square = pinnedTab || host.classList.contains("btabs-pin-square") || host.classList.contains("btabs-unnamed");
     const btn = this.h("div", "btabs-hclose", { role: "button" });
     btn.title = SB.S(groupID ? "hoverCloseGroupTip" : "hoverCloseTip");
     btn.setAttribute("aria-label", btn.title);
@@ -1505,8 +1535,11 @@ ${BetterTabs.PreviewPicker.CSS}
         btn.style.insetInlineStart = Math.round(ir.left - hr.left + ir.width / 2 - 8) + "px";
       }
       else {
-        btn.style.insetInlineStart = (parseFloat(this.win.getComputedStyle(host).paddingInlineStart) || 6) + "px";
-        btn.classList.add("btabs-hclose-solid");
+        // Without the group icon: at the end of the group tab, where tabs have their close button; the name fades out
+        // below it and the number of tabs gives way, so that nothing moves
+        btn.style.insetInlineEnd = Math.max(4, (parseFloat(this.win.getComputedStyle(host).paddingInlineEnd) || 8) - 4) + "px";
+        btn.classList.add("btabs-hclose-end");
+        host.classList.add("btabs-hb-end");
       }
     }
     btn.addEventListener("mousedown", (e) => {
@@ -1590,7 +1623,7 @@ ${BetterTabs.PreviewPicker.CSS}
     this.hb = null;
     this.win.clearTimeout(hb.timer);
     hb.btn && hb.btn.remove();
-    hb.host.classList.remove("btabs-hb-host", "btabs-hb-on");
+    hb.host.classList.remove("btabs-hb-host", "btabs-hb-on", "btabs-hb-end");
   }
 
   sepNode() {
@@ -1710,7 +1743,7 @@ ${BetterTabs.PreviewPicker.CSS}
     }
 
     const name = this.h("div", "tab-name");
-    const text = this.h("span", "btabs-text");
+    const text = this.h("span", "btabs-tab-text");
     let plain;
     const libExpands = t.library && settings.libUnfold !== "off";
     if (t.library) {
@@ -1806,7 +1839,7 @@ ${BetterTabs.PreviewPicker.CSS}
   /** The number as a badge, if the setting asks for one (squares have no room for a number after a name). */
   appendBadge(el, count) {
     if (this.setting("groupCount") === "badge") {
-      const badge = this.h("span", "btabs-badge");
+      const badge = this.h("span", "btabs-count-badge");
       badge.textContent = String(count);
       el.append(badge);
     }
@@ -1849,7 +1882,7 @@ ${BetterTabs.PreviewPicker.CSS}
       return;
     }
     if (this.setting("groupCount") === "badge") {
-      const badge = this.h("span", "btabs-badge");
+      const badge = this.h("span", "btabs-count-badge");
       badge.textContent = String(count);
       el.append(badge);
     }
@@ -1912,18 +1945,16 @@ ${BetterTabs.PreviewPicker.CSS}
     const label = this.G.displayName(group) + " · " + this.SB.S("pvTabs", { n: count });
     head.setAttribute("aria-label", label);
     let style = this.SB.Marks.headStyle(s, group.collapsed);
-    // Without a name: a square like a pinned tab, with the group icon (if it is on) or only the marking;
-    // a marking that needs text or would show nothing becomes a border
+    // Without a name: a square like a pinned group, with the group icon, or with the number of its tabs when the icon is
+    // off (as a pinned group can show it), so that the square never stays empty
     const unnamed = this.G.unnamed(group) && !editing;
     head.classList.toggle("btabs-unnamed", unnamed);
-    if (unnamed && !this.setting("groupHeadIcon") && ["none", "tintText"].includes(style)) {
-      style = "border";
-    }
+    const unnamedNum = unnamed && this.setting("groupIcon") === "off" && style !== "icon";
     if (editing && head.contains(editing)) {
       // Keep the name field (and its focus); only the count and the look change
-      const c = head.querySelector(".btabs-count, .btabs-badge");
+      const c = head.querySelector(".btabs-count, .btabs-count-badge");
       if (c) {
-        c.textContent = c.classList.contains("btabs-badge") ? String(count) : "· " + count;
+        c.textContent = c.classList.contains("btabs-count-badge") ? String(count) : "· " + count;
       }
       this.decorateHead(head, group, style);
       return head;
@@ -1937,7 +1968,14 @@ ${BetterTabs.PreviewPicker.CSS}
       name.textContent = group.name;
       head.append(name);
     }
-    unnamed ? this.appendBadge(head, count) : this.appendCount(head, count);
+    if (unnamedNum) {
+      const num = this.h("span", "btabs-pin-initial btabs-pin-num");
+      num.textContent = String(count);
+      head.append(num);
+    }
+    else {
+      unnamed ? this.appendBadge(head, count) : this.appendCount(head, count);
+    }
     this.decorateHead(head, group, style);
     return head;
   }
@@ -1953,7 +1991,7 @@ ${BetterTabs.PreviewPicker.CSS}
     Marks.decorate(head, squareTint ? null : style, (tag, cls) => this.h(tag, cls), { head: true, strongFill: strong });
     head.classList.toggle("btabs-sq-tint", squareTint);
     // The group icon before the name (setting), in the group color with the style “Group icon in the group color”
-    if ((style === "icon" || this.setting("groupHeadIcon")) && !pinnedSquare) {
+    if ((style === "icon" || this.setting("groupIcon") !== "off") && !pinnedSquare) {
       const icon = this.SB.Icons.group(this.doc, 16, this.setting("groupIcon"));
       icon.setAttribute("class", "btabs-head-icon" + (style === "icon" ? " btabs-tinted" : ""));
       head.classList.add("btabs-head-wicon");
@@ -2093,7 +2131,8 @@ ${BetterTabs.PreviewPicker.CSS}
       const max = Math.max(s("tabMinWidth"), s("tabMaxWidth"));
       return { min, max, scroll: min, flex: false };
     }
-    const [min, max] = { small: [80, 200], normal: [90, 220], large: [110, 260] }[s("tabTextSize")] || [90, 220];
+    // Largest width a little smaller since 2026-12-06 (before 200, 220, 260 px)
+    const [min, max] = { small: [80, 165], normal: [90, 180], large: [110, 215] }[s("tabTextSize")] || [90, 180];
     return { min, max, scroll: Math.round(min * 1.5), flex: true };
   }
 
@@ -2173,16 +2212,19 @@ ${BetterTabs.PreviewPicker.CSS}
     // The library tab shows its whole path, as far as the window reaches
     const room = () => Math.max(el.offsetWidth, win.innerWidth - el.getBoundingClientRect().left - 8);
     if (lib && s("libMode") !== "square") {
-      // A library tab with its label: it unfolds only while the label is cut off. Not measured while it is unfolded.
-      if (el.matches(":hover")) {
-        return;
-      }
+      // A library tab with its label: it unfolds only while the label is cut off, always to its whole label (path or
+      // name), whatever its width setting. The width of the whole label does not depend on how far it is unfolded, so
+      // it is measured also under the pointer (at mouseenter, before it unfolds: the label may have changed since the
+      // last layout). Under the pointer a label that is no longer cut off does not stop the unfolding.
       const name = el.querySelector(":scope > .tab-name");
       if (!name) {
         return;
       }
+      const hovered = el.matches(":hover");
       const cut = name.scrollWidth > name.clientWidth + 1;
-      el.classList.toggle("btabs-nounfold", !cut);
+      if (!hovered || cut) {
+        el.classList.toggle("btabs-nounfold", !cut);
+      }
       const natural = Math.ceil(el.offsetWidth - name.clientWidth + name.scrollWidth + 1);
       el.style.setProperty("--btabs-unfold", Math.min(Math.max(natural, el.offsetWidth), room()) + "px");
       return;
@@ -2573,7 +2615,10 @@ ${BetterTabs.PreviewPicker.CSS}
     if (!this.setting("guestTab")) {
       this.selectOutside([groupID]);
     }
-    const nodes = this.animationsOn() ? this.memberNodes(groupID) : [];
+    // The selected tab that stays beside the group tab does not fold: only the other tabs move in
+    // (before, it folded in and appeared again at the end)
+    const stays = this.setting("guestTab") && !this.G.isPinnedGroup(groupID);
+    const nodes = this.animationsOn() ? this.memberNodes(groupID).filter(n => !(stays && n.classList.contains("selected"))) : [];
     if (!nodes.length) {
       this.G.setCollapsed(groupID, true);
       return;
@@ -2594,11 +2639,14 @@ ${BetterTabs.PreviewPicker.CSS}
     if (!g || !g.collapsed) {
       return;
     }
+    // The tab shown beside the collapsed group tab is already there: it does not unfold again
+    const guest = this.guests && this.guests.get(groupID);
+    const guestID = guest && !guest.hidden ? guest.dataset.id : null;
     this.G.setCollapsed(groupID, false);
     if (!this.animationsOn()) {
       return;
     }
-    const nodes = this.memberNodes(groupID);
+    const nodes = this.memberNodes(groupID).filter(n => !guestID || n.dataset.id !== guestID);
     if (!nodes.length) {
       return;
     }
@@ -3157,7 +3205,7 @@ ${BetterTabs.PreviewPicker.CSS}
       this.cancelLeaveTip();
       this.popout.cancelClose();
     });
-    tip.addEventListener("mouseleave", () => {
+    const gone = () => {
       if (this.tip !== tip) {
         return;
       }
@@ -3165,7 +3213,24 @@ ${BetterTabs.PreviewPicker.CSS}
       if (this.popout.el && !this.popout.el.matches(":hover")) {
         this.popout.leave();
       }
+    };
+    tip.addEventListener("mouseleave", () => {
+      // Shrinking (“Enlarge when scrolling”) may leave the pointer outside: the next movement decides
+      if (Date.now() < (tip.btabsShrinkUntil || 0)) {
+        this.onNextMove(() => !tip.matches(":hover") && gone());
+        return;
+      }
+      gone();
     });
+  }
+
+  /** Calls fn at the next real movement of the pointer in the window. */
+  onNextMove(fn) {
+    const once = () => {
+      this.doc.removeEventListener("mousemove", once, true);
+      fn();
+    };
+    this.doc.addEventListener("mousemove", once, true);
   }
 
   /** The pointer left the element of the tooltip: a tooltip that can be scrolled waits a moment for the pointer. */
@@ -3228,17 +3293,21 @@ ${BetterTabs.PreviewPicker.CSS}
   /** Below a tab, or beside a row of the vertical list (left of it if there is no room). */
   placeTip(tip, anchor, placement) {
     const r = anchor.getBoundingClientRect();
-    const tr = tip.getBoundingClientRect();
+    // Size without the scaling of “Enlarge when scrolling”
+    const tr = { width: tip.offsetWidth, height: tip.offsetHeight };
     const W = this.win.innerWidth;
     if (placement === "side") {
       let left = r.right + 8;
+      tip.dataset.btabsPlace = "right";
       if (left + tr.width > W - 4) {
         left = Math.max(4, r.left - tr.width - 8);
+        tip.dataset.btabsPlace = "left";
       }
       tip.style.left = left + "px";
       tip.style.top = Math.max(4, Math.min(r.top - 4, this.win.innerHeight - tr.height - 4)) + "px";
       return;
     }
+    tip.dataset.btabsPlace = "below";
     tip.style.left = Math.max(4, Math.min(r.left, W - tr.width - 4)) + "px";
     tip.style.top = (r.bottom + 4) + "px";
   }
@@ -3801,7 +3870,10 @@ ${BetterTabs.PreviewPicker.CSS}
         }
         else {
           const key = this.tabKeys.get(t.into);
-          key && this.G.create([key, ...drag.keys]);
+          const g = key && this.G.create([key, ...drag.keys]);
+          // A new group starts without a name, its name field open (after the tabs have moved)
+          g && this.win.setTimeout(() => this.SB.GroupPanel.open(this, g.id),
+            Math.round(this.setting("animationDuration") * .75) + 80);
         }
         return;
       }

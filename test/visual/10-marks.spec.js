@@ -7,7 +7,7 @@
 /* global describe, it, before, after, Services */
 
 import {
-  SB, G, bar, win, reset, openDocs, waitFor, settle, shot, barRect, sleep,
+  SB, G, bar, win, reset, openDocs, waitFor, settle, shot, barRect, sleep, note,
 } from "../zotero/helpers.js";
 
 const STYLES = [
@@ -77,6 +77,38 @@ describe("Pictures of the tab bar", function () {
     }
   }
 
+  it("groups without a name beside a pinned group, the close button with and without icon", async function () {
+    await SB().Store.setSettings({ headStyle: "lightFill", memberStyle: "line", pinEnabled: true, dwellClose: true, groupIcon: "stack" });
+    const pinned = G().create([docs[0].key], { name: "Pinned" });
+    G().setPinnedGroup(pinned.id, true);
+    const loose = G().create([docs[1].key, docs[2].key], { name: "" });
+    const named = G().create([docs[4].key, docs[5].key], { name: "Reading list" });
+    await settle(30);
+    await sleep(600);
+    await shot("50-unnamed-and-pinned", barRect());
+    const dwell = async (id, name) => {
+      const host = id === pinned.id ? bar().inner.querySelector(`.btabs-pins > [data-group="${id}"]`) : bar().heads.get(id);
+      const hb = { host, btn: null, timer: null };
+      bar().hb = hb;
+      bar().hoverBtnShow(hb);
+      await sleep(300);
+      await shot(name, barRect());
+      bar().hoverBtnHide();
+    };
+    await dwell(pinned.id, "51-close-pinned");
+    await dwell(loose.id, "52-close-unnamed");
+    await dwell(named.id, "53-close-named-icon");
+    await SB().Store.setSettings({ groupIcon: "off" });
+    await sleep(600);
+    await shot("54-icon-off", barRect());
+    await dwell(loose.id, "55-close-unnamed-icon-off");
+    await dwell(named.id, "56-close-named-icon-off");
+    await SB().Store.setSettings({ groupIcon: "stack" });
+    for (const g of [pinned, loose, named]) {
+      G().ungroup(g.id);
+    }
+  });
+
   it("the settings page, basic and advanced, and the menu “View”", async function () {
     await SB().Store.setSettings({ tabFrame: false, uiAdvanced: false });
     SB().openPrefs();
@@ -95,6 +127,37 @@ describe("Pictures of the tab bar", function () {
     SB().Prefs.current.showTab("groups");
     await sleep(800);
     await shot("32-settings-groups", full, pw, 1);
+    // The card Look below the preview
+    const look = [...pw.document.querySelectorAll("#btabs-root .btabs-card")].find(c => c.dataset.title === SB().S("secGroupLook"));
+    if (look) {
+      look.scrollIntoView({ block: "end" });
+      await sleep(500);
+      await shot("33-settings-look", full, pw, 1);
+    }
+    // Head zone: tabs and preview over scrolled content, and a page without preview at its top
+    const scroller = SB().Prefs.current.findScroller();
+    SB().Prefs.current.showTab("tabs");
+    await sleep(600);
+    if (scroller) {
+      scroller.scrollTop = 0;
+      await sleep(300);
+      await shot("34-settings-tabs-top", full, pw, 1);
+      scroller.scrollTop = 260;
+      await sleep(600);
+      await shot("35-settings-tabs-scrolled", full, pw, 1);
+    }
+    SB().Prefs.current.showTab("about");
+    await sleep(600);
+    if (scroller) {
+      scroller.scrollTop = 0;
+      await sleep(400);
+    }
+    await shot("36-settings-about-top", full, pw, 1);
+    if (scroller) {
+      scroller.scrollTop = 120;
+      await sleep(500);
+      await shot("37-settings-about-scrolled", full, pw, 1);
+    }
     pw.close();
     await SB().Store.setSettings({ uiAdvanced: false });
   });
@@ -122,5 +185,26 @@ describe("Pictures of the tab bar", function () {
     await sleep(2500);
     await shot("41-preview-between-pages", r());
     tip.remove();
+    // The whole tooltip enlarged after a few lines of scrolling
+    await SB().Store.setSettings({ hoverPreviewGrow: "1.5", previewWithTooltip: true, instantTooltip: true, tooltipEnabled: true });
+    const t = SB().TabsAPI.tabsForBar(win()).find(x => x.id === doc.id);
+    const node = bar().strip.querySelector(`.tab[data-id="${doc.id}"]`);
+    await bar().showTipWithPreview(node, t, null, "below");
+    const tip2 = await waitFor(() => bar().tip, "the tooltip");
+    const sc = await waitFor(() => tip2.querySelector(".btabs-hps-scroll"), "its pages");
+    await sleep(800);
+    const around = () => {
+      const b = tip2.getBoundingClientRect();
+      const left = Math.max(0, b.left - 220);
+      return { left, top: 0, width: Math.min(win().innerWidth - left, b.width + 240), height: Math.min(win().innerHeight, b.bottom + 12) };
+    };
+    await shot("42-tooltip-normal", around());
+    sc.scrollTop = sc.querySelector(".btabs-hps-page").offsetHeight * 0.6;
+    sc.dispatchEvent(new (win().WheelEvent)("wheel", { deltaY: 3, deltaMode: 1, bubbles: true, clientX: tip2.getBoundingClientRect().left + 40 }));
+    await sleep(1500);
+    note("preview width: " + tip2.querySelector(".btabs-hps").offsetWidth);
+    await shot("43-tooltip-enlarged", around());
+    bar().hideTip();
+    await SB().Store.setSettings({ hoverPreviewGrow: "off" });
   });
 });

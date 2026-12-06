@@ -759,7 +759,7 @@ BetterTabs.Windows = {
       const d = this.drag;
       // A place that takes the drop says so through dropEffect after the event (tab bars, groups)
       const free = d && d.win === win && !d.handled && !this.nearBar(win, bar.bar, e.screenX, e.screenY)
-        && !(e.target && e.target.closest && e.target.closest(".btabs-bar, .btabs-ovp, .btabs-popout"));
+        && !(e.target && e.target.closest && e.target.closest(".btabs-tabbar, .btabs-ovp, .btabs-popout"));
       hint.hidden = !free;
       if (free) {
         hint.style.left = (e.clientX + 16) + "px";
@@ -1065,7 +1065,7 @@ BetterTabs.DocBar = class {
     }
     this.style = this.h("style", null, { id: "btabs-docbar-style" });
     this.doc.documentElement.append(this.style);
-    this.bar = this.h("div", "btabs-bar btabs-docbar", { role: "tablist" });
+    this.bar = this.h("div", "btabs-tabbar btabs-docbar", { role: "tablist" });
     this.strip = this.h("div", "btabs-docstrip");
     this.dropLine = this.h("div", "btabs-drop");
     this.dropLine.hidden = true;
@@ -1123,7 +1123,7 @@ ${accent}
 .btabs-docbar .tab:first-child { padding-inline: 6px 22px; }
 .btabs-docbar .tab:first-child .tab-close { display: block; }
 .btabs-docbar .tab.dragging { opacity: .45; }
-.btabs-docbar .tab .tab-name > .btabs-text { display: inline; }
+.btabs-docbar .tab .tab-name > .btabs-tab-text { display: inline; }
 .btabs-docbar .btabs-sepchar { font-weight: 800; padding: 0 .05em; }
 ${size.font ? `.btabs-docbar .tab { font-size: ${size.font}; }` : ""}
 ${size.icon !== 1 ? `.btabs-docbar .tab-icon { zoom: ${size.icon}; }` : ""}
@@ -1137,9 +1137,9 @@ ${size.icon !== 1 ? `.btabs-docbar .tab-icon { zoom: ${size.icon}; }` : ""}
 .btabs-docbar .btabs-drop::after { content: ""; flex: 1; width: 1.5px; margin-top: -1px; border-radius: 0 0 1px 1px; background: var(--btabs-accent); }
 .btabs-docbar .btabs-drop[hidden] { display: none !important; }
 .btabs-docbar .btabs-tip { position: fixed; z-index: 2147483647; pointer-events: none; display: flex; flex-direction: column; gap: 2px;
-  box-sizing: border-box; width: max-content; max-width: 440px; padding: 4px 8px; border-radius: 5px; font: 12px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif;
+  box-sizing: border-box; width: max-content; max-width: 440px; padding: 4px 8px; border-radius: 5px; font: calc(12px * var(--btabs-fs, 1))/1.35 system-ui, -apple-system, "Segoe UI", sans-serif;
   background-color: Canvas; background-image: linear-gradient(var(--material-menu, Canvas), var(--material-menu, Canvas)); color: var(--fill-primary, CanvasText);
-  border: var(--material-border-quarternary, 1px solid rgba(127,127,127,.35)); box-shadow: 0 4px 12px rgba(0,0,0,.18); }
+  border: var(--material-border-quarternary, 1px solid rgba(127,127,127,.35)); box-shadow: var(--btabs-shadow-tip); }
 .btabs-docbar .btabs-tip-line1 { font-weight: 600; }
 .btabs-docbar .btabs-tip-line2 { color: var(--fill-secondary, GrayText); }
 `;
@@ -1175,7 +1175,7 @@ ${size.icon !== 1 ? `.btabs-docbar .tab-icon { zoom: ${size.icon}; }` : ""}
     tab.append(icon);
 
     const name = this.h("div", "tab-name");
-    const text = this.h("span", "btabs-text");
+    const text = this.h("span", "btabs-tab-text");
     let data = null;
     try {
       const item = itemID && Zotero.Items.get(itemID);

@@ -1,10 +1,10 @@
 # Roadmap Better Tabs
 
-Verbindliche Funktionsliste mit Status, Kategorie (Ort in den Einstellungen) und Standardwert nach der Installation. Sie wird bei jeder Änderung aktualisiert. Stand: 01.12.2026 (dreißigste Iteration).
+Verbindliche Funktionsliste mit Status, Kategorie (Ort in den Einstellungen) und Standardwert nach der Installation. Sie wird bei jeder Änderung aktualisiert. Stand: 06.12.2026 (fünfunddreißigste Iteration: Über-Text, neun weitere Sprachen; bereit für 1.0.0-beta.1).
 
 ## Rahmen
 
-- Zielversionen: Zotero 10 (getestet mit 10.0.8 unter Windows) und Zotero 11 (in der Beta; jede Funktion nutzt dort Zoteros eigene Funktionen, wo es sie gibt). Zotero 7 bis 9 werden nicht unterstützt (Entscheidung vom 21.11.2026).
+- Zielversionen: Zotero 10 (getestet mit 10.0.8 unter Windows, automatisch mit 10.0.10 unter Windows und Linux) und Zotero 11 (in der Beta; jede Funktion nutzt dort Zoteros eigene Funktionen, wo es sie gibt). Zotero 7 bis 9 werden nicht unterstützt (Entscheidung vom 21.11.2026).
 - Plattformen: Windows, macOS, Linux.
 - Version: wie bei Better Annotations, Semantic Versioning ab 1.0.0-beta.1. Die Version steigt nur auf Anweisung.
 - Eine Iteration umfasst einen Funktionsblock (eine Zeile oder eine zusammengehörige Gruppe von Zeilen).
@@ -30,7 +30,7 @@ Gliederung (vereinbart am 24.11.2026, elfte Iteration; als Muster für alle Plug
 - Ebenen: Basis oder Erweitert, festgelegt im SCHEMA (`advanced: true`) und in der Tabelle „Optionen“ unten. Schalter, die eine sichtbare Funktion ein- oder ausschalten, sind immer Basis.
 - Basisprofil (vereinbart am 26.11.2026, vierundzwanzigste Iteration): Nach der Installation zeigt der Basismodus eine kuratierte Fassung. Drei Stellschrauben legen sie fest, alle im SCHEMA von `content/core.js`: (1) die Ebene jeder Einstellung (`advanced: true`), (2) für Auswahlen die Varianten, die im Basismodus erscheinen (`basic: [...]`; ein gewählter Wert außerhalb davon bleibt sichtbar), (3) der Schalter jeder Funktionskarte. Eine Funktion, die an sein soll und nur erfahrene Nutzer abschalten sollen, bekommt einen erweiterten Schalter mit Standard an: Im Basismodus ist sie an und ohne Schalter. Die Tabelle „Optionen“ unten ist das Profil zum Prüfen; `scripts/options-table.mjs` erzeugt sie aus dem SCHEMA, ein Test prüft, dass die Tabelle hier mit dem Code übereinstimmt. Änderungen am Profil: Tabelle durchsehen, Abweichungen nennen, dann ändern wir das SCHEMA und erzeugen die Tabelle neu.
 - Jede Funktionskarte hat einen Schalter im Kopf (seit der vierundzwanzigsten Iteration auch Tooltip, Aufklappen beim Hovern, Automatisch gruppieren, Fenster, Tab-Übersicht, Tastenkürzel, Rückgängig, Tableiste von Better Tabs). Ausnahme: reine Darstellungskarten ohne eigene Funktion (Beschriftung, Größe und Form, Anordnung, Bibliotheks-Tab, Darstellung, Farben). Ein ausgeschalteter Kartenschalter behält die Werte der Karte.
-- Optionen sind positiv formuliert und angehakt, wenn die Sache sichtbar ist („Symbol im Gruppen-Tab“, nicht „… verbergen“). Ob eine Option im Basismodus erscheint, entscheidet ihre Ebene, nicht ihre Richtung.
+- Optionen sind positiv formuliert und angehakt, wenn die Sache sichtbar ist („Schatten des ausgewählten Tabs“, nicht „… verbergen“). Ein Teil, der aus sein kann und Varianten hat, ist eine Auswahl mit „Aus“, keine Checkbox mit zweiter Auswahl (seit der einunddreißigsten Iteration: Gruppensymbol, eingeklappter Gruppen-Tab). Ein Teil einer Karte bekommt nur eine Überschrift, wenn er mindestens zwei Zeilen oder einen eigenen Bereich „Erweitert“ hat. Ob eine Option im Basismodus erscheint, entscheidet ihre Ebene, nicht ihre Richtung.
 - Schalter „Erweiterte Einstellungen“ (bis zur dreiundzwanzigsten Iteration „Erweiterte Einstellungen anzeigen“) in der Kopfzeile der Einstellungsseite (seit der dreiundzwanzigsten Iteration, Standard aus). Er ändert nur die Sichtbarkeit, nie Werte. Seit der fünfundzwanzigsten Iteration weist im Basismodus nichts auf erweiterte Einstellungen hin; weicht ein verborgener Wert vom Standard ab, wirkt er weiter, und ein Punkt am Schalter zeigt es. Eine Karte, deren Einstellungen alle erweitert sind, erscheint im Basismodus nicht. Mit eingeschaltetem Schalter tragen erweiterte Einstellungen eine farbige Linie am Rand.
 
 Änderung vom 23.11.2026 (sechste Iteration, abgestimmt): Karten jedes Reiters nach Relevanz geordnet. Der Reiter „Vertikale Tabs“ entfällt, seine Liste steht unter „Gruppen“; das zweistufige Anzeigen angepinnter Gruppen geht im Aufklappen beim Hovern (Karte „Angepinnte Tabs“) auf. Die Karten „Gruppen-Tab eingeklappt“ und „Gruppen-Tab ausgeklappt“ werden zur Karte „Darstellung“. Akzentfarbe und Animationsdauer stehen unter „Erweitert“.
@@ -77,13 +77,23 @@ Die Vorschau (WYSIWYG) zeigt alle visuellen Einstellungen sofort und bewegt sich
 
 Änderung vom 01.12.2026 (neunundzwanzigste Iteration, auf Wunsch): Die Karte „Sammlungen öffnen“ entfällt. Neue Karte „Menüs“ unter Allgemein (E3) mit allen Einträgen, die Better Tabs in Zoteros Menüs ergänzt, je einzeln abschaltbar und standardmäßig an; Untersammlungen und Nachfrage vor vielen Dokumenten sind erweiterte Einstellungen. Die Vorschau der Tableiste steht auch unter Allgemein. In der Basisansicht trägt jede Karte mit ausgeblendeten, geänderten erweiterten Einstellungen einen Punkt im Kopf. Reihenfolge der Auswahlen (Designsystem, „Order of choices“): Skalen in natürlicher Reihenfolge (klein bis groß, kurz bis lang, links bis rechts, oben bis unten), sonst der Standard zuerst und „Aus“/„Keine“/„Nichts“ zuletzt; in den Stil-Menüs der Gruppen steht die Gruppe mit dem Standard zuerst und „Keine“ zuletzt.
 
+Änderung vom 03.12.2026 (einunddreißigste Iteration, abgestimmt): Abgleich mit dem Designsystem „Better for Zotero“ (docs/design-audit.md). Die Einstellungsseite nutzt das Familien-Kit. Datenversion 10: „Symbol im Gruppen-Tab“ wird der Wert „Aus“ des Gruppensymbols (Basis), „Eingeklappt anders darstellen“ wird der Wert „Wie ausgeklappt“ von „Gruppen-Tab eingeklappt“ (erweitert, Dropdown). Karte „Darstellung“ ohne Unterabschnitte: Gruppen-Tab, Tabs der Gruppe, Symbol, Farbpalette, Anzahl der Tabs, Einzeln gezeigter Tab; erweitert Stärke, Deckkraft, Gruppen-Tab eingeklappt, Abstand zwischen Gruppen. Der Schließen-Button beim Verweilen ist eine Checkbox ohne Überschrift in der Karte „Gruppen“. Neue Gruppen haben keinen Namen mehr („Gruppe 1“ entfällt); ihr Namensfeld öffnet sich. Unbenannte Gruppen haben die Größe angepinnter Gruppen und zeigen ohne Symbol die Zahl ihrer Tabs. Dropdowns und die Palettenliste zeigen den Eintrag unter dem Mauszeiger in der Vorschau.
+
+Änderung vom 04.12.2026 (zweiunddreißigste Iteration, abgestimmt): Tab Teal ist die Standard-Akzentfarbe und steht in der Karte „Farben“ zuerst; Bibliothekssymbol, Stapel, Markierungen und die Popups außerhalb der Tableiste folgen ihr (Designsystem 1.3). Gruppensymbol „Aus“ leert auch das Quadrat angepinnter Gruppen mit „Symbol“ (nur die Gruppenfarbe; eine unbenannte Gruppe zeigt die Zahl ihrer Tabs). Beim Einklappen einer Gruppe mit offenem Tab klappen nur die anderen Tabs ein. Animationen standardmäßig 200 ms (bisher 120 ms). Neue erweiterte Einstellung der Vorschau „Beim Scrollen vergrößern“ (Aus, 1,5×, 2×, 3×; höchstens 90 % des Fensters).
+
+Änderung vom 06.12.2026 (dreiunddreißigste Iteration, abgestimmt): Akzentfarbe wieder standardmäßig Zotero-Blau, Zotero-Blau zuerst, Karte „Farben“ erweitert (Designsystem 1.6). Kit 1.5.3 mit Kopfzone (Band und Linie unter Tabs bzw. Vorschau). „Beim Scrollen vergrößern“ skaliert den ganzen Tooltip nach ein paar Zeilen, verkleinert ihn im oberen Viertel der ersten Seite wieder und vergrößert nicht, wenn er nicht ins Fenster passt. Tooltip und Vorschau sind kein Bereich zum Ziehen des Fensters mehr. Geprüft mit Zotero 10.0.10.
+
+Änderung vom 06.12.2026 (vierunddreißigste Iteration, auf Wunsch): „Beim Scrollen vergrößern“ vergrößert nur die Vorschau, der Tooltip wird nach rechts breiter, Text und Seitenzahl behalten ihre Größe. Neue Standards: Scrollen in der Vorschau an, Beschriftung „Autoren und Jahr“ (zuerst in der Auswahl), flexible Tabs schmaler (180 px bei normaler Größe, bisher 220 px), Animationen 160 ms (Designsystem 1.8, gespeicherte 120 und 200 ms folgen). Aufklappen beim Hovern dauert so lange wie das Ein- und Ausklappen von Gruppen. Der Bibliotheks-Tab klappt immer bis zum ganzen Pfad auf. Karte „Zurücksetzen“ mit den Texten der Familie; Fenstergröße der Einstellungen über das Kit.
+
+Änderung vom 06.12.2026 (fünfunddreißigste Iteration, auf Wunsch): Text unter „Über“ vervollständigt, neue Kurzbeschreibung im Kopf (auch in der Familie). Neun weitere Sprachen wie bei Better Annotations (S1). Release-Version 1.0.0-beta.1.
+
 ## Optionen: Standardwert und Ebene
 
 Alle Einstellungen in der Reihenfolge der Einstellungsseite. Die Tabelle erzeugt `node scripts/options-table.mjs` aus dem SCHEMA (content/core.js) und den Karten (content/prefs-pages.js); nach jeder Änderung neu erzeugen. „Schalter der Karte“ ist der Schalter im Kartenkopf. Ebene Basis: immer sichtbar; Erweitert: im Bereich „Erweitert“ der Karte, später nur mit „Erweiterte Einstellungen anzeigen“.
 
 | Reiter | Karte | Option | Schlüssel | Standard | Ebene | Varianten im Basismodus |
 |---|---|---|---|---|---|---|
-| Tabs | Beschriftung | Beschriftung | titleFormat | Wie in Zotero | Basis | alle |
+| Tabs | Beschriftung | Beschriftung | titleFormat | Autoren und Jahr | Basis | alle |
 | Tabs | Beschriftung | Bausteine | titleParts | Jahr, Titel | Basis | – |
 | Tabs | Beschriftung | Trennzeichen | titleSeparator | · | Erweitert | alle |
 | Tabs | Beschriftung | Autoren | citationLength | Kurz | Basis | alle |
@@ -123,23 +133,21 @@ Alle Einstellungen in der Reihenfolge der Einstellungsseite. Die Tabelle erzeugt
 | Gruppen | Angepinnte Gruppen | Aufklappen beim Hovern | pinGroupUnfold | Verschieben | Basis | alle |
 | Gruppen | Angepinnte Gruppen | Anzahl beim Aufklappen | pinUnfoldCount | aus | Basis | – |
 | Gruppen | Gruppen | Schalter der Karte | groupsEnabled | an | Basis | – |
-| Gruppen | Gruppen | Einblenden | dwellClose | an | Basis | – |
+| Gruppen | Gruppen | Schließen-Button beim Verweilen | dwellClose | an | Basis | – |
 | Gruppen | Gruppen | Rückfrage | dwellCloseConfirm | an | Basis | – |
 | Gruppen | Gruppen | Gruppieren durch Ziehen | dragToGroup | an | Basis | – |
 | Gruppen | Darstellung | Gruppen-Tab | headStyle | Helle Füllung | Basis | Keine, Punkt, Leiste links, Leiste unten, Rahmen innen, Helle Füllung, Füllung |
 | Gruppen | Darstellung | Tabs der Gruppe | memberStyle | Durchgehende Linie | Basis | Keine, Punkt, Leiste links, Leiste unten, Durchgehende Linie, Rahmen innen, Helle Füllung |
-| Gruppen | Darstellung | Eingeklappt anders darstellen | headCollapsedDiffers | aus | Erweitert | – |
-| Gruppen | Darstellung | Gruppen-Tab eingeklappt | headStyleCollapsed | Füllung | Erweitert | alle |
+| Gruppen | Darstellung | Gruppen-Tab eingeklappt | headStyleCollapsed | Wie ausgeklappt | Erweitert | alle |
 | Gruppen | Darstellung | Stärke | markSize | 3 | Erweitert | – |
 | Gruppen | Darstellung | Deckkraft | markOpacity | 100 % | Erweitert | – |
 | Gruppen | Darstellung | Abstand zwischen Gruppen | groupSpacing | aus | Erweitert | – |
-| Gruppen | Darstellung | Symbol | groupIcon | Stapel | Erweitert | alle |
-| Gruppen | Darstellung | Symbol im Gruppen-Tab | groupHeadIcon | an | Erweitert | – |
-| Gruppen | Darstellung | Palette | groupPalette | Better Tabs | Basis | – |
+| Gruppen | Darstellung | Symbol | groupIcon | Stapel | Basis | alle |
+| Gruppen | Darstellung | Farbpalette | groupPalette | Better Tabs | Basis | – |
 | Gruppen | Darstellung | Palette „Eigene“ | customPalette | leer | Basis | – |
-| Gruppen | Darstellung | Anzeige | groupCount | Aus | Basis | alle |
+| Gruppen | Darstellung | Anzahl der Tabs | groupCount | Aus | Basis | alle |
 | Gruppen | Gruppen | Tab einer eingeklappten Gruppe daneben zeigen | guestTab | an | Basis | – |
-| Gruppen | Darstellung | Kennzeichnung | guestStyle | Wie die Gruppe | Basis | alle |
+| Gruppen | Darstellung | Einzeln gezeigter Tab | guestStyle | Wie die Gruppe | Basis | alle |
 | Gruppen | Automatisch gruppieren | Schalter der Karte | autoGroupEnabled | aus | Basis | – |
 | Gruppen | Automatisch gruppieren | Gruppieren nach | autoGroup | Sammlung | Basis | Sammlung, Untersammlung, Gewählte Tags |
 | Gruppen | Automatisch gruppieren | Tags | autoGroupTags | leer | Basis | – |
@@ -171,16 +179,17 @@ Alle Einstellungen in der Reihenfolge der Einstellungsseite. Die Tabelle erzeugt
 | Einblendungen | Vorschau | Breite (Ausschnitt) | hoverPreviewWidth | 360 px | Erweitert | – |
 | Einblendungen | Vorschau | Höhe (Ausschnitt) | hoverPreviewHeight | 180 px | Erweitert | – |
 | Einblendungen | Vorschau | Breite (ganze Seite) | hoverPreviewPageWidth | 260 px | Erweitert | – |
-| Einblendungen | Vorschau | Im Dokument scrollen | hoverPreviewScroll | aus | Basis | – |
+| Einblendungen | Vorschau | Im Dokument scrollen | hoverPreviewScroll | an | Basis | – |
 | Einblendungen | Vorschau | Seitenzahl | hoverPreviewPageNumber | an | Erweitert | – |
+| Einblendungen | Vorschau | Beim Scrollen vergrößern | hoverPreviewGrow | Aus | Erweitert | alle |
 | Einblendungen | Vertikale Tabs | Schalter der Karte | popoutEnabled | an | Basis | – |
 | Einblendungen | Vertikale Tabs | Größe | popoutSize | Normal | Basis | alle |
 | Einblendungen | Vertikale Tabs | Breite | popoutWidthMode | Passend | Erweitert | alle |
 | Einblendungen | Vertikale Tabs | Feste Breite | popoutWidth | 280 px | Erweitert | – |
 | Einblendungen | Vertikale Tabs | Viele Tabs | popoutOverflow | Scrollen | Erweitert | alle |
 | Einblendungen | Vertikale Tabs | Tooltips in der Liste | popoutTooltip | an | Erweitert | – |
-| Allgemein | Farben | Akzentfarbe | accentMode | Zotero-Blau | Basis | alle |
-| Allgemein | Farben | Eigene Farbe | accentColor | #027b6f | Basis | – |
+| Allgemein | Farben | Akzentfarbe | accentMode | Zotero-Blau | Erweitert | alle |
+| Allgemein | Farben | Eigene Farbe | accentColor | #027b6f | Erweitert | – |
 | Allgemein | Farben | Symbole | iconColor | Akzentfarbe | Erweitert | alle |
 | Allgemein | Farben | Farbe der Symbole | iconColorCustom | #027b6f | Erweitert | – |
 | Allgemein | Menüs | Tab anheften / lösen | menuTabPin | an | Basis | – |
@@ -206,7 +215,7 @@ Alle Einstellungen in der Reihenfolge der Einstellungsseite. Die Tabelle erzeugt
 | Allgemein | Zeiten und Animationen | Schließen-Button nach | dwellCloseDelay | 1000 ms | Basis | – |
 | Allgemein | Zeiten und Animationen | Gruppieren beim Ziehen nach | dragDwell | 300 ms | Erweitert | – |
 | Allgemein | Zeiten und Animationen | Animationen | animations | an | Basis | – |
-| Allgemein | Zeiten und Animationen | Dauer der Animationen | animationDuration | 120 ms | Erweitert | – |
+| Allgemein | Zeiten und Animationen | Dauer der Animationen | animationDuration | 160 ms | Erweitert | – |
 | Allgemein | Zeiten und Animationen | Trotzdem animieren | ignoreReducedMotion | an | Basis | – |
 | Allgemein | Tastenkürzel | Schalter der Karte | shortcutsEnabled | an | Basis | – |
 | Allgemein | Rückgängig | Schalter der Karte | undoEnabled | an | Basis | – |
@@ -230,8 +239,8 @@ Alle Einstellungen in der Reihenfolge der Einstellungsseite. Die Tabelle erzeugt
 
 | ID | Funktion | Kategorie | Standard | Abhängig von | Aufwand | Risiko | Status |
 |---|---|---|---|---|---|---|---|
-| T1 | Beschriftung: wie in Zotero, Bausteine (Autoren, Jahr, Titel, Kurztitel, Publikation) in wählbarer Reihenfolge mit Trennzeichen, oder narrative Zitation nach APA 7 (kurz: „et al.“ ab drei Autoren; lang: alle Autoren; Baustein heißt „Autoren und Jahr“). Trennzeichen „·“ fett. Gilt nur für die Tableiste und die vertikale Liste | Tabs | wie in Zotero (Bausteine: Jahr, Titel) | F3 | M | niedrig | im Test |
-| T2 | Breite der Tabs: flexibel (Standard seit der achtundzwanzigsten Iteration; Grenzen nach der Größe der Tableiste: klein 80–200 px, normal 90–220 px, groß 110–260 px; die Tabs passen sich jeder Änderung des Platzes an, auch beim Aufklappen von Bibliotheks-Tab, Suchfeld oder Gruppen; würden sie schmaler als die kleinste Breite, scrollt die Tableiste und die Tabs werden 1,5-mal so breit wie die kleinste Breite) oder Bereich: ein Schieberegler mit zwei Griffen für Mindest- und Höchstbreite (Regler 60–300 px), Werte in den Feldern 40–600 px | Tabs | flexibel; Bereich 100 / 200 px | F3 | S | niedrig | im Test |
+| T1 | Beschriftung: wie in Zotero, Bausteine (Autoren, Jahr, Titel, Kurztitel, Publikation) in wählbarer Reihenfolge mit Trennzeichen, oder narrative Zitation nach APA 7 (kurz: „et al.“ ab drei Autoren; lang: alle Autoren; Baustein heißt „Autoren und Jahr“). Trennzeichen „·“ fett. Gilt nur für die Tableiste und die vertikale Liste | Tabs | Autoren und Jahr (seit 06.12.2026; Bausteine: Jahr, Titel) | F3 | M | niedrig | im Test |
+| T2 | Breite der Tabs: flexibel (Standard seit der achtundzwanzigsten Iteration; Grenzen nach der Größe der Tableiste: klein 80–165 px, normal 90–180 px, groß 110–215 px (bis 06.12.2026: 200, 220, 260 px); die Tabs passen sich jeder Änderung des Platzes an, auch beim Aufklappen von Bibliotheks-Tab, Suchfeld oder Gruppen; würden sie schmaler als die kleinste Breite, scrollt die Tableiste und die Tabs werden 1,5-mal so breit wie die kleinste Breite) oder Bereich: ein Schieberegler mit zwei Griffen für Mindest- und Höchstbreite (Regler 60–300 px), Werte in den Feldern 40–600 px | Tabs | flexibel; Bereich 100 / 200 px | F3 | S | niedrig | im Test |
 | T3 | Symbol der Tabs (Karte Beschriftung), eine Einstellung mit drei Werten: Eintragsart des übergeordneten Eintrags (ohne ihn der Dateityp), Dokument (Dateityp: PDF, EPUB, Schnappschuss) oder keins; gilt in Tableiste, vertikaler Liste, Liste der offenen Tabs und Dokumentfenstern; Größe des Symbols folgt der Textgröße. Ersetzt die Schalter „Symbol anzeigen“ und „Symbol der Eintragsart“ (alte Werte werden übernommen) | Tabs | Eintragsart | F3 | S | niedrig | im Test |
 | T4 | Zweizeiliger Text, etwas kleinere Schrift | Tabs | aus | F3 | S | mittel | im Test |
 | T5 | Lauftext (beim Hovern oder immer) | Tabs | – | F3 | S | niedrig | entfällt (22.11., ersetzt durch T10) |
@@ -264,7 +273,7 @@ Alle Einstellungen in der Reihenfolge der Einstellungsseite. Die Tabelle erzeugt
 | D2 | Live-Vorschau für alle visuellen Einstellungen | alle Reiter | – | F1 | M | niedrig | fertig (Grundstock); wächst mit jeder Funktion |
 | D3 | Stärke aller Kennzeichnungen in fünf Stufen von 1 bis 3 px (je Stufe 0,5 px; Leisten, Linien, Rahmen innen und außen und die Hervorhebung angepinnter Gruppen gleich dick; Punkt und Quadrat je Stufe 1 px größer; bis zur sechsundzwanzigsten Iteration 1–10 ab 0,5 px), Deckkraft 10–100 %, Animation beim Ein- und Ausklappen wie eine Schublade, gleichmäßig von rechts nach links: der rechteste Buchstabe des rechten Tabs erscheint zuerst, der linkeste des linken zuletzt; kein Vergrößern des Gruppen-Tabs (abschaltbar und Dauer in der Karte „Zeiten und Animationen“ unter Allgemein; „Trotzdem animieren“ seit der achtundzwanzigsten Iteration standardmäßig an, mit einmaligem Hinweis nach der Installation, wenn das System reduzierte Bewegung verlangt) | Gruppen, Allgemein | Stärke 3 (2 px); Deckkraft 100 %; Animation an, 120 ms (50–400 ms); trotzdem animieren | D1 | S | niedrig | im Test |
 | D5 | Gruppen durch Abstände absetzen | Gruppen | aus | D1 | S | niedrig | im Test |
-| D6 | Gruppensymbol: Stapel, Tabs, Ebenen, Raster oder Ordner; im Gruppen-Tab vor dem Namen (grau wie das Dokumentsymbol, in der Gruppenfarbe mit der Kennzeichnung „Gruppensymbol in der Gruppenfarbe“), im Quadrat angepinnter Gruppen und im aufgeklappten Tab; abschaltbar für den Gruppen-Tab. Wahl und Abschalten sind erweiterte Einstellungen. Mit Symbol steht es so weit vom Rand wie das Symbol eines Tabs | Gruppen | Stapel; im Gruppen-Tab an | D1 | S | niedrig | im Test |
+| D6 | Gruppensymbol: Stapel, Tabs, Ebenen, Raster, Ordner oder Aus (seit der einunddreißigsten Iteration eine Auswahl der Basis mit sechs Segmenten, Ausnahme vom Dropdown ab fünf Werten, abgestimmt; bis dahin Checkbox „Symbol im Gruppen-Tab“ und Auswahl, beide erweitert); im Gruppen-Tab vor dem Namen (grau wie das Dokumentsymbol, in der Gruppenfarbe mit der Kennzeichnung „Gruppensymbol in der Gruppenfarbe“), im Quadrat angepinnter Gruppen und im aufgeklappten Tab. „Aus“ entfernt es nur aus dem Gruppen-Tab; angepinnte Gruppen und Listen zeigen den Stapel. Mit Symbol steht es so weit vom Rand wie das Symbol eines Tabs | Gruppen | Stapel | D1 | S | niedrig | im Test |
 | D7 | Palette „Eigene“: bis zu acht Farben aus dem Farbwähler, immer linksbündig; freie Plätze als graue Felder mit Plus in den Einstellungen und im Gruppenmenü (fügen eine Farbe hinzu); Farbe ändern oder entfernen; Papierkorb hinter dem letzten Feld löscht alle eigenen Farben (danach wieder die Standardpalette, ebenso nach dem Entfernen der letzten Farbe); im ausgewählten Tab bei „Gefüllt (durchgehend)“ und „Zusammenhängende Tabs“ ein heller Ton der Gruppenfarbe statt Weiß | Gruppen | leer | D1, G2 | S | niedrig | im Test |
 | D4 | Vorschau in den Einstellungen: Hovern über ein Element zeigt, unter welchen Karten es eingestellt wird; ein Klick führt zur ersten Karte | alle Reiter | – | D2 | S | niedrig | im Test |
 
@@ -339,6 +348,7 @@ Alle Einstellungen in der Reihenfolge der Einstellungsseite. Die Tabelle erzeugt
 | E2 | Zurücksetzen auf Standard je Karte (↺ im Kartenkopf, sichtbar bei geänderten Werten) und je Reiter (Button am Ende des Reiters) | alle Reiter | – | F1 | S | niedrig | im Test |
 | F7 | Karte „Weitere Plugins“ unter „Über“: die anderen Plugins der Familie „Better for Zotero“ als Kacheln mit Logo, Name, einer Zeile, drei kurzen Punkten und einem Button zur Seite; noch nicht veröffentlichte Plugins ausgegraut mit „Bald verfügbar“, installierte mit „Installiert“ (Better Annotations, Better Reader) | Über | – | F1 | S | niedrig | im Test |
 | E3 | Karte „Menüs“ unter Allgemein: jeder Eintrag von Better Tabs in Zoteros Menüs einzeln abschaltbar (Kontextmenü eines Tabs: Anheften, Neue Gruppe, Zu Gruppe hinzufügen, Aus Gruppe entfernen, Markierte schließen, Rückgängig, Vorschau festlegen/zurücksetzen; Kontextmenü einer Sammlung: Alle öffnen, Als Gruppe öffnen; Menü „Ansicht“: Aktionen, Einstellungen). Trennlinien erscheinen nur, solange ein Eintrag ihres Teils erscheint | Allgemein | alle an | F2, A1, O9 | S | niedrig | im Test |
+| S1 | Sprachen wie bei Better Annotations: Englisch, Deutsch, Spanisch, Französisch, Italienisch, Japanisch, Polnisch, Portugiesisch (Brasilien), Russisch, Chinesisch (vereinfacht und traditionell); Sprache folgt Zotero oder der Auswahl unter Allgemein; APA-7-Beschriftungen mit „und“, „et al.“ und „o. J.“ der jeweiligen Sprache. Übersetzungen von Claude, Prüfung durch Muttersprachler offen | Allgemein | Sprache von Zotero | F1 | M | niedrig | im Test |
 | L1 | Logo von Better Tabs im Designsystem „Better for Zotero“: Bauplan der Familie (Karte 80 × 76, Motiv in Palettenfarben, Badge r 13 bei 72/70 mit Ring, Weiß auf dem Badge mindestens 3 : 1, Kleinfassung für 16 bis 24 px); Motiv eine Tableiste über dem Dokument (angepinnter Tab grün, aktiver Tab in gelber Gruppe, Tab in blauer Gruppe), Badge Teal #01A890 mit Plus. Dazu Logo von Better Reader nach dem Bauplan (Lupe als Badge, Signature-Farbe Reader Amber), eine Logo-Gruppe je Plugin, Schriftzüge, Social-Preview, family.json für die Karte „Weitere Plugins“ (scripts/sync-family.mjs) | – | – | F7 | S | niedrig | fertig (01.12.) |
 
 ## Ideen ohne Termin

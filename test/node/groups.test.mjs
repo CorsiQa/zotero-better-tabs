@@ -77,12 +77,13 @@ describe("Groups: rules for groups and pins", function () {
     assert.deepEqual(plain(G.data.pins), []);
   });
 
-  it("new groups get consecutive names and the first free color", async function () {
+  it("new groups start without a name and get the first free color", async function () {
     const { G } = await groupsEnv();
     const a = G.create(["1/A"]);
     const b = G.create(["1/B"]);
-    assert.equal(a.name, "Group 1");
-    assert.equal(b.name, "Group 2");
+    assert.equal(a.name, "", "no “Group 1”: the name is typed into the name field");
+    assert.equal(b.name, "");
+    assert.isTrue(G.unnamed(a));
     assert.notEqual(a.color, b.color);
     assert.deepEqual([a.color, b.color], plain(G.NEW_COLOR_ORDER.slice(0, 2)));
   });

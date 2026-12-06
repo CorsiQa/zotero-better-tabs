@@ -176,7 +176,7 @@ describe("Tab bar and groups", function () {
   });
 
   it("shows the close button only after resting on a group tab, over its icon, and closes the group with it", async function () {
-    await SB().Store.setSettings({ dwellCloseDelay: 500, dwellCloseConfirm: false, groupHeadIcon: true });
+    await SB().Store.setSettings({ dwellCloseDelay: 500, dwellCloseConfirm: false, groupIcon: "stack" });
     const docs = await openDocs(3);
     win().Zotero_Tabs.select(docs[2].id);
     const g = G().create([docs[0].key, docs[1].key], { name: "Rest" });

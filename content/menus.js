@@ -274,7 +274,7 @@ BetterTabs.Menus = {
 
   /** A round color dot as image of a menu entry. */
   dot(color) {
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><rect x="2.5" y="2.5" width="11" height="11" rx="3" fill="${color}" stroke="rgba(0,0,0,.18)"/></svg>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><rect x="2.5" y="2.5" width="11" height="11" rx="3" fill="${color}" stroke="${BetterTabs.Kit.UI.swatchLine}"/></svg>`;
     return "data:image/svg+xml," + encodeURIComponent(svg);
   },
 };

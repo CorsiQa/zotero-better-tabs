@@ -30,7 +30,7 @@ BetterTabs.Marks = {
   // Styles of member tabs drawn as one element across the whole group
   SPAN_STYLES: ["line", "borderGroup", "fill", "area"],
   // Shadow of Zotero's selected tab
-  SEL: "0 0 0 .5px rgba(0,0,0,.05), 0 .5px 2.5px rgba(0,0,0,.3)",
+  SEL: "0 0 0 .5px rgba(0,0,0,.05), 0 .5px 2.5px rgba(0,0,0,.3)", // design-allow: Zotero's own shadow of the selected tab
 
   /** Values for strength (1–5) and opacity (10–100). */
   values(settings) {
@@ -66,7 +66,8 @@ BetterTabs.Marks = {
 
   /** Style of a group tab in its state. */
   headStyle(get, collapsed) {
-    return collapsed && get("headCollapsedDiffers") ? get("headStyleCollapsed") : get("headStyle");
+    const own = get("headStyleCollapsed");
+    return collapsed && own && own !== "same" ? own : get("headStyle");
   },
 
   /**
@@ -96,7 +97,7 @@ BetterTabs.Marks = {
   },
 
   /**
-   * Rules for the markings. scope: selector of the area (e.g. ".btabs-bar"),
+   * Rules for the markings. scope: selector of the area (e.g. ".btabs-tabbar"),
    * tab: selector of a tab inside it, head: selector of a group tab.
    * Shadows are combined through variables, so that a border, a glow and the
    * shadow of the selected tab can stand together.
@@ -107,7 +108,7 @@ BetterTabs.Marks = {
     const both = (suffix) => `${t}${suffix}, ${h}${suffix}`;
     const SEL = this.SEL;
     return `
-${both("")} { --gc: color-mix(in srgb, var(--g) var(--mk-op), transparent); --sh-f: 0 0 #0000; --sh-a: 0 0 #0000; --sh-b: 0 0 #0000; }
+${both("")} { --gc: color-mix(in srgb, var(--g) var(--mk-op), transparent); --sh-f: 0 0 transparent; --sh-a: 0 0 transparent; --sh-b: 0 0 transparent; }
 ${both("[class*='btabs-st-']")}, ${scope}.btabs-frame ${tab}, ${scope}.btabs-frame ${head} { box-shadow: var(--sh-f), var(--sh-a), var(--sh-b); }
 ${both(".selected[class*='btabs-st-']")}, ${both(".btabs-pv-sel[class*='btabs-st-']")},
 ${scope}.btabs-frame ${tab}.selected, ${scope}.btabs-frame ${tab}.btabs-pv-sel { box-shadow: var(--btabs-sel, ${SEL}), var(--sh-f), var(--sh-a), var(--sh-b); }
@@ -116,7 +117,7 @@ ${scope}.btabs-frame ${tab}, ${scope}.btabs-frame ${head} { --sh-f: inset 0 0 0 
 ${both(".btabs-st-border")}, ${both(".btabs-st-borderOuter")}, ${both(".btabs-st-glow")}, ${both(".btabs-st-lightFill")}, ${both(".btabs-st-fill")},
 ${t}.btabs-st-joined, ${t}.btabs-st-selected.selected, ${t}.btabs-st-selected.btabs-pv-sel, ${t}.btabs-mb-fill,
 ${scope}[data-ms="borderGroup"] ${tab}.btabs-mb, ${scope}[data-ms="fill"] ${tab}.btabs-mb,
-${scope}[data-ms="borderGroup"] ${head}:not(.btabs-collapsed), ${scope}[data-ms="fill"] ${head}:not(.btabs-collapsed) { --sh-f: 0 0 #0000; }
+${scope}[data-ms="borderGroup"] ${head}:not(.btabs-collapsed), ${scope}[data-ms="fill"] ${head}:not(.btabs-collapsed) { --sh-f: 0 0 transparent; }
 /* Bars on the left and below: outside the tab, the shadow of its own shape moved by the width of the bar,
    so that the bar follows the rounded corners; the size of the tab stays */
 ${both(".btabs-st-barLeft")} { --sh-b: calc(-1 * var(--mk-wo)) 0 0 0 var(--gc); }
@@ -226,7 +227,7 @@ ${scope} .btabs-span-area { border-radius: 7px; background: color-mix(in srgb, v
     }
     const rgba = this.parseColor(base) || { r: 0, g: 0, b: 0, a: 0.55 };
     const a = Math.max(0.01, Math.min(1, rgba.a * (Number(strength) || 10) / 100));
-    return `rgba(${rgba.r}, ${rgba.g}, ${rgba.b}, ${Math.round(a * 1000) / 1000})`;
+    return `rgba(${rgba.r}, ${rgba.g}, ${rgba.b}, ${Math.round(a * 1000) / 1000})`; // design-allow: group color at the chosen opacity
   },
 
   /** #rgb, #rgba, #rrggbb, #rrggbbaa, rgb() or rgba() as { r, g, b, a }, or null. */

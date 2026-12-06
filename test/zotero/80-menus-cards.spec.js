@@ -73,6 +73,45 @@ describe("Menus card, card dots and settings page", function () {
     await reset();
   });
 
+  it("opens the context menu of a saved group in the tab overview at the pointer", async function () {
+    await SB().Store.setSettings({ savedGroupsEnabled: true });
+    const docs = await openDocs(2);
+    const g = G().create([docs[0].key, docs[1].key], { name: "Kept" });
+    G().saveGroup(g.id);
+    const ov = bar().overview;
+    // The list closes when its window loses the focus (the test runner keeps it): Zotero to the front, also after a
+    // settings window of an earlier test has closed
+    win().focus();
+    await waitFor(() => win().document.hasFocus(), "Zotero's window in front", 5000).catch(() => {});
+    await settle();
+    ov.open();
+    try {
+      await waitFor(() => ov.panel && ov.panel.querySelector(".btabs-ovp-saved"), "the saved group in the list");
+      await settle();
+      assert.isOk(ov.panel, "the list stays open");
+      const row = ov.panel.querySelector(".btabs-ovp-saved");
+      const r = row.getBoundingClientRect();
+      const x = Math.round(r.left + r.width * 0.6);
+      const y = Math.round(r.top + r.height / 2);
+      const ev = new (win().MouseEvent)("contextmenu", { bubbles: true, cancelable: true, clientX: x, clientY: y, button: 2 });
+      row.dispatchEvent(ev);
+      assert.isTrue(ev.defaultPrevented, "the row took the right-click");
+      const el = await waitFor(() => ov.menu && ov.menu.el && ov.menu.el.isConnected && ov.menu.el, "the context menu of the saved group");
+      await settle();
+      const m = el.getBoundingClientRect();
+      const below = Math.abs(m.top - (y + 2)) <= 3;
+      const above = Math.abs(m.bottom - y) <= 4;
+      assert.isTrue(below || above, `at the pointer (menu ${Math.round(m.top)}–${Math.round(m.bottom)}, pointer ${y})`);
+      const p = ov.panel.getBoundingClientRect();
+      const left = Math.max(p.left + 6, Math.min(x, p.right - m.width - 6));
+      assert.closeTo(m.left, left, 3, "beside the pointer, inside the list");
+    }
+    finally {
+      ov.close();
+      runnerToFront();
+    }
+  });
+
   it("removes single entries of the context menu of a tab, and their separator with the last one", async function () {
     if (!SB().TabsAPI.features.menuManager) {
       this.skip();
@@ -250,41 +289,138 @@ describe("Menus card, card dots and settings page", function () {
     }
   });
 
-  it("opens the context menu of a saved group in the tab overview at the pointer", async function () {
-    await SB().Store.setSettings({ savedGroupsEnabled: true });
-    const docs = await openDocs(2);
-    const g = G().create([docs[0].key, docs[1].key], { name: "Kept" });
-    G().saveGroup(g.id);
-    const ov = bar().overview;
-    // The list closes when its window loses the focus (the test runner keeps it): Zotero to the front
-    win().focus();
-    await settle();
-    ov.open();
+  it("does not resize the settings window while Zotero only preloads the page (pointer on its entry)", async function () {
+    closeSettings();
+    await waitFor(() => !Services.wm.getMostRecentWindow("zotero:pref"), "no settings window");
+    win().Zotero.Utilities.Internal.openPreferences("zotero-prefpane-general");
+    const pw = await waitFor(() => {
+      const w = Services.wm.getMostRecentWindow("zotero:pref");
+      return w && w.document.readyState === "complete" && w.Zotero_Preferences && w.Zotero_Preferences.navigation ? w : null;
+    }, "Zotero's settings window", 20000);
     try {
-      await waitFor(() => ov.panel && ov.panel.querySelector(".btabs-ovp-saved"), "the saved group in the list");
-      await settle();
-      assert.isOk(ov.panel, "the list stays open");
-      const row = ov.panel.querySelector(".btabs-ovp-saved");
-      const r = row.getBoundingClientRect();
-      const x = Math.round(r.left + r.width * 0.6);
-      const y = Math.round(r.top + r.height / 2);
-      const ev = new (win().MouseEvent)("contextmenu", { bubbles: true, cancelable: true, clientX: x, clientY: y, button: 2 });
-      row.dispatchEvent(ev);
-      assert.isTrue(ev.defaultPrevented, "the row took the right-click");
-      const el = await waitFor(() => ov.menu && ov.menu.el && ov.menu.el.isConnected && ov.menu.el, "the context menu of the saved group");
-      await settle();
-      const m = el.getBoundingClientRect();
-      const below = Math.abs(m.top - (y + 2)) <= 3;
-      const above = Math.abs(m.bottom - y) <= 4;
-      assert.isTrue(below || above, `at the pointer (menu ${Math.round(m.top)}–${Math.round(m.bottom)}, pointer ${y})`);
-      const p = ov.panel.getBoundingClientRect();
-      const left = Math.max(p.left + 6, Math.min(x, p.right - m.width - 6));
-      assert.closeTo(m.left, left, 3, "beside the pointer, inside the list");
+      // As narrow as the window may be (Zotero's settings window has a smallest width of its own)
+      pw.resizeTo(500, pw.outerHeight);
+      await new Promise(r => pw.setTimeout(r, 400));
+      const width = pw.outerWidth;
+      const entry = await waitFor(() => [...pw.document.querySelectorAll("richlistitem")].find(i => i.value === SB().PANE_ID),
+        "the entry of Better Tabs");
+      entry.dispatchEvent(new pw.MouseEvent("mouseover", { bubbles: true }));
+      const root = await waitFor(() => pw.document.getElementById("btabs-root"), "the preloaded pane", 20000);
+      await new Promise(r => pw.setTimeout(r, 600));
+      assert.equal(root.getClientRects().length, 0, "the page is not shown yet");
+      assert.isFalse(root.hasAttribute("data-ready"), "and not built while it is only preloaded (Kit.whenShown)");
+      assert.closeTo(pw.outerWidth, width, 2, "the window keeps its width while the page is only preloaded");
+      // Shown: now the window may make room for the page, never narrower
+      pw.Zotero_Preferences.navigation.value = SB().PANE_ID;
+      await waitFor(() => root.getClientRects().length > 0 && root.hasAttribute("data-ready"), "the page to be shown and built");
+      await new Promise(r => pw.setTimeout(r, 400));
+      assert.isAtLeast(pw.outerWidth, width - 2);
     }
     finally {
-      ov.close();
-      runnerToFront();
+      closeSettings();
     }
+  });
+
+  it("shows the entry under the pointer of a list in the preview and keeps the old value when the list closes without a choice", async function () {
+    const { root, pane } = await openSettings();
+    try {
+      pane.showTab("groups");
+      const ml = await waitFor(() => root.querySelector("menulist[data-btabs-keys='headStyle']"), "the choice of the group tab's style");
+      const heads = () => [...root.querySelectorAll(".btabs-pvframe .btabs-head:not(.btabs-pin-group)")];
+      await waitFor(() => heads().length, "group tabs in the preview");
+      const has = st => heads().every(h => h.classList.contains("btabs-st-" + st));
+      assert.isTrue(has("lightFill"), "the stored style (default)");
+      const popup = ml.menupopup || ml.querySelector("menupopup");
+      const item = popup.querySelector("menuitem[value='dot']");
+      item.dispatchEvent(new (pane.win.Event)("DOMMenuItemActive", { bubbles: true }));
+      await waitFor(() => has("dot"), "the style under the pointer in the preview");
+      assert.equal(SB().setting("headStyle"), "lightFill", "nothing is stored yet");
+      popup.dispatchEvent(new (pane.win.Event)("popuphidden"));
+      await waitFor(() => has("lightFill"), "the stored style again after closing without a choice");
+    }
+    finally {
+      closeSettings();
+    }
+  });
+
+  it("draws a group without a name like a pinned group: same size, close button at the same place, number without icon", async function () {
+    await SB().Store.setSettings({ pinEnabled: true, dwellClose: true });
+    const docs = await openDocs(4);
+    const pinned = G().create([docs[0].key, docs[1].key], { name: "Pinned" });
+    G().setPinnedGroup(pinned.id, true);
+    const loose = G().create([docs[2].key, docs[3].key], { name: "" });
+    const square = await waitFor(() => bar().inner.querySelector(`.btabs-pins > .btabs-pin-group[data-group="${pinned.id}"]`), "the pinned group");
+    const head = await waitFor(() => headNode(loose.id), "the group tab without a name");
+    await settle();
+    const sq = square.getBoundingClientRect();
+    const hr = head.getBoundingClientRect();
+    console.log(`btabs-sizes: pinned group ${sq.width}×${sq.height}, unnamed group ${hr.width}×${hr.height}`);
+    assert.closeTo(hr.width, sq.width, .5, "as wide as a pinned group");
+    assert.closeTo(hr.height, sq.height, .5, "as high as a pinned group");
+    // Close button after dwelling: centered, as in the pinned square
+    const center = (el) => {
+      const r = el.getBoundingClientRect();
+      return r.left + r.width / 2;
+    };
+    const show = (host) => {
+      const hb = { host, btn: null, timer: null };
+      bar().hb = hb;
+      bar().hoverBtnShow(hb);
+    };
+    show(square);
+    const b1 = await waitFor(() => square.querySelector(".btabs-hclose"), "the button on the pinned group");
+    const off1 = center(b1) - center(square);
+    bar().hoverBtnHide();
+    show(head);
+    const b2 = await waitFor(() => head.querySelector(".btabs-hclose"), "the button on the group without a name");
+    assert.closeTo(center(b2) - center(head), off1, .5, "at the same place");
+    bar().hoverBtnHide();
+    // Without the group icon the square shows the number of its tabs
+    await SB().Store.setSetting("groupIcon", "off");
+    const num = await waitFor(() => {
+      const h = headNode(loose.id);
+      return h && h.querySelector(".btabs-pin-num");
+    }, "the number in the square");
+    assert.equal(num.textContent, "2");
+    // The pinned group with the choice “Icon” shows no icon then, neither in the square nor when it unfolds
+    const sq2 = await waitFor(() => {
+      const el = bar().inner.querySelector(`.btabs-pins > .btabs-pin-group[data-group="${pinned.id}"]`);
+      return el && !el.querySelector(".btabs-pin-folder") && el;
+    }, "the pinned group without icon");
+    assert.isNull(sq2.querySelector(".btabs-pinpop svg"), "no icon in the unfolded name");
+    assert.equal(SB().setting("pinGroupIcon"), "folder");
+  });
+
+  it("puts the close button of a named group tab without icon at its end, without moving the name", async function () {
+    await SB().Store.setSettings({ dwellClose: true, groupIcon: "off" });
+    const docs = await openDocs(2);
+    const g = G().create([docs[0].key, docs[1].key], { name: "A rather long name" });
+    const head = await waitFor(() => headNode(g.id), "the group tab");
+    await settle();
+    const name = head.querySelector(".btabs-head-name");
+    const before = name.getBoundingClientRect().left;
+    const hb = { host: head, btn: null, timer: null };
+    bar().hb = hb;
+    bar().hoverBtnShow(hb);
+    const btn = await waitFor(() => head.querySelector(".btabs-hclose"), "the close button");
+    const hr = head.getBoundingClientRect();
+    const br = btn.getBoundingClientRect();
+    assert.isAtMost(hr.right - br.right, 8, "at the end of the group tab");
+    assert.closeTo(name.getBoundingClientRect().left, before, .5, "the name stays where it is");
+    bar().hoverBtnHide();
+  });
+
+  it("opens the name field of a group made by dropping a tab on another one; without a name it stays unnamed", async function () {
+    const docs = await openDocs(2);
+    bar().dropTabs({ ids: [docs[1].id], keys: [docs[1].key] }, { into: docs[0].id });
+    const g = await waitFor(() => G().data.groups.find(x => x.members.includes(docs[0].key)), "the new group");
+    assert.equal(g.name, "", "no “Group 1”");
+    const cur = await waitFor(() => SB().GroupPanel.current && SB().GroupPanel.current.groupID === g.id && SB().GroupPanel.current, "the name field");
+    assert.equal(cur.input.value, "");
+    assert.equal(cur.input.placeholder, S("groupNamePlaceholder"));
+    cur.input.dispatchEvent(new (win().KeyboardEvent)("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    await waitFor(() => !SB().GroupPanel.current, "the panel to close");
+    assert.isTrue(G().unnamed(G().get(g.id)), "still without a name");
   });
 
   it("keeps an empty name of a group and names it “Unnamed group” in lists", async function () {

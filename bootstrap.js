@@ -6,7 +6,7 @@
  * Adapted from Better Annotations (bootstrap.js, commit 775e8db).
  */
 
-/* global Zotero, Services, Components, APP_SHUTDOWN, BetterTabs */
+/* global Zotero, Services, Components, APP_SHUTDOWN, BetterTabs, FamilyHost */
 
 var chromeHandle = null;
 
@@ -26,7 +26,12 @@ async function startup({ id, version, rootURI }, reason) {
   }
   try {
     Services.scriptloader.loadSubScript(rootURI + "content/core.js");
-    for (const lang of ["en", "de"]) {
+    // Design tokens and the family UI kit (shared by all plugins of “Better for Zotero”)
+    for (const file of ["design-tokens", "family-ui", "family-strings"]) {
+      Services.scriptloader.loadSubScript(rootURI + "content/" + file + ".js");
+    }
+    // The languages of Better Annotations (decision of 2026-12-06)
+    for (const lang of ["en", "de", "es", "fr", "it", "ja", "pl", "pt", "ru", "zh", "zh-TW"]) {
       try {
         Services.scriptloader.loadSubScript(rootURI + "content/locale/" + lang + ".js");
       }
@@ -34,7 +39,7 @@ async function startup({ id, version, rootURI }, reason) {
         Zotero.logError(e); // missing language: English is used instead
       }
     }
-    for (const file of ["design-tokens", "family", "tabs-api", "document-api", "titles", "groups", "marks", "shortcuts", "menu-style", "group-panel", "overview", "popout", "hover-preview", "menus", "integrations", "auto-group", "search", "sessions", "progress", "tabbar", "windows", "conflicts", "prefs-style", "prefs-ui", "prefs-pages", "preview"]) {
+    for (const file of ["family", "tabs-api", "document-api", "titles", "groups", "marks", "shortcuts", "group-panel", "overview", "popout", "hover-preview", "menus", "integrations", "auto-group", "search", "sessions", "progress", "tabbar", "windows", "conflicts", "prefs-style", "prefs-ui", "prefs-pages", "preview"]) {
       Services.scriptloader.loadSubScript(rootURI + "content/" + file + ".js");
     }
     await BetterTabs.startup({ id, version, rootURI });
@@ -79,6 +84,7 @@ function shutdown(data, reason) {
     chromeHandle = null;
   }
   BetterTabs = undefined;
+  FamilyHost = undefined;
 }
 
 function uninstall(data, reason) {

@@ -11,6 +11,10 @@
 //
 // The blocks are replaced between their markers; everything else in the
 // file stays as it is.
+//
+// Token references such as “{zotero-purple}” are resolved to the value of the
+// named token, as in Better Annotations (scripts/sync-design-tokens.mjs,
+// commit cfe35e0).
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -24,8 +28,25 @@ const PLUGINS = ["annotations", "tabs", "reader"];
 
 const tokens = JSON.parse(readFileSync(source, "utf8"));
 const own = name => PLUGINS.find(p => name.startsWith(p + "-"));
-const themed = v => (typeof v === "string" ? { light: v, dark: v } : { light: v.light, dark: v.dark ?? v.light });
 const list = family => (tokens[family] && tokens[family].tokens) || [];
+// “{name}” refers to another color token; resolved per theme
+const byName = Object.fromEntries(list("color").map(t => [t.name, t.value]));
+const resolve = (v, theme, depth = 0) => {
+  const m = typeof v === "string" && v.match(/^\{([\w-]+)\}$/);
+  if (!m) {
+    return v;
+  }
+  const ref = byName[m[1]];
+  if (ref === undefined || depth > 8) {
+    throw new Error(`unknown token reference ${v}`);
+  }
+  return resolve(typeof ref === "string" ? ref : (ref[theme] ?? ref.light), theme, depth + 1);
+};
+const themed = (v) => {
+  const light = typeof v === "string" ? v : v.light;
+  const dark = typeof v === "string" ? v : (v.dark ?? v.light);
+  return { light: resolve(light, "light"), dark: resolve(dark, "dark") };
+};
 
 const shared = {
   system: { name: tokens.name, version: tokens.version },
