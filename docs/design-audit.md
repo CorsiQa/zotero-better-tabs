@@ -74,6 +74,9 @@ Alle Vorschläge freigegeben (03.12.2026) und im Designsystem umgesetzt (Artefak
 | L6 | Gruppensymbol „Aus“ ließ das Quadrat angepinnter Gruppen mit „Symbol“ offen | README.md, Group markers: das Quadrat zeigt dann nur die Gruppenfarbe, eine unbenannte Gruppe die Zahl ihrer Tabs (04.12.2026) |
 | W6 | Schieberegler ohne Füllung mit farbigem Griff (Kit 1.3.0) gegen den Wunsch nach dem früheren Aussehen | Designsystem geändert: Füllung und heller Griff (Kit 1.4.0, 04.12.2026) |
 | W7 | Animationsdauer 120 ms wirkte zu kurz | Designsystem geändert: 200 ms für alle Plugins (04.12.2026) |
+| W8 | L5 (Signature-Farbe als Standard der Akzentfarbe) | Designsystem 1.6 (06.12.2026): Zotero-Blau ist Standard und steht zuerst, die Karte ist erweitert; Symbole gedrückter Knöpfe bleiben in Zoteros Symbolfarbe, Symbole, die selbst Markierung sind (Bibliothekssymbol, Stapel, Filterpunkt), folgen dem Akzent. Umgesetzt |
+| L7 | Die Kopfzone regelte nur die Tabs, nicht ein zweites sticky Element darunter (Vorschau) | Kit 1.5.3 erlaubt es (`Kit.stickyEdge` am letzten sticky Element, „same band and line“). Better Tabs: Abdeckung der 12 px zwischen Tabs und Vorschau, Band 8 px und Linie unter der Vorschau. Vorschlag: im Designsystem unter „Page layout“ als Beispiel nennen |
+| L8 | „Waiting times while dragging“ nennt als Wirkung das Öffnen einer Liste; der gemeinsame Text heißt „Warten beim Ziehen:“. In Better Tabs bildet das Warten eine Gruppe | Bereich 100–1000 ms, 300 ms, erweitert: eingehalten. Eigener Text „Gruppieren beim Ziehen nach:“ bleibt, weil er die Wirkung nennt. Vorschlag: im Designsystem als zulässige Abweichung für eine andere Wirkung vermerken |
 
 ## 5. Begründete Ausnahmen
 
@@ -82,7 +85,7 @@ Alle Vorschläge freigegeben (03.12.2026) und im Designsystem umgesetzt (Artefak
 | A1 | Gruppensymbol als sechs Segmente statt Dropdown | Die Symbole sind die Auswahl und müssen nebeneinander sichtbar bleiben (abgestimmt 03.12.2026; als Regel „A choice of icons“ ins Designsystem übernommen) | prefs-pages.js, groupIconSegs |
 | A2 | Farben des Musters einer PDF-Seite (weißes Papier, graue Zeilen) in hellem und dunklem Modus | Das Muster zeigt eine gedruckte Seite wie die echte Vorschau | prefs-style.js, hover-preview.js (`design-allow`) |
 | A3 | Abdunkeln der Seite beim Wählen eines Ausschnitts (`rgba(0,0,0,.18/.25)`) | Abdunkeln ohne Token im Designsystem; Wert wie Zoteros eigene Auswahl | hover-preview.js (`design-allow`) |
-| A4 | Auswahl „Zotero Blue“ der Karte „Farben“ (auch für das Bibliothekssymbol) als `--accent-blue` ohne `--color-accent` | Die Auswahl heißt ausdrücklich Zoteros Blau, nicht die Akzentfarbe des Systems. Seit 04.12.2026 ist Tab Teal Standard, das Blau nur noch auf Wunsch | tabbar.js (`colorVarCSS`, `design-allow`) |
+| A4 | Auswahl „Zotero Blue“ der Karte „Farben“ (auch für das Bibliothekssymbol) als `--accent-blue` ohne `--color-accent` | Die Auswahl heißt ausdrücklich Zoteros Blau, nicht die Akzentfarbe des Systems. Seit 06.12.2026 wieder Standard (Designsystem 1.6) | tabbar.js (`colorVarCSS`, `design-allow`) |
 | A5 | Schatten und Umriss von Zoteros ausgewähltem bzw. überfahrenem Tab | Werte von Zoteros Tableiste, einmal als `Marks.SEL` | marks.js, tabbar.js (`design-allow`) |
 | A6 | Farbmodell und Griff des Farbwählers | Farbverläufe des Farbraums; Griff auf jeder Farbe sichtbar | group-panel.js (`design-allow`) |
 
@@ -97,8 +100,23 @@ Alle Vorschläge freigegeben (03.12.2026) und im Designsystem umgesetzt (Artefak
 | I5 | Vorschau beim Überfahren einer Auswahl | bf34957 |
 | I6 | Neue Gruppen ohne Namen, Namensfeld; Größe und × namenloser Gruppen, Lösung ohne Symbol | bf34957 |
 | I7 | Abschluss: Matrix vollständig, Vorschläge zum Designsystem (W1–W5, L1–L4) zur Freigabe | 7dca7ff ff. |
-| I8 | Rückmeldung 04.12.2026: Klassen der Vorschau-Tableiste kollidierten mit dem Kit; Tab Teal als Standard, Akzent auch in Popups; Schieberegler (W6); Symbol „Aus“ bei angepinnten Gruppen (L6); Einklappen mit offenem Tab, 200 ms (W7); Vergrößern beim Scrollen in der Vorschau | dieser Stand |
+| I8 | Rückmeldung 04.12.2026: Klassen der Vorschau-Tableiste kollidierten mit dem Kit; Tab Teal als Standard, Akzent auch in Popups; Schieberegler (W6); Symbol „Aus“ bei angepinnten Gruppen (L6); Einklappen mit offenem Tab, 200 ms (W7); Vergrößern beim Scrollen in der Vorschau | a82d995 ff. |
+| I9 | Kit 1.5.3 und Designsystem 1.4–1.7 (06.12.2026): Kopfzone mit `Kit.stickyEdge` (L7); Akzent Zotero-Blau, Karte erweitert (W8); übrige Regeln geprüft, siehe Abschnitt 7 | dieser Stand |
 
 Abweichung von der Empfehlung zu Frage 6: Gruppen aus „Als Gruppe öffnen“ (Sammlung) behalten den Namen der Sammlung, markiert im offenen Namensfeld, statt ohne Namen zu starten. Der Name trägt hier Information; mit einer Taste ist er ersetzt.
 
 Prüfung aller Karten nach der Tabelle „Which control for which setting“: Verstöße waren nur Symbol (Checkbox plus Auswahl, Abschalten nur erweitert) und eingeklappter Gruppen-Tab (Checkbox plus Auswahl), beide behoben. Überschriften: nur „Schließen-Button beim Verweilen“ hatte eine Überschrift über einer einzigen Zeile; jetzt eine Checkbox ohne Überschrift.
+
+## 7. Prüfung gegen Designsystem 1.4–1.7 (06.12.2026)
+
+| Regel | Better Tabs | Stand |
+|---|---|---|
+| Textfeld in Listenzeilen (`btabs-textfield`) | Better Tabs hat in den Einstellungen keine Namensfelder in Listenzeilen; das Tag-Feld der automatischen Gruppierung ist eine Einstellungszeile mit Zoteros Eingabefeld | nicht anwendbar |
+| Kopfzone der Reiter (Band 8 px, Linie, Inhalt an den Rundungen sichtbar) | Kit 1.5.3; auf Seiten mit Vorschau ist sie das letzte sticky Element (L7) | umgesetzt |
+| Akzentfarbe Zotero-Blau, Karte erweitert, Zotero-Blau zuerst, gespeicherte Wahl bleibt | `accentMode` Standard `zotero`, Werte `zotero, teal, gray, custom`, erweitert; „Farbe der Symbole“ ist eine Zeile der erweiterten Karte | umgesetzt |
+| Symbole gedrückter Knöpfe in Zoteros Symbolfarbe | Gedrückte Werkzeuge der Tab-Übersicht: grauer Hintergrund, Symbolfarbe wie Zotero. Stapel und Bibliothekssymbol sind Markierungen und folgen dem Akzent | eingehalten |
+| Ungespeicherte Änderungen (Punkt im Akzent) | Better Tabs hat keine Seiten mit Entwurf und Speicherleiste; Einstellungen wirken sofort | nicht anwendbar |
+| Skalierbare Popover ohne Griff | Liste einer Gruppe und Tab-Übersicht ändern nur die Breite an ihren Kanten (`ew-resize`), ohne sichtbaren Griff; die Breite steht unter „Erweitert“ | eingehalten |
+| Listen mit Ebenen | Die Tab-Übersicht hat zwei Ebenen (Gruppe, Tab) ohne abgeleitete Farben; Dreiecke links vor den Gruppen, Tabs eingerückt. Regeln für Farbpunkte je Ebene und Ziehen zwischen Ebenen betreffen Listen mit Unterkategorien | eingehalten, soweit anwendbar |
+| Zeitregler (Schritte, Bereiche) | Verzögerungen und „Ausblenden nach“ 0–1000 ms in 50-ms-Schritten, Dauer 50–400 ms in 10-ms-Schritten, Verweilen 500–10000 ms in 250-ms-Schritten, Warten beim Ziehen 100–1000 ms (L8) | eingehalten |
+

@@ -81,6 +81,8 @@ Die Vorschau (WYSIWYG) zeigt alle visuellen Einstellungen sofort und bewegt sich
 
 Änderung vom 04.12.2026 (zweiunddreißigste Iteration, abgestimmt): Tab Teal ist die Standard-Akzentfarbe und steht in der Karte „Farben“ zuerst; Bibliothekssymbol, Stapel, Markierungen und die Popups außerhalb der Tableiste folgen ihr (Designsystem 1.3). Gruppensymbol „Aus“ leert auch das Quadrat angepinnter Gruppen mit „Symbol“ (nur die Gruppenfarbe; eine unbenannte Gruppe zeigt die Zahl ihrer Tabs). Beim Einklappen einer Gruppe mit offenem Tab klappen nur die anderen Tabs ein. Animationen standardmäßig 200 ms (bisher 120 ms). Neue erweiterte Einstellung der Vorschau „Beim Scrollen vergrößern“ (Aus, 1,5×, 2×, 3×; höchstens 90 % des Fensters).
 
+Änderung vom 06.12.2026 (dreiunddreißigste Iteration, abgestimmt): Akzentfarbe wieder standardmäßig Zotero-Blau, Zotero-Blau zuerst, Karte „Farben“ erweitert (Designsystem 1.6). Kit 1.5.3 mit Kopfzone (Band und Linie unter Tabs bzw. Vorschau). „Beim Scrollen vergrößern“ skaliert den ganzen Tooltip nach ein paar Zeilen, verkleinert ihn im oberen Viertel der ersten Seite wieder und vergrößert nicht, wenn er nicht ins Fenster passt. Tooltip und Vorschau sind kein Bereich zum Ziehen des Fensters mehr. Geprüft mit Zotero 10.0.10.
+
 ## Optionen: Standardwert und Ebene
 
 Alle Einstellungen in der Reihenfolge der Einstellungsseite. Die Tabelle erzeugt `node scripts/options-table.mjs` aus dem SCHEMA (content/core.js) und den Karten (content/prefs-pages.js); nach jeder Änderung neu erzeugen. „Schalter der Karte“ ist der Schalter im Kartenkopf. Ebene Basis: immer sichtbar; Erweitert: im Bereich „Erweitert“ der Karte, später nur mit „Erweiterte Einstellungen anzeigen“.

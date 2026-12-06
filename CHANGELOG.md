@@ -8,7 +8,7 @@ The project uses [Semantic Versioning](https://semver.org/).
 Changes for the next release are collected here. The section is renamed to the version number when the release is published.
 
 ### New
-- **Enlarge when scrolling** (Pop-ups → Preview, advanced, needs “Scroll through the document”): once you scroll in the preview, it grows by 1.5×, 2× or 3× of its size, at most to 90 % of the window, and the pages are drawn again in the new size. Off by default.
+- **Enlarge when scrolling** (Pop-ups → Preview, advanced, needs “Scroll through the document”): after a few lines of scrolling, the whole tooltip with the preview (title, pages, page number) grows by 1.5×, 2× or 3×, animated, and the pages are drawn again in the higher resolution; back in the top quarter of the first page it shrinks again. If it would not fit into the window at that size, it keeps its size. Off by default.
 - **Tab of a collapsed group beside it:** a tab of a collapsed group that you select (vertical list, keyboard) appears beside its group tab; the group stays collapsed (Groups → Groups, on by default). Such a tab, and the open tab of a pinned group, shows its group: like the tabs of the group, a border, a light fill or a bar below (Groups → Look → Tab shown alone).
 - **Groups without a name:** an empty name is kept. The group tab is the square of a pinned group (same size) with the group icon or, while the icon is off, the number of its tabs; a pinned group shows the group icon instead of an initial and does not unfold; lists and menus say “Unnamed group”.
 - **New groups start without a name:** a group made by dropping a tab on a tab, from the context menu, with the shortcut or in the tab overview opens its name field (hint “Name”); without a name typed it stays unnamed. “Group 1” and the like are gone.
@@ -124,7 +124,9 @@ Changes for the next release are collected here. The section is renamed to the v
 - The card “More Plugins” takes names, texts and logos from `design/family.json` of the design system (`scripts/sync-family.mjs` generates `content/family.js`); Better Reader shows its new logo (salmon pink, a magnifier with rim, glass and handle).
 
 ### Changed
-- **Tab Teal is the default accent color** and stands first in the card Colors; the library icon, the stack of the tab overview and the panels outside the tab bar (tab overview, popouts) follow it. Zotero Blue stays a choice. Without a stored choice the accent changes from Zotero Blue to Tab Teal.
+- **Accent color** (General → Colors): the card is advanced; Zotero Blue stays the default and now stands first, then Tab Teal (design system 1.6). The library icon, the stack of the tab overview and the panels outside the tab bar (tab overview, popouts, document windows) follow the accent; a saved choice stays.
+- **Head zone of the settings** (family kit 1.5.3): below the tabs a band of 8 px with a line while content lies below; on pages with the preview the band and the line sit below the preview, and nothing scrolled shows between tabs and preview.
+- **Page number** of the scrollable preview: centered in its box, which widens for numbers with more digits.
 - **Animations** last 200 ms by default (before 120 ms), as in all plugins of the family.
 - **Group icon “Off”** also empties the square of a pinned group that shows the icon: only its group color remains; an unnamed group shows the number of its tabs.
 - **Sliders** of the settings are filled up to a light knob again (family kit 1.4.1).
@@ -206,6 +208,7 @@ Changes for the next release are collected here. The section is renamed to the v
 - **Order of choices:** scales keep their natural order (small to large, short to long, left to right); every other choice starts with its default and ends with “Off” or “None”. Unfolding: Push / Overlay / Off; highlight of the open pinned group: Ring / Stronger Fill / Bar Below / None; list size: Small / Normal; tab overview: Left / Right. The style menus of groups start with the group of the default and end with “None”.
 - The widths of “Flexible” are named in the explanation (ⓘ) of the row “Width”, no longer in a line below it.
 ### Fixed
+- A tooltip with a scrollable preview often closed when the pointer moved from the tab onto it, always for tabs in groups: the tooltip lay over Zotero's tab bar, which is a place to drag the window, and on Windows the system took the pointer there. The tooltip and the preview are no place to drag now, and a bridge covers the gap to the tab.
 - Collapsing a group whose tab is open folded that tab in and showed it again afterwards; now only the other tabs fold in, and expanding leaves it in place.
 - The tab bar of the settings preview was shifted: some of its classes had the same names as classes of the family kit.
 - “Manage Plugins…” in the conflict warning did nothing (Zotero 7 and later); it opens Zotero's plugin list now.

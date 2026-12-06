@@ -191,7 +191,11 @@ describe("Markings, menus and the settings window", function () {
     const scroller = await waitFor(() => tip.querySelector(".btabs-hps-scroll"), "the pages in the tooltip");
     await settle();
     try {
-      assert.equal(win().getComputedStyle(tip).MozWindowDragging, "no-drag", "the tooltip is no place to drag the window");
+      // Firefox 143 and later do not show the property to scripts (Zotero 11); it still works in Zotero's styles
+      const drag = win().getComputedStyle(tip).getPropertyValue("-moz-window-dragging");
+      if (drag) {
+        assert.equal(drag, "no-drag", "the tooltip is no place to drag the window");
+      }
       const wheel = lines => scroller.dispatchEvent(new (win().WheelEvent)("wheel", { deltaY: lines, deltaMode: 1, bubbles: true,
         clientX: tip.getBoundingClientRect().left + 20 }));
       const page = scroller.querySelector(".btabs-hps-page");

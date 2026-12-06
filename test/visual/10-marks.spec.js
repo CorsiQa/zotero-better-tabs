@@ -7,7 +7,7 @@
 /* global describe, it, before, after, Services */
 
 import {
-  SB, G, bar, win, reset, openDocs, waitFor, settle, shot, barRect, sleep,
+  SB, G, bar, win, reset, openDocs, waitFor, settle, shot, barRect, sleep, note,
 } from "../zotero/helpers.js";
 
 const STYLES = [
@@ -193,11 +193,17 @@ describe("Pictures of the tab bar", function () {
     const tip2 = await waitFor(() => bar().tip, "the tooltip");
     const sc = await waitFor(() => tip2.querySelector(".btabs-hps-scroll"), "its pages");
     await sleep(800);
-    await shot("42-tooltip-normal", { left: 0, top: 0, width: Math.min(win().innerWidth, 900), height: Math.min(win().innerHeight, 700) });
+    const around = () => {
+      const b = tip2.getBoundingClientRect();
+      const left = Math.max(0, b.left - 220);
+      return { left, top: 0, width: Math.min(win().innerWidth - left, b.width + 240), height: Math.min(win().innerHeight, b.bottom + 12) };
+    };
+    await shot("42-tooltip-normal", around());
     sc.scrollTop = sc.querySelector(".btabs-hps-page").offsetHeight * 0.6;
     sc.dispatchEvent(new (win().WheelEvent)("wheel", { deltaY: 3, deltaMode: 1, bubbles: true, clientX: tip2.getBoundingClientRect().left + 40 }));
     await sleep(1500);
-    await shot("43-tooltip-enlarged", { left: 0, top: 0, width: Math.min(win().innerWidth, 900), height: Math.min(win().innerHeight, 700) });
+    note("tooltip transform: " + tip2.style.transform);
+    await shot("43-tooltip-enlarged", around());
     bar().hideTip();
     await SB().Store.setSettings({ hoverPreviewGrow: "off" });
   });
