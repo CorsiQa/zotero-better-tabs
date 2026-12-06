@@ -101,7 +101,8 @@ Alle Vorschläge freigegeben (03.12.2026) und im Designsystem umgesetzt (Artefak
 | I6 | Neue Gruppen ohne Namen, Namensfeld; Größe und × namenloser Gruppen, Lösung ohne Symbol | bf34957 |
 | I7 | Abschluss: Matrix vollständig, Vorschläge zum Designsystem (W1–W5, L1–L4) zur Freigabe | 7dca7ff ff. |
 | I8 | Rückmeldung 04.12.2026: Klassen der Vorschau-Tableiste kollidierten mit dem Kit; Tab Teal als Standard, Akzent auch in Popups; Schieberegler (W6); Symbol „Aus“ bei angepinnten Gruppen (L6); Einklappen mit offenem Tab, 200 ms (W7); Vergrößern beim Scrollen in der Vorschau | a82d995 ff. |
-| I9 | Kit 1.5.3 und Designsystem 1.4–1.7 (06.12.2026): Kopfzone mit `Kit.stickyEdge` (L7); Akzent Zotero-Blau, Karte erweitert (W8); übrige Regeln geprüft, siehe Abschnitt 7 | dieser Stand |
+| I9 | Kit 1.5.3 und Designsystem 1.4–1.7 (06.12.2026): Kopfzone mit `Kit.stickyEdge` (L7); Akzent Zotero-Blau, Karte erweitert (W8); übrige Regeln geprüft, siehe Abschnitt 7 | 2834f77 |
+| I10 | Kit 1.6.0 und Designsystem 1.8 (06.12.2026), siehe Abschnitt 8 | dieser Stand |
 
 Abweichung von der Empfehlung zu Frage 6: Gruppen aus „Als Gruppe öffnen“ (Sammlung) behalten den Namen der Sammlung, markiert im offenen Namensfeld, statt ohne Namen zu starten. Der Name trägt hier Information; mit einer Taste ist er ersetzt.
 
@@ -119,4 +120,14 @@ Prüfung aller Karten nach der Tabelle „Which control for which setting“: Ve
 | Skalierbare Popover ohne Griff | Liste einer Gruppe und Tab-Übersicht ändern nur die Breite an ihren Kanten (`ew-resize`), ohne sichtbaren Griff; die Breite steht unter „Erweitert“ | eingehalten |
 | Listen mit Ebenen | Die Tab-Übersicht hat zwei Ebenen (Gruppe, Tab) ohne abgeleitete Farben; Dreiecke links vor den Gruppen, Tabs eingerückt. Regeln für Farbpunkte je Ebene und Ziehen zwischen Ebenen betreffen Listen mit Unterkategorien | eingehalten, soweit anwendbar |
 | Zeitregler (Schritte, Bereiche) | Verzögerungen und „Ausblenden nach“ 0–1000 ms in 50-ms-Schritten, Dauer 50–400 ms in 10-ms-Schritten, Verweilen 500–10000 ms in 250-ms-Schritten, Warten beim Ziehen 100–1000 ms (L8) | eingehalten |
+
+## 8. Prüfung gegen Designsystem 1.8 (06.12.2026, Kit 1.6.0)
+
+| Regel | Better Tabs | Stand |
+|---|---|---|
+| Fenstergröße nur über `Kit.fitSettingsWindow` | Eigene Funktionen `fitWhenShown` und `fitWindow` entfernt; `build()` (nur beim Anzeigen, `Kit.whenShown`) ruft `Kit.fitSettingsWindow(root)` auf. `pageMaxWidth()` bleibt als Hilfe für die Tests | umgesetzt |
+| Karte „Zurücksetzen“ zuletzt unter Allgemein, gemeinsame Texte | Letzte Karte nach „Einstellungen sichern“; `secReset`, `cardReset`, `infoResetAll`, `btnResetAll` rechts, `resetAllConfirm`, `resetAllDone` aus dem Kit; eigene Texte entfernt. Better Tabs hat keine vollständige Sicherung, daher ohne `infoResetAllBackup` und ohne Button „Sichern und zurücksetzen“ | umgesetzt |
+| Animationen 160 ms | Standard 160 ms; Datenversion 11 setzt gespeicherte 120 ms und 200 ms (frühere Standards) auf den Standard, mit Sicherung `settings.json.bak`. Aufklappen beim Hovern nutzt die volle Dauer, wie Ein- und Ausklappen | umgesetzt |
+| „Button“ statt „Knopf“ | Die deutschen Texte enthalten kein „Knopf“ | eingehalten |
+| Seitenzahl der Vorschau | Bleibt beim Vergrößern 18 px hoch; Ziffern nach ihrer gezeichneten Form zentriert (gemessen). Plugin-eigenes Element, keine Regel des Designsystems | – |
 

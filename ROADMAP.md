@@ -1,6 +1,6 @@
 # Roadmap Better Tabs
 
-Verbindliche Funktionsliste mit Status, Kategorie (Ort in den Einstellungen) und Standardwert nach der Installation. Sie wird bei jeder Änderung aktualisiert. Stand: 06.12.2026 (dreiunddreißigste Iteration: Designsystem 1.7, Kit 1.5.3).
+Verbindliche Funktionsliste mit Status, Kategorie (Ort in den Einstellungen) und Standardwert nach der Installation. Sie wird bei jeder Änderung aktualisiert. Stand: 06.12.2026 (vierunddreißigste Iteration: Designsystem 1.8, Kit 1.6.0).
 
 ## Rahmen
 
@@ -82,6 +82,8 @@ Die Vorschau (WYSIWYG) zeigt alle visuellen Einstellungen sofort und bewegt sich
 Änderung vom 04.12.2026 (zweiunddreißigste Iteration, abgestimmt): Tab Teal ist die Standard-Akzentfarbe und steht in der Karte „Farben“ zuerst; Bibliothekssymbol, Stapel, Markierungen und die Popups außerhalb der Tableiste folgen ihr (Designsystem 1.3). Gruppensymbol „Aus“ leert auch das Quadrat angepinnter Gruppen mit „Symbol“ (nur die Gruppenfarbe; eine unbenannte Gruppe zeigt die Zahl ihrer Tabs). Beim Einklappen einer Gruppe mit offenem Tab klappen nur die anderen Tabs ein. Animationen standardmäßig 200 ms (bisher 120 ms). Neue erweiterte Einstellung der Vorschau „Beim Scrollen vergrößern“ (Aus, 1,5×, 2×, 3×; höchstens 90 % des Fensters).
 
 Änderung vom 06.12.2026 (dreiunddreißigste Iteration, abgestimmt): Akzentfarbe wieder standardmäßig Zotero-Blau, Zotero-Blau zuerst, Karte „Farben“ erweitert (Designsystem 1.6). Kit 1.5.3 mit Kopfzone (Band und Linie unter Tabs bzw. Vorschau). „Beim Scrollen vergrößern“ skaliert den ganzen Tooltip nach ein paar Zeilen, verkleinert ihn im oberen Viertel der ersten Seite wieder und vergrößert nicht, wenn er nicht ins Fenster passt. Tooltip und Vorschau sind kein Bereich zum Ziehen des Fensters mehr. Geprüft mit Zotero 10.0.10.
+
+Änderung vom 06.12.2026 (vierunddreißigste Iteration, auf Wunsch): „Beim Scrollen vergrößern“ vergrößert nur die Vorschau, der Tooltip wird nach rechts breiter, Text und Seitenzahl behalten ihre Größe. Neue Standards: Scrollen in der Vorschau an, Beschriftung „Autoren und Jahr“ (zuerst in der Auswahl), flexible Tabs schmaler (180 px bei normaler Größe, bisher 220 px), Animationen 160 ms (Designsystem 1.8, gespeicherte 120 und 200 ms folgen). Aufklappen beim Hovern dauert so lange wie das Ein- und Ausklappen von Gruppen. Der Bibliotheks-Tab klappt immer bis zum ganzen Pfad auf. Karte „Zurücksetzen“ mit den Texten der Familie; Fenstergröße der Einstellungen über das Kit.
 
 ## Optionen: Standardwert und Ebene
 
@@ -235,8 +237,8 @@ Alle Einstellungen in der Reihenfolge der Einstellungsseite. Die Tabelle erzeugt
 
 | ID | Funktion | Kategorie | Standard | Abhängig von | Aufwand | Risiko | Status |
 |---|---|---|---|---|---|---|---|
-| T1 | Beschriftung: wie in Zotero, Bausteine (Autoren, Jahr, Titel, Kurztitel, Publikation) in wählbarer Reihenfolge mit Trennzeichen, oder narrative Zitation nach APA 7 (kurz: „et al.“ ab drei Autoren; lang: alle Autoren; Baustein heißt „Autoren und Jahr“). Trennzeichen „·“ fett. Gilt nur für die Tableiste und die vertikale Liste | Tabs | wie in Zotero (Bausteine: Jahr, Titel) | F3 | M | niedrig | im Test |
-| T2 | Breite der Tabs: flexibel (Standard seit der achtundzwanzigsten Iteration; Grenzen nach der Größe der Tableiste: klein 80–200 px, normal 90–220 px, groß 110–260 px; die Tabs passen sich jeder Änderung des Platzes an, auch beim Aufklappen von Bibliotheks-Tab, Suchfeld oder Gruppen; würden sie schmaler als die kleinste Breite, scrollt die Tableiste und die Tabs werden 1,5-mal so breit wie die kleinste Breite) oder Bereich: ein Schieberegler mit zwei Griffen für Mindest- und Höchstbreite (Regler 60–300 px), Werte in den Feldern 40–600 px | Tabs | flexibel; Bereich 100 / 200 px | F3 | S | niedrig | im Test |
+| T1 | Beschriftung: wie in Zotero, Bausteine (Autoren, Jahr, Titel, Kurztitel, Publikation) in wählbarer Reihenfolge mit Trennzeichen, oder narrative Zitation nach APA 7 (kurz: „et al.“ ab drei Autoren; lang: alle Autoren; Baustein heißt „Autoren und Jahr“). Trennzeichen „·“ fett. Gilt nur für die Tableiste und die vertikale Liste | Tabs | Autoren und Jahr (seit 06.12.2026; Bausteine: Jahr, Titel) | F3 | M | niedrig | im Test |
+| T2 | Breite der Tabs: flexibel (Standard seit der achtundzwanzigsten Iteration; Grenzen nach der Größe der Tableiste: klein 80–165 px, normal 90–180 px, groß 110–215 px (bis 06.12.2026: 200, 220, 260 px); die Tabs passen sich jeder Änderung des Platzes an, auch beim Aufklappen von Bibliotheks-Tab, Suchfeld oder Gruppen; würden sie schmaler als die kleinste Breite, scrollt die Tableiste und die Tabs werden 1,5-mal so breit wie die kleinste Breite) oder Bereich: ein Schieberegler mit zwei Griffen für Mindest- und Höchstbreite (Regler 60–300 px), Werte in den Feldern 40–600 px | Tabs | flexibel; Bereich 100 / 200 px | F3 | S | niedrig | im Test |
 | T3 | Symbol der Tabs (Karte Beschriftung), eine Einstellung mit drei Werten: Eintragsart des übergeordneten Eintrags (ohne ihn der Dateityp), Dokument (Dateityp: PDF, EPUB, Schnappschuss) oder keins; gilt in Tableiste, vertikaler Liste, Liste der offenen Tabs und Dokumentfenstern; Größe des Symbols folgt der Textgröße. Ersetzt die Schalter „Symbol anzeigen“ und „Symbol der Eintragsart“ (alte Werte werden übernommen) | Tabs | Eintragsart | F3 | S | niedrig | im Test |
 | T4 | Zweizeiliger Text, etwas kleinere Schrift | Tabs | aus | F3 | S | mittel | im Test |
 | T5 | Lauftext (beim Hovern oder immer) | Tabs | – | F3 | S | niedrig | entfällt (22.11., ersetzt durch T10) |
