@@ -35,11 +35,11 @@ describe("Labels and search", function () {
   it("labels a tab with the chosen parts, as a citation or as in Zotero, “Authors and Year” by default", async function () {
     const id = await openDoc(att);
     await waitFor(() => tabNode(id), "the tab");
-    const zoteroTitle = win().Zotero_Tabs._tabs.find(t => t.id === id).title;
     // Authors and year by default since 2026-12-06
-    assert.equal(label(id), "Kahneman and Tversky (1979)", "“Authors and Year” is the default");
+    await waitFor(() => label(id) === "Kahneman and Tversky (1979)", "“Authors and Year” as the default", 5000, 50, () => label(id));
     await SB().Store.setSetting("titleFormat", "zotero");
-    await waitFor(() => label(id) === zoteroTitle, "the label as in Zotero");
+    const zoteroTitle = () => win().Zotero_Tabs._tabs.find(t => t.id === id).title;
+    await waitFor(() => label(id) === zoteroTitle(), "the label as in Zotero", 5000, 50, () => label(id) + " / " + zoteroTitle());
 
     await SB().Store.setSettings({ titleFormat: "parts", titleParts: ["author", "year", "shortTitle"] });
     await waitFor(() => label(id) === "Kahneman and Tversky · 1979 · Prospect Theory", "the label from parts");
