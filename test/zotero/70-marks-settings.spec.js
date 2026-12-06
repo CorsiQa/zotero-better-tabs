@@ -180,32 +180,52 @@ describe("Markings, menus and the settings window", function () {
     }
   });
 
-  it("enlarges the preview by the chosen factor once scrolling starts, at most to 90 % of the window", async function () {
+  it("enlarges the whole tooltip after a few lines of scrolling and makes it small again at the top of the first page", async function () {
     await SB().Store.setSettings({ hoverPreview: true, hoverPreviewScroll: true, hoverPreviewSize: "page", hoverPreviewPageWidth: 160,
-      hoverPreviewGrow: "1.5", previewWithTooltip: false });
-    const [doc] = await openDocs(1, "Grow", { pages: 3 });
-    const pic = await waitFor(() => SB().Previews.get(doc.att.id), "the preview", 30000);
-    const fig = bar().hover.figure(pic);
-    bar().bar.append(fig.fig);
+      hoverPreviewGrow: "1.5", previewWithTooltip: true, instantTooltip: true, tooltipEnabled: true, hoverPreviewPageNumber: true });
+    const [doc] = await openDocs(1, "Grow", { pages: 4 });
+    assert.ok(await SB().Previews.get(doc.att.id), "a preview of the document");
+    const t = SB().TabsAPI.tabsForBar(win()).find(x => x.id === doc.id);
+    await bar().showTipWithPreview(tabNode(doc.id), t, null, "below");
+    const tip = await waitFor(() => bar().tip, "the tooltip");
+    const scroller = await waitFor(() => tip.querySelector(".btabs-hps-scroll"), "the pages in the tooltip");
+    await settle();
     try {
-      const scroller = await waitFor(() => fig.fig.querySelector(".btabs-hps-scroll"), "the view of the pages");
+      assert.equal(win().getComputedStyle(tip).MozWindowDragging, "no-drag", "the tooltip is no place to drag the window");
+      const wheel = lines => scroller.dispatchEvent(new (win().WheelEvent)("wheel", { deltaY: lines, deltaMode: 1, bubbles: true,
+        clientX: tip.getBoundingClientRect().left + 20 }));
+      const page = scroller.querySelector(".btabs-hps-page");
+      // One line is not enough
+      scroller.scrollTop = page.offsetHeight * 0.5;
+      wheel(1);
+      await sleep(100);
+      assert.equal(tip.style.transform, "", "still its size after one line");
+      wheel(2);
+      await waitFor(() => /scale\(1\.5\)/.test(tip.style.transform), "the larger tooltip");
+      // Number of the page: centered in its box
+      const no = tip.querySelector(".btabs-hps-no");
+      assert.equal(win().getComputedStyle(no).justifyContent, "center");
+      // Back in the top quarter of the first page: its size again
+      scroller.scrollTop = 0;
+      await waitFor(() => tip.style.transform === "", "the tooltip in its size again");
+      // A factor that does not fit into the window: it stays as it is
+      await SB().Store.setSettings({ hoverPreviewGrow: "3", hoverPreviewPageWidth: 560 });
+      bar().hideTip();
+      await bar().showTipWithPreview(tabNode(doc.id), t, null, "below");
+      const tip2 = await waitFor(() => bar().tip !== tip && bar().tip, "the second tooltip");
+      const sc2 = await waitFor(() => tip2.querySelector(".btabs-hps-scroll"), "its pages");
       await settle();
-      const w0 = fig.fig.getBoundingClientRect().width;
-      let grown = 0;
-      fig.fig.btabsGrow = (w2) => {
-        grown = w2;
-      };
-      scroller.dispatchEvent(new (win().WheelEvent)("wheel", { deltaY: 30, bubbles: true }));
-      await waitFor(() => grown, "the larger preview");
-      const cap = Math.min(1.5, (win().innerWidth * .9 - 12) / 160, (win().innerHeight * .9 - 12) / fig.h);
-      assert.closeTo(grown, Math.round(160 * cap), 1, "the new width");
-      assert.closeTo(parseFloat(fig.fig.style.width), grown, 1);
-      assert.isAbove(grown, w0 - 1);
-      assert.closeTo(parseFloat(fig.fig.querySelector(".btabs-hps-page").style.width), grown, 1, "the pages fill the new width");
+      const big = tip2.offsetHeight * 3 > win().innerHeight - 8 || tip2.offsetWidth * 3 > win().innerWidth - 8;
+      sc2.scrollTop = sc2.querySelector(".btabs-hps-page").offsetHeight * 0.5;
+      sc2.dispatchEvent(new (win().WheelEvent)("wheel", { deltaY: 5, deltaMode: 1, bubbles: true }));
+      await sleep(150);
+      if (big) {
+        assert.equal(tip2.style.transform, "", "too large for the window: not enlarged");
+      }
     }
     finally {
-      fig.fig.remove();
-      await SB().Store.setSettings({ hoverPreviewGrow: "off" });
+      bar().hideTip();
+      await SB().Store.setSettings({ hoverPreviewGrow: "off", hoverPreviewPageWidth: 260 });
     }
   });
 
@@ -231,7 +251,11 @@ describe("Markings, menus and the settings window", function () {
     const g = G().create([docs[1].key, docs[2].key], { name: "Pair" });
     await settle(30);
     const w = win();
-    const move = (x, y) => w.windowUtils.sendMouseEvent("mousemove", x, y, 0, 0, 0);
+    const utils = w.windowUtils;
+    if (!utils || typeof utils.sendMouseEvent !== "function") {
+      this.skip();
+    }
+    const move = (x, y) => utils.sendMouseEvent("mousemove", x, y, 0, 0, 0);
     // Who hid the tooltip, for the message of a failure
     const stacks = [];
     const b = bar();

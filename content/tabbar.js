@@ -630,7 +630,10 @@ ${BetterTabs.PreviewPicker.CSS}
 .btabs-tearhint { position: fixed; z-index: 2147483647; pointer-events: none; display: flex; align-items: center; gap: 5px; padding: 3px 8px;
   border-radius: 5px; font: menu; font-size: calc(12px * var(--btabs-fs, 1)); color: var(--btabs-on-accent); background: var(--btabs-accent, #027b6f); box-shadow: var(--btabs-shadow-tip); white-space: nowrap; }
 .btabs-tearhint[hidden] { display: none; }
-.btabs-tip { position: fixed; z-index: 2147483647; pointer-events: none; display: flex; flex-direction: column; gap: 2px;
+/* The tooltip lies partly over the tab bar, which Zotero makes a place to drag the window (-moz-window-dragging: drag).
+   On Windows the system then owns the pointer there: it never reached a tooltip that can be scrolled, which closed.
+   So the tooltip is no place to drag, and a bridge covers the gap to its tab. */
+.btabs-tip { position: fixed; z-index: 2147483647; pointer-events: none; display: flex; flex-direction: column; gap: 2px; -moz-window-dragging: no-drag;
   box-sizing: border-box; width: max-content; max-width: 440px; padding: 4px 8px; border-radius: 5px; font: calc(12px * var(--btabs-fs, 1))/1.35 system-ui, -apple-system, "Segoe UI", sans-serif;
   background-color: Canvas; background-image: linear-gradient(var(--material-menu, Canvas), var(--material-menu, Canvas)); color: var(--fill-primary, CanvasText);
   border: var(--material-border-quarternary, 1px solid rgba(127,127,127,.35)); box-shadow: var(--btabs-shadow-tip); }
@@ -3195,7 +3198,7 @@ ${BetterTabs.PreviewPicker.CSS}
       this.cancelLeaveTip();
       this.popout.cancelClose();
     });
-    tip.addEventListener("mouseleave", () => {
+    const gone = () => {
       if (this.tip !== tip) {
         return;
       }
@@ -3203,7 +3206,24 @@ ${BetterTabs.PreviewPicker.CSS}
       if (this.popout.el && !this.popout.el.matches(":hover")) {
         this.popout.leave();
       }
+    };
+    tip.addEventListener("mouseleave", () => {
+      // Shrinking (“Enlarge when scrolling”) may leave the pointer outside: the next movement decides
+      if (Date.now() < (tip.btabsShrinkUntil || 0)) {
+        this.onNextMove(() => !tip.matches(":hover") && gone());
+        return;
+      }
+      gone();
     });
+  }
+
+  /** Calls fn at the next real movement of the pointer in the window. */
+  onNextMove(fn) {
+    const once = () => {
+      this.doc.removeEventListener("mousemove", once, true);
+      fn();
+    };
+    this.doc.addEventListener("mousemove", once, true);
   }
 
   /** The pointer left the element of the tooltip: a tooltip that can be scrolled waits a moment for the pointer. */
@@ -3266,17 +3286,21 @@ ${BetterTabs.PreviewPicker.CSS}
   /** Below a tab, or beside a row of the vertical list (left of it if there is no room). */
   placeTip(tip, anchor, placement) {
     const r = anchor.getBoundingClientRect();
-    const tr = tip.getBoundingClientRect();
+    // Size without the scaling of “Enlarge when scrolling”
+    const tr = { width: tip.offsetWidth, height: tip.offsetHeight };
     const W = this.win.innerWidth;
     if (placement === "side") {
       let left = r.right + 8;
+      tip.dataset.btabsPlace = "right";
       if (left + tr.width > W - 4) {
         left = Math.max(4, r.left - tr.width - 8);
+        tip.dataset.btabsPlace = "left";
       }
       tip.style.left = left + "px";
       tip.style.top = Math.max(4, Math.min(r.top - 4, this.win.innerHeight - tr.height - 4)) + "px";
       return;
     }
+    tip.dataset.btabsPlace = "below";
     tip.style.left = Math.max(4, Math.min(r.left, W - tr.width - 4)) + "px";
     tip.style.top = (r.bottom + 4) + "px";
   }

@@ -438,18 +438,28 @@ BetterTabs.HoverPreview = class {
     return `
 /* H3: the preview can be scrolled: pages one below the other with a gap, as in the reader; the number of the page below left */
 .btabs-tip.btabs-tip-live, .btabs-hp.btabs-hp-live { pointer-events: auto; }
+/* Bridge over the gap between the element and its tooltip or preview: the pointer stays over them on its way, never
+   over the tab bar, where the system may take it to drag the window */
+.btabs-tip.btabs-tip-live::before, .btabs-hp.btabs-hp-live::before { content: ""; position: absolute; -moz-window-dragging: no-drag; }
+.btabs-tip-live[data-btabs-place="below"]::before, .btabs-hp-live[data-btabs-place="below"]::before { left: 0; right: 0; bottom: 100%; height: 8px; }
+.btabs-tip-live[data-btabs-place="right"]::before, .btabs-hp-live[data-btabs-place="right"]::before { top: 0; bottom: 0; right: 100%; width: 12px; }
+.btabs-tip-live[data-btabs-place="left"]::before, .btabs-hp-live[data-btabs-place="left"]::before { top: 0; bottom: 0; left: 100%; width: 12px; }
 .btabs-hp-fig.btabs-hps { background: var(--fill-quinary, #e8e8e8); }
-.btabs-hp-fig.btabs-hps.btabs-hp-grow { transition: width var(--btabs-anim, 200ms) ease-out, height var(--btabs-anim, 200ms) ease-out; }
-.btabs-hp.btabs-hp-grow { transition: opacity .12s ease-out, left var(--btabs-anim, 200ms) ease-out, top var(--btabs-anim, 200ms) ease-out; }
+/* “Enlarge when scrolling”: the whole tooltip (title, preview, page number) grows and shrinks as one, animated */
+.btabs-tip.btabs-tip-live { transition: transform var(--btabs-anim, 200ms) ease-out; }
+.btabs-hp.btabs-hp-live { transition: opacity .12s ease-out, transform var(--btabs-anim, 200ms) ease-out; }
+:root.btabs-still .btabs-tip.btabs-tip-live, :root.btabs-still .btabs-hp.btabs-hp-live { transition: none; }
 .btabs-hps-scroll { position: absolute; inset: 0; overflow-x: hidden; overflow-y: scroll; scrollbar-width: none; overscroll-behavior: contain; }
 .btabs-hps-track { position: relative; }
 .btabs-hps-page { position: absolute; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.08); overflow: hidden; } /* design-allow: white paper of a PDF page */
 .btabs-hps-page > img { display: block; width: 100%; height: auto; }
 .btabs-hps-page.btabs-hps-wait { background: #fff linear-gradient(var(--fill-quinary, rgba(127,127,127,.12)), var(--fill-quinary, rgba(127,127,127,.12))); } /* design-allow: white paper of a PDF page */
-.btabs-hps-no { position: absolute; left: 6px; bottom: 6px; z-index: 1; padding: 1px 6px; border-radius: 5px; font: message-box; font-size: 11px;
-  line-height: 16px; color: var(--fill-secondary, #666); background: color-mix(in srgb, var(--fill-primary, #000) 9%, var(--material-button, #fff));
-  pointer-events: none; font-variant-numeric: tabular-nums; }
-.btabs-hp { position: fixed; z-index: 2147483646; pointer-events: none; box-sizing: border-box; padding: 5px; border-radius: 8px;
+/* Number of the page: centered in a square of 18 px; numbers with more digits widen it to a rounded box */
+.btabs-hps-no { position: absolute; left: 6px; bottom: 6px; z-index: 1; display: flex; align-items: center; justify-content: center;
+  box-sizing: border-box; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 5px; font: message-box; font-size: 11px;
+  line-height: 1; text-align: center; color: var(--fill-secondary, #666); background: color-mix(in srgb, var(--fill-primary, #000) 9%, var(--material-button, #fff));
+  pointer-events: none; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.btabs-hp { position: fixed; z-index: 2147483646; pointer-events: none; box-sizing: border-box; padding: 5px; border-radius: 8px; -moz-window-dragging: no-drag;
   background-color: Canvas; background-image: linear-gradient(var(--material-menu, Canvas), var(--material-menu, Canvas));
   border: var(--material-border-quarternary, 1px solid rgba(127,127,127,.35)); box-shadow: var(--btabs-shadow-float);
   opacity: 0; transition: opacity .12s ease-out; }
@@ -529,10 +539,11 @@ BetterTabs.HoverPreview = class {
     const win = bar.win;
     const GAP = 8;
     const itemID = SB.DocumentAPI.pdfItem && this.itemOf(pic);
-    // Every page as wide as the frame, so that it is seen whole (wider once the preview grows)
-    let pageW = w;
-    let frameH = h;
-    let grown = false;
+    // Every page as wide as the frame, so that it is seen whole
+    const pageW = w;
+    const frameH = h;
+    // Pictures in a higher resolution once the preview has grown (it is scaled as a whole)
+    let sharp = false;
     const left = 0;
     let start = 0;
     const fromTitle = SB.setting("hoverPreviewSize") === "custom" && !pic.custom;
@@ -603,7 +614,7 @@ BetterTabs.HoverPreview = class {
         im.src = url;
         p.el.append(im);
       };
-      if (i === (pic.pageIndex || 0) && !pic.custom && !grown) {
+      if (i === (pic.pageIndex || 0) && !pic.custom && !sharp) {
         done(pic.url);
       }
       else {
@@ -653,35 +664,54 @@ BetterTabs.HoverPreview = class {
     fig.append(scroller);
     no && fig.append(no);
     scroller.addEventListener("scroll", update, { passive: true });
-    // Setting “Enlarge when scrolling”: the first turn of the wheel makes the preview larger by the chosen factor,
-    // at most 90 % of the window; pages, gap and position scale along, the pictures are made again in the new size
+    // Setting “Enlarge when scrolling”: after a few lines of the wheel (and below the top quarter of the first page) the
+    // whole tooltip grows by the chosen factor, animated; back in the top quarter of the first page it shrinks again.
+    // A preview that would not fit into the window at the larger size stays as it is.
     const factor = Number(SB.setting("hoverPreviewGrow")) || 0;
     if (factor > 1) {
-      const grow = () => {
-        const s = Math.min(factor, (win.innerWidth * .9 - 12) / w, (win.innerHeight * .9 - 12) / h);
-        if (!(s > 1.05) || !scroller.isConnected) {
+      const LINE = 18;
+      let grown = false;
+      let wheel = 0;
+      let pointerX = null;
+      const quarter = () => (pages[0] ? pages[0].h : est) * 0.25;
+      const check = () => {
+        const box = fig.closest(".btabs-tip, .btabs-hp");
+        if (!box || !scroller.isConnected) {
           return;
         }
-        grown = true;
-        const ratio = scroller.scrollTop / Math.max(1, track.offsetHeight);
-        pageW = Math.round(w * s);
-        frameH = Math.round(h * s);
-        px = Math.round(pageW * (win.devicePixelRatio || 1));
-        for (const p of pages) {
-          p.h *= s;
-          p.el.style.width = pageW + "px";
-          if (p.state === "done" || p.state === "loading") {
-            p.state = "new";
+        const top = scroller.scrollTop;
+        if (grown) {
+          if (top <= quarter()) {
+            grown = false;
+            wheel = 0;
+            this.scaleBox(box, 1);
+          }
+          return;
+        }
+        if (wheel >= 3 * LINE && top > quarter()) {
+          wheel = 0;
+          if (!this.scaleBox(box, factor, pointerX)) {
+            return;
+          }
+          grown = true;
+          if (!sharp) {
+            sharp = true;
+            px = Math.round(pageW * factor * (win.devicePixelRatio || 1));
+            for (const p of pages) {
+              if (p.state === "done" || p.state === "loading") {
+                p.state = "new";
+              }
+            }
+            update();
           }
         }
-        layout();
-        scroller.scrollTop = ratio * track.offsetHeight;
-        fig.style.width = pageW + "px";
-        fig.style.height = frameH + "px";
-        fig.btabsGrow && fig.btabsGrow(pageW, frameH);
-        update();
       };
-      scroller.addEventListener("wheel", grow, { once: true, passive: true });
+      scroller.addEventListener("wheel", (e) => {
+        pointerX = e.clientX;
+        wheel += Math.abs(e.deltaY) * (e.deltaMode === 1 ? LINE : e.deltaMode === 2 ? frameH : 1);
+        check();
+      }, { passive: true });
+      scroller.addEventListener("scroll", check, { passive: true });
     }
     // Once the frame is in the document: start at the place of the picture
     const place = () => {
@@ -694,6 +724,38 @@ BetterTabs.HoverPreview = class {
     };
     win.requestAnimationFrame(place);
     fig.btabsLive = true;
+  }
+
+  /**
+   * “Enlarge when scrolling”: scales the tooltip or the preview as a whole (factor 1: back to its size). It grows from
+   * its top edge and around the pointer horizontally, and moves only as far as needed to stay in the window. Returns
+   * false if it would not fit into the window at that size; then nothing changes. While it shrinks, a pointer that ends
+   * up outside does not close it; the next movement of the pointer decides.
+   */
+  scaleBox(box, s, pointerX = null) {
+    const win = this.bar.win;
+    if (s === 1) {
+      box.btabsShrinkUntil = Date.now() + (parseFloat(win.getComputedStyle(box).transitionDuration) || 0) * 1000 + 150;
+      box.style.transform = "";
+      return true;
+    }
+    const L = parseFloat(box.style.left) || 0;
+    const T = parseFloat(box.style.top) || 0;
+    const W = box.offsetWidth;
+    const H = box.offsetHeight;
+    const M = 4;
+    if (W * s > win.innerWidth - 2 * M || H * s > win.innerHeight - 2 * M) {
+      return false;
+    }
+    // Horizontally around the pointer (if known), vertically from the top edge
+    const ox = pointerX === null ? 0 : Math.max(0, Math.min(W, pointerX - L));
+    let left = L + ox * (1 - s);
+    let top = T;
+    left = Math.max(M, Math.min(left, win.innerWidth - M - W * s));
+    top = Math.max(M, Math.min(top, win.innerHeight - M - H * s));
+    box.style.transformOrigin = "0 0";
+    box.style.transform = `translate(${Math.round(left - L)}px, ${Math.round(top - T)}px) scale(${s})`;
+    return true;
   }
 
   /** The item of a picture (its attachment). */
@@ -820,19 +882,9 @@ BetterTabs.HoverPreview = class {
     const { fig, w, h } = this.figure(pic);
     // With Better Tabs' tooltip on the same element, the picture becomes part of the tooltip
     const tip = bar.tip;
-    const animate = bar.animationsOn();
     if (tip && tip.isConnected && tip.btabsAnchor === anchor) {
       tip.classList.add("btabs-tip-hp");
       tip.style.setProperty("--btabs-hp-w", w + "px");
-      // Grown when scrolling starts: the tooltip takes the new width and is placed again
-      fig.btabsGrow = (w2) => {
-        if (!tip.isConnected) {
-          return;
-        }
-        fig.classList.toggle("btabs-hp-grow", animate);
-        tip.style.setProperty("--btabs-hp-w", w2 + "px");
-        bar.placeTip(tip, anchor, placement);
-      };
       tip.append(fig);
       tip.btabsSync && tip.btabsSync();
       bar.placeTip(tip, anchor, placement);
@@ -848,7 +900,7 @@ BetterTabs.HoverPreview = class {
         this.stopLeave();
         bar.popout.cancelClose();
       });
-      el.addEventListener("mouseleave", () => {
+      const gone = () => {
         if (this.el !== el) {
           return;
         }
@@ -856,6 +908,14 @@ BetterTabs.HoverPreview = class {
         if (bar.popout.el && !bar.popout.el.matches(":hover")) {
           bar.popout.leave();
         }
+      };
+      el.addEventListener("mouseleave", () => {
+        // Shrinking (“Enlarge when scrolling”) may leave the pointer outside: the next movement decides
+        if (Date.now() < (el.btabsShrinkUntil || 0)) {
+          bar.onNextMove(() => !el.matches(":hover") && gone());
+          return;
+        }
+        gone();
       });
     }
     bar.bar.append(el);
@@ -866,28 +926,22 @@ BetterTabs.HoverPreview = class {
       let top;
       if (placement === "side") {
         left = r.right + 8;
+        el.dataset.btabsPlace = "right";
         if (left + full.w > win.innerWidth - 4) {
           left = Math.max(4, r.left - full.w - 8);
+          el.dataset.btabsPlace = "left";
         }
         top = Math.max(4, Math.min(r.top - 5, win.innerHeight - full.h - 4));
       }
       else {
+        el.dataset.btabsPlace = "below";
         left = Math.max(4, Math.min(r.left, win.innerWidth - full.w - 4));
-        top = Math.max(4, Math.min(r.bottom + 4, win.innerHeight - full.h - 4));
+        top = r.bottom + 4;
       }
       el.style.left = left + "px";
       el.style.top = top + "px";
     };
     place(w, h);
-    // Grown when scrolling starts: placed again so that it stays in the window
-    fig.btabsGrow = (w2, h2) => {
-      if (this.el !== el) {
-        return;
-      }
-      fig.classList.toggle("btabs-hp-grow", animate);
-      el.classList.toggle("btabs-hp-grow", animate);
-      place(w2, h2);
-    };
     this.el = el;
     win.requestAnimationFrame(() => el.classList.add("btabs-hp-on"));
   }

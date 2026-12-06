@@ -201,7 +201,8 @@ var BetterTabs = {
     // H3: the preview can be scrolled through the document (pages below each other); the page number below left
     hoverPreviewScroll: { def: false, type: "bool" },
     hoverPreviewPageNumber: { def: true, type: "bool", advanced: true },
-    // The preview that can be scrolled grows by this factor once scrolling starts (up to 90 % of the window)
+    // The tooltip with a preview that can be scrolled grows by this factor after a few lines of scrolling and shrinks
+    // again at the top of the first page; not if it would not fit into the window
     hoverPreviewGrow: { def: "off", type: "enum", values: ["off", "1.5", "2", "3"], advanced: true },
     // Card “Vertical Tabs”
     popoutEnabled: { def: true, type: "bool" },
@@ -213,13 +214,13 @@ var BetterTabs = {
     popoutTooltip: { def: true, type: "bool", advanced: true },
 
     // Tab “General”
-    // Accent color of Better Tabs' own highlights (dragging, marked tabs, reading progress); Zotero's blue by default
-    // Accent color of Better Tabs (marked tabs, drop line, drop target, hover highlights and, by default, the icons of the
-    // tab bar): the signature color Tab Teal by default, first in the choice (design system, decision of 2026-12-04)
-    accentMode: { def: "teal", type: "enum", values: ["teal", "zotero", "gray", "custom"] },
-    accentColor: { def: "#027b6f", type: "color" },
+    // Accent color of Better Tabs (marked tabs, drop line, drop target, reading progress and, by default, the library
+    // icon and the stack): Zotero Blue by default and first, the card is advanced (design system 1.6, decision of
+    // 2026-12-06; Tab Teal from 2026-12-04 to 2026-12-06). A saved choice stays.
+    accentMode: { def: "zotero", type: "enum", values: ["zotero", "teal", "gray", "custom"], advanced: true },
+    accentColor: { def: "#027b6f", type: "color", advanced: true },
     // Color of the library icon and of the stack in the tab overview: the accent color or one of its own
-    iconColor: { def: "accent", type: "enum", values: ["accent", "teal", "zotero", "gray", "custom"], advanced: true },
+    iconColor: { def: "accent", type: "enum", values: ["accent", "zotero", "teal", "gray", "custom"], advanced: true },
     iconColorCustom: { def: "#027b6f", type: "color", advanced: true },
     // Card “Menus” (General, twenty-ninth iteration): every entry Better Tabs adds to Zotero's menus can be removed.
     // Context menu of a tab

@@ -868,7 +868,28 @@ BetterTabs.PaneController = class {
       this._unlistenUpdates();
       this._unlistenConflicts();
       this.closePopover();
+      this.stopEdges();
     });
+  }
+
+  /**
+   * Lower edge of the head zone (design system 1.4–1.7): the line below the tabs, or below the preview on pages that
+   * have one (its last sticky element), while content lies below it.
+   */
+  watchEdges() {
+    this.stopEdges();
+    const Kit = this.SB.Kit;
+    if (!Kit || !Kit.stickyEdge || !this.navEl) {
+      return;
+    }
+    this._edges = [this.navEl, ...this.root.querySelectorAll(".btabs-pv-sticky")].map(el => Kit.stickyEdge(el));
+  }
+
+  stopEdges() {
+    for (const stop of this._edges || []) {
+      stop();
+    }
+    this._edges = [];
   }
 
   /**
@@ -1020,6 +1041,7 @@ BetterTabs.PaneController = class {
     if (scroller) {
       scroller.scrollTop = scrollTop;
     }
+    this.watchEdges();
   }
 
   /**
@@ -1266,7 +1288,11 @@ BetterTabs.PaneController = class {
         this.SB.logError(e);
       }
     }
-    this.win.requestAnimationFrame(() => this.updateSticky());
+    this.win.requestAnimationFrame(() => {
+      this.updateSticky();
+      // The edge of the zone of the page now shown (its preview was hidden before)
+      this._edges && this._edges.length && this.watchEdges();
+    });
     if (persist && this.Store.data.settings.uiTab !== id) {
       this.own(() => this.Store.setSetting("uiTab", id));
     }

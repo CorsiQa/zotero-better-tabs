@@ -418,7 +418,8 @@ Object.assign(BetterTabs.PaneController.prototype, {
   /**
    * Accent color of Better Tabs (highlights, drop line, reading progress):
    * Zotero's blue by default, Tab Teal, gray or a custom color. The icons
-   * (library, stack) follow it or get a color of their own (advanced).
+   * (library, stack) follow it or get a color of their own. An advanced card
+   * (design system 1.6).
    */
   accentCard() {
     const S = (k, a) => this.S(k, a);
@@ -427,12 +428,13 @@ Object.assign(BetterTabs.PaneController.prototype, {
     if (SB.setting("accentMode") === "custom") {
       rows.push(...this.colorRow("accentColor", S("optAccentColor")));
     }
-    const adv = [this.field(S("optIconColor"), this.seg("iconColor", SB.SCHEMA.iconColor.values, "iconColor_", { rerender: true, tooltips: true }), S("infoIconColor"))];
+    // The card is advanced as a whole: the color of the icons is a row of it, without a block “Advanced” of its own
+    rows.push(this.field(S("optIconColor"), this.seg("iconColor", SB.SCHEMA.iconColor.values, "iconColor_", { rerender: true, tooltips: true }), S("infoIconColor")));
     if (SB.setting("iconColor") === "custom") {
-      adv.push(...this.colorRow("iconColorCustom", S("optIconColorCustom")));
+      rows.push(...this.colorRow("iconColorCustom", S("optIconColorCustom")));
     }
     return this.featureCard({ title: S("secAccent"), info: S("infoAccent"), desc: S("cardAccent"), keys: ["accentMode", "accentColor", "iconColor", "iconColorCustom"] },
-      ...rows, this.advanced(adv));
+      ...rows);
   },
 
   // --- Tab “Groups” --------------------------------------------------------

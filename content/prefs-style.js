@@ -66,11 +66,18 @@ BetterTabs.PREFS_CSS = `
 #btabs-root .btabs-part-n { display: inline-block; min-width: 1em; margin-inline-end: 3px; font-variant-numeric: tabular-nums; opacity: .8; }
 
 /* ---- Live preview of the tab bar (WYSIWYG) --------------------------------- */
-/* Above the tabs of the settings (z-index 7): their shadow, which covers the gap below them, must not cover the top
-   line of the preview */
+/* Head zone (design system 1.7, kit 1.5.3): the preview is its last sticky element, directly below the tabs (above them,
+   z-index 7). The 12 px between tabs and preview are covered in the page color (square: the tabs end on it); a copy of
+   the card 6 px up covers its top corners. Below the card a band of 8 px in its shape, rounded at the bottom; outside
+   its lower corners scrolled content stays visible. While content lies below, a 1 px line follows the band (class
+   -stuck from Kit.stickyEdge()); the line of the tabs lies under the cover then. */
 #btabs-root .btabs-pv-sticky { position: sticky; top: var(--btabs-nav-h, 0px); z-index: 8; margin-bottom: 12px;
-  background: var(--btabs-page, var(--btabs-bg)); }
-#btabs-root .btabs-pv-card { margin-bottom: 0; overflow: visible; }
+  --btabs-band: var(--btabs-page, var(--btabs-bg)); }
+#btabs-root .btabs-pv-sticky::before { content: ""; position: absolute; left: -1px; right: -1px; bottom: 100%; height: 12px;
+  background: var(--btabs-band); pointer-events: none; }
+#btabs-root .btabs-pv-card { margin-bottom: 0; overflow: visible; box-shadow: 0 -6px 0 0 var(--btabs-band), 0 8px 0 0 var(--btabs-band); }
+#btabs-root .btabs-pv-sticky.btabs-stuck > .btabs-pv-card {
+  box-shadow: 0 -6px 0 0 var(--btabs-band), 0 8px 0 0 var(--btabs-band), 0 9px 0 0 var(--btabs-line); }
 #btabs-root .btabs-pv-card > .btabs-card-head { border-radius: 6px 6px 0 0; }
 #btabs-root .btabs-pv-wrap { position: relative; overflow: visible; padding: 0; }
 #btabs-root .btabs-pv-card .btabs-card-body > .btabs-hint { margin-top: 8px; }

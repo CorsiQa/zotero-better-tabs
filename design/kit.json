@@ -1,11 +1,11 @@
 {
   "source": "CorsiQa/better-for-zotero",
-  "commit": "ae2071b25681801bc7d18690532eb27d92b12946",
+  "commit": "06c7e94d9f79047ff01130abf5d92b0bdf1cda82",
   "files": {
-    "content/family-ui.js": "9ddd3deffd44610da838f1fd40053cf354cc4817e55e089771a6d6df930472f3",
-    "content/family-strings.js": "465de9bb70a598ece0dd5e72d0f6d4a201dbb7f3d7046edcf6df2fe4fcabcb36",
-    "design/family-strings.json": "5d9b396f96f75f590c797201b1aa5b2db8a8b4917672b3bd3e49072057175adf",
-    "design/tokens.json": "5fff7b60e4f900e90942b750dc328d944e6eedbe270a9d4c645d416a7a2b3320",
+    "content/family-ui.js": "9f756325a05084b97704fbd514ba9e0c330dab7d6740d7e8e44ac5455423bcec",
+    "content/family-strings.js": "e579b12fc388994af6de5ac564eef37921fa7617defad94e0158d67a6bf88052",
+    "design/family-strings.json": "3bac8d9a7947ea5ad151da77192b9301d2b1434b3badb3637fa7048ed4871c57",
+    "design/tokens.json": "9b28ed3c6119a753f5fc27535837ab3cbd70ed72a72a69387e5b29a7bf17b192",
     "design/family.json": "0c8f677dc221028d8dc7cd033425e2acc5542af516e920fd8acf232000ae203c",
     "scripts/sync-family-kit.mjs": "f9006a2d4a9d279ae4a877a481f1f71e0ffe59dfe4afb0042c7b9698c8bed9b0",
     "scripts/check-family-kit.mjs": "b3c3cda96dbd2a507306147130d5d3e477b853af5a75a5dd8ad8699347e659f9"

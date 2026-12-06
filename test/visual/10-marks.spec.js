@@ -134,6 +134,30 @@ describe("Pictures of the tab bar", function () {
       await sleep(500);
       await shot("33-settings-look", full, pw, 1);
     }
+    // Head zone: tabs and preview over scrolled content, and a page without preview at its top
+    const scroller = SB().Prefs.current.findScroller();
+    SB().Prefs.current.showTab("tabs");
+    await sleep(600);
+    if (scroller) {
+      scroller.scrollTop = 0;
+      await sleep(300);
+      await shot("34-settings-tabs-top", full, pw, 1);
+      scroller.scrollTop = 260;
+      await sleep(600);
+      await shot("35-settings-tabs-scrolled", full, pw, 1);
+    }
+    SB().Prefs.current.showTab("about");
+    await sleep(600);
+    if (scroller) {
+      scroller.scrollTop = 0;
+      await sleep(400);
+    }
+    await shot("36-settings-about-top", full, pw, 1);
+    if (scroller) {
+      scroller.scrollTop = 120;
+      await sleep(500);
+      await shot("37-settings-about-scrolled", full, pw, 1);
+    }
     pw.close();
     await SB().Store.setSettings({ uiAdvanced: false });
   });
@@ -161,5 +185,20 @@ describe("Pictures of the tab bar", function () {
     await sleep(2500);
     await shot("41-preview-between-pages", r());
     tip.remove();
+    // The whole tooltip enlarged after a few lines of scrolling
+    await SB().Store.setSettings({ hoverPreviewGrow: "1.5", previewWithTooltip: true, instantTooltip: true, tooltipEnabled: true });
+    const t = SB().TabsAPI.tabsForBar(win()).find(x => x.id === doc.id);
+    const node = bar().strip.querySelector(`.tab[data-id="${doc.id}"]`);
+    await bar().showTipWithPreview(node, t, null, "below");
+    const tip2 = await waitFor(() => bar().tip, "the tooltip");
+    const sc = await waitFor(() => tip2.querySelector(".btabs-hps-scroll"), "its pages");
+    await sleep(800);
+    await shot("42-tooltip-normal", { left: 0, top: 0, width: Math.min(win().innerWidth, 900), height: Math.min(win().innerHeight, 700) });
+    sc.scrollTop = sc.querySelector(".btabs-hps-page").offsetHeight * 0.6;
+    sc.dispatchEvent(new (win().WheelEvent)("wheel", { deltaY: 3, deltaMode: 1, bubbles: true, clientX: tip2.getBoundingClientRect().left + 40 }));
+    await sleep(1500);
+    await shot("43-tooltip-enlarged", { left: 0, top: 0, width: Math.min(win().innerWidth, 900), height: Math.min(win().innerHeight, 700) });
+    bar().hideTip();
+    await SB().Store.setSettings({ hoverPreviewGrow: "off" });
   });
 });
