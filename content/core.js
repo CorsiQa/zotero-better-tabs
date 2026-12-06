@@ -375,11 +375,23 @@ var BetterTabs = {
     ["auto", null],
     ["en", "English", "en-US"],
     ["de", "Deutsch", "de-DE"],
+    ["es", "Español", "es-ES"],
+    ["fr", "Français", "fr-FR"],
+    ["it", "Italiano", "it-IT"],
+    ["ja", "日本語", "ja-JP"],
+    ["pl", "Polski", "pl-PL"],
+    ["pt", "Português", "pt-BR"],
+    ["ru", "Русский", "ru-RU"],
+    ["zh", "简体中文", "zh-CN"],
+    ["zh-TW", "繁體中文", "zh-TW"],
   ],
 
-  /** Map a Zotero locale (e.g. "de-AT") to a plugin language. */
+  /** Map a Zotero locale (e.g. "de-AT") to a plugin language (as in Better Annotations). */
   mapLocale(locale) {
     const l = String(locale || "en").replace("_", "-").toLowerCase();
+    if (/^zh-(tw|hk|mo|hant)/.test(l)) {
+      return "zh-TW";
+    }
     return l.split("-")[0];
   },
 

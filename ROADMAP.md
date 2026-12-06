@@ -1,6 +1,6 @@
 # Roadmap Better Tabs
 
-Verbindliche Funktionsliste mit Status, Kategorie (Ort in den Einstellungen) und Standardwert nach der Installation. Sie wird bei jeder Änderung aktualisiert. Stand: 06.12.2026 (vierunddreißigste Iteration: Designsystem 1.8, Kit 1.6.0).
+Verbindliche Funktionsliste mit Status, Kategorie (Ort in den Einstellungen) und Standardwert nach der Installation. Sie wird bei jeder Änderung aktualisiert. Stand: 06.12.2026 (fünfunddreißigste Iteration: Über-Text, neun weitere Sprachen; bereit für 1.0.0-beta.1).
 
 ## Rahmen
 
@@ -84,6 +84,8 @@ Die Vorschau (WYSIWYG) zeigt alle visuellen Einstellungen sofort und bewegt sich
 Änderung vom 06.12.2026 (dreiunddreißigste Iteration, abgestimmt): Akzentfarbe wieder standardmäßig Zotero-Blau, Zotero-Blau zuerst, Karte „Farben“ erweitert (Designsystem 1.6). Kit 1.5.3 mit Kopfzone (Band und Linie unter Tabs bzw. Vorschau). „Beim Scrollen vergrößern“ skaliert den ganzen Tooltip nach ein paar Zeilen, verkleinert ihn im oberen Viertel der ersten Seite wieder und vergrößert nicht, wenn er nicht ins Fenster passt. Tooltip und Vorschau sind kein Bereich zum Ziehen des Fensters mehr. Geprüft mit Zotero 10.0.10.
 
 Änderung vom 06.12.2026 (vierunddreißigste Iteration, auf Wunsch): „Beim Scrollen vergrößern“ vergrößert nur die Vorschau, der Tooltip wird nach rechts breiter, Text und Seitenzahl behalten ihre Größe. Neue Standards: Scrollen in der Vorschau an, Beschriftung „Autoren und Jahr“ (zuerst in der Auswahl), flexible Tabs schmaler (180 px bei normaler Größe, bisher 220 px), Animationen 160 ms (Designsystem 1.8, gespeicherte 120 und 200 ms folgen). Aufklappen beim Hovern dauert so lange wie das Ein- und Ausklappen von Gruppen. Der Bibliotheks-Tab klappt immer bis zum ganzen Pfad auf. Karte „Zurücksetzen“ mit den Texten der Familie; Fenstergröße der Einstellungen über das Kit.
+
+Änderung vom 06.12.2026 (fünfunddreißigste Iteration, auf Wunsch): Text unter „Über“ vervollständigt, neue Kurzbeschreibung im Kopf (auch in der Familie). Neun weitere Sprachen wie bei Better Annotations (S1). Release-Version 1.0.0-beta.1.
 
 ## Optionen: Standardwert und Ebene
 
@@ -346,6 +348,7 @@ Alle Einstellungen in der Reihenfolge der Einstellungsseite. Die Tabelle erzeugt
 | E2 | Zurücksetzen auf Standard je Karte (↺ im Kartenkopf, sichtbar bei geänderten Werten) und je Reiter (Button am Ende des Reiters) | alle Reiter | – | F1 | S | niedrig | im Test |
 | F7 | Karte „Weitere Plugins“ unter „Über“: die anderen Plugins der Familie „Better for Zotero“ als Kacheln mit Logo, Name, einer Zeile, drei kurzen Punkten und einem Button zur Seite; noch nicht veröffentlichte Plugins ausgegraut mit „Bald verfügbar“, installierte mit „Installiert“ (Better Annotations, Better Reader) | Über | – | F1 | S | niedrig | im Test |
 | E3 | Karte „Menüs“ unter Allgemein: jeder Eintrag von Better Tabs in Zoteros Menüs einzeln abschaltbar (Kontextmenü eines Tabs: Anheften, Neue Gruppe, Zu Gruppe hinzufügen, Aus Gruppe entfernen, Markierte schließen, Rückgängig, Vorschau festlegen/zurücksetzen; Kontextmenü einer Sammlung: Alle öffnen, Als Gruppe öffnen; Menü „Ansicht“: Aktionen, Einstellungen). Trennlinien erscheinen nur, solange ein Eintrag ihres Teils erscheint | Allgemein | alle an | F2, A1, O9 | S | niedrig | im Test |
+| S1 | Sprachen wie bei Better Annotations: Englisch, Deutsch, Spanisch, Französisch, Italienisch, Japanisch, Polnisch, Portugiesisch (Brasilien), Russisch, Chinesisch (vereinfacht und traditionell); Sprache folgt Zotero oder der Auswahl unter Allgemein; APA-7-Beschriftungen mit „und“, „et al.“ und „o. J.“ der jeweiligen Sprache. Übersetzungen von Claude, Prüfung durch Muttersprachler offen | Allgemein | Sprache von Zotero | F1 | M | niedrig | im Test |
 | L1 | Logo von Better Tabs im Designsystem „Better for Zotero“: Bauplan der Familie (Karte 80 × 76, Motiv in Palettenfarben, Badge r 13 bei 72/70 mit Ring, Weiß auf dem Badge mindestens 3 : 1, Kleinfassung für 16 bis 24 px); Motiv eine Tableiste über dem Dokument (angepinnter Tab grün, aktiver Tab in gelber Gruppe, Tab in blauer Gruppe), Badge Teal #01A890 mit Plus. Dazu Logo von Better Reader nach dem Bauplan (Lupe als Badge, Signature-Farbe Reader Amber), eine Logo-Gruppe je Plugin, Schriftzüge, Social-Preview, family.json für die Karte „Weitere Plugins“ (scripts/sync-family.mjs) | – | – | F7 | S | niedrig | fertig (01.12.) |
 
 ## Ideen ohne Termin

@@ -4,7 +4,7 @@
 
 BetterTabs.STRINGS.en = {
   "pluginName": "Better Tabs",
-  "tagline": "Groups, pinned tabs and a better tab bar for Zotero.",
+  "tagline": "Tab groups, pinned tabs, previews and a searchable tab overview for Zotero.",
   "optRestartHint": "The name of this settings page changes after restarting Zotero.",
   "saveError": "Saving failed: {msg}",
   "dlgCancel": "Cancel",
@@ -24,7 +24,7 @@ BetterTabs.STRINGS.en = {
   "tabAbout": "About",
 
   "secAbout": "About Better Tabs",
-  "aboutText": "Better Tabs changes the basic settings of Zotero's tabs and adds functions that you can turn on one by one: groups of tabs with colors and names, pinned tabs, a vertical list for collapsed groups, the tab overview (number of open tabs, a list with search and actions for all tabs), saved groups and automatic grouping.\n\nThis version is a development version. Functions marked “Planned” keep their settings but have no effect yet.",
+  "aboutText": "Better Tabs replaces Zotero's tab bar with a tab bar of its own in Zotero's look. Tabs show authors and year or parts of your choice, fit their width to the room and can be pinned. Groups gather tabs under a color and a name; they collapse, can be pinned and saved, and on request form by themselves by collection, tag or annotation color.\n\nOn hover, tooltips show the details of a tab and a preview of the document, one you can scroll through if you like. A collapsed group opens the list of its tabs. The button with the number of open tabs opens an overview with search, sorting and filters, workspaces and the recently closed tabs.\n\nAlso included: reading progress in the tab, selecting several tabs, tab bars in document windows, keyboard shortcuts, undo and a live preview of all settings. Additional functions are turned on and off one by one; fine settings that are rarely needed are under “Advanced”. Under “General” you can switch back to Zotero's tab bar at any time.",
   "aboutCompat": "Works with Zotero {min} to {max}",
   "aboutLicense": "License: {license}",
   "aboutAuthor": "Developed by {author}",
@@ -78,7 +78,7 @@ BetterTabs.STRINGS.en = {
   "pvGroupReading": "Reading list",
 
   "secLabels": "Labels",
-  "infoLabels": "“As in Zotero” uses the setting Zotero offers for tab titles. “Parts” joins fields of the item in the order you choose. “Citation” shows authors and year after APA 7: one author, two authors joined with “&”, three or more as “et al.”.",
+  "infoLabels": "“Authors and Year” shows authors and year after APA 7: one author, two authors joined with “and”, three or more as the first with “et al.”. “As in Zotero” uses the setting Zotero offers for tab titles. “Parts” joins fields of the item in the order you choose.",
   "cardLabels": "What the text of a document tab shows.",
   "optTitleFormat": "Label:",
   "fmt_zotero": "As in Zotero",
@@ -105,7 +105,7 @@ BetterTabs.STRINGS.en = {
   "secLayout": "Layout",
   "cardLayout": "Position of the tabs and lines in the tab bar.",
   "subAdvanced": "Advanced",
-  "infoSubAdvanced": "Fine values and rare variants. The defaults suit most cases. A later version shows this block only while “Show advanced settings” is on.",
+  "infoSubAdvanced": "Fine values and rare variants. The defaults suit most cases. The block appears while “Show advanced settings” is on.",
   "secUndo": "Undo",
   "cardUndo": "How many actions on groups and pinned tabs can be undone.",
   "optTabAlign": "Tabs:",
@@ -467,7 +467,7 @@ BetterTabs.STRINGS.en = {
   "infoPinActiveMark": "Highlights the pinned group whose tab is open. The open tab itself shows its group as set under Look → Tab shown alone.",
   "secGroupBehavior": "Groups",
   "cardGroupBehavior": "Groups on or off, how they are made and how they move.",
-  "infoGroupIcon": "The icon stands in the group tab before the name, in the square of a pinned group and in its unfolded tab. “Off” removes it from the group tab; pinned groups and lists then show the stack. The library keeps its folder. With the marking “Group icon in the group color” it is colored, otherwise gray like the icon of a document.",
+  "infoGroupIcon": "The icon stands in the group tab before the name, in the square of a pinned group and in its unfolded tab. “Off” removes it from the group tab and from the square of a pinned group that shows the icon; lists keep the stack. The library keeps its folder. With the marking “Group icon in the group color” it is colored, otherwise gray like the icon of a document.",
   "optGroupIcon": "Icon:",
   "gicon_stack": "Stack",
   "gicon_stackTip": "Two sheets, one behind the other",
@@ -481,7 +481,7 @@ BetterTabs.STRINGS.en = {
   "gicon_folderTip": "As Zotero's collections and the library",
   "style_same": "Same as expanded",
   "gicon_off": "Off",
-  "gicon_offTip": "No icon before the name. Pinned groups and lists keep the stack.",
+  "gicon_offTip": "No icon before the name and in the square of a pinned group. Lists keep the stack.",
   "infoHeadStyleCollapsed": "By default a collapsed group tab looks like an expanded one. Choose a style of its own to tell collapsed groups apart at a glance.",
   "optGroupCount": "Number of tabs:",
   "palCustom": "Custom",

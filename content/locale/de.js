@@ -4,7 +4,7 @@
 
 BetterTabs.STRINGS.de = {
   "pluginName": "Better Tabs",
-  "tagline": "Gruppen, angepinnte Tabs und eine bessere Tableiste für Zotero.",
+  "tagline": "Tab-Gruppen, angepinnte Tabs, Vorschauen und eine durchsuchbare Tab-Übersicht für Zotero.",
   "optRestartHint": "Der Name dieser Einstellungsseite ändert sich nach dem Neustart von Zotero.",
   "saveError": "Speichern fehlgeschlagen: {msg}",
   "dlgCancel": "Abbrechen",
@@ -24,7 +24,7 @@ BetterTabs.STRINGS.de = {
   "tabAbout": "Über",
 
   "secAbout": "Über Better Tabs",
-  "aboutText": "Better Tabs ändert Grundeinstellungen der Tabs von Zotero und ergänzt Funktionen, die du einzeln einschaltest: Gruppen von Tabs mit Farben und Namen, angepinnte Tabs, eine vertikale Liste für eingeklappte Gruppen, die Tab-Übersicht (Zahl der offenen Tabs, Liste mit Suche und Aktionen für alle Tabs), gespeicherte Gruppen und automatisches Gruppieren.\n\nDiese Version ist eine Entwicklungsversion. Funktionen mit dem Hinweis „Geplant“ behalten ihre Einstellungen, wirken aber noch nicht.",
+  "aboutText": "Better Tabs ersetzt die Tableiste von Zotero durch eine eigene Tableiste im Aussehen von Zotero. Tabs zeigen Autoren und Jahr oder Bausteine deiner Wahl, passen ihre Breite dem Platz an und lassen sich anpinnen. Gruppen fassen Tabs mit Farbe und Namen zusammen; sie klappen ein, lassen sich anpinnen und speichern und entstehen auf Wunsch automatisch nach Sammlung, Tag oder Annotationsfarbe.\n\nBeim Hovern zeigen Tooltips die Angaben eines Tabs und eine Vorschau des Dokuments, auf Wunsch zum Durchscrollen. Eine eingeklappte Gruppe öffnet die Liste ihrer Tabs. Der Button mit der Zahl der offenen Tabs öffnet eine Übersicht mit Suche, Sortieren und Filtern, Arbeitsbereichen und den zuletzt geschlossenen Tabs.\n\nAußerdem: Lesefortschritt im Tab, Mehrfachauswahl, Tableisten in Dokumentfenstern, Tastenkürzel, Rückgängig und eine Live-Vorschau aller Einstellungen. Zusatzfunktionen schaltest du einzeln ein und aus, selten gebrauchte Feineinstellungen stehen unter „Erweitert“. Unter „Allgemein“ wechselst du jederzeit zur Tableiste von Zotero zurück.",
   "aboutCompat": "Läuft mit Zotero {min} bis {max}",
   "aboutLicense": "Lizenz: {license}",
   "aboutAuthor": "Entwickelt von {author}",
@@ -78,7 +78,7 @@ BetterTabs.STRINGS.de = {
   "pvGroupReading": "Leseliste",
 
   "secLabels": "Beschriftung",
-  "infoLabels": "„Wie in Zotero“ verwendet die Einstellung, die Zotero für Tab-Titel anbietet. „Bausteine“ setzt Felder des Eintrags in der gewählten Reihenfolge zusammen. „Zitation“ zeigt Autoren und Jahr nach APA 7: ein Autor, zwei Autoren mit „&“, ab drei Autoren „et al.“.",
+  "infoLabels": "„Autoren und Jahr“ zeigt Autoren und Jahr nach APA 7: einen Autor, zwei Autoren mit „und“, ab drei Autoren den ersten mit „et al.“. „Wie in Zotero“ verwendet die Einstellung, die Zotero für Tab-Titel anbietet. „Bausteine“ setzt Felder des Eintrags in der gewählten Reihenfolge zusammen.",
   "cardLabels": "Was der Text eines Dokument-Tabs zeigt.",
   "optTitleFormat": "Beschriftung:",
   "fmt_zotero": "Wie in Zotero",
@@ -105,7 +105,7 @@ BetterTabs.STRINGS.de = {
   "secLayout": "Anordnung",
   "cardLayout": "Position der Tabs und Linien in der Tableiste.",
   "subAdvanced": "Erweitert",
-  "infoSubAdvanced": "Feinwerte und seltene Varianten. Die Standardwerte passen für die meisten Fälle. Eine spätere Version zeigt diesen Bereich nur, wenn „Erweiterte Einstellungen anzeigen“ eingeschaltet ist.",
+  "infoSubAdvanced": "Feinwerte und seltene Varianten. Die Standardwerte passen für die meisten Fälle. Der Bereich erscheint, solange „Erweiterte Einstellungen anzeigen“ eingeschaltet ist.",
   "secUndo": "Rückgängig",
   "cardUndo": "Wie viele Aktionen an Gruppen und angepinnten Tabs sich rückgängig machen lassen.",
   "optTabAlign": "Tabs:",
@@ -467,7 +467,7 @@ BetterTabs.STRINGS.de = {
   "infoPinActiveMark": "Hebt die angepinnte Gruppe hervor, deren Tab offen ist. Der offene Tab selbst zeigt seine Gruppe, wie unter Darstellung → Einzeln gezeigter Tab eingestellt.",
   "secGroupBehavior": "Gruppen",
   "cardGroupBehavior": "Gruppen ein- und ausschalten, wie sie entstehen und sich bewegen.",
-  "infoGroupIcon": "Das Symbol steht im Gruppen-Tab vor dem Namen, im Quadrat einer angepinnten Gruppe und in ihrem aufgeklappten Tab. „Aus“ entfernt es aus dem Gruppen-Tab; angepinnte Gruppen und Listen zeigen dann den Stapel. Die Bibliothek behält ihren Ordner. Mit der Kennzeichnung „Gruppensymbol in der Gruppenfarbe“ ist es farbig, sonst grau wie das Symbol eines Dokuments.",
+  "infoGroupIcon": "Das Symbol steht im Gruppen-Tab vor dem Namen, im Quadrat einer angepinnten Gruppe und in ihrem aufgeklappten Tab. „Aus“ entfernt es aus dem Gruppen-Tab und aus dem Quadrat einer angepinnten Gruppe, das das Symbol zeigt; Listen zeigen weiterhin den Stapel. Die Bibliothek behält ihren Ordner. Mit der Kennzeichnung „Gruppensymbol in der Gruppenfarbe“ ist es farbig, sonst grau wie das Symbol eines Dokuments.",
   "optGroupIcon": "Symbol:",
   "gicon_stack": "Stapel",
   "gicon_stackTip": "Zwei Blätter übereinander",
@@ -481,7 +481,7 @@ BetterTabs.STRINGS.de = {
   "gicon_folderTip": "Wie Zoteros Sammlungen und die Bibliothek",
   "style_same": "Wie ausgeklappt",
   "gicon_off": "Aus",
-  "gicon_offTip": "Kein Symbol vor dem Namen. Angepinnte Gruppen und Listen zeigen weiterhin den Stapel.",
+  "gicon_offTip": "Kein Symbol vor dem Namen und im Quadrat einer angepinnten Gruppe. Listen zeigen weiterhin den Stapel.",
   "infoHeadStyleCollapsed": "Standardmäßig sieht ein eingeklappter Gruppen-Tab aus wie ein ausgeklappter. Wähle eine eigene Kennzeichnung, um eingeklappte Gruppen auf einen Blick zu unterscheiden.",
   "optGroupCount": "Anzahl der Tabs:",
   "palCustom": "Eigene",

@@ -30,7 +30,8 @@ async function startup({ id, version, rootURI }, reason) {
     for (const file of ["design-tokens", "family-ui", "family-strings"]) {
       Services.scriptloader.loadSubScript(rootURI + "content/" + file + ".js");
     }
-    for (const lang of ["en", "de"]) {
+    // The languages of Better Annotations (decision of 2026-12-06)
+    for (const lang of ["en", "de", "es", "fr", "it", "ja", "pl", "pt", "ru", "zh", "zh-TW"]) {
       try {
         Services.scriptloader.loadSubScript(rootURI + "content/locale/" + lang + ".js");
       }
