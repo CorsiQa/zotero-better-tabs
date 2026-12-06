@@ -1,10 +1,10 @@
 # Roadmap Better Tabs
 
-Verbindliche Funktionsliste mit Status, Kategorie (Ort in den Einstellungen) und Standardwert nach der Installation. Sie wird bei jeder Änderung aktualisiert. Stand: 03.12.2026 (einunddreißigste Iteration: Abgleich mit dem Designsystem „Better for Zotero“).
+Verbindliche Funktionsliste mit Status, Kategorie (Ort in den Einstellungen) und Standardwert nach der Installation. Sie wird bei jeder Änderung aktualisiert. Stand: 06.12.2026 (dreiunddreißigste Iteration: Designsystem 1.7, Kit 1.5.3).
 
 ## Rahmen
 
-- Zielversionen: Zotero 10 (getestet mit 10.0.8 unter Windows) und Zotero 11 (in der Beta; jede Funktion nutzt dort Zoteros eigene Funktionen, wo es sie gibt). Zotero 7 bis 9 werden nicht unterstützt (Entscheidung vom 21.11.2026).
+- Zielversionen: Zotero 10 (getestet mit 10.0.8 unter Windows, automatisch mit 10.0.10 unter Windows und Linux) und Zotero 11 (in der Beta; jede Funktion nutzt dort Zoteros eigene Funktionen, wo es sie gibt). Zotero 7 bis 9 werden nicht unterstützt (Entscheidung vom 21.11.2026).
 - Plattformen: Windows, macOS, Linux.
 - Version: wie bei Better Annotations, Semantic Versioning ab 1.0.0-beta.1. Die Version steigt nur auf Anweisung.
 - Eine Iteration umfasst einen Funktionsblock (eine Zeile oder eine zusammengehörige Gruppe von Zeilen).
