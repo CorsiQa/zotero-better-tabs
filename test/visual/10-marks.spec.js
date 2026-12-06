@@ -202,7 +202,7 @@ describe("Pictures of the tab bar", function () {
     sc.scrollTop = sc.querySelector(".btabs-hps-page").offsetHeight * 0.6;
     sc.dispatchEvent(new (win().WheelEvent)("wheel", { deltaY: 3, deltaMode: 1, bubbles: true, clientX: tip2.getBoundingClientRect().left + 40 }));
     await sleep(1500);
-    note("tooltip transform: " + tip2.style.transform);
+    note("preview width: " + tip2.querySelector(".btabs-hps").offsetWidth);
     await shot("43-tooltip-enlarged", around());
     bar().hideTip();
     await SB().Store.setSettings({ hoverPreviewGrow: "off" });

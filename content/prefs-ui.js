@@ -858,7 +858,8 @@ BetterTabs.PaneController = class {
     this.injectStyle();
     this.render();
     // After the first layout: room for the whole width of the page and three quarters of the screen's height
-    this.fitWhenShown();
+    // Size of the window: the kit's rule for all plugins (design system 1.8), once per settings window
+    this.win.requestAnimationFrame(() => this.SB.Kit.fitSettingsWindow(this.root));
     this._unlisten = this.Store.onChange(what => this.onStoreChange(what));
     this._unlistenUpdates = this.SB.Updates.onChange(() => this.updateBadge());
     this._unlistenConflicts = this.SB.Conflicts.onChange(() => this.renderConflictWarning());
@@ -890,66 +891,6 @@ BetterTabs.PaneController = class {
       stop();
     }
     this._edges = [];
-  }
-
-  /**
-   * Zotero's settings window, when it shows Better Tabs: as wide as the
-   * page of Better Tabs at its full width (the root's max-width beside
-   * Zotero's list of panes) and at least two thirds of the screen high,
-   * within the screen. Never smaller than it is; a maximized window stays.
-   */
-  /** Fits the window once, when the page is shown for the first time (not while Zotero only preloads it). */
-  fitWhenShown() {
-    const shown = () => this.root.isConnected && this.root.getClientRects().length > 0;
-    const fit = () => this.win.requestAnimationFrame(() => this.win.setTimeout(() => this.fitWindow(), 0));
-    if (shown()) {
-      fit();
-      return;
-    }
-    const onShowing = (e) => {
-      if (e.target && e.target.contains && e.target.contains(this.root)) {
-        this.win.removeEventListener("showing", onShowing, true);
-        fit();
-      }
-    };
-    // Capture: “showing” does not bubble
-    this.win.addEventListener("showing", onShowing, true);
-  }
-
-  fitWindow() {
-    const win = this.win;
-    try {
-      if (!this.root.isConnected || !this.root.getClientRects().length
-        || win.windowState === win.STATE_MAXIMIZED || win.windowState === win.STATE_FULLSCREEN) {
-        return;
-      }
-      const r = this.root.getBoundingClientRect();
-      const maxW = this.pageMaxWidth();
-      // Room right of the page: padding of Zotero's pane and the scrollbar
-      const right = Math.max(24, win.innerWidth - r.right);
-      const needInner = Math.ceil(r.left + maxW + right);
-      const scr = win.screen;
-      const availW = scr.availWidth;
-      const availH = scr.availHeight;
-      const w = Math.max(win.outerWidth, Math.min(availW, needInner + (win.outerWidth - win.innerWidth)));
-      // Always three quarters of the screen's height
-      const h = Math.min(availH, Math.round(availH * 3 / 4));
-      if (w === win.outerWidth && h === win.outerHeight) {
-        return;
-      }
-      win.resizeTo(w, h);
-      // Keep the window on the screen
-      const left = scr.availLeft || 0;
-      const top = scr.availTop || 0;
-      const x = Math.max(left, Math.min(win.screenX, left + availW - w));
-      const y = Math.max(top, Math.min(win.screenY, top + availH - h));
-      if (x !== win.screenX || y !== win.screenY) {
-        win.moveTo(x, y);
-      }
-    }
-    catch (e) {
-      this.SB.logError(e);
-    }
   }
 
   /**

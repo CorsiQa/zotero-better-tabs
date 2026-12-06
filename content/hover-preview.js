@@ -445,20 +445,18 @@ BetterTabs.HoverPreview = class {
 .btabs-tip-live[data-btabs-place="right"]::before, .btabs-hp-live[data-btabs-place="right"]::before { top: 0; bottom: 0; right: 100%; width: 12px; }
 .btabs-tip-live[data-btabs-place="left"]::before, .btabs-hp-live[data-btabs-place="left"]::before { top: 0; bottom: 0; left: 100%; width: 12px; }
 .btabs-hp-fig.btabs-hps { background: var(--fill-quinary, #e8e8e8); }
-/* “Enlarge when scrolling”: the whole tooltip (title, preview, page number) grows and shrinks as one, animated */
-.btabs-tip.btabs-tip-live { transition: transform var(--btabs-anim, 200ms) ease-out; }
-.btabs-hp.btabs-hp-live { transition: opacity .12s ease-out, transform var(--btabs-anim, 200ms) ease-out; }
-:root.btabs-still .btabs-tip.btabs-tip-live, :root.btabs-still .btabs-hp.btabs-hp-live { transition: none; }
 .btabs-hps-scroll { position: absolute; inset: 0; overflow-x: hidden; overflow-y: scroll; scrollbar-width: none; overscroll-behavior: contain; }
 .btabs-hps-track { position: relative; }
 .btabs-hps-page { position: absolute; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.08); overflow: hidden; } /* design-allow: white paper of a PDF page */
 .btabs-hps-page > img { display: block; width: 100%; height: auto; }
 .btabs-hps-page.btabs-hps-wait { background: #fff linear-gradient(var(--fill-quinary, rgba(127,127,127,.12)), var(--fill-quinary, rgba(127,127,127,.12))); } /* design-allow: white paper of a PDF page */
-/* Number of the page: centered in a square of 18 px; numbers with more digits widen it to a rounded box */
-.btabs-hps-no { position: absolute; left: 6px; bottom: 6px; z-index: 1; display: flex; align-items: center; justify-content: center;
-  box-sizing: border-box; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 5px; font: message-box; font-size: 11px;
-  line-height: 1; text-align: center; color: var(--fill-secondary, #666); background: color-mix(in srgb, var(--fill-primary, #000) 9%, var(--material-button, #fff));
-  pointer-events: none; font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* Number of the page: in a square of 18 px; numbers with more digits widen it to a rounded box. The digits are centered
+   by their drawn shape (measured, see inkCenter), not by the box of the font, which differs between systems. */
+.btabs-hps-no { position: absolute; left: 6px; bottom: 6px; z-index: 1; display: block;
+  box-sizing: border-box; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 5px; font: message-box; font-size: 11px;
+  line-height: 18px; text-align: center; color: var(--fill-secondary, #666); background: color-mix(in srgb, var(--fill-primary, #000) 9%, var(--material-button, #fff));
+  pointer-events: none; white-space: nowrap; }
+.btabs-hps-no > span { display: inline-block; }
 .btabs-hp { position: fixed; z-index: 2147483646; pointer-events: none; box-sizing: border-box; padding: 5px; border-radius: 8px; -moz-window-dragging: no-drag;
   background-color: Canvas; background-image: linear-gradient(var(--material-menu, Canvas), var(--material-menu, Canvas));
   border: var(--material-border-quarternary, 1px solid rgba(127,127,127,.35)); box-shadow: var(--btabs-shadow-float);
@@ -539,17 +537,17 @@ BetterTabs.HoverPreview = class {
     const win = bar.win;
     const GAP = 8;
     const itemID = SB.DocumentAPI.pdfItem && this.itemOf(pic);
-    // Every page as wide as the frame, so that it is seen whole
-    const pageW = w;
-    const frameH = h;
-    // Pictures in a higher resolution once the preview has grown (it is scaled as a whole)
+    // Every page as wide as the frame, so that it is seen whole (wider while the preview is enlarged)
+    let pageW = w;
+    let frameH = h;
+    // Pictures in a higher resolution once the preview has grown
     let sharp = false;
     const left = 0;
     let start = 0;
     const fromTitle = SB.setting("hoverPreviewSize") === "custom" && !pic.custom;
     const P = pic.custom ? pic.custom.pageIndex || 0 : pic.pageIndex || 0;
     const pages = []; // { el, h, img, state }
-    const est = pageW * (pic.ratio || 1.414);
+    let est = pageW * (pic.ratio || 1.414);
     const scroller = bar.h("div", "btabs-hps-scroll");
     const track = bar.h("div", "btabs-hps-track");
     scroller.append(track);
@@ -647,7 +645,7 @@ BetterTabs.HoverPreview = class {
           mid = i;
         }
       });
-      no && (no.textContent = String(mid + 1));
+      no && this.pageNumber(no, mid + 1);
     };
     SB.Previews.pageCount(itemID).then((n) => {
       if (n > 0) {
@@ -672,11 +670,62 @@ BetterTabs.HoverPreview = class {
       const LINE = 18;
       let grown = false;
       let wheel = 0;
-      let pointerX = null;
+      let k = 1; // current factor of the size
+      let anim = null;
+      let base = null; // place and size of the box at factor 1
       const quarter = () => (pages[0] ? pages[0].h : est) * 0.25;
+      // The pages, the frame and the box at factor k; the box keeps its left edge unless the window ends first
+      const apply = (next, box, ratio) => {
+        const q = next / k;
+        k = next;
+        pageW = Math.round(w * k);
+        frameH = Math.round(h * k);
+        est *= q;
+        for (const p of pages) {
+          p.h *= q;
+          p.el.style.width = pageW + "px";
+        }
+        layout();
+        scroller.scrollTop = ratio * track.offsetHeight;
+        fig.style.width = pageW + "px";
+        fig.style.height = frameH + "px";
+        if (box.classList.contains("btabs-tip")) {
+          box.style.setProperty("--btabs-hp-w", pageW + "px");
+        }
+        const dw = pageW - w;
+        const dh = frameH - h;
+        const M = 4;
+        box.style.left = Math.max(M, Math.min(base.left, win.innerWidth - M - (base.width + dw))) + "px";
+        box.style.top = Math.max(M, Math.min(base.top, win.innerHeight - M - (base.height + dh))) + "px";
+      };
+      // Animated change of the factor, with the duration of the animations
+      const animate = (box, to) => {
+        anim && win.cancelAnimationFrame(anim.id);
+        const from = k;
+        const ratio = scroller.scrollTop / Math.max(1, track.offsetHeight);
+        const ms = bar.animationsOn() ? Number(SB.setting("animationDuration")) || 0 : 0;
+        if (!ms) {
+          apply(to, box, ratio);
+          return;
+        }
+        const t0 = win.performance.now();
+        const step = (now) => {
+          const t = Math.min(1, (now - t0) / ms);
+          const e = 1 - Math.pow(1 - t, 3);
+          apply(from + (to - from) * e, box, ratio);
+          if (t < 1 && scroller.isConnected) {
+            anim = { id: win.requestAnimationFrame(step) };
+          }
+          else {
+            anim = null;
+            update();
+          }
+        };
+        anim = { id: win.requestAnimationFrame(step) };
+      };
       const check = () => {
         const box = fig.closest(".btabs-tip, .btabs-hp");
-        if (!box || !scroller.isConnected) {
+        if (!box || !scroller.isConnected || anim) {
           return;
         }
         const top = scroller.scrollTop;
@@ -684,30 +733,34 @@ BetterTabs.HoverPreview = class {
           if (top <= quarter()) {
             grown = false;
             wheel = 0;
-            this.scaleBox(box, 1);
+            // A pointer that ends up outside does not close it; its next movement decides
+            box.btabsShrinkUntil = Date.now() + (Number(SB.setting("animationDuration")) || 0) + 150;
+            animate(box, 1);
           }
           return;
         }
         if (wheel >= 3 * LINE && top > quarter()) {
           wheel = 0;
-          if (!this.scaleBox(box, factor, pointerX)) {
+          // Size at factor 1, and whether the larger box fits into the window at all
+          base = { left: parseFloat(box.style.left) || 0, top: parseFloat(box.style.top) || 0, width: box.offsetWidth, height: box.offsetHeight };
+          const M = 4;
+          if (base.width + w * (factor - 1) > win.innerWidth - 2 * M || base.height + h * (factor - 1) > win.innerHeight - 2 * M) {
             return;
           }
           grown = true;
           if (!sharp) {
             sharp = true;
-            px = Math.round(pageW * factor * (win.devicePixelRatio || 1));
+            px = Math.round(w * factor * (win.devicePixelRatio || 1));
             for (const p of pages) {
               if (p.state === "done" || p.state === "loading") {
                 p.state = "new";
               }
             }
-            update();
           }
+          animate(box, factor);
         }
       };
       scroller.addEventListener("wheel", (e) => {
-        pointerX = e.clientX;
         wheel += Math.abs(e.deltaY) * (e.deltaMode === 1 ? LINE : e.deltaMode === 2 ? frameH : 1);
         check();
       }, { passive: true });
@@ -726,36 +779,54 @@ BetterTabs.HoverPreview = class {
     fig.btabsLive = true;
   }
 
+  /** Shows n in the box of the page number, centered by the drawn shape of its digits. */
+  pageNumber(no, n) {
+    const text = String(n);
+    if (no.btabsText === text) {
+      return;
+    }
+    no.btabsText = text;
+    const span = no.firstChild || no.appendChild(this.bar.h("span"));
+    span.textContent = text;
+    const [dx, dy] = this.inkCenter(span, text, 18);
+    span.style.transform = dx || dy ? `translate(${dx}px, ${dy}px)` : "";
+  }
+
   /**
-   * “Enlarge when scrolling”: scales the tooltip or the preview as a whole (factor 1: back to its size). It grows from
-   * its top edge and around the pointer horizontally, and moves only as far as needed to stay in the window. Returns
-   * false if it would not fit into the window at that size; then nothing changes. While it shrinks, a pointer that ends
-   * up outside does not close it; the next movement of the pointer decides.
+   * Shift that puts the drawn shape of text in the middle of its line box (line height lh): fonts place digits
+   * differently in their box (Segoe UI lower than DejaVu Sans), and a narrow “1” sits left in its advance.
    */
-  scaleBox(box, s, pointerX = null) {
-    const win = this.bar.win;
-    if (s === 1) {
-      box.btabsShrinkUntil = Date.now() + (parseFloat(win.getComputedStyle(box).transitionDuration) || 0) * 1000 + 150;
-      box.style.transform = "";
-      return true;
+  inkCenter(el, text, lh) {
+    try {
+      const win = this.bar.win;
+      const cs = win.getComputedStyle(el);
+      const font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      this._ink = this._ink || new Map();
+      const key = font + "|" + text;
+      if (!this._ink.has(key)) {
+        this._canvas = this._canvas || this.bar.doc.createElementNS("http://www.w3.org/1999/xhtml", "canvas");
+        const ctx = this._canvas.getContext("2d");
+        ctx.font = font;
+        const m = ctx.measureText(text);
+        const fA = m.fontBoundingBoxAscent;
+        const fD = m.fontBoundingBoxDescent;
+        if (!(fA > 0) || !(m.actualBoundingBoxAscent > 0)) {
+          this._ink.set(key, [0, 0]);
+        }
+        else {
+          const baseline = (lh - (fA + fD)) / 2 + fA;
+          const inkMid = baseline + (m.actualBoundingBoxDescent - m.actualBoundingBoxAscent) / 2;
+          const dy = Math.round((lh / 2 - inkMid) * 2) / 2;
+          const inkX = (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2;
+          const dx = Math.round((m.width / 2 - inkX) * 2) / 2;
+          this._ink.set(key, [dx, dy]);
+        }
+      }
+      return this._ink.get(key);
     }
-    const L = parseFloat(box.style.left) || 0;
-    const T = parseFloat(box.style.top) || 0;
-    const W = box.offsetWidth;
-    const H = box.offsetHeight;
-    const M = 4;
-    if (W * s > win.innerWidth - 2 * M || H * s > win.innerHeight - 2 * M) {
-      return false;
+    catch (e) {
+      return [0, 0];
     }
-    // Horizontally around the pointer (if known), vertically from the top edge
-    const ox = pointerX === null ? 0 : Math.max(0, Math.min(W, pointerX - L));
-    let left = L + ox * (1 - s);
-    let top = T;
-    left = Math.max(M, Math.min(left, win.innerWidth - M - W * s));
-    top = Math.max(M, Math.min(top, win.innerHeight - M - H * s));
-    box.style.transformOrigin = "0 0";
-    box.style.transform = `translate(${Math.round(left - L)}px, ${Math.round(top - T)}px) scale(${s})`;
-    return true;
   }
 
   /** The item of a picture (its attachment). */

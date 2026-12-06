@@ -199,19 +199,31 @@ describe("Markings, menus and the settings window", function () {
       const wheel = lines => scroller.dispatchEvent(new (win().WheelEvent)("wheel", { deltaY: lines, deltaMode: 1, bubbles: true,
         clientX: tip.getBoundingClientRect().left + 20 }));
       const page = scroller.querySelector(".btabs-hps-page");
+      const fig = tip.querySelector(".btabs-hps");
+      const title = tip.querySelector(".btabs-tip-line, .btabs-tip-title, b, div");
+      const font0 = title ? win().getComputedStyle(title).fontSize : "";
+      const w0 = fig.offsetWidth;
+      const left0 = tip.getBoundingClientRect().left;
       // One line is not enough
       scroller.scrollTop = page.offsetHeight * 0.5;
       wheel(1);
       await sleep(100);
-      assert.equal(tip.style.transform, "", "still its size after one line");
+      assert.closeTo(fig.offsetWidth, w0, 1, "still its size after one line");
       wheel(2);
-      await waitFor(() => /scale\(1\.5\)/.test(tip.style.transform), "the larger tooltip");
-      // Number of the page: centered in its box
+      // Only the preview grows, to the right; the text keeps its size, and so does the page number
+      await waitFor(() => Math.abs(fig.offsetWidth - Math.round(w0 * 1.5)) <= 2, "the larger preview", 5000, 50, () => fig.offsetWidth + " px");
+      await sleep(SB().setting("animationDuration") + 100);
+      if (title) {
+        assert.equal(win().getComputedStyle(title).fontSize, font0, "the text keeps its size");
+      }
       const no = tip.querySelector(".btabs-hps-no");
-      assert.equal(win().getComputedStyle(no).justifyContent, "center");
+      assert.equal(no.getBoundingClientRect().height, 18, "the page number keeps its size");
+      if (left0 + tip.offsetWidth + 8 < win().innerWidth) {
+        assert.closeTo(tip.getBoundingClientRect().left, left0, 1, "grows to the right");
+      }
       // Back in the top quarter of the first page: its size again
       scroller.scrollTop = 0;
-      await waitFor(() => tip.style.transform === "", "the tooltip in its size again");
+      await waitFor(() => Math.abs(fig.offsetWidth - w0) <= 1, "the preview in its size again", 5000, 50, () => fig.offsetWidth + " px");
       // A factor that does not fit into the window: it stays as it is
       await SB().Store.setSettings({ hoverPreviewGrow: "3", hoverPreviewPageWidth: 560 });
       bar().hideTip();
@@ -219,12 +231,14 @@ describe("Markings, menus and the settings window", function () {
       const tip2 = await waitFor(() => bar().tip !== tip && bar().tip, "the second tooltip");
       const sc2 = await waitFor(() => tip2.querySelector(".btabs-hps-scroll"), "its pages");
       await settle();
-      const big = tip2.offsetHeight * 3 > win().innerHeight - 8 || tip2.offsetWidth * 3 > win().innerWidth - 8;
+      const fig2 = tip2.querySelector(".btabs-hps");
+      const w2 = fig2.offsetWidth;
+      const big = tip2.offsetHeight + fig2.offsetHeight * 2 > win().innerHeight - 8 || tip2.offsetWidth + w2 * 2 > win().innerWidth - 8;
       sc2.scrollTop = sc2.querySelector(".btabs-hps-page").offsetHeight * 0.5;
       sc2.dispatchEvent(new (win().WheelEvent)("wheel", { deltaY: 5, deltaMode: 1, bubbles: true }));
-      await sleep(150);
+      await sleep(SB().setting("animationDuration") + 150);
       if (big) {
-        assert.equal(tip2.style.transform, "", "too large for the window: not enlarged");
+        assert.closeTo(fig2.offsetWidth, w2, 1, "too large for the window: not enlarged");
       }
     }
     finally {

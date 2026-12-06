@@ -403,19 +403,19 @@ ${size.icon !== 1 ? `.btabs-tabbar .tab-icon, .btabs-tabbar .btabs-pin-icon, .bt
 .btabs-lib-expand .tab.btabs-lib .btabs-libpop { display: flex; align-items: center; gap: 4px; position: absolute; inset-inline-start: 0; top: 0; height: 100%;
   box-sizing: border-box; padding: 0 10px 0 6px; width: max-content; max-width: calc(100vw - 16px); border-radius: 5px; white-space: nowrap; overflow: hidden;
   background: var(--material-button); box-shadow: var(--btabs-tab-shadow); z-index: 5; pointer-events: none;
-  opacity: 0; transform: scaleX(.85); transform-origin: left center; transition: opacity calc(var(--btabs-anim, 240ms) * .6) ease-out 0s, transform calc(var(--btabs-anim, 240ms) * .6) ease-out 0s;
+  opacity: 0; transform: scaleX(.85); transform-origin: left center; transition: opacity var(--btabs-anim, 160ms) ease-out 0s, transform var(--btabs-anim, 160ms) ease-out 0s;
   color: var(--fill-primary); font-weight: 600; }
 .btabs-lib-expand .tab.btabs-lib:hover .btabs-libpop { opacity: 1; transform: none; transition-delay: ${nameDelay}ms; }
 /* The square library tab pushes the other elements aside (setting), like pinned tabs */
-.btabs-lib-push.btabs-lib-square .tab.btabs-lib .btabs-libpop { inset: 0; width: auto; max-width: none; transform: none; transition: opacity calc(var(--btabs-anim, 240ms) * .4) ease-out 0s; }
-.btabs-lib-push.btabs-lib-square .btabs-fixed > .tab.btabs-lib { transition: width calc(var(--btabs-anim, 240ms) * .6) cubic-bezier(.2, .8, .2, 1) 0s, background-color .1s ease-out; }
+.btabs-lib-push.btabs-lib-square .tab.btabs-lib .btabs-libpop { inset: 0; width: auto; max-width: none; transform: none; transition: opacity calc(var(--btabs-anim, 160ms) * .4) ease-out 0s; }
+.btabs-lib-push.btabs-lib-square .btabs-fixed > .tab.btabs-lib { transition: width var(--btabs-anim, 160ms) cubic-bezier(.2, .8, .2, 1) 0s, background-color .1s ease-out; }
 .btabs-lib-push.btabs-lib-square .btabs-fixed > .tab.btabs-lib:hover { width: var(--btabs-unfold, var(--btabs-h)) !important; transition-delay: ${nameDelay}ms, 0s; }
 /* A library tab with its label unfolds only while the label is cut off (no class btabs-nounfold, measured after the
    layout). “Push”: the tab itself grows to its whole label (flexible: its largest width, fixed: its width);
    “overlay”: the label lies over the neighbors as with the square */
 .tab.btabs-lib.btabs-nounfold > .btabs-libpop, .btabs-lib-push:not(.btabs-lib-square) .tab.btabs-lib > .btabs-libpop { display: none !important; }
 .btabs-lib-push:not(.btabs-lib-square) .btabs-fixed > .tab.btabs-lib {
-  transition: max-width calc(var(--btabs-anim, 240ms) * .6) cubic-bezier(.2, .8, .2, 1) 0s, width calc(var(--btabs-anim, 240ms) * .6) cubic-bezier(.2, .8, .2, 1) 0s,
+  transition: max-width var(--btabs-anim, 160ms) cubic-bezier(.2, .8, .2, 1) 0s, width var(--btabs-anim, 160ms) cubic-bezier(.2, .8, .2, 1) 0s,
   background-color .1s ease-out; }
 .btabs-lib-push:not(.btabs-lib-square) .btabs-fixed > .tab.btabs-lib:not(.btabs-nounfold):not(:has(> .btabs-lib-grip:hover)):hover {
   max-width: var(--btabs-unfold, none) !important; transition-delay: ${nameDelay}ms, ${nameDelay}ms, 0s; }
@@ -439,7 +439,7 @@ ${UF.all(" > .btabs-pinpop")} { display: flex; align-items: center; gap: 4px; po
   padding: 0 10px 0 calc((var(--btabs-h) - 16px) / 2); border-radius: 5px; white-space: nowrap; overflow: hidden; z-index: 5; pointer-events: none;
   background-color: var(--material-tabbar, #f2f2f2); background-image: linear-gradient(var(--fill-quinary, rgba(0,0,0,.05)), var(--fill-quinary, rgba(0,0,0,.05)));
   box-shadow: 0 0 0 .5px rgba(0,0,0,.08); color: var(--fill-primary); font-weight: 400; /* design-allow: outline of Zotero's unselected tab on hover */
-  opacity: 0; transition: opacity calc(var(--btabs-anim, 240ms) * .4) ease-out 0s; }
+  opacity: 0; transition: opacity calc(var(--btabs-anim, 160ms) * .4) ease-out 0s; }
 /* The unfolded label keeps the look of the element (no white surface): the color of the tab bar with the gray of hovering,
    white for the selected tab, the color of a filled group, slightly darker */
 ${UF.tab}.selected > .btabs-pinpop { background-color: var(--material-button); background-image: none;
@@ -450,16 +450,16 @@ ${UF.all(" > .btabs-pinpop", "push")} { inset: 0; background: transparent; box-s
 /* “Push”: while the element grows and its label fades in, its own icon (centered in the square) fades out, so that
    only the icon at the start of the label is seen */
 ${UF.tabPush} > .tab-icon, ${UF.groupPush} > .btabs-pin-folder,
-${UF.groupPush} > .btabs-pin-initial { transition: opacity calc(var(--btabs-anim, 240ms) * .3) ease-out 0s; }
+${UF.groupPush} > .btabs-pin-initial { transition: opacity calc(var(--btabs-anim, 160ms) * .3) ease-out 0s; }
 ${UF.tabPush}:hover > .tab-icon, ${UF.groupPush}:not(.btabs-unnamed):hover > .btabs-pin-folder,
 ${UF.groupPush}:not(.btabs-unnamed):hover > .btabs-pin-initial { opacity: 0; transition-delay: ${nameDelay}ms; }
 ${UF.tabPush}, ${UF.groupPush} {
-  transition: width calc(var(--btabs-anim, 240ms) * .6) cubic-bezier(.2, .8, .2, 1) 0s, background-color .1s ease-out; }
+  transition: width var(--btabs-anim, 160ms) cubic-bezier(.2, .8, .2, 1) 0s, background-color .1s ease-out; }
 ${UF.tabPush}:hover, ${UF.groupPush}:hover {
   width: var(--btabs-unfold, var(--btabs-h)); transition-delay: ${nameDelay}ms, 0s; }
 ${UF.all(" > .btabs-pinpop", "overlay")} { top: 0; height: 100%; inset-inline-start: 0; width: var(--btabs-unfold, max-content);
   transform: scaleX(.85); transform-origin: left center;
-  transition: opacity calc(var(--btabs-anim, 240ms) * .6) ease-out 0s, transform calc(var(--btabs-anim, 240ms) * .6) ease-out 0s; }
+  transition: opacity var(--btabs-anim, 160ms) ease-out 0s, transform var(--btabs-anim, 160ms) ease-out 0s; }
 ${UF.all(" > .btabs-pinpop", "overlay", ".btabs-pins-end")} { inset-inline: auto 0; transform-origin: right center; }
 ${UF.all(":hover > .btabs-pinpop")} {
   opacity: 1; transform: none; transition-delay: ${nameDelay}ms; }
@@ -576,7 +576,7 @@ ${UF.groupPush}.btabs-unnamed:hover { width: var(--btabs-h); }
   background: var(--g); color: color-mix(in srgb, var(--g-text) 72%, var(--g)); box-shadow: 0 0 0 1.5px var(--material-tabbar); }
 /* A pinned group that unfolds over the other tabs: the badge moves with its right edge */
 ${UF.groupOverlay} > .btabs-count-badge {
-  transition: transform calc(var(--btabs-anim, 240ms) * .6) ease-out 0s; }
+  transition: transform var(--btabs-anim, 160ms) ease-out 0s; }
 ${UF.sel("group", "overlay", ":not(.btabs-pins-end)")}:hover > .btabs-count-badge {
   transform: translateX(calc(var(--btabs-unfold, var(--btabs-h)) - var(--btabs-h))); transition-delay: ${nameDelay}ms; }
 .btabs-st-fill .btabs-count-badge { background: var(--material-tabbar); color: var(--fill-secondary); box-shadow: 0 0 0 1px var(--g); }
@@ -2128,7 +2128,8 @@ ${BetterTabs.PreviewPicker.CSS}
       const max = Math.max(s("tabMinWidth"), s("tabMaxWidth"));
       return { min, max, scroll: min, flex: false };
     }
-    const [min, max] = { small: [80, 200], normal: [90, 220], large: [110, 260] }[s("tabTextSize")] || [90, 220];
+    // Largest width a little smaller since 2026-12-06 (before 200, 220, 260 px)
+    const [min, max] = { small: [80, 165], normal: [90, 180], large: [110, 215] }[s("tabTextSize")] || [90, 180];
     return { min, max, scroll: Math.round(min * 1.5), flex: true };
   }
 
@@ -2208,16 +2209,19 @@ ${BetterTabs.PreviewPicker.CSS}
     // The library tab shows its whole path, as far as the window reaches
     const room = () => Math.max(el.offsetWidth, win.innerWidth - el.getBoundingClientRect().left - 8);
     if (lib && s("libMode") !== "square") {
-      // A library tab with its label: it unfolds only while the label is cut off. Not measured while it is unfolded.
-      if (el.matches(":hover")) {
-        return;
-      }
+      // A library tab with its label: it unfolds only while the label is cut off, always to its whole label (path or
+      // name), whatever its width setting. The width of the whole label does not depend on how far it is unfolded, so
+      // it is measured also under the pointer (at mouseenter, before it unfolds: the label may have changed since the
+      // last layout). Under the pointer a label that is no longer cut off does not stop the unfolding.
       const name = el.querySelector(":scope > .tab-name");
       if (!name) {
         return;
       }
+      const hovered = el.matches(":hover");
       const cut = name.scrollWidth > name.clientWidth + 1;
-      el.classList.toggle("btabs-nounfold", !cut);
+      if (!hovered || cut) {
+        el.classList.toggle("btabs-nounfold", !cut);
+      }
       const natural = Math.ceil(el.offsetWidth - name.clientWidth + name.scrollWidth + 1);
       el.style.setProperty("--btabs-unfold", Math.min(Math.max(natural, el.offsetWidth), room()) + "px");
       return;

@@ -48,7 +48,15 @@ FamilyHost.FAMILY_STRINGS = {
     "hintReducedMotionOn": "Your system asks for reduced motion (on Windows: Settings → Accessibility → Visual effects → Animation effects). {plugin} animates anyway. Switch this off to follow the system.",
     "motionNotice": "Your system asks for reduced motion (on Windows: animation effects off). {plugin} animates anyway. You can change this in the settings of {plugin} under General → Timing and Animations.",
     "secMenus": "Menus",
-    "aboutDeveloper": "Developed by {author}"
+    "aboutDeveloper": "Developed by {author}",
+    "secReset": "Reset",
+    "cardReset": "Return all settings of {plugin} to their defaults.",
+    "btnResetAll": "Reset All Settings…",
+    "infoResetAll": "Sets every option on all pages back to its default. Your own data and the switches that change your library stay as they are.",
+    "resetAllConfirm": "Reset all settings of {plugin} to their defaults? Your own data and the switches that change your library stay as they are.",
+    "resetAllBackup": "Back Up and Reset",
+    "resetAllDone": "All settings have been reset.",
+    "infoResetAllBackup": "You can create a full backup first."
   },
   "de": {
     "langAuto": "Zotero-Sprache",
@@ -94,7 +102,15 @@ FamilyHost.FAMILY_STRINGS = {
     "hintReducedMotionOn": "Dein System verlangt reduzierte Bewegung (unter Windows: Einstellungen → Barrierefreiheit → Visuelle Effekte → Animationseffekte). {plugin} animiert trotzdem. Schalte das aus, um der Systemeinstellung zu folgen.",
     "motionNotice": "Dein System verlangt reduzierte Bewegung (unter Windows: Animationseffekte aus). {plugin} animiert trotzdem. Das kannst du in den Einstellungen von {plugin} unter Allgemein → Zeiten und Animationen ändern.",
     "secMenus": "Menüs",
-    "aboutDeveloper": "Entwickelt von {author}"
+    "aboutDeveloper": "Entwickelt von {author}",
+    "secReset": "Zurücksetzen",
+    "cardReset": "Setzt alle Einstellungen von {plugin} auf ihren Standard zurück.",
+    "btnResetAll": "Alle Einstellungen zurücksetzen…",
+    "infoResetAll": "Setzt jede Option auf allen Seiten auf ihren Standard zurück. Deine eigenen Daten und Schalter, die deine Bibliothek verändern, bleiben, wie sie sind.",
+    "resetAllConfirm": "Alle Einstellungen von {plugin} auf Standard zurücksetzen? Deine eigenen Daten und Schalter, die deine Bibliothek verändern, bleiben, wie sie sind.",
+    "resetAllBackup": "Sichern und zurücksetzen",
+    "resetAllDone": "Alle Einstellungen sind zurückgesetzt.",
+    "infoResetAllBackup": "Vorher kannst du eine Komplettsicherung anlegen."
   },
   "es": {
     "langAuto": "Idioma de Zotero",
@@ -140,7 +156,15 @@ FamilyHost.FAMILY_STRINGS = {
     "hintReducedMotionOn": "Tu sistema pide movimiento reducido (en Windows: Configuración → Accesibilidad → Efectos visuales → Efectos de animación). {plugin} anima de todos modos. Desactívalo para seguir al sistema.",
     "motionNotice": "Tu sistema pide movimiento reducido (en Windows: efectos de animación desactivados). {plugin} anima de todos modos. Puedes cambiarlo en los ajustes de {plugin}, en General → Tiempos y animaciones.",
     "secMenus": "Menús",
-    "aboutDeveloper": "Desarrollado por {author}"
+    "aboutDeveloper": "Desarrollado por {author}",
+    "secReset": "Restablecer",
+    "cardReset": "Devuelve todos los ajustes de {plugin} a sus valores predeterminados.",
+    "btnResetAll": "Restablecer todos los ajustes…",
+    "infoResetAll": "Devuelve cada opción de todas las páginas a su valor predeterminado. Tus propios datos y los interruptores que modifican tu biblioteca se mantienen.",
+    "resetAllConfirm": "¿Restablecer todos los ajustes de {plugin} a sus valores predeterminados? Tus propios datos y los interruptores que modifican tu biblioteca se mantienen.",
+    "resetAllBackup": "Guardar copia y restablecer",
+    "resetAllDone": "Se han restablecido todos los ajustes.",
+    "infoResetAllBackup": "Antes puedes crear una copia de seguridad completa."
   },
   "fr": {
     "langAuto": "Langue de Zotero",
@@ -186,7 +210,15 @@ FamilyHost.FAMILY_STRINGS = {
     "hintReducedMotionOn": "Votre système demande des animations réduites (sous Windows : Paramètres → Accessibilité → Effets visuels → Effets d’animation). {plugin} anime quand même. Désactivez ceci pour suivre le système.",
     "motionNotice": "Votre système demande des animations réduites (sous Windows : effets d’animation désactivés). {plugin} anime quand même. Vous pouvez le changer dans les réglages de {plugin} sous Général → Délais et animations.",
     "secMenus": "Menus",
-    "aboutDeveloper": "Développé par {author}"
+    "aboutDeveloper": "Développé par {author}",
+    "secReset": "Réinitialiser",
+    "cardReset": "Rétablit tous les réglages de {plugin} à leurs valeurs par défaut.",
+    "btnResetAll": "Réinitialiser tous les réglages…",
+    "infoResetAll": "Rétablit chaque option de toutes les pages à sa valeur par défaut. Vos propres données et les interrupteurs qui modifient votre bibliothèque restent inchangés.",
+    "resetAllConfirm": "Réinitialiser tous les réglages de {plugin} à leurs valeurs par défaut ? Vos propres données et les interrupteurs qui modifient votre bibliothèque restent inchangés.",
+    "resetAllBackup": "Sauvegarder et réinitialiser",
+    "resetAllDone": "Tous les réglages ont été réinitialisés.",
+    "infoResetAllBackup": "Vous pouvez d’abord créer une sauvegarde complète."
   },
   "it": {
     "langAuto": "Lingua di Zotero",
@@ -232,7 +264,15 @@ FamilyHost.FAMILY_STRINGS = {
     "hintReducedMotionOn": "Il tuo sistema chiede movimento ridotto (su Windows: Impostazioni → Accessibilità → Effetti visivi → Effetti di animazione). {plugin} anima comunque. Disattiva questa opzione per seguire il sistema.",
     "motionNotice": "Il tuo sistema chiede movimento ridotto (su Windows: effetti di animazione disattivati). {plugin} anima comunque. Puoi cambiarlo nelle impostazioni di {plugin} in Generale → Tempi e animazioni.",
     "secMenus": "Menu",
-    "aboutDeveloper": "Sviluppato da {author}"
+    "aboutDeveloper": "Sviluppato da {author}",
+    "secReset": "Ripristina",
+    "cardReset": "Riporta tutte le impostazioni di {plugin} ai valori predefiniti.",
+    "btnResetAll": "Ripristina tutte le impostazioni…",
+    "infoResetAll": "Riporta ogni opzione di tutte le pagine al valore predefinito. I tuoi dati e gli interruttori che modificano la tua libreria restano invariati.",
+    "resetAllConfirm": "Ripristinare tutte le impostazioni di {plugin} ai valori predefiniti? I tuoi dati e gli interruttori che modificano la tua libreria restano invariati.",
+    "resetAllBackup": "Esegui backup e ripristina",
+    "resetAllDone": "Tutte le impostazioni sono state ripristinate.",
+    "infoResetAllBackup": "Prima puoi creare un backup completo."
   },
   "ja": {
     "langAuto": "Zotero の言語",
@@ -278,7 +318,15 @@ FamilyHost.FAMILY_STRINGS = {
     "hintReducedMotionOn": "システムで動きを減らす設定がオンです（Windows：設定 → アクセシビリティ → 視覚効果 → アニメーション効果）。{plugin} はそれでもアニメーションを表示します。システムに従うにはオフにしてください。",
     "motionNotice": "システムで動きを減らす設定がオンです（Windows：アニメーション効果オフ）。{plugin} はそれでもアニメーションを表示します。{plugin} の設定の「一般 → タイミングとアニメーション」で変更できます。",
     "secMenus": "メニュー",
-    "aboutDeveloper": "開発: {author}"
+    "aboutDeveloper": "開発: {author}",
+    "secReset": "リセット",
+    "cardReset": "{plugin} のすべての設定を既定値に戻します。",
+    "btnResetAll": "すべての設定をリセット…",
+    "infoResetAll": "すべてのページのすべてのオプションを既定値に戻します。ご自身のデータと、ライブラリを変更するスイッチはそのまま残ります。",
+    "resetAllConfirm": "{plugin} のすべての設定を既定値に戻しますか？ご自身のデータと、ライブラリを変更するスイッチはそのまま残ります。",
+    "resetAllBackup": "バックアップしてリセット",
+    "resetAllDone": "すべての設定をリセットしました。",
+    "infoResetAllBackup": "先に完全バックアップを作成できます。"
   },
   "pl": {
     "langAuto": "Język Zotero",
@@ -324,7 +372,15 @@ FamilyHost.FAMILY_STRINGS = {
     "hintReducedMotionOn": "Twój system prosi o ograniczenie ruchu (w Windows: Ustawienia → Ułatwienia dostępu → Efekty wizualne → Efekty animacji). {plugin} mimo to animuje. Wyłącz to, aby stosować ustawienie systemu.",
     "motionNotice": "Twój system prosi o ograniczenie ruchu (w Windows: efekty animacji wyłączone). {plugin} mimo to animuje. Możesz to zmienić w ustawieniach {plugin} w Ogólne → Czasy i animacje.",
     "secMenus": "Menu",
-    "aboutDeveloper": "Autor: {author}"
+    "aboutDeveloper": "Autor: {author}",
+    "secReset": "Resetuj",
+    "cardReset": "Przywraca domyślne wartości wszystkich ustawień {plugin}.",
+    "btnResetAll": "Resetuj wszystkie ustawienia…",
+    "infoResetAll": "Przywraca domyślną wartość każdej opcji na wszystkich stronach. Twoje własne dane i przełączniki, które zmieniają bibliotekę, pozostają bez zmian.",
+    "resetAllConfirm": "Przywrócić domyślne wartości wszystkich ustawień {plugin}? Twoje własne dane i przełączniki, które zmieniają bibliotekę, pozostają bez zmian.",
+    "resetAllBackup": "Utwórz kopię i resetuj",
+    "resetAllDone": "Wszystkie ustawienia zostały zresetowane.",
+    "infoResetAllBackup": "Najpierw możesz utworzyć pełną kopię zapasową."
   },
   "pt": {
     "langAuto": "Idioma do Zotero",
@@ -370,7 +426,15 @@ FamilyHost.FAMILY_STRINGS = {
     "hintReducedMotionOn": "Seu sistema pede movimento reduzido (no Windows: Configurações → Acessibilidade → Efeitos visuais → Efeitos de animação). O {plugin} anima mesmo assim. Desative isto para seguir o sistema.",
     "motionNotice": "Seu sistema pede movimento reduzido (no Windows: efeitos de animação desativados). O {plugin} anima mesmo assim. Você pode mudar isso nas configurações do {plugin} em Geral → Tempos e animações.",
     "secMenus": "Menus",
-    "aboutDeveloper": "Desenvolvido por {author}"
+    "aboutDeveloper": "Desenvolvido por {author}",
+    "secReset": "Repor",
+    "cardReset": "Repõe todas as definições de {plugin} nos valores predefinidos.",
+    "btnResetAll": "Repor todas as definições…",
+    "infoResetAll": "Repõe cada opção de todas as páginas no valor predefinido. Os seus próprios dados e os interruptores que alteram a sua biblioteca ficam como estão.",
+    "resetAllConfirm": "Repor todas as definições de {plugin} nos valores predefinidos? Os seus próprios dados e os interruptores que alteram a sua biblioteca ficam como estão.",
+    "resetAllBackup": "Fazer cópia e repor",
+    "resetAllDone": "Todas as definições foram repostas.",
+    "infoResetAllBackup": "Antes pode criar uma cópia de segurança completa."
   },
   "ru": {
     "langAuto": "Язык Zotero",
@@ -416,7 +480,15 @@ FamilyHost.FAMILY_STRINGS = {
     "hintReducedMotionOn": "Ваша система просит уменьшить движение (в Windows: Параметры → Специальные возможности → Визуальные эффекты → Эффекты анимации). {plugin} всё равно показывает анимации. Отключите это, чтобы следовать настройке системы.",
     "motionNotice": "Ваша система просит уменьшить движение (в Windows: эффекты анимации выключены). {plugin} всё равно показывает анимации. Это можно изменить в настройках {plugin}: Общие → Задержки и анимации.",
     "secMenus": "Меню",
-    "aboutDeveloper": "Разработчик: {author}"
+    "aboutDeveloper": "Разработчик: {author}",
+    "secReset": "Сброс",
+    "cardReset": "Возвращает все настройки {plugin} к значениям по умолчанию.",
+    "btnResetAll": "Сбросить все настройки…",
+    "infoResetAll": "Возвращает каждую опцию на всех страницах к значению по умолчанию. Ваши данные и переключатели, которые изменяют библиотеку, остаются без изменений.",
+    "resetAllConfirm": "Сбросить все настройки {plugin} к значениям по умолчанию? Ваши данные и переключатели, которые изменяют библиотеку, остаются без изменений.",
+    "resetAllBackup": "Создать копию и сбросить",
+    "resetAllDone": "Все настройки сброшены.",
+    "infoResetAllBackup": "Сначала можно создать полную резервную копию."
   },
   "zh": {
     "langAuto": "Zotero 语言",
@@ -462,7 +534,15 @@ FamilyHost.FAMILY_STRINGS = {
     "hintReducedMotionOn": "你的系统要求减少动态效果（Windows：设置 → 辅助功能 → 视觉效果 → 动画效果）。{plugin} 仍会显示动画。关闭此项即可遵循系统设置。",
     "motionNotice": "你的系统要求减少动态效果（Windows：动画效果已关闭）。{plugin} 仍会显示动画。可在 {plugin} 设置的“常规 → 时间与动画”中更改。",
     "secMenus": "菜单",
-    "aboutDeveloper": "开发者：{author}"
+    "aboutDeveloper": "开发者：{author}",
+    "secReset": "重置",
+    "cardReset": "将 {plugin} 的所有设置恢复为默认值。",
+    "btnResetAll": "重置所有设置…",
+    "infoResetAll": "将所有页面上的每个选项恢复为默认值。你自己的数据以及会更改文库的开关保持不变。",
+    "resetAllConfirm": "将 {plugin} 的所有设置恢复为默认值？你自己的数据以及会更改文库的开关保持不变。",
+    "resetAllBackup": "备份并重置",
+    "resetAllDone": "所有设置已重置。",
+    "infoResetAllBackup": "可以先创建完整备份。"
   },
   "zh-TW": {
     "langAuto": "Zotero 的語言",
@@ -508,6 +588,14 @@ FamilyHost.FAMILY_STRINGS = {
     "hintReducedMotionOn": "你的系統要求減少動態效果（Windows：設定 → 協助工具 → 視覺效果 → 動畫效果）。{plugin} 仍會顯示動畫。關閉此項即可遵循系統設定。",
     "motionNotice": "你的系統要求減少動態效果（Windows：動畫效果已關閉）。{plugin} 仍會顯示動畫。可在 {plugin} 設定的「一般 → 時間與動畫」中變更。",
     "secMenus": "選單",
-    "aboutDeveloper": "開發者：{author}"
+    "aboutDeveloper": "開發者：{author}",
+    "secReset": "重設",
+    "cardReset": "將 {plugin} 的所有設定恢復為預設值。",
+    "btnResetAll": "重設所有設定…",
+    "infoResetAll": "將所有頁面上的每個選項恢復為預設值。你自己的資料以及會變更文獻庫的開關保持不變。",
+    "resetAllConfirm": "將 {plugin} 的所有設定恢復為預設值？你自己的資料以及會變更文獻庫的開關保持不變。",
+    "resetAllBackup": "備份並重設",
+    "resetAllDone": "所有設定已重設。",
+    "infoResetAllBackup": "可以先建立完整備份。"
   }
 };

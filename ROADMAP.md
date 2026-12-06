@@ -89,7 +89,7 @@ Alle Einstellungen in der Reihenfolge der Einstellungsseite. Die Tabelle erzeugt
 
 | Reiter | Karte | Option | Schlüssel | Standard | Ebene | Varianten im Basismodus |
 |---|---|---|---|---|---|---|
-| Tabs | Beschriftung | Beschriftung | titleFormat | Wie in Zotero | Basis | alle |
+| Tabs | Beschriftung | Beschriftung | titleFormat | Autoren und Jahr | Basis | alle |
 | Tabs | Beschriftung | Bausteine | titleParts | Jahr, Titel | Basis | – |
 | Tabs | Beschriftung | Trennzeichen | titleSeparator | · | Erweitert | alle |
 | Tabs | Beschriftung | Autoren | citationLength | Kurz | Basis | alle |
@@ -175,7 +175,7 @@ Alle Einstellungen in der Reihenfolge der Einstellungsseite. Die Tabelle erzeugt
 | Einblendungen | Vorschau | Breite (Ausschnitt) | hoverPreviewWidth | 360 px | Erweitert | – |
 | Einblendungen | Vorschau | Höhe (Ausschnitt) | hoverPreviewHeight | 180 px | Erweitert | – |
 | Einblendungen | Vorschau | Breite (ganze Seite) | hoverPreviewPageWidth | 260 px | Erweitert | – |
-| Einblendungen | Vorschau | Im Dokument scrollen | hoverPreviewScroll | aus | Basis | – |
+| Einblendungen | Vorschau | Im Dokument scrollen | hoverPreviewScroll | an | Basis | – |
 | Einblendungen | Vorschau | Seitenzahl | hoverPreviewPageNumber | an | Erweitert | – |
 | Einblendungen | Vorschau | Beim Scrollen vergrößern | hoverPreviewGrow | Aus | Erweitert | alle |
 | Einblendungen | Vertikale Tabs | Schalter der Karte | popoutEnabled | an | Basis | – |
@@ -211,7 +211,7 @@ Alle Einstellungen in der Reihenfolge der Einstellungsseite. Die Tabelle erzeugt
 | Allgemein | Zeiten und Animationen | Schließen-Button nach | dwellCloseDelay | 1000 ms | Basis | – |
 | Allgemein | Zeiten und Animationen | Gruppieren beim Ziehen nach | dragDwell | 300 ms | Erweitert | – |
 | Allgemein | Zeiten und Animationen | Animationen | animations | an | Basis | – |
-| Allgemein | Zeiten und Animationen | Dauer der Animationen | animationDuration | 200 ms | Erweitert | – |
+| Allgemein | Zeiten und Animationen | Dauer der Animationen | animationDuration | 160 ms | Erweitert | – |
 | Allgemein | Zeiten und Animationen | Trotzdem animieren | ignoreReducedMotion | an | Basis | – |
 | Allgemein | Tastenkürzel | Schalter der Karte | shortcutsEnabled | an | Basis | – |
 | Allgemein | Rückgängig | Schalter der Karte | undoEnabled | an | Basis | – |

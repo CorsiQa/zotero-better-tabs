@@ -789,8 +789,10 @@ Object.assign(BetterTabs.PaneController.prototype, {
         this.h("div", { class: "btabs-bar" },
           this.button(S("btnExportSettings"), () => this.exportSettings()),
           this.button(S("btnImportSettings"), () => this.importSettings()))),
-      this.featureCard({ title: S("secReset"), desc: S("cardReset") },
-        this.h("div", { class: "btabs-bar" }, this.button(S("btnReset"), () => this.onReset()))),
+      // Reset all settings: last card of the page General in every plugin (design system 1.8, texts of the kit)
+      this.featureCard({ title: S("secReset"), info: S("infoResetAll"), desc: S("cardReset") },
+        this.h("div", { class: "btabs-bar" }, this.h("span", { class: "btabs-spacer" }),
+          this.button(S("btnResetAll"), () => this.onReset()))),
     );
   },
 
@@ -1008,11 +1010,11 @@ Object.assign(BetterTabs.PaneController.prototype, {
   },
 
   async onReset() {
-    if (!this.confirm(this.S("secReset"), this.S("resetConfirm"), this.S("btnReset"))) {
+    if (!this.confirm(this.S("btnResetAll").replace("…", ""), this.S("resetAllConfirm"), this.S("secReset"))) {
       return;
     }
     await this.own(() => this.Store.resetSettings());
-    this.notice = this.S("resetDone");
+    this.notice = this.S("resetAllDone");
     this.render();
   },
 });

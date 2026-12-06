@@ -32,7 +32,7 @@
 /* global DESIGN_SHARED */
 
 FamilyHost.Kit = {
-  VERSION: "1.5.3",
+  VERSION: "1.6.0",
 
   /**
    * Developer of all plugins of the family. The card “Credits” of every
@@ -91,6 +91,63 @@ FamilyHost.Kit = {
       observer.disconnect();
       win.clearInterval(timer);
     }, { once: true });
+  },
+
+  /** Largest width of the settings page of every plugin (design system “Page layout”) */
+  PAGE_MAX_WIDTH: 820,
+
+  /**
+   * Size of Zotero's settings window (1.6.0, design system “Page layout”):
+   * call it when the settings page of the plugin is shown (inside the
+   * function given to whenShown). Once per settings window, the window grows
+   * until the page reaches its largest width (820 px) and to 3/4 of the
+   * height of the screen it is on. It only grows: a window that is larger,
+   * maximized or in full screen stays as it is. It stays on its screen: if
+   * it would reach beyond the right or lower edge, it moves left or up.
+   * root: the root element of the settings page (it has the max-width).
+   */
+  fitSettingsWindow(root, maxWidth = FamilyHost.Kit.PAGE_MAX_WIDTH) {
+    try {
+      const win = root.ownerDocument.defaultView;
+      if (!win || win.__betterForZoteroFitted) {
+        return;
+      }
+      win.__betterForZoteroFitted = true;
+      // 1 = maximized, 4 = full screen (ChromeWindow.STATE_*)
+      if (win.windowState === 1 || win.windowState === 4 || win.fullScreen) {
+        return;
+      }
+      const scr = win.screen;
+      const availLeft = scr.availLeft || 0;
+      const availTop = scr.availTop || 0;
+      const width = root.getBoundingClientRect().width;
+      const wantW = Math.min(scr.availWidth, Math.round(win.outerWidth + Math.max(0, maxWidth - width)));
+      const wantH = Math.min(scr.availHeight, Math.round(scr.availHeight * 0.75));
+      const w = Math.max(win.outerWidth, wantW);
+      const h = Math.max(win.outerHeight, wantH);
+      if (w === win.outerWidth && h === win.outerHeight) {
+        return;
+      }
+      const x = Math.max(availLeft, Math.min(win.screenX, availLeft + scr.availWidth - w));
+      const y = Math.max(availTop, Math.min(win.screenY, availTop + scr.availHeight - h));
+      if (x !== win.screenX || y !== win.screenY) {
+        win.moveTo(x, y);
+      }
+      const startW = win.outerWidth;
+      win.resizeTo(w, h);
+      // A container of Zotero may limit the page: give back the width the page could not use
+      win.setTimeout(() => {
+        try {
+          const got = root.getBoundingClientRect().width;
+          const extra = Math.round(Math.min(maxWidth, width + (win.outerWidth - startW)) - got);
+          if (extra > 4 && win.outerWidth > startW) {
+            win.resizeTo(Math.max(startW, win.outerWidth - extra), win.outerHeight);
+          }
+        }
+        catch (e) {}
+      }, 150);
+    }
+    catch (e) {}
   },
 
   /**
@@ -208,7 +265,7 @@ ${R} { position: relative; max-width: 820px;
   /* Unsaved changes (1.5.0): the dot in the tab in Zotero's accent; the status text of the save bar keeps the text color */
   --${p}-unsaved: var(--${p}-accent);
   /* Duration of the animations (“Timing and Animations”); 0 when they are off */
-  --${p}-dur: var(--${p}-anim, 200ms); }
+  --${p}-dur: var(--${p}-anim, 160ms); }
 ${R}.${p}-nomotion *, ${R}.${p}-nomotion *::before, ${R}.${p}-nomotion *::after { transition: none !important; }
 
 /* ---- General ---------------------------------------------------------------- */

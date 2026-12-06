@@ -17,7 +17,7 @@ describe("Store: validation", function () {
     assert.equal(out.settings.pinEnabled, SB.SCHEMA.pinEnabled.def);
     assert.deepEqual(plain(out.settings.titleParts), ["year"]);
     assert.strictEqual(out.settings.tabMinWidth, 120);
-    assert.equal(out.version, 10);
+    assert.equal(out.version, 11);
     // Every key of the schema has a value
     assert.sameMembers(Object.keys(out.settings), Object.keys(SB.SCHEMA));
   });
@@ -49,9 +49,9 @@ describe("Store: settings.json", function () {
     const env = await loadWithStore();
     const { SB } = env;
     assert.deepEqual(stored(env).settings, {}, "a new installation stores no values");
-    await SB.Store.setSetting("titleFormat", "citation");
+    await SB.Store.setSetting("titleFormat", "parts");
     await SB.Store.setSetting("undoSteps", 12);
-    assert.deepEqual(stored(env).settings, { titleFormat: "citation", undoSteps: 12 });
+    assert.deepEqual(stored(env).settings, { titleFormat: "parts", undoSteps: 12 });
     await SB.Store.setSetting("titleFormat", SB.SCHEMA.titleFormat.def);
     assert.deepEqual(stored(env).settings, { undoSteps: 12 }, "a value set back to the default is no longer stored");
     assert.equal(SB.setting("titleFormat"), SB.SCHEMA.titleFormat.def);
@@ -86,7 +86,7 @@ describe("Store: settings.json", function () {
     assert.lengthOf(broken, 1);
     assert.equal(env.files.get(broken[0]), "{ broken");
     assert.equal(env.SB.setting("titleFormat"), env.SB.SCHEMA.titleFormat.def);
-    assert.deepEqual(stored(env), { version: 10, settings: {} });
+    assert.deepEqual(stored(env), { version: 11, settings: {} });
   });
 
   it("resets all settings but keeps the language", async function () {
@@ -129,7 +129,7 @@ describe("Store: migration of older files", function () {
     assert.equal(SB.setting("memberStyle"), "barLeft");
     assert.equal(SB.setting("titleFormat"), "parts");
     const file = stored(env);
-    assert.equal(file.version, 10);
+    assert.equal(file.version, 11);
     assert.notProperty(file.settings, "showIcon");
     assert.notProperty(file.settings, "animationDuration");
     assert.equal(env.files.get(SETTINGS + ".bak"), raw, "the old file is kept as a backup");
@@ -152,8 +152,20 @@ describe("Store: migration of older files", function () {
     assert.equal(kept.groupIcon, "grid");
   });
 
+  it("lets a stored former default duration of animations follow the new default of 160 ms (version 11), with a backup", async function () {
+    for (const old of [120, 200]) {
+      const raw = JSON.stringify({ version: 10, settings: { animationDuration: old, titleFormat: "citation" } });
+      const env = await loadWithStore({ files: { [SETTINGS]: raw } });
+      assert.equal(env.SB.setting("animationDuration"), 160, old + " ms becomes the default");
+      assert.notProperty(stored(env).settings, "animationDuration");
+      assert.equal(env.files.get(SETTINGS + ".bak"), raw, "the old file is kept as a backup");
+    }
+    const kept = (await loadWithStore({ files: { [SETTINGS]: JSON.stringify({ version: 10, settings: { animationDuration: 300 } }) } })).SB;
+    assert.equal(kept.setting("animationDuration"), 300, "a chosen duration stays");
+  });
+
   it("does not rewrite a current file", async function () {
-    const raw = JSON.stringify({ version: 10, settings: { titleFormat: "citation" } }, null, 2);
+    const raw = JSON.stringify({ version: 11, settings: { titleFormat: "citation" } }, null, 2);
     const env = await loadWithStore({ files: { [SETTINGS]: raw } });
     assert.equal(env.files.get(SETTINGS), raw);
     assert.isFalse(env.files.has(SETTINGS + ".bak"));

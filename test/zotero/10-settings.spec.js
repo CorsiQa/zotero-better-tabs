@@ -16,9 +16,9 @@ describe("Settings", function () {
 
   it("writes a changed value to settings.json and removes it again at the default", async function () {
     const Store = SB().Store;
-    await Store.setSetting("titleFormat", "citation");
+    await Store.setSetting("titleFormat", "parts");
     let file = await readData("settings.json");
-    assert.equal(file.settings.titleFormat, "citation");
+    assert.equal(file.settings.titleFormat, "parts");
     await Store.setSetting("titleFormat", SB().SCHEMA.titleFormat.def);
     file = await readData("settings.json");
     assert.notProperty(file.settings, "titleFormat");

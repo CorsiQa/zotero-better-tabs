@@ -42,7 +42,8 @@ var BetterTabs = {
     uiAdvanced: { def: false, type: "bool" },
 
     // Tab “Tabs”, card “Labels”
-    titleFormat: { def: "zotero", type: "enum", values: ["zotero", "parts", "citation"] },
+    // Authors and year by default since 2026-12-06 (before Zotero's label), first in the choice
+    titleFormat: { def: "citation", type: "enum", values: ["citation", "zotero", "parts"] },
     titleParts: { def: ["year", "title"], type: "list", values: ["author", "year", "title", "shortTitle", "publication"] },
     titleSeparator: { def: "dot", type: "enum", values: ["dot", "dash", "comma", "space"], advanced: true },
     citationLength: { def: "short", type: "enum", values: ["short", "long"] },
@@ -199,10 +200,10 @@ var BetterTabs = {
     hoverPreviewHeight: { def: 180, type: "int", min: 80, max: 600, advanced: true },
     hoverPreviewPageWidth: { def: 260, type: "int", min: 160, max: 560, advanced: true },
     // H3: the preview can be scrolled through the document (pages below each other); the page number below left
-    hoverPreviewScroll: { def: false, type: "bool" },
+    hoverPreviewScroll: { def: true, type: "bool" },
     hoverPreviewPageNumber: { def: true, type: "bool", advanced: true },
-    // The tooltip with a preview that can be scrolled grows by this factor after a few lines of scrolling and shrinks
-    // again at the top of the first page; not if it would not fit into the window
+    // The preview that can be scrolled grows by this factor after a few lines of scrolling (the tooltip widens to the
+    // right, its text keeps its size) and shrinks again at the top of the first page; not if it would not fit
     hoverPreviewGrow: { def: "off", type: "enum", values: ["off", "1.5", "2", "3"], advanced: true },
     // Card “Vertical Tabs”
     popoutEnabled: { def: true, type: "bool" },
@@ -255,7 +256,7 @@ var BetterTabs = {
     dragDwell: { def: 300, type: "int", min: 100, max: 1000, advanced: true },
     animations: { def: true, type: "bool" },
     // Duration of animations (collapsing and expanding groups, unfolding)
-    animationDuration: { def: 200, type: "int", min: 50, max: 400, advanced: true },
+    animationDuration: { def: 160, type: "int", min: 50, max: 400, advanced: true },
     // Animate even if the system asks for reduced motion (on by default since the twenty-eighth iteration; a notice
     // after the installation says so once)
     ignoreReducedMotion: { def: true, type: "bool" },
@@ -1187,7 +1188,7 @@ BetterTabs.Store = {
   /** Turn unknown or broken content into a valid data object. */
   sanitize(input) {
     const SB = this.SB;
-    const out = { version: 10, settings: SB.DEFAULT_SETTINGS };
+    const out = { version: 11, settings: SB.DEFAULT_SETTINGS };
     const s = Object.assign({}, input && typeof input === "object" && input.settings && typeof input.settings === "object" ? input.settings : {});
     // Values renamed in 1.0.0-beta.1 during development
     for (const k of ["headCollapsedMarker", "headExpandedMarker"]) {
@@ -1327,6 +1328,12 @@ BetterTabs.Store = {
         delete s.headStyleCollapsed;
       }
       delete s.headCollapsedDiffers;
+    }
+    // Version 11 (2026-12-06): animations last 160 ms in all plugins (design system 1.8). A stored duration that was a
+    // default before (120 ms until 2026-12-04, 200 ms in the test versions of 2026-12-04 to 2026-12-06) follows the new
+    // default; any other chosen duration stays.
+    if (from < 11 && (s.animationDuration === 120 || s.animationDuration === 200)) {
+      delete s.animationDuration;
     }
     for (const [key, rule] of Object.entries(SB.SCHEMA)) {
       const v = this.cleanValue(rule, s[key]);
