@@ -221,6 +221,56 @@ describe("Markings, menus and the settings window", function () {
     bar().hideTip();
   });
 
+  it("keeps the tooltip with a preview that can be scrolled while the pointer moves from a tab onto it, also in a group", async function () {
+    await SB().Store.setSettings({ hoverPreview: true, hoverPreviewScroll: true, previewWithTooltip: true, instantTooltip: true,
+      tooltipEnabled: true, hoverPreviewSize: "page", hoverPreviewPageWidth: 160 });
+    const docs = await openDocs(3, "Move", { pages: 3 });
+    for (const d of docs) {
+      assert.ok(await SB().Previews.get(d.att.id), "a preview of the document");
+    }
+    const g = G().create([docs[1].key, docs[2].key], { name: "Pair" });
+    await settle(30);
+    const w = win();
+    const move = (x, y) => w.windowUtils.sendMouseEvent("mousemove", x, y, 0, 0, 0);
+    // Who hid the tooltip, for the message of a failure
+    const stacks = [];
+    const b = bar();
+    const orig = b.hideTip;
+    b.hideTip = function () {
+      stacks.push(String(new Error().stack).split("\n").slice(1, 6).join(" < "));
+      return orig.apply(this, arguments);
+    };
+    try {
+      for (const d of [docs[0], docs[2]]) {
+        move(5, w.innerHeight - 5);
+        await sleep(300);
+        stacks.length = 0;
+        const tab = tabNode(d.id);
+        const r = tab.getBoundingClientRect();
+        move(r.left + r.width / 2, r.top + r.height / 2);
+        const tip = await waitFor(() => b.tip && b.tip.btabsAnchor === tabNode(d.id) && b.tip.classList.contains("btabs-tip-live") && b.tip,
+          "the tooltip with the pages of " + d.key, 15000);
+        await sleep(300);
+        // Down through the gap onto the tooltip, in small steps like a hand
+        const tr = tip.getBoundingClientRect();
+        const x = Math.max(tr.left + 10, Math.min(r.left + r.width / 2, tr.right - 10));
+        for (let y = r.top + r.height / 2; y < tr.top + 30; y += 3) {
+          move(x, y);
+          await sleep(16);
+        }
+        await sleep(600);
+        assert.strictEqual(b.tip, tip, (d === docs[2] ? "in the group: " : "single tab: ") + "the tooltip stays; hidden by " + stacks.join(" || "));
+        move(5, w.innerHeight - 5);
+        await sleep(600);
+      }
+    }
+    finally {
+      b.hideTip = orig;
+      b.hideTip();
+      G().ungroup(g.id);
+    }
+  });
+
   it("draws the reading progress as thin as set, the dot two pixels larger, and gray on request", async function () {
     await SB().Store.setSettings({ readingProgress: true, progressStyle: "dot", progressThickness: 1, progressColorMode: "gray" });
     const [doc] = await openDocs(1, "Progress", { pages: 3 });
