@@ -27,7 +27,6 @@ BetterTabs.STRINGS.it = {
   "aboutText": "Better Tabs sostituisce la barra delle schede di Zotero con una barra propria dall’aspetto di Zotero. Le schede mostrano autori e anno o le parti che scegli, adattano la larghezza allo spazio disponibile e si possono fissare. I gruppi riuniscono le schede sotto un colore e un nome; si comprimono, si possono fissare e salvare e, se vuoi, si formano da soli per collezione, tag o colore delle annotazioni.\n\nAl passaggio del puntatore, i suggerimenti mostrano i dati di una scheda e un’anteprima del documento, che puoi anche scorrere. Un gruppo compresso apre l’elenco delle sue schede. Il pulsante con il numero di schede aperte apre una panoramica con ricerca, ordinamento e filtri, aree di lavoro e schede chiuse di recente.\n\nInoltre: avanzamento della lettura nella scheda, selezione di più schede, barre delle schede nelle finestre dei documenti, scorciatoie da tastiera, annulla e un’anteprima dal vivo di tutte le impostazioni. Le funzioni aggiuntive si attivano e disattivano una per una; le regolazioni fini usate di rado sono in «Avanzate». In «Generale» puoi tornare in qualsiasi momento alla barra delle schede di Zotero.",
   "aboutCompat": "Funziona con Zotero da {min} a {max}",
   "aboutLicense": "Licenza: {license}",
-  "aboutAuthor": "Sviluppato da {author}",
   "secLinks": "Aiuto e link",
   "btnDocs": "Documentazione",
   "btnReleaseNotes": "Note di rilascio",

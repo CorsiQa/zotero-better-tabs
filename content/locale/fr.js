@@ -27,7 +27,6 @@ BetterTabs.STRINGS.fr = {
   "aboutText": "Better Tabs remplace la barre d’onglets de Zotero par sa propre barre d’onglets à l’apparence de Zotero. Les onglets affichent les auteurs et l’année ou les éléments de votre choix, adaptent leur largeur à la place disponible et peuvent être épinglés. Les groupes réunissent des onglets sous une couleur et un nom ; ils se replient, peuvent être épinglés et enregistrés et, si vous le souhaitez, se forment d’eux-mêmes par collection, marqueur ou couleur d’annotation.\n\nAu survol, les infobulles affichent les informations d’un onglet et un aperçu du document, que vous pouvez faire défiler si vous le souhaitez. Un groupe replié ouvre la liste de ses onglets. Le bouton indiquant le nombre d’onglets ouverts ouvre une vue d’ensemble avec recherche, tri et filtres, espaces de travail et onglets fermés récemment.\n\nÉgalement inclus : progression de lecture dans l’onglet, sélection de plusieurs onglets, barres d’onglets dans les fenêtres de documents, raccourcis clavier, annulation et un aperçu en direct de tous les paramètres. Les fonctions supplémentaires s’activent et se désactivent une à une ; les réglages fins rarement utiles se trouvent sous « Avancé ». Sous « Général », vous pouvez revenir à tout moment à la barre d’onglets de Zotero.",
   "aboutCompat": "Compatible avec Zotero {min} à {max}",
   "aboutLicense": "Licence : {license}",
-  "aboutAuthor": "Développé par {author}",
   "secLinks": "Aide et liens",
   "btnDocs": "Documentation",
   "btnReleaseNotes": "Notes de version",

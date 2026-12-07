@@ -1066,8 +1066,8 @@ BetterTabs.PaneController = class {
       this.card(S("secAbout"), null, null,
         this.h("div", { class: "btabs-prose" }, ...String(S("aboutText")).split("\n\n").map(t => this.h("p", { class: "btabs-about-text", text: t }))),
         this.h("div", { class: "btabs-hint btabs-about-meta", text: S("versionLabel", { v: SB.version || "?" }) + " · "
-          + S("aboutCompat", { min: P.zoteroMin, max: P.zoteroMax }) + " · " + S("aboutLicense", { license: P.license })
-            + (P.author ? " · " + S("aboutAuthor", { author: P.author }) : "") }),
+          + S("aboutCompat", { min: P.zoteroMin, max: P.zoteroMax }) + " · " + S("aboutLicense", { license: P.license }) }),
+        // No author here: the developer stands in the card “Credits” (design system, section “Credits”)
       ),
       this.familyCard(),
       this.card(S("secLinks"), null, null,

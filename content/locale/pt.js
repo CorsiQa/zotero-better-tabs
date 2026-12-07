@@ -27,7 +27,6 @@ BetterTabs.STRINGS.pt = {
   "aboutText": "O Better Tabs substitui a barra de abas do Zotero por uma barra própria com a aparência do Zotero. As abas mostram autores e ano ou as partes que você escolher, ajustam a largura ao espaço disponível e podem ser fixadas. Os grupos reúnem abas sob uma cor e um nome; eles se recolhem, podem ser fixados e salvos e, se você quiser, se formam sozinhos por coleção, etiqueta ou cor de anotação.\n\nAo passar o cursor, as dicas mostram os dados de uma aba e uma pré-visualização do documento, que você pode rolar se quiser. Um grupo recolhido abre a lista das suas abas. O botão com o número de abas abertas abre uma visão geral com busca, ordenação e filtros, espaços de trabalho e as abas fechadas recentemente.\n\nTambém inclui: progresso de leitura na aba, seleção de várias abas, barras de abas nas janelas de documentos, atalhos de teclado, desfazer e uma pré-visualização ao vivo de todas as configurações. As funções adicionais são ativadas e desativadas uma a uma; os ajustes finos pouco usados ficam em “Avançado”. Em “Geral” você pode voltar a qualquer momento para a barra de abas do Zotero.",
   "aboutCompat": "Funciona com o Zotero {min} a {max}",
   "aboutLicense": "Licença: {license}",
-  "aboutAuthor": "Desenvolvido por {author}",
   "secLinks": "Ajuda e links",
   "btnDocs": "Documentação",
   "btnReleaseNotes": "Notas da versão",

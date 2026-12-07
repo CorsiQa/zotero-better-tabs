@@ -27,7 +27,6 @@ BetterTabs.STRINGS.de = {
   "aboutText": "Better Tabs ersetzt die Tableiste von Zotero durch eine eigene Tableiste im Aussehen von Zotero. Tabs zeigen Autoren und Jahr oder Bausteine deiner Wahl, passen ihre Breite dem Platz an und lassen sich anpinnen. Gruppen fassen Tabs mit Farbe und Namen zusammen; sie klappen ein, lassen sich anpinnen und speichern und entstehen auf Wunsch automatisch nach Sammlung, Tag oder Annotationsfarbe.\n\nBeim Hovern zeigen Tooltips die Angaben eines Tabs und eine Vorschau des Dokuments, auf Wunsch zum Durchscrollen. Eine eingeklappte Gruppe öffnet die Liste ihrer Tabs. Der Button mit der Zahl der offenen Tabs öffnet eine Übersicht mit Suche, Sortieren und Filtern, Arbeitsbereichen und den zuletzt geschlossenen Tabs.\n\nAußerdem: Lesefortschritt im Tab, Mehrfachauswahl, Tableisten in Dokumentfenstern, Tastenkürzel, Rückgängig und eine Live-Vorschau aller Einstellungen. Zusatzfunktionen schaltest du einzeln ein und aus, selten gebrauchte Feineinstellungen stehen unter „Erweitert“. Unter „Allgemein“ wechselst du jederzeit zur Tableiste von Zotero zurück.",
   "aboutCompat": "Läuft mit Zotero {min} bis {max}",
   "aboutLicense": "Lizenz: {license}",
-  "aboutAuthor": "Entwickelt von {author}",
   "secLinks": "Hilfe und Links",
   "btnDocs": "Dokumentation",
   "btnReleaseNotes": "Versionshinweise",

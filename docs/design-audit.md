@@ -131,3 +131,15 @@ Prüfung aller Karten nach der Tabelle „Which control for which setting“: Ve
 | „Button“ statt „Knopf“ | Die deutschen Texte enthalten kein „Knopf“ | eingehalten |
 | Seitenzahl der Vorschau | Bleibt beim Vergrößern 18 px hoch; Ziffern nach ihrer gezeichneten Form zentriert (gemessen). Plugin-eigenes Element, keine Regel des Designsystems | – |
 
+
+## 9. Prüfung gegen Designsystem 1.9–1.10 (07.12.2026, „Public material“)
+
+| Regel | Better Tabs | Stand |
+|---|---|---|
+| Aufbau der README (Banner bis „License and credits“), Überschriften mit Symbolen, Anker | README nach der Vorlage, sieben Kernblöcke (Auswahl vom 07.12.2026), „Everything in the box“ mit vier Zeilen | umgesetzt |
+| Technische Angaben in der Dokumentation, nicht in der README | Tastenkürzel, Werte und Wege in den Einstellungen in docs/README.md und docs/README.de.md; die README nennt Wege nur in FAQ und ersten Schritten | umgesetzt |
+| Banner und Social Preview | Überschrift „Open everything, lose nothing“, Motiv `group` (neu in 1.10), Meta-Zeile „Free · open source · Zotero 10 and 11 · 11 languages“; erzeugt mit den Werkzeugen der Familie | umgesetzt |
+| Badges und Link-Buttons | Release in Tab Teal, Download-Button in Tab Teal | umgesetzt |
+| Screenshots aus Zotero, gerahmt, mit Bildunterschrift, Quelle der Beispieldokumente | Bilder aus dem Workflow „Visual“ (Satz „readme“, Linux, Zotero auf Englisch), sechs Artikel unter CC BY 4.0, Quelle am Ende der README | umgesetzt |
+| Familientabelle | Mit dem Skript der Familie; Better Annotations verlinkt, Better Reader „Coming soon“ | umgesetzt |
+| Regel „Credits“: Zeile unter „Über“ ohne Autor | „Developed by CorsiQa.“ stand zusätzlich in der Zeile von Version, Kompatibilität und Lizenz; entfernt, der Entwickler steht in „Danksagung“ | behoben |

@@ -285,9 +285,11 @@ const GREEN = 3;
       await sleep(2500);
       const r = Zotero.Reader.getByTabID(d.id);
       try {
-        const v = r && r._internalReader && r._internalReader._primaryView;
-        const el = v && v._iframeWindow && v._iframeWindow.document.querySelector("#viewerContainer");
-        el && (el.scrollTop = el.scrollHeight * (d === docs[1] ? 0.35 : 0.6));
+        const pdfWin = SB().DocumentAPI.pdfWindow(r);
+        const app = pdfWin && (pdfWin.wrappedJSObject || pdfWin).PDFViewerApplication;
+        const c = app && app.pdfViewer && app.pdfViewer.container;
+        c && (c.scrollTop = (c.scrollHeight - c.clientHeight) * (d === docs[1] ? 0.35 : 0.6));
+        note("reading progress: " + (c ? "scrolled" : "no viewer"));
       }
       catch (e) {
         note("no scrolling in the reader: " + e.message);
@@ -314,6 +316,11 @@ const GREEN = 3;
     // Close the name field if it opened, and show the library with the collection
     SB().GroupPanel.current && SB().GroupPanel.current.close && SB().GroupPanel.current.close(true);
     win().Zotero_Tabs.select("zotero-pane");
+    // Zotero's banners of a new profile (upgrade notice, sync reminder) are not part of the picture
+    for (const el of win().document.querySelectorAll("#post-upgrade-container, #sync-reminder-container, #retracted-items-container, .banner-container, [id*=\"reminder\"], [id*=\"upgrade\"]")) {
+      el.hidden = true;
+      el.style.display = "none";
+    }
     await sleep(1500);
     await shot("r60-collection-group", { left: 0, top: 0, width: win().innerWidth, height: Math.round(win().innerHeight * 0.55) });
   });

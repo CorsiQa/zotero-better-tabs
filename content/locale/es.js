@@ -27,7 +27,6 @@ BetterTabs.STRINGS.es = {
   "aboutText": "Better Tabs sustituye la barra de pestañas de Zotero por una barra propia con el aspecto de Zotero. Las pestañas muestran autores y año o las partes que elijas, ajustan su ancho al espacio disponible y se pueden fijar. Los grupos reúnen pestañas bajo un color y un nombre; se contraen, se pueden fijar y guardar y, si lo deseas, se forman solos por colección, marca o color de anotación.\n\nAl pasar el puntero, las descripciones emergentes muestran los datos de una pestaña y una vista previa del documento, que puedes desplazar si quieres. Un grupo contraído abre la lista de sus pestañas. El botón con el número de pestañas abiertas abre un resumen con búsqueda, orden y filtros, espacios de trabajo y las pestañas cerradas recientemente.\n\nAdemás: progreso de lectura en la pestaña, selección de varias pestañas, barras de pestañas en las ventanas de documentos, atajos de teclado, deshacer y una vista previa en vivo de toda la configuración. Las funciones adicionales se activan y desactivan una por una; los ajustes finos poco usados están en «Avanzado». En «General» puedes volver en cualquier momento a la barra de pestañas de Zotero.",
   "aboutCompat": "Funciona con Zotero {min} a {max}",
   "aboutLicense": "Licencia: {license}",
-  "aboutAuthor": "Desarrollado por {author}",
   "secLinks": "Ayuda y enlaces",
   "btnDocs": "Documentación",
   "btnReleaseNotes": "Notas de la versión",
