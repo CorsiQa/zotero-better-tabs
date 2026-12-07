@@ -7,7 +7,7 @@
 <a href="https://github.com/CorsiQa/zotero-better-tabs/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/CorsiQa/zotero-better-tabs/total?style=flat&label=downloads&color=2EA8E5"></a>
 <a href="#compatibility"><img alt="Zotero 10 and 11" src="https://img.shields.io/badge/Zotero-10%E2%80%9311-CC2936?style=flat"></a>
 <a href="#compatibility"><img alt="Tested on Zotero 10" src="https://img.shields.io/badge/tested%20on-Zotero%2010-5FB236?style=flat"></a>
-<a href="#everything-in-the-box"><img alt="11 languages" src="https://img.shields.io/badge/languages-11-F19837?style=flat"></a>
+<a href="#more-features"><img alt="11 languages" src="https://img.shields.io/badge/languages-11-F19837?style=flat"></a>
 <a href="#license-and-credits"><img alt="License AGPL-3.0" src="https://img.shields.io/badge/license-AGPL--3.0-A28AE5?style=flat"></a>
 </p>
 
@@ -59,7 +59,7 @@ Gather the tabs of one topic under a name and a color, and fold them away while 
 
 **Name and color.** A right-click on the group tab opens a menu with its name, eight colors and actions such as saving the group as a collection.
 
-**Kept after a restart.** Groups belong to the papers, not to the tabs, so they are the same after Zotero starts again. Every change can be undone.
+**Kept after a restart.** Groups belong to the papers, not to the tabs, so they are the same after Zotero starts again.
 
 **Saved groups.** If you turn them on, close a group and open it again later, with all its papers.
 
@@ -123,11 +123,11 @@ See which paper a tab holds before you switch to it.
 
 A button at the end of the tab bar shows how many tabs are open and lists them all.
 
-**Search.** Find a tab by its label, by title, author and year, by any field and tag, by its annotations and notes or by the text that Zotero has indexed.
+**Search.** Find a tab by its label, by title, author and year, by any field and tag, by its annotations and notes or by the text that Zotero has indexed. If you like, the search field stays in the tab bar.
 
 **Sort and filter.** Order the tabs by title, author, year, annotations or when you last used them. Hide tabs by collection, tag, item type or number of annotations.
 
-**Act on many tabs.** Mark several tabs to group or close them together. One menu collapses or ungroups all groups and gives documents back from their windows.
+**Act on many tabs.** Mark several tabs to group or close them together. One menu collapses or ungroups all groups, unloads the tabs you are not reading, gives documents back from their windows and closes all tabs except the pinned ones.
 
 **Workspaces.** Save all open tabs with their groups under a name and open them again later.
 
@@ -145,7 +145,7 @@ A button at the end of the tab bar shows how many tabs are open and lists them a
 
 Tabs that say what they hold, and a tab bar that makes room for them.
 
-**Authors and year.** Tabs show a short citation such as Block et al. (2021), parts of your choice such as year and title, or the label of Zotero.
+**Authors and year.** Tabs show a short citation such as Block et al. (2021), parts of your choice such as year and title, or the label of Zotero. An icon shows the item type or the kind of document.
 
 **Tabs share the room.** Tabs grow and shrink with the room in the window. When there are too many, the tab bar scrolls instead of cutting every label short.
 
@@ -153,7 +153,7 @@ Tabs that say what they hold, and a tab bar that makes room for them.
 
 **Reading progress.** If you turn it on, a thin line in each tab shows how far you have read.
 
-**Your look.** Size of the tab bar, two lines of text, a frame around the tabs, and the way groups are marked.
+**Your look.** Choose the size of the tab bar, two lines of text and a frame around the tabs, and align the tabs left or right.
 
 </td>
 <td width="46%" valign="middle"><img src="docs/images/feature-labels.png" width="380" alt="The same two tabs three times. First labeled Block et al. (2021) and Butticè and Vismara (2022), with a thin blue line at the top of each tab for the reading progress. Then labeled with year and title, such as 2021 · The entrepreneurial finance markets. Last with Zotero's own label, the title."><br>
@@ -203,140 +203,35 @@ Read two papers side by side, on one screen or two, if you turn this on.
 </tr>
 </table>
 
-<a name="everything-in-the-box"></a>
+<a name="more-features"></a>
 
-## <img src="docs/images/icons/box.svg" width="26" height="26" align="top" alt="">&nbsp;Everything in the box
+## <img src="docs/images/icons/box.svg" width="26" height="26" align="top" alt="">&nbsp;More features
 
-<table>
-<tr>
-<td width="33%" valign="top">
+Smaller functions for everyday work. The [documentation](docs/README.md) describes all of them in detail.
 
-#### 🗂️ Groups
+### 🎨 Groups you recognize at a glance
 
-- Group by dragging or from a menu
-- Collapse, name and color
-- Kept after a restart
-- Saved groups to open later
+- **Marks of your choice.** Join the tabs of a group with a line, bars, a frame or a fill, and give the group tab a mark of its own. Every mark looks the same alone and together with others, and you decide how strong it is.
+- **Icon and number.** Choose the icon of the group tab, or none, and show how many tabs a group holds.
+- **Your colors.** Pick a palette such as Pastel, Neon or Earth, or set colors of your own.
 
-</td>
-<td width="33%" valign="top">
+### 💾 Safe to try
 
-#### 🎨 Look of groups
+- **Undo.** Take back changes to groups and pinned tabs step by step. A tab you closed by mistake comes back in its group.
+- **Zotero's tab bar with one switch.** If something does not work, switch back to Zotero's tab bar. Your groups wait until you turn Better Tabs on again, and after repeated errors it switches back by itself.
+- **Your library stays as it is.** Groups and settings live in a folder of their own. Zotero's database changes only when you save a group as a collection.
+- **Take your settings along.** Export your settings, with your shortcuts, to a file and import them on another computer. Groups are not part of the file.
+- **Reset without loss.** Return a card, a page or all settings to their defaults. Your groups, pinned tabs and workspaces stay.
 
-- Lines, bars, frames or fills
-- Group icon and number of tabs
-- Palettes or your own colors
-- Strength and opacity of the marks
+### ⚙️ Fits your Zotero
 
-</td>
-<td width="33%" valign="top">
-
-#### 📌 Pinned tabs
-
-- Pinned tabs and pinned groups
-- Unfold on hover
-- Close only after a question
-- Order by dragging
-
-</td>
-</tr>
-<tr>
-<td valign="top">
-
-#### 🏷️ Labels
-
-- Authors and year
-- Parts of your choice
-- Zotero's label
-- Icon of the item type or document
-
-</td>
-<td valign="top">
-
-#### 📐 Tab bar
-
-- Tabs that share the room
-- Library tab with its path
-- Reading progress
-- Size, two lines, frame
-
-</td>
-<td valign="top">
-
-#### 🔍 Tooltips and previews
-
-- Title, authors, year and journal
-- Preview of the paper
-- Scroll through all pages
-- Your own part of a page
-
-</td>
-</tr>
-<tr>
-<td valign="top">
-
-#### 🧭 Tab overview
-
-- Search in labels, fields and text
-- Sort and filter
-- Workspaces
-- Recently closed tabs
-
-</td>
-<td valign="top">
-
-#### 📚 Collections
-
-- Open a collection as a group
-- Group by collection or tag
-- Group by Better Annotations
-- Save a group as a collection
-
-</td>
-<td valign="top">
-
-#### 🪟 Windows
-
-- Drag a tab into a window
-- Tab bar in document windows
-- Several papers in one window
-- Back with one command
-
-</td>
-</tr>
-<tr>
-<td valign="top">
-
-#### 💾 Safe to try
-
-- Undo for groups and pins
-- Zotero's tab bar with one switch
-- Export and import of the settings
-- Reset per card, page or all
-
-</td>
-<td valign="top">
-
-#### ⚙️ Fine-tuning
-
-- Keyboard shortcuts you can change
-- Accent color, delays, animations
-- Advanced settings when you need them
-- Updates through Zotero
-
-</td>
-<td valign="top">
-
-#### 🌍 11 languages
-
-- Follows Zotero or your choice
-- English, German, Spanish, French
-- Italian, Japanese, Polish, Portuguese
-- Russian, Chinese (simplified, traditional)
-
-</td>
-</tr>
-</table>
+- **In your language.** English, German, Spanish, French, Italian, Japanese, Polish, Portuguese, Russian and Chinese (simplified and traditional). The plugin follows Zotero's language or the one you choose, and short citations use the words of that language.
+- **Works like Zotero's tab bar.** Selecting, closing, Zotero's context menu, the keyboard and the read-aloud button work as before.
+- **Your shortcuts.** Move between groups, collapse them and search your tabs with the keyboard. You can change every shortcut, and the menus show them as Zotero's menus do.
+- **Zotero's blue or your color.** Dragged and marked tabs, search hits and the reading progress follow Zotero's blue or an accent color you choose.
+- **Simple settings.** Fine values and rare options stay hidden until you turn on the advanced settings. A preview of the tab bar shows every change at once.
+- **Alongside other plugins.** You can remove every menu entry the plugin adds. With Ethereal Style or Publication Rankings, the tab overview sorts and filters tabs by reading time or ranking.
+- **At your pace.** Set how quickly tooltips, previews and lists appear when you point at them, or turn animations off.
 
 <a name="installation"></a>
 
