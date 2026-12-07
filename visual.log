@@ -1,0 +1,67 @@
+
+> better-tabs@1.0.0-beta.1 test:zotero
+> node test/prepare.mjs && zotero-plugin test --exit-on-finish
+
+test/prepare: update check paused for today, chai.js in .scaffold/cache
+ ℹ Building version 1.0.0-beta.1 to .scaffold/build at 2026-12-07 14:25:20 in test mode.
+   → Preparing static assets
+   → Bundling scripts
+ ✔ Build finished in 0.059 s.
+
+  ERROR  Skip to install deps due to version not 24.04.
+
+ ℹ Installed /home/runner/work/zotero-better-tabs/zotero-better-tabs/.scaffold/build/addon as a temporary add-on
+ ℹ Installed /home/runner/work/zotero-better-tabs/zotero-better-tabs/.scaffold/test/resource as a temporary add-on
+
+     ℹ group tab barLeft, members line, strength 3 pending
+     ℹ group tab barLeft, members line, strength 8 pending
+     ℹ group tab barBottom, members line, strength 3 pending
+   → Pictures of the tab bar
+     ℹ group tab barBottom, members line, strength 8 pending
+     ℹ group tab border, members line, strength 3 pending
+     ℹ group tab border, members line, strength 8 pending
+     ℹ a new group at once and after the layout has settled pending
+     ℹ group tab borderOuter, members borderOuter, strength 3 pending
+     ℹ group tab borderOuter, members borderOuter, strength 8 pending
+     ℹ group tab barLeft, members barLeft, strength 3 pending
+     ℹ group tab barLeft, members barLeft, strength 8 pending
+     ℹ group tab border, members barBottom, strength 3 pending
+     ℹ group tab barBottom, members barBottom, strength 3 pending
+     ℹ group tab barBottom, members barBottom, strength 8 pending
+     ℹ group tab border, members barBottom, strength 8 pending
+     ℹ group tab fill, members borderGroup, strength 3 pending
+     ℹ group tab fill, members borderGroup, strength 8 pending
+     ℹ group tab lightFill, members area, strength 3 pending
+     ℹ group tab lightFill, members area, strength 8 pending
+     ℹ group tab glow, members dot, strength 3 pending
+     ℹ group tab glow, members dot, strength 8 pending
+     ℹ gray frame 10 % with border / barBottom pending
+     ℹ gray frame 30 % with border / barBottom pending
+     ℹ gray frame 10 % with barLeft / line pending
+     ℹ gray frame 30 % with barLeft / line pending
+     ℹ gray frame 10 % with dot / border pending
+     ℹ gray frame 30 % with dot / border pending
+     ℹ groups without a name beside a pinned group, the close button with and without icon pending
+     ℹ the settings page, basic and advanced, and the menu “View” pending
+     ℹ the scrollable preview pending
+   → Pictures for the README
+  [btabs-test] paper 4: generated PDF
+  [btabs-test] paper 6: generated PDF
+  [btabs-test] papers with their real PDF: 4 of 6
+     ✔ overview: reader, pinned paper, two groups, tooltip with preview 8896ms
+     ✔ groups: a collapsed group with the list of its tabs 4557ms
+  [btabs-test] group menu open: true
+     ✔ groups: the group menu with name and colors 4823ms
+     ✔ groups: a tab dragged onto another one, before the drop 5575ms
+     ✔ pinned: pinned tabs and a pinned group that unfolds on hover 5953ms
+     ✔ preview: scrolling through the pages in the tooltip 10489ms
+     ✔ tab overview: search across all tabs 5452ms
+  [btabs-test] reading progress: scrolled
+  [btabs-test] reading progress: scrolled
+     ✔ labels and tab bar: authors and year, path of the collection, reading progress 14286ms
+     ✔ collections: a collection opened as a group 4206ms
+  [btabs-test] reader window open after 23 ms, its tab bar after 935 ms
+  [btabs-test] tab bar in the reader window: true
+     ✔ windows: a document window with its own tab bar (Zotero 10) 11147ms
+
+ ✔ Test run completed - 10 passed
