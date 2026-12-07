@@ -12,7 +12,7 @@
 
 import {
   SB, G, bar, win, reset, waitFor, settle, sleep, shot, barRect, note, openDoc, keyOf, minimalPDFBytes,
-  headNode, tabNode, closeOtherWindows, moveToWindow, docBarOf, at, dragEvent,
+  headNode, tabNode, closeOtherWindows, moveToWindow, docBarOf, at, dragEvent, drag,
 } from "../zotero/helpers.js";
 
 const SET = (Services.env.get("BTABS_VISUAL_SET") || "marks").split(",");
@@ -184,8 +184,12 @@ const GREEN = 3;
 
   it("groups: the group menu with name and colors", async function () {
     const { cf } = await scene({ collapseVC: false });
-    SB().GroupPanel.open(bar(), cf.id, { selectName: false });
+    // The panel closes when its name field loses the focus: Zotero's window to the front first
+    win().focus();
+    await waitFor(() => win().document.hasFocus(), "Zotero's window in front", 5000).catch(() => {});
+    SB().GroupPanel.open(bar(), cf.id, { selectName: false, anchor: headNode(cf.id) });
     await sleep(800);
+    note("group menu open: " + !!SB().GroupPanel.current);
     await shot("r11-group-menu", barAndBelow(260));
     SB().GroupPanel.close && SB().GroupPanel.close(true);
     SB().GroupPanel.current && SB().GroupPanel.current.close && SB().GroupPanel.current.close(true);
@@ -221,7 +225,8 @@ const GREEN = 3;
     const el = await waitFor(() => bar().inner.querySelector(`.btabs-pins > [data-group="${vc.id}"]`), "the pinned group");
     const p = at(el);
     pointer(p.clientX, p.clientY);
-    await sleep(SB().setting("hoverDelay") + 900);
+    // Unfolded, before the close button appears on dwelling
+    await sleep(SB().setting("hoverDelay") + 450);
     await shot("r21-pinned-unfolded", barAndBelow(150));
     away();
   });
@@ -271,8 +276,24 @@ const GREEN = 3;
   });
 
   it("labels and tab bar: authors and year, path of the collection, reading progress", async function () {
-    await scene({ collapseVC: false });
+    const { vc } = await scene({ collapseVC: false });
+    G().setCollapsed(vc.id, true);
     await SB().Store.setSettings({ readingProgress: true });
+    // Some reading in the papers of the open group
+    for (const d of [docs[1], docs[2]]) {
+      win().Zotero_Tabs.select(d.id);
+      await sleep(2500);
+      const r = Zotero.Reader.getByTabID(d.id);
+      try {
+        const v = r && r._internalReader && r._internalReader._primaryView;
+        const el = v && v._iframeWindow && v._iframeWindow.document.querySelector("#viewerContainer");
+        el && (el.scrollTop = el.scrollHeight * (d === docs[1] ? 0.35 : 0.6));
+      }
+      catch (e) {
+        note("no scrolling in the reader: " + e.message);
+      }
+    }
+    win().Zotero_Tabs.select(docs[3].id);
     await sleep(3500);
     await shot("r50-labels", barAndBelow(10));
     await SB().Store.setSettings({ titleFormat: "parts" });
@@ -288,7 +309,7 @@ const GREEN = 3;
     win().Zotero_Tabs.select("zotero-pane");
     await win().ZoteroPane.collectionsView.selectByID("C" + colls.vc.id);
     await sleep(800);
-    await SB().AutoGroup.open(win(), colls.vc, true);
+    await SB().CollectionOpen.open(win(), colls.vc, true);
     await waitFor(() => G().data.groups.length, "the new group", 30000);
     // Close the name field if it opened, and show the library with the collection
     SB().GroupPanel.current && SB().GroupPanel.current.close && SB().GroupPanel.current.close(true);
@@ -313,6 +334,16 @@ const GREEN = 3;
       this.skip();
     }
     rw.resizeTo(1100, 700);
+    await sleep(1500);
+    // A second paper dragged onto the tab bar of the window: both share it
+    try {
+      const docTabs = () => [...docBarOf(rw).bar.querySelectorAll(".tab")];
+      await drag(tabNode(docs[5].id), docBarOf(rw).bar, at(docTabs()[0], 0.9));
+      await waitFor(() => docTabs().length === 2, "two tabs in the window", 20000);
+    }
+    catch (e) {
+      note("second paper not in the window: " + e.message);
+    }
     await sleep(4000);
     const b = docBarOf(rw);
     note("tab bar in the reader window: " + !!b);

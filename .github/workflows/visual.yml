@@ -60,22 +60,26 @@ jobs:
         run: |
           dir="$RUNNER_TEMP/papers"
           mkdir -p "$dir"
+          # One line per article: its sources, separated by spaces (open repositories first)
           i=0
-          for url in \
-            "https://link.springer.com/content/pdf/10.1007/s11187-016-9826-6.pdf" \
-            "https://link.springer.com/content/pdf/10.1007/s11187-020-00330-2.pdf" \
-            "https://link.springer.com/content/pdf/10.1007/s10961-021-09875-0.pdf" \
-            "https://onlinelibrary.wiley.com/doi/pdfdirect/10.1111/corg.12260" \
-            "https://iris.uniupo.it/retrieve/43a1ca15-3e15-4529-9880-329eb634fa74/2022_BJM_Vol.33_Issue%201_306-326.pdf" \
-            "https://link.springer.com/content/pdf/10.1007/s11573-021-01042-z.pdf"; do
+          while read -r urls; do
             i=$((i + 1))
-            if curl -fsSL --max-time 60 -A "Mozilla/5.0 (X11; Linux x86_64)" -o "$dir/$i.pdf" "$url" && head -c 5 "$dir/$i.pdf" | grep -q "%PDF"; then
-              echo "paper $i: $(stat -c %s "$dir/$i.pdf") bytes"
-            else
-              echo "::warning::paper $i not downloaded ($url)"
+            for url in $urls; do
+              if curl -fsSL --max-time 60 -A "Mozilla/5.0 (X11; Linux x86_64)" -H "Accept: application/pdf" -o "$dir/$i.pdf" "$url" && head -c 5 "$dir/$i.pdf" | grep -q "%PDF"; then
+                echo "paper $i: $(stat -c %s "$dir/$i.pdf") bytes from $url"
+                break
+              fi
               rm -f "$dir/$i.pdf"
-            fi
-          done
+            done
+            test -f "$dir/$i.pdf" || echo "::warning::paper $i not downloaded"
+          done <<'LIST'
+          https://opus.bibliothek.uni-augsburg.de/opus4/files/38232/0014.pdf https://link.springer.com/content/pdf/10.1007/s11187-016-9826-6.pdf
+          https://aisberg.unibg.it/retrieve/e40f7b89-c88c-afca-e053-6605fe0aeaf2/Block2020_Article_TheEntrepreneurialFinanceMarke.pdf https://link.springer.com/content/pdf/10.1007/s11187-020-00330-2.pdf
+          https://aisberg.unibg.it/bitstream/10446/194320/1/Buttic%c3%a8%20Vismara%20JTT21%20Inclusive%20digital%20finance%20the%20industry%20of%20equity%20crowdfunding.pdf https://link.springer.com/content/pdf/10.1007/s10961-021-09875-0.pdf
+          https://onlinelibrary.wiley.com/doi/pdfdirect/10.1111/corg.12260 https://onlinelibrary.wiley.com/doi/pdf/10.1111/corg.12260
+          https://iris.uniupo.it/retrieve/43a1ca15-3e15-4529-9880-329eb634fa74/2022_BJM_Vol.33_Issue%201_306-326.pdf
+          https://orbilu.uni.lu/bitstream/10993/50175/1/%282022%2c%20JBE%29%20Moritz%20et%20al.%20-%20VC%20investors%e2%80%99%20venture%20screening%20-%20the%20role%20of%20the%20decision.pdf https://link.springer.com/content/pdf/10.1007/s11573-021-01042-z.pdf
+          LIST
           echo "BTABS_PAPERS=$dir" >> "$GITHUB_ENV"
 
       - name: Take the pictures
