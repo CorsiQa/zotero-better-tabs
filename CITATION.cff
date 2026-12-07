@@ -8,6 +8,7 @@ authors:
 repository-code: "https://github.com/CorsiQa/zotero-better-tabs"
 license: AGPL-3.0-or-later
 version: "1.0.0-beta.1"
+date-released: "2026-12-07"
 keywords:
   - Zotero
   - Zotero plugin
