@@ -136,7 +136,7 @@ Prüfung aller Karten nach der Tabelle „Which control for which setting“: Ve
 
 | Regel | Better Tabs | Stand |
 |---|---|---|
-| Aufbau der README (Banner bis „License and credits“), Überschriften mit Symbolen, Anker | README nach der Vorlage, sieben Kernblöcke (Auswahl vom 07.12.2026), „Everything in the box“ mit vier Zeilen | umgesetzt |
+| Aufbau der README (Banner bis „License and credits“), Überschriften mit Symbolen, Anker | README nach der Vorlage, sieben Kernblöcke (Auswahl vom 07.12.2026), „More features“ mit drei Gruppen statt „Everything in the box“ (Designsystem 1.12, 07.12.2026); kleine Funktionen von Kernblöcken als Sätze in deren Absätzen, da „Tab overview“ und „Labels“ schon fünf Absätze haben | umgesetzt |
 | Technische Angaben in der Dokumentation, nicht in der README | Tastenkürzel, Werte und Wege in den Einstellungen in docs/README.md und docs/README.de.md; die README nennt Wege nur in FAQ und ersten Schritten | umgesetzt |
 | Banner und Social Preview | Überschrift „Open everything, lose nothing“, Motiv `group` (neu in 1.10), Meta-Zeile „Free · open source · Zotero 10 and 11 · 11 languages“; erzeugt mit den Werkzeugen der Familie | umgesetzt |
 | Badges und Link-Buttons | Release in Tab Teal, Download-Button in Tab Teal | umgesetzt |
