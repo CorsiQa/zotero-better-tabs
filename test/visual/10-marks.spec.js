@@ -2,7 +2,7 @@
  * every style of group tab and member tab that draws at the edge, the gray
  * frame, a group just created, and the settings page. Run by the workflow
  * “Visual” with BTABS_VISUAL=1; the pictures land in $BTABS_SHOTS and are
- * kept as an artifact of the run. */
+ * kept as an artifact of the run. Set “marks” (BTABS_VISUAL_SET, the default). */
 
 /* global describe, it, before, after, Services */
 
@@ -23,7 +23,9 @@ const STYLES = [
   ["glow", "dot"],
 ];
 
-describe("Pictures of the tab bar", function () {
+const SET = (Services.env.get("BTABS_VISUAL_SET") || "marks").split(",");
+
+(SET.includes("marks") ? describe : describe.skip)("Pictures of the tab bar", function () {
   this.timeout(180000);
 
   let docs;
