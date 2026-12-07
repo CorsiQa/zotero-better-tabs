@@ -44,10 +44,11 @@ jobs:
       - name: Check translations
         run: node scripts/check-locales.mjs
 
-      - name: Check the family kit and the design rules
+      - name: Check the family kit, the design rules and undeclared names
         run: |
           node scripts/check-family-kit.mjs
           node scripts/check-design.mjs
+          npx --yes eslint@9 .
 
       - name: Build
         run: node scripts/build.mjs

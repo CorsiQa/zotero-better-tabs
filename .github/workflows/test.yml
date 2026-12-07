@@ -68,13 +68,14 @@ jobs:
         run: npm ci
 
       # Platform-independent and fast: once per run, before the download of Zotero.
-      - name: Node tests, translations, family kit and design rules
+      - name: Node tests, translations, family kit, design rules and undeclared names
         if: matrix.label == 'Linux' && matrix.channel == 'release'
         run: |
           npm run test:node
           npm run check:locales
           node scripts/check-family-kit.mjs
           node scripts/check-design.mjs
+          npx --yes eslint@9 .
 
       - name: Install Zotero (Linux)
         if: runner.os == 'Linux'

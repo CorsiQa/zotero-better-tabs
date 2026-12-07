@@ -27,7 +27,6 @@ BetterTabs.STRINGS.pl = {
   "aboutText": "Better Tabs zastępuje pasek kart Zotero własnym paskiem w wyglądzie Zotero. Karty pokazują autorów i rok albo wybrane elementy, dopasowują szerokość do dostępnego miejsca i można je przypinać. Grupy łączą karty pod jednym kolorem i nazwą; można je zwijać, przypinać i zapisywać, a na życzenie tworzą się same według kolekcji, znacznika lub koloru adnotacji.\n\nPo najechaniu kursorem podpowiedzi pokazują dane karty i podgląd dokumentu, który w razie potrzeby można przewijać. Zwinięta grupa otwiera listę swoich kart. Przycisk z liczbą otwartych kart otwiera przegląd z wyszukiwaniem, sortowaniem i filtrami, obszarami roboczymi i ostatnio zamkniętymi kartami.\n\nPonadto: postęp czytania na karcie, zaznaczanie wielu kart, paski kart w oknach dokumentów, skróty klawiszowe, cofanie i podgląd na żywo wszystkich ustawień. Funkcje dodatkowe włącza się i wyłącza pojedynczo; rzadko potrzebne ustawienia szczegółowe są w sekcji „Zaawansowane”. W sekcji „Ogólne” w każdej chwili wrócisz do paska kart Zotero.",
   "aboutCompat": "Działa z Zotero od {min} do {max}",
   "aboutLicense": "Licencja: {license}",
-  "aboutAuthor": "Autor: {author}",
   "secLinks": "Pomoc i łącza",
   "btnDocs": "Dokumentacja",
   "btnReleaseNotes": "Informacje o wydaniu",

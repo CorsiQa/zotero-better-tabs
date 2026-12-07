@@ -2,7 +2,7 @@
   "manifest_version": 2,
   "name": "Better Tabs",
   "version": "1.0.0-beta.1",
-  "description": "Groups, pinned tabs and a better tab bar for Zotero.",
+  "description": "Tab groups, pinned tabs, previews and a searchable tab overview for Zotero.",
   "author": "CorsiQa.",
   "icons": {
     "48": "content/icons/icon.svg",
