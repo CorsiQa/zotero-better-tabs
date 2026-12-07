@@ -64,14 +64,14 @@ Gather the tabs of one topic under a name and a color, and fold them away while 
 **Saved groups.** If you turn them on, close a group and open it again later, with all its papers.
 
 </td>
-<td width="46%" valign="middle"><img src="docs/images/feature-groups.png" width="380" alt="Tab bar with the blue group Crowdfunding and its three tabs, joined by a blue line, and the green group Venture capital, collapsed to its group tab. Below the collapsed group, a list shows its two tabs Capizzi et al. (2022) and Moritz et al. (2022)."><br>
+<td width="46%" valign="middle"><img src="docs/images/feature-groups.png" width="380" alt="End of the blue group Crowdfunding with the tab Hornuf et al. (2018) on a blue line, and the green group Venture capital, collapsed to its group tab. Below the collapsed group, a list headed Venture capital shows its two tabs Capizzi et al. (2022) and Moritz et al. (2022), each with a green bar."><br>
 <sub>The collapsed group Venture capital shows its tabs in a list when you point at it.</sub></td>
 </tr>
 </table>
 
 <table>
 <tr>
-<td width="46%" valign="middle"><img src="docs/images/feature-pinned.png" width="380" alt="Left end of the tab bar: the library tab, a pinned paper as a small square with its document icon and the pinned group Venture capital as a green square with the group icon. The pointer rests on the pinned group, which unfolds to its name and shows the list of its tabs below."><br>
+<td width="46%" valign="middle"><img src="docs/images/feature-pinned.png" width="380" alt="Left end of the tab bar: the library tab with the path My Library › Crowdfunding, a pinned paper as a small square with its document icon and the pinned group Venture capital, which has unfolded from a green square to its name while the pointer rests on it. Below it, the list of its tabs Capizzi et al. (2022) and Moritz et al. (2022). The group Crowdfunding follows."><br>
 <sub>A pinned group unfolds to its name and lists its tabs when you point at it.</sub></td>
 <td width="54%" valign="middle">
 
@@ -115,8 +115,8 @@ See which paper a tab holds before you switch to it.
 
 <table>
 <tr>
-<td width="46%" valign="middle"><img src="docs/images/feature-overview.png" width="380" alt="Tab overview opened from the button with the number of open tabs. Above the list, a search field holds the word crowd; the list shows the groups Crowdfunding and Venture capital as headings with their tabs, and the hits for crowd are highlighted in the labels. Next to the search field are the buttons for sorting and filtering."><br>
-<sub>The tab overview finds every tab with crowd in its label.</sub></td>
+<td width="46%" valign="middle"><img src="docs/images/feature-overview.png" width="380" alt="Tab overview opened from the button with the number 6 at the end of the tab bar. The search field holds the word crowd and counts 3 of 6. Below the library path, the group Crowdfunding lists its three papers by title and author; crowd is highlighted in Equity crowdfunding in Germany. Next to the search field are the buttons for sorting and filtering."><br>
+<sub>Searching for crowd finds the group Crowdfunding and its three papers.</sub></td>
 <td width="54%" valign="middle">
 
 ### 🧭 Tab overview
@@ -156,8 +156,8 @@ Tabs that say what they hold, and a tab bar that makes room for them.
 **Your look.** Size of the tab bar, two lines of text, a frame around the tabs, and the way groups are marked.
 
 </td>
-<td width="46%" valign="middle"><img src="docs/images/feature-labels.png" width="380" alt="Tab bar with labels from authors and year, such as Block et al. (2021), Butticè and Vismara (2022) and Capizzi et al. (2022). The library tab shows the path My Library › Crowdfunding. A thin line at the top of each tab shows the reading progress."><br>
-<sub>Labels from authors and year, the path of the collection and the reading progress in each tab.</sub></td>
+<td width="46%" valign="middle"><img src="docs/images/feature-labels.png" width="380" alt="The same two tabs three times. First labeled Block et al. (2021) and Butticè and Vismara (2022), with a thin blue line at the top of each tab for the reading progress. Then labeled with year and title, such as 2021 · The entrepreneurial finance markets. Last with Zotero's own label, the title."><br>
+<sub>The same tabs labeled with authors and year, with year and title, and as in Zotero.</sub></td>
 </tr>
 </table>
 
