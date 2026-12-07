@@ -1,5 +1,5 @@
 # Adapted from Better Annotations (.github/workflows/publish.yml, commit 775e8db):
-# file name; push trigger off until the first release.
+# file name.
 # Publishes a release when main contains a version without a release.
 #
 # Raise "version" in manifest.json, add the section "## <version> – <date>" to
@@ -14,12 +14,9 @@
 # hand on GitHub is still built by release.yml.
 name: Publish release
 
-# Until the first release, only by hand (Actions → Publish release → Run
-# workflow): Better Tabs is published only on explicit instruction. Add the
-# push trigger again at the first release:
-#   push:
-#     branches: [main]
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:

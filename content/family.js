@@ -38,7 +38,7 @@ BetterTabs.FAMILY = Object.freeze({
       "key": "tabs",
       "name": "Better Tabs",
       "id": "better-tabs@corsiqa.github.io",
-      "url": null,
+      "url": "https://github.com/CorsiQa/zotero-better-tabs",
       "logo": "content/icons/family/tabs.svg",
       "tagline": {
         "en": "Tab groups, pinned tabs, previews and a searchable tab overview for Zotero.",

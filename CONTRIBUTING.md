@@ -109,7 +109,7 @@ The project follows [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PAT
 
 1. Raise `version` in `manifest.json` and in `CITATION.cff` (also `date-released`), and run `npm version <version> --no-git-tag-version` for `package.json` and `package-lock.json` (the tests check that the versions match). In `CHANGELOG.md`, rename “Unreleased” to `## <version> – <date>` and start a new empty “Unreleased” section above it.
 2. Check `strict_min_version` and `strict_max_version` in `manifest.json`: list only Zotero versions you have tested.
-3. Merge into `main`. The workflow **Publish release** (until the first release only by hand: Actions → Publish release → Run workflow) notices the new version, checks the translations and the shared parts, builds the plugin and publishes the release `v<version>` with the changelog section as description. It attaches the `.xpi` file and `updates.json`. Zotero then offers the update to all users. If the changelog has no section for the version, the workflow stops without a release.
+3. Merge into `main`. The workflow **Publish release** notices the new version, checks the translations and the shared parts, builds the plugin and publishes the release `v<version>` with the changelog section as description. It attaches the `.xpi` file and `updates.json`. Zotero then offers the update to all users. If the changelog has no section for the version, the workflow stops without a release.
 
 A release is not marked as a pre-release, also for a beta: Zotero finds updates through the latest release, which skips pre-releases.
 
