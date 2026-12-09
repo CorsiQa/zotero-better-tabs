@@ -354,7 +354,7 @@ Better Tabs belongs to a family of plugins that look alike and are set up the sa
 
 | | Plugin | What it's for | Code |
 |:-:|---|---|---|
-| <img src="https://raw.githubusercontent.com/CorsiQa/zotero-better-tabs/main/content/icons/family/annotations.svg" width="32" height="32" alt=""> | **Better Annotations** | Name and extend annotation colors, switch color profiles and export annotations | [GitHub](https://github.com/CorsiQa/zotero-better-annotations) |
+| <img src="https://raw.githubusercontent.com/CorsiQa/zotero-better-tabs/main/content/icons/family/annotations.svg" width="32" height="32" alt=""> | **Better Annotations** | Give every annotation color a meaning: name and extend colors, build a code system, switch profiles and export annotations | [GitHub](https://github.com/CorsiQa/zotero-better-annotations) |
 | <img src="https://raw.githubusercontent.com/CorsiQa/zotero-better-tabs/main/content/icons/family/tabs.svg" width="32" height="32" alt=""> | **Better Tabs** | **Tab groups, pinned tabs, previews and a searchable tab overview · you are here** | [GitHub](https://github.com/CorsiQa/zotero-better-tabs) |
 | <img src="https://raw.githubusercontent.com/CorsiQa/zotero-better-tabs/main/content/icons/family/reader.svg" width="32" height="32" alt=""> | **Better Reader** | Fine zoom steps for the mouse wheel and the thumb wheel in Zotero's PDF reader | Coming soon |
 
