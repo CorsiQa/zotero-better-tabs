@@ -8,6 +8,8 @@ The project uses [Semantic Versioning](https://semver.org/).
 Changes for the next release are collected here. The section is renamed to the version number when the release is published.
 
 ### Changed
+- README after design system 1.23: core functions as cards one below the other, in a new order (groups, labels, tab overview, tooltips and previews, pinned tabs, collections, windows); “At a glance” in the order of the cards, with the point on customization and the line on Zotero versions and languages; new paragraph on grouping all tabs at once from the tab overview; drafts of all pictures in the look of Zotero on Windows 11
+- Documentation (English and German): names of the action menu and of the reset button of a page as the plugin shows them
 - Card “More plugins”: new short description of Better Annotations (family data of better-for-zotero 695418b; only `design/family.json` taken over, the family kit stays at 1.6.0 until its own update)
 
 ## 1.0.0-beta.1 – 2026-12-07

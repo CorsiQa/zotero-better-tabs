@@ -130,7 +130,7 @@ Treffer in der Beschriftung sind hervorgehoben; Tabs, deren Treffer nur in ihren
 
 **Lesezeit und Rankings** (erweitert, **Einblendungen → Tab-Übersicht**). Mit [Ethereal Style](https://github.com/MuiseDestiny/zotero-style) lassen sich Tabs nach Lesezeit sortieren und filtern, mit Publication Rankings nach den Rankings seiner Spalte (zum Beispiel SJR-Quartile, VHB oder FT50).
 
-**Aktionsmenü** (Klick auf den Stapel): alle Gruppen ein- oder ausklappen, Tabs nach Sammlung, Untersammlung, häufigstem gemeinsamen Tag oder Eintragsart gruppieren, alle Gruppen auflösen, sortieren, inaktive Tabs entladen, alle Dokumentfenster ins Hauptfenster holen, alle Tabs schließen (außer angepinnten; Rückgängig öffnet sie mit ihren Gruppen wieder), **Zuletzt geschlossen ▸**, **Gespeicherte Gruppe öffnen ▸**, **Arbeitsbereich öffnen ▸**, **Arbeitsbereich speichern …** und **Einstellungen…**.
+**Aktionsmenü** (Klick auf den Stapel): alle Gruppen ein- oder ausklappen, **Tabs gruppieren nach ▸** Sammlung, Untersammlung, **Häufigstem gemeinsamen Tag** oder Eintragsart (nur Tabs, die weder gruppiert noch angepinnt sind; eine gleichnamige Gruppe nimmt sie auf), alle Gruppen auflösen, sortieren, inaktive Tabs entladen, alle Dokumentfenster ins Hauptfenster holen, alle Tabs schließen (außer angepinnten; Rückgängig öffnet sie mit ihren Gruppen wieder), **Zuletzt geschlossen ▸**, **Gespeicherte Gruppe öffnen ▸**, **Arbeitsbereich öffnen ▸**, **Arbeitsbereich speichern …** und **Einstellungen…**.
 
 **Arbeitsbereiche** speichern alle offenen Tabs mit Gruppen, Reihenfolge und angepinnten Tabs unter einem Namen. Ein geöffneter Arbeitsbereich ergänzt die offenen Tabs; gleichnamige Gruppen werden zusammengeführt. Arbeitsbereiche stehen in der Liste unter den offenen Tabs; ihr Kontextmenü öffnet, aktualisiert, benennt um oder löscht sie.
 
@@ -184,7 +184,7 @@ Belegt Zotero einen Standard schon (wie Cmd+Alt+Pfeile für seine Tabs unter mac
 - **Kopf:** Version, **Nach Updates suchen**, die Sprache von Better Tabs und der Schalter **Erweiterte Einstellungen**. Solange der Schalter aus ist, sind Feinwerte und seltene Varianten verborgen; ein verborgener Wert, der vom Standard abweicht, wirkt weiter, und ein Punkt am Schalter und an der Karte zeigt es.
 - **Reiter:** Tabs, Gruppen, Einblendungen, Allgemein und Über. Jede Karte ist eine Funktion; der Schalter in ihrem Kopf schaltet sie ein und aus und behält ihre Werte.
 - **Vorschau der Tableiste:** oben auf den Reitern Tabs, Gruppen, Einblendungen und Allgemein. Sie zeigt jede Änderung sofort und bewegt sich wie die Tableiste: Gruppen-Tabs klappen ein, angepinnte Elemente klappen auf. Zeige auf ein Element, um zu sehen, welche Karten es ändern; ein Klick führt zur ersten. In Auswahllisten erscheint der Eintrag unter dem Mauszeiger in der Vorschau.
-- **Zurücksetzen:** ↺ im Kopf einer Karte setzt ihre Werte auf den Standard zurück; **Seite zurücksetzen…** am Ende eines Reiters und **Alle Einstellungen zurücksetzen…** unter Allgemein setzen mehr zurück.
+- **Zurücksetzen:** ↺ im Kopf einer Karte setzt ihre Werte auf den Standard zurück; **Diesen Reiter auf Standard zurücksetzen…** am Ende eines Reiters und **Alle Einstellungen zurücksetzen…** unter Allgemein setzen mehr zurück.
 
 ## Einstellungen: Tabs
 

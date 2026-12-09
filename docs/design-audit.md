@@ -143,3 +143,17 @@ Prüfung aller Karten nach der Tabelle „Which control for which setting“: Ve
 | Screenshots aus Zotero, gerahmt, mit Bildunterschrift, Quelle der Beispieldokumente | Bilder aus dem Workflow „Visual“ (Satz „readme“, Linux, Zotero auf Englisch), sechs Artikel unter CC BY 4.0, Quelle am Ende der README | umgesetzt |
 | Familientabelle | Mit dem Skript der Familie; Better Annotations verlinkt, Better Reader „Coming soon“ | umgesetzt |
 | Regel „Credits“: Zeile unter „Über“ ohne Autor | „Developed by CorsiQa.“ stand zusätzlich in der Zeile von Version, Kompatibilität und Lizenz; entfernt, der Entwickler steht in „Danksagung“ | behoben |
+
+## 10. Prüfung gegen Designsystem 1.20–1.23 (09.12.2026, „Public material“)
+
+| Regel | Better Tabs | Stand |
+|---|---|---|
+| Kernfunktionen als Karten untereinander, ohne Trennlinie (1.21–1.23) | Sieben Karten aus je einer Tabellenzelle: Bild zentriert mit 80 %, ohne Bildunterschrift; H3 mit Emoji; ein Satz als normaler Absatz; drei bis fünf Absätze mit fettem Stichwort. Neue Reihenfolge: Gruppen, Beschriftungen, Tab-Übersicht, Tooltips und Vorschau, Angepinnte Tabs, Sammlungen, Fenster (Entscheidung 09.12.2026) | umgesetzt |
+| „At a glance“ in der Reihenfolge der Kernfunktionen, Punkt 🎛️, letzte Zeile 🧩 (1.20) | Fünf Punkte in der Reihenfolge der Karten; 🎛️ mit `titleFormat`, `headStyle`/`memberStyle` und `hoverDelay`; „🆓 Free and open source“ ersetzt durch „🧩 Runs in Zotero 10 and 11, in 11 languages“ | umgesetzt |
+| Keine Zahl ohne Aussage | „eight colors“ in der Karte der Gruppen gestrichen | umgesetzt |
+| Breiten der Bilder (1.20) | Alle Kartenbilder sind mindestens 600 px breit (in echter Größe, Rahmen eingeschlossen) und stehen daher mit 80 %; Übersichtsbild 100 % mit Bildunterschrift | umgesetzt |
+| Ausschnitt mit Umgebung (1.21) | Tableiste mit Titelzeile darüber und dem Anfang von Reader oder Bibliothek darunter; Popups mit den Tabs, an denen sie hängen | umgesetzt |
+| Entwürfe wie echte Screenshots von Zotero 7 unter Windows 11 (1.23) | Gezeichnet als HTML, gerendert mit Chrome bei 2×, Markierung „Draft“ unten rechts, gerahmt mit `visuals/frame.py tabs`. Werte und Symbole aus zotero/zotero (scss, chrome/skin), zotero/reader (res/icons) und dem CSS von Better Tabs. Schrift Selawik (metrisch passender Ersatz für Segoe UI). Die Seiten im Reader und das Bild der Vorschau stammen aus den echten Bildern des Workflows „Visual“ (Artikel unter CC BY 4.0). Zotero 7 und 10 sehen gleich aus; die Fenster-Karte zeigt ein Dokumentfenster von Zotero 10, weil Better Tabs erst ab Zotero 10 läuft | umgesetzt |
+| Echte Screenshots ersetzen Entwürfe | Die bisherigen echten Bilder (Workflow „Visual“, Linux) sind durch die Entwürfe ersetzt, weil sie nicht unter Windows aufgenommen waren und nicht mehr genau die Texte zeigten (Anweisung vom 09.12.2026). Aufnahmeliste für eigene Screenshots in den Projektdateien (`claude/screenshots/better-tabs-aufnahmen.md`) | offen, bis echte Bilder vorliegen |
+| Gemeinsame Texte des Kits (Zurücksetzen einer Seite) | Gefunden beim Abgleich der Dokumentation: Der Button am Ende eines Reiters zeigt den eigenen Text „Reset This Tab to Defaults…“ (`btnResetTab`, prefs-ui.js `pageResetRow`) statt des Kit-Texts „Reset Page…“ (`btnResetPage`). Die Dokumentation nennt jetzt den Text, den das Plugin zeigt | offen (Code, eigener PR) |
+
