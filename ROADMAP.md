@@ -1,6 +1,6 @@
 # Roadmap Better Tabs
 
-Verbindliche Funktionsliste mit Status, Kategorie (Ort in den Einstellungen) und Standardwert nach der Installation. Sie wird bei jeder Änderung aktualisiert. Stand: 07.12.2026 (Release-Vorbereitung 1.0.0-beta.1: README, Dokumentation, CHANGELOG, Release-Mechanik).
+Verbindliche Funktionsliste mit Status, Kategorie (Ort in den Einstellungen) und Standardwert nach der Installation. Sie wird bei jeder Änderung aktualisiert. Stand: 09.12.2026 (README nach Designsystem 1.23).
 
 ## Rahmen
 
@@ -90,6 +90,8 @@ Die Vorschau (WYSIWYG) zeigt alle visuellen Einstellungen sofort und bewegt sich
 Änderung vom 07.12.2026 (Release 1.0.0-beta.1, auf Anweisung): Repo öffentlich, Regeln für `main` und die Release-Tags, `url` von Better Tabs in family.json, Push-Trigger von „Publish release“ an.
 
 Änderung vom 07.12.2026 (Release-Vorbereitung, abgestimmt): README nach „Public material“ (Designsystem 1.10) mit sieben Kernblöcken, Dokumentation auf Englisch und Deutsch (docs/README.md, docs/README.de.md), Banner „Open everything, lose nothing“ mit dem Motiv „group“, neues Social Preview. Kurzbeschreibung des Plugins in manifest.json wie in der Familie. Die Zeile unter „Über“ nennt keinen Autor mehr (Regel „Credits“). CHANGELOG mit knappem Abschnitt 1.0.0-beta.1. Workflow „Visual“ mit dem Satz „readme“ (sechs Artikel unter CC BY 4.0).
+
+Änderung vom 09.12.2026 (README nach Designsystem 1.23, auf Anweisung): Kernfunktionen als Karten in neuer Reihenfolge (Gruppen, Beschriftungen, Tab-Übersicht, Tooltips und Vorschau, Angepinnte Tabs, Sammlungen, Fenster), „At a glance“ mit 🎛️ und 🧩, Entwürfe aller Bilder im Aussehen von Zotero unter Windows 11. Keine Änderung am Code.
 
 ## Optionen: Standardwert und Ebene
 

@@ -130,7 +130,7 @@ Hits in the label are highlighted; tabs whose hit lies only in their fields are 
 
 **Reading time and rankings** (advanced, **Pop-ups → Tab Overview**). With [Ethereal Style](https://github.com/MuiseDestiny/zotero-style), tabs can be sorted and filtered by reading time; with Publication Rankings, by the rankings of its column (for example SJR quartiles, VHB or FT50).
 
-**Action menu** (click on the stack): collapse or expand all groups, group tabs by collection, subcollection, the most common tag or item type, ungroup all, sort, unload inactive tabs, move all document windows to the main window, close all tabs (except pinned ones; undo reopens them with their groups), **Recently Closed ▸**, **Open Saved Group ▸**, **Open Workspace ▸**, **Save Workspace…** and **Settings…**.
+**Action menu** (click on the stack): collapse or expand all groups, **Group Tabs By ▸** collection, subcollection, the tag most open tabs share (**Most Shared Tag**) or item type (only tabs that are neither grouped nor pinned; a group of the same name takes them in), dissolve all groups, sort, unload inactive tabs, move all document windows to the main window, close all tabs (except pinned ones; undo reopens them with their groups), **Recently Closed ▸**, **Open Saved Group ▸**, **Open Workspace ▸**, **Save Workspace…** and **Settings…**.
 
 **Workspaces** keep all open tabs with their groups, order and pins under a name. Opening a workspace adds its tabs to the open ones; groups of the same name are merged. Workspaces appear in the list below the open tabs; their context menu opens, updates, renames or deletes them.
 
@@ -184,7 +184,7 @@ Open **Edit → Settings** (macOS: **Zotero → Settings**) and choose **Better 
 - **Header:** version, **Check for Updates**, the language of Better Tabs and the switch **Advanced settings**. While the switch is off, fine values and rare variants are hidden; a hidden value that differs from its default keeps working, and a dot on the switch and on the card shows it.
 - **Pages:** Tabs, Groups, Pop-ups, General and About. Each card is one function; the switch in its head turns it on and off and keeps its values.
 - **Preview of the tab bar:** at the top of the pages Tabs, Groups, Pop-ups and General. It shows every change at once and moves like the tab bar: group tabs collapse, pinned elements unfold. Point at an element to see which cards change it; a click leads to the first one. In lists of choices, the entry under the pointer appears in the preview.
-- **Reset:** ↺ in the head of a card returns its values to their defaults; **Reset Page…** at the end of a page and **Reset All Settings…** under General reset more.
+- **Reset:** ↺ in the head of a card returns its values to their defaults; **Reset This Tab to Defaults…** at the end of a page and **Reset All Settings…** under General reset more.
 
 ## Settings: Tabs
 
