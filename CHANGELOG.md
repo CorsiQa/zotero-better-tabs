@@ -7,6 +7,9 @@ The project uses [Semantic Versioning](https://semver.org/).
 
 Changes for the next release are collected here. The section is renamed to the version number when the release is published.
 
+### Changed
+- Card “More plugins”: new short description of Better Annotations (family data of better-for-zotero 695418b; only `design/family.json` taken over, the family kit stays at 1.6.0 until its own update)
+
 ## 1.0.0-beta.1 – 2026-12-07
 
 First public release (beta). Better Tabs replaces Zotero's tab bar with one of its own in Zotero's look: tabs labeled with authors and year, tab groups, pinned tabs and groups, tooltips with a preview of the paper and a tab overview with search, sorting and filters. Please report problems in the [issue tracker](https://github.com/CorsiQa/zotero-better-tabs/issues).

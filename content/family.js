@@ -18,8 +18,8 @@ BetterTabs.FAMILY = Object.freeze({
       "url": "https://github.com/CorsiQa/zotero-better-annotations",
       "logo": "content/icons/family/annotations.svg",
       "tagline": {
-        "en": "Name and extend annotation colors, switch color profiles and export annotations.",
-        "de": "Annotationsfarben benennen und erweitern, Farbprofile wechseln und Annotationen exportieren."
+        "en": "Give every annotation color a meaning: name and extend colors, build a code system, switch profiles and export annotations.",
+        "de": "Gib jeder Annotationsfarbe eine Bedeutung: Farben benennen und erweitern, ein Codesystem aufbauen, Profile wechseln und Annotationen exportieren."
       },
       "features": {
         "en": [

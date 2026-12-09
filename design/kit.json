@@ -6,7 +6,7 @@
     "content/family-strings.js": "1b720be40880977b94ac928138e7a7b21e2d0722f4d62b9b80737277c715d9d0",
     "design/family-strings.json": "3f64b3e03c6a5a76aaa2f0fd2a977d67331e15fdb6cb882932e6f467cc6d0424",
     "design/tokens.json": "9b28ed3c6119a753f5fc27535837ab3cbd70ed72a72a69387e5b29a7bf17b192",
-    "design/family.json": "e713ac3a0bf460ec92f3deb3c033e040e4f44d2ac9ddb2f8251c7d4edcab5ee0",
+    "design/family.json": "32fc6ca9e4defd8ffc8c86a552cdce056ab526fe54e551ec5ba9943489a5250f",
     "scripts/sync-family-kit.mjs": "f9006a2d4a9d279ae4a877a481f1f71e0ffe59dfe4afb0042c7b9698c8bed9b0",
     "scripts/check-family-kit.mjs": "b3c3cda96dbd2a507306147130d5d3e477b853af5a75a5dd8ad8699347e659f9"
   }
