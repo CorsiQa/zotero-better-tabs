@@ -48,11 +48,11 @@ With ten papers open, Zotero's tabs shrink until their titles are cut off, and f
 
 <table><tr><td>
 
-<p align="center"><img src="docs/images/feature-groups.png" width="80%" alt="Draft picture of the tab bar: the blue group Crowdfunding is collapsed to its group tab, and its open tab Butticè and Vismara (2022) stands beside it on a blue line; the green group Venture capital follows. Below the group tab Crowdfunding, a list headed Crowdfunding shows its three tabs Block et al. (2021), Butticè and Vismara (2022) and Hornuf et al. (2018), each with a blue bar; Butticè and Vismara (2022) is the open one. Below the tab bar, the toolbar of the reader and the top of a page."></p>
-
 ## 🗂️ Tab groups
 
-<img src="docs/images/mark.svg" width="4" height="21" align="top" alt="">&nbsp;*Gather the tabs of one topic under a name and a color, and fold them away while you work on something else.*
+<p align="center"><img src="docs/images/feature-groups.png" width="80%" alt="Draft picture of the tab bar: the blue group Crowdfunding is collapsed to its group tab, and its open tab Butticè and Vismara (2022) stands beside it on a blue line; the green group Venture capital follows. Below the group tab Crowdfunding, a list headed Crowdfunding shows its three tabs Block et al. (2021), Butticè and Vismara (2022) and Hornuf et al. (2018), each with a blue bar; Butticè and Vismara (2022) is the open one. Below the tab bar, the toolbar of the reader and the top of a page."></p>
+
+<img src="docs/images/mark.svg" width="4" height="21" align="top" alt="">&nbsp;&nbsp;*Gather the tabs of one topic under a name and a color, and fold them away while you work on something else.*
 
 **Group by dragging.** Drop a tab onto another one, and both form a group. The context menu of a tab and the tab overview do the same.<br>
 **Collapse with a click.** A collapsed group takes the room of one tab. Point at it to see its tabs in a list, and open one of them: it appears beside the group, which stays collapsed.<br>
@@ -64,11 +64,11 @@ With ten papers open, Zotero's tabs shrink until their titles are cut off, and f
 
 <table><tr><td>
 
+## 🏷️ Labels and a tab bar that fits
+
 <p align="center"><img src="docs/images/feature-labels.png" width="80%" alt="Draft picture of Zotero's library with the collection Crowdfunding selected and its four articles in the list. Above, the library tab shows the path My Library › Crowdfunding. The pinned paper follows as a small square, then the blue group Crowdfunding with the tabs Block et al. (2021) and Butticè and Vismara (2022). A thin blue line at the top of each tab shows how far the paper has been read."></p>
 
-### 🏷️ Labels and a tab bar that fits
-
-<img src="docs/images/mark.svg" width="4" height="21" align="top" alt="">&nbsp;*Tabs that say which paper they hold, and a tab bar that makes room for all of them.*
+<img src="docs/images/mark.svg" width="4" height="21" align="top" alt="">&nbsp;&nbsp;*Tabs that say which paper they hold, and a tab bar that makes room for all of them.*
 
 **Authors and year.** Tabs show a short citation such as Block et al. (2021), parts of your choice such as year and title, or the label of Zotero. An icon shows the item type or the kind of document.<br>
 **Tabs share the room.** Tabs grow and shrink with the room in the window. When there are too many, the tab bar scrolls instead of cutting every label short.<br>
@@ -80,11 +80,11 @@ With ten papers open, Zotero's tabs shrink until their titles are cut off, and f
 
 <table><tr><td>
 
+## 🧭 Tab overview
+
 <p align="center"><img src="docs/images/feature-overview.png" width="80%" alt="Draft picture of the right end of the tab bar with the green group Venture capital and its tabs Capizzi et al. (2022) and Moritz et al. (2022), and the button of the tab overview with the number 6, which is pressed. Below it, the tab overview is open. Its search field holds the word finance and counts 3 of 6. Below the library path My Library › Crowdfunding, the list shows the pinned paper New players in entrepreneurial finance and why they are there, then the group Crowdfunding with The entrepreneurial finance markets of the future and Inclusive digital finance: the industry of equity crowdfunding, the open tab, in bold; the word finance is highlighted in each title. Beside the search field are the buttons for sorting and filtering."></p>
 
-### 🧭 Tab overview
-
-<img src="docs/images/mark.svg" width="4" height="21" align="top" alt="">&nbsp;*A button at the end of the tab bar shows how many tabs are open and finds any of them.*
+<img src="docs/images/mark.svg" width="4" height="21" align="top" alt="">&nbsp;&nbsp;*A button at the end of the tab bar shows how many tabs are open and finds any of them.*
 
 **Search.** Find a tab by its label, by title, author and year, by any field and tag, by its annotations and notes or by the text that Zotero has indexed. If you like, the search field stays in the tab bar.<br>
 **Sort and filter.** Order the tabs by title, author, year, annotations or when you last used them. Hide tabs by group, collection, tag, item type or number of annotations.<br>
@@ -96,11 +96,11 @@ With ten papers open, Zotero's tabs shrink until their titles are cut off, and f
 
 <table><tr><td>
 
+## 🔍 Tooltips and previews
+
 <p align="center"><img src="docs/images/feature-preview.png" width="80%" alt="Draft picture of the blue group Crowdfunding in the tab bar. The pointer rests on the tab Block et al. (2021), and a tooltip below it shows the title The entrepreneurial finance markets of the future: a comparison of crowdfunding and initial coin offerings in bold, then Block, Groh, Hornuf, Vanacker, and Vismara, 2021 and Small Business Economics, and a preview of the first page of the article from its title on, with the authors and the beginning of the abstract. The page number 1 stands in the corner of the preview."></p>
 
-### 🔍 Tooltips and previews
-
-<img src="docs/images/mark.svg" width="4" height="21" align="top" alt="">&nbsp;*See which paper a tab holds before you switch to it.*
+<img src="docs/images/mark.svg" width="4" height="21" align="top" alt="">&nbsp;&nbsp;*See which paper a tab holds before you switch to it.*
 
 **Details at a glance.** The tooltip shows the title, the authors, the year and the journal, in the order you choose.<br>
 **Preview of the paper.** Below the details, a preview shows the beginning of the paper, from its title on. Cover pages of publishers are skipped.<br>
@@ -111,11 +111,11 @@ With ten papers open, Zotero's tabs shrink until their titles are cut off, and f
 
 <table><tr><td>
 
+## 📌 Pinned tabs and groups
+
 <p align="center"><img src="docs/images/feature-pinned.png" width="80%" alt="Draft picture of the left end of the tab bar: the library tab with the path My Library › Crowdfunding, a pinned paper as a small square, then three pinned groups. The green group Venture capital and the orange group Reading list are closed and show only their group icon in a square of their color. The blue group Crowdfunding has unfolded from its square to its name while the pointer rests on it; a blue ring marks it because one of its tabs is open: Butticè and Vismara (2022) stands beside it with a blue bar below. Under the group, a list shows its tabs Block et al. (2021), Butticè and Vismara (2022) and Hornuf et al. (2018)."></p>
 
-### 📌 Pinned tabs and groups
-
-<img src="docs/images/mark.svg" width="4" height="21" align="top" alt="">&nbsp;*Keep the papers you return to all the time at the edge of the tab bar, small and always in the same place.*
+<img src="docs/images/mark.svg" width="4" height="21" align="top" alt="">&nbsp;&nbsp;*Keep the papers you return to all the time at the edge of the tab bar, small and always in the same place.*
 
 **Pinned tabs.** A pinned tab shrinks to a square with its icon. Drag a tab into the pinned area, or use its context menu.<br>
 **Pinned groups.** A whole group fits into one square in its color, with its icon, its first letter or the number of its tabs.<br>
@@ -126,11 +126,11 @@ With ten papers open, Zotero's tabs shrink until their titles are cut off, and f
 
 <table><tr><td>
 
+## 📚 From collections to groups
+
 <p align="center"><img src="docs/images/feature-collections.png" width="80%" alt="Draft picture of Zotero's library. The collection Venture capital is selected in the collection tree, and its context menu is open: below Zotero's own entries such as New Subcollection, Rename Collection and Export Collection, the entries Open All and Open as Group of Better Tabs follow; the pointer rests on Open as Group. Above, the library tab shows the path My Library › Venture capital, followed by the blue group Crowdfunding."></p>
 
-### 📚 From collections to groups
-
-<img src="docs/images/mark.svg" width="4" height="21" align="top" alt="">&nbsp;*Turn the order of your library into groups of tabs.*
+<img src="docs/images/mark.svg" width="4" height="21" align="top" alt="">&nbsp;&nbsp;*Turn the order of your library into groups of tabs.*
 
 **Open a collection.** Open all papers of a collection at once, or as a group named after the collection, from its context menu.<br>
 **Group all tabs at once.** One command in the tab overview puts the tabs that are neither grouped nor pinned into groups, by collection, subcollection, the tag they share most or item type.<br>
@@ -142,11 +142,11 @@ With ten papers open, Zotero's tabs shrink until their titles are cut off, and f
 
 <table><tr><td>
 
+## 🪟 Documents in windows
+
 <p align="center"><img src="docs/images/feature-windows.png" width="80%" alt="Draft picture of two windows of Zotero 10 on the desktop. Behind, the main window with the library and the collapsed group Venture capital in its tab bar. In front, a document window with its own tab bar of Better Tabs, which holds the tabs Butticè and Vismara (2022) and Hornuf et al. (2018); the reader shows the first page of Inclusive digital finance: the industry of equity crowdfunding."></p>
 
-### 🪟 Documents in windows
-
-<img src="docs/images/mark.svg" width="4" height="21" align="top" alt="">&nbsp;*Read two papers side by side, on one screen or two, if you turn this on.*
+<img src="docs/images/mark.svg" width="4" height="21" align="top" alt="">&nbsp;&nbsp;*Read two papers side by side, on one screen or two, if you turn this on.*
 
 **Drag a tab out.** Drop a tab outside the window, and its paper opens in a window of its own, at the same page.<br>
 **Tab bar in document windows.** In Zotero 10, document windows get the tab bar of Better Tabs. Drag a tab onto it, and both papers share one window, as tabs.<br>
