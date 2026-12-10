@@ -50,7 +50,7 @@ With ten papers open, Zotero's tabs shrink until their titles are cut off, and f
 
 <p align="center"><img src="docs/images/feature-groups.png" width="80%" alt="Draft picture of the tab bar: the blue group Crowdfunding is collapsed to its group tab, and its open tab Butticè and Vismara (2022) stands beside it on a blue line; the green group Venture capital follows. Below the group tab Crowdfunding, a list headed Crowdfunding shows its three tabs Block et al. (2021), Butticè and Vismara (2022) and Hornuf et al. (2018), each with a blue bar; Butticè and Vismara (2022) is the open one. Below the tab bar, the toolbar of the reader and the top of a page."></p>
 
-### 🗂️ Tab groups
+## 🗂️ Tab groups
 
 <img src="docs/images/mark.svg" width="4" height="21" align="top" alt="">&nbsp;*Gather the tabs of one topic under a name and a color, and fold them away while you work on something else.*
 
