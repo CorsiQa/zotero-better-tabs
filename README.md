@@ -54,11 +54,11 @@ With ten papers open, Zotero's tabs shrink until their titles are cut off, and f
 
 ▍&nbsp;*Gather the tabs of one topic under a name and a color, and fold them away while you work on something else.*
 
-<small>**Group by dragging.** Drop a tab onto another one, and both form a group. The context menu of a tab and the tab overview do the same.<br>
+**Group by dragging.** Drop a tab onto another one, and both form a group. The context menu of a tab and the tab overview do the same.<br>
 **Collapse with a click.** A collapsed group takes the room of one tab. Point at it to see its tabs in a list, and open one of them: it appears beside the group, which stays collapsed.<br>
 **Name and color.** A right-click on the group tab lets you rename the group, choose its color and collapse, pin, ungroup or close it.<br>
 **Kept after a restart.** Groups belong to the papers, not to the tabs, so they are the same after Zotero starts again.<br>
-**Saved groups.** If you turn them on, close a group and open it again later, with all its papers.</small>
+**Saved groups.** If you turn them on, close a group and open it again later, with all its papers.
 
 </td></tr></table>
 
@@ -70,11 +70,11 @@ With ten papers open, Zotero's tabs shrink until their titles are cut off, and f
 
 ▍&nbsp;*Tabs that say which paper they hold, and a tab bar that makes room for all of them.*
 
-<small>**Authors and year.** Tabs show a short citation such as Block et al. (2021), parts of your choice such as year and title, or the label of Zotero. An icon shows the item type or the kind of document.<br>
+**Authors and year.** Tabs show a short citation such as Block et al. (2021), parts of your choice such as year and title, or the label of Zotero. An icon shows the item type or the kind of document.<br>
 **Tabs share the room.** Tabs grow and shrink with the room in the window. When there are too many, the tab bar scrolls instead of cutting every label short.<br>
 **Library tab with its path.** The first tab shows where you are in your library, for example My Library › Crowdfunding.<br>
 **Reading progress.** If you turn it on, a thin line in each tab shows how far you have read.<br>
-**Your look.** Choose the size of the tab bar, two lines of text and an outline around the tabs, and align the tabs left or right.</small>
+**Your look.** Choose the size of the tab bar, two lines of text and an outline around the tabs, and align the tabs left or right.
 
 </td></tr></table>
 
@@ -86,11 +86,11 @@ With ten papers open, Zotero's tabs shrink until their titles are cut off, and f
 
 ▍&nbsp;*A button at the end of the tab bar shows how many tabs are open and finds any of them.*
 
-<small>**Search.** Find a tab by its label, by title, author and year, by any field and tag, by its annotations and notes or by the text that Zotero has indexed. If you like, the search field stays in the tab bar.<br>
+**Search.** Find a tab by its label, by title, author and year, by any field and tag, by its annotations and notes or by the text that Zotero has indexed. If you like, the search field stays in the tab bar.<br>
 **Sort and filter.** Order the tabs by title, author, year, annotations or when you last used them. Hide tabs by group, collection, tag, item type or number of annotations.<br>
 **Act on many tabs.** Mark several tabs to group or close them together. One menu collapses or dissolves all groups, unloads the tabs you are not reading and closes all tabs except the pinned ones.<br>
 **Workspaces.** Save all open tabs with their groups under a name and open them again later.<br>
-**Recently closed.** Reopen a tab or a group you closed, at the page where you left it.</small>
+**Recently closed.** Reopen a tab or a group you closed, at the page where you left it.
 
 </td></tr></table>
 
@@ -102,10 +102,10 @@ With ten papers open, Zotero's tabs shrink until their titles are cut off, and f
 
 ▍&nbsp;*See which paper a tab holds before you switch to it.*
 
-<small>**Details at a glance.** The tooltip shows the title, the authors, the year and the journal, in the order you choose.<br>
+**Details at a glance.** The tooltip shows the title, the authors, the year and the journal, in the order you choose.<br>
 **Preview of the paper.** Below the details, a preview shows the beginning of the paper, from its title on. Cover pages of publishers are skipped.<br>
 **Scroll through the paper.** Move the pointer onto the preview and scroll through all its pages, without opening the tab.<br>
-**Your own preview.** Pick the part of a page that a tab should show, for example a figure.</small>
+**Your own preview.** Pick the part of a page that a tab should show, for example a figure.
 
 </td></tr></table>
 
@@ -117,10 +117,10 @@ With ten papers open, Zotero's tabs shrink until their titles are cut off, and f
 
 ▍&nbsp;*Keep the papers you return to all the time at the edge of the tab bar, small and always in the same place.*
 
-<small>**Pinned tabs.** A pinned tab shrinks to a square with its icon. Drag a tab into the pinned area, or use its context menu.<br>
+**Pinned tabs.** A pinned tab shrinks to a square with its icon. Drag a tab into the pinned area, or use its context menu.<br>
 **Pinned groups.** A whole group fits into one square in its color, with its icon, its first letter or the number of its tabs.<br>
 **Unfold on hover.** Point at a pinned tab or group to see its name, and the list of its tabs for a group.<br>
-**Closing with care.** The close button of a pinned tab or group appears only when the pointer rests on it, and Better Tabs asks before it closes.</small>
+**Closing with care.** The close button of a pinned tab or group appears only when the pointer rests on it, and Better Tabs asks before it closes.
 
 </td></tr></table>
 
@@ -132,11 +132,11 @@ With ten papers open, Zotero's tabs shrink until their titles are cut off, and f
 
 ▍&nbsp;*Turn the order of your library into groups of tabs.*
 
-<small>**Open a collection.** Open all papers of a collection at once, or as a group named after the collection, from its context menu.<br>
+**Open a collection.** Open all papers of a collection at once, or as a group named after the collection, from its context menu.<br>
 **Group all tabs at once.** One command in the tab overview puts the tabs that are neither grouped nor pinned into groups, by collection, subcollection, the tag they share most or item type.<br>
 **Group by itself.** Papers you open join a group of their collection or of one of your tags, if you turn this on.<br>
 **With Better Annotations.** If you use Better Annotations, papers can also be grouped by their color profile or by the label used most.<br>
-**Back into the library.** Save a group as a new collection with one click.</small>
+**Back into the library.** Save a group as a new collection with one click.
 
 </td></tr></table>
 
@@ -148,10 +148,10 @@ With ten papers open, Zotero's tabs shrink until their titles are cut off, and f
 
 ▍&nbsp;*Read two papers side by side, on one screen or two, if you turn this on.*
 
-<small>**Drag a tab out.** Drop a tab outside the window, and its paper opens in a window of its own, at the same page.<br>
+**Drag a tab out.** Drop a tab outside the window, and its paper opens in a window of its own, at the same page.<br>
 **Tab bar in document windows.** In Zotero 10, document windows get the tab bar of Better Tabs. Drag a tab onto it, and both papers share one window, as tabs.<br>
 **In Zotero 11.** A tab dragged out opens a new main window with the tab bar of Better Tabs, and tabs move between the windows by dragging.<br>
-**Back to the main window.** Drag a tab back onto the main tab bar, or bring all windows back with one command.</small>
+**Back to the main window.** Drag a tab back onto the main tab bar, or bring all windows back with one command.
 
 </td></tr></table>
 
