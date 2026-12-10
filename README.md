@@ -52,7 +52,7 @@ With ten papers open, Zotero's tabs shrink until their titles are cut off, and f
 
 ### 🗂️ Tab groups
 
-▍&nbsp;*Gather the tabs of one topic under a name and a color, and fold them away while you work on something else.*
+<img src="docs/images/mark.svg" width="4" height="21" align="top" alt="">&nbsp;*Gather the tabs of one topic under a name and a color, and fold them away while you work on something else.*
 
 **Group by dragging.** Drop a tab onto another one, and both form a group. The context menu of a tab and the tab overview do the same.<br>
 **Collapse with a click.** A collapsed group takes the room of one tab. Point at it to see its tabs in a list, and open one of them: it appears beside the group, which stays collapsed.<br>
@@ -68,7 +68,7 @@ With ten papers open, Zotero's tabs shrink until their titles are cut off, and f
 
 ### 🏷️ Labels and a tab bar that fits
 
-▍&nbsp;*Tabs that say which paper they hold, and a tab bar that makes room for all of them.*
+<img src="docs/images/mark.svg" width="4" height="21" align="top" alt="">&nbsp;*Tabs that say which paper they hold, and a tab bar that makes room for all of them.*
 
 **Authors and year.** Tabs show a short citation such as Block et al. (2021), parts of your choice such as year and title, or the label of Zotero. An icon shows the item type or the kind of document.<br>
 **Tabs share the room.** Tabs grow and shrink with the room in the window. When there are too many, the tab bar scrolls instead of cutting every label short.<br>
@@ -84,7 +84,7 @@ With ten papers open, Zotero's tabs shrink until their titles are cut off, and f
 
 ### 🧭 Tab overview
 
-▍&nbsp;*A button at the end of the tab bar shows how many tabs are open and finds any of them.*
+<img src="docs/images/mark.svg" width="4" height="21" align="top" alt="">&nbsp;*A button at the end of the tab bar shows how many tabs are open and finds any of them.*
 
 **Search.** Find a tab by its label, by title, author and year, by any field and tag, by its annotations and notes or by the text that Zotero has indexed. If you like, the search field stays in the tab bar.<br>
 **Sort and filter.** Order the tabs by title, author, year, annotations or when you last used them. Hide tabs by group, collection, tag, item type or number of annotations.<br>
@@ -100,7 +100,7 @@ With ten papers open, Zotero's tabs shrink until their titles are cut off, and f
 
 ### 🔍 Tooltips and previews
 
-▍&nbsp;*See which paper a tab holds before you switch to it.*
+<img src="docs/images/mark.svg" width="4" height="21" align="top" alt="">&nbsp;*See which paper a tab holds before you switch to it.*
 
 **Details at a glance.** The tooltip shows the title, the authors, the year and the journal, in the order you choose.<br>
 **Preview of the paper.** Below the details, a preview shows the beginning of the paper, from its title on. Cover pages of publishers are skipped.<br>
@@ -115,7 +115,7 @@ With ten papers open, Zotero's tabs shrink until their titles are cut off, and f
 
 ### 📌 Pinned tabs and groups
 
-▍&nbsp;*Keep the papers you return to all the time at the edge of the tab bar, small and always in the same place.*
+<img src="docs/images/mark.svg" width="4" height="21" align="top" alt="">&nbsp;*Keep the papers you return to all the time at the edge of the tab bar, small and always in the same place.*
 
 **Pinned tabs.** A pinned tab shrinks to a square with its icon. Drag a tab into the pinned area, or use its context menu.<br>
 **Pinned groups.** A whole group fits into one square in its color, with its icon, its first letter or the number of its tabs.<br>
@@ -130,7 +130,7 @@ With ten papers open, Zotero's tabs shrink until their titles are cut off, and f
 
 ### 📚 From collections to groups
 
-▍&nbsp;*Turn the order of your library into groups of tabs.*
+<img src="docs/images/mark.svg" width="4" height="21" align="top" alt="">&nbsp;*Turn the order of your library into groups of tabs.*
 
 **Open a collection.** Open all papers of a collection at once, or as a group named after the collection, from its context menu.<br>
 **Group all tabs at once.** One command in the tab overview puts the tabs that are neither grouped nor pinned into groups, by collection, subcollection, the tag they share most or item type.<br>
@@ -146,7 +146,7 @@ With ten papers open, Zotero's tabs shrink until their titles are cut off, and f
 
 ### 🪟 Documents in windows
 
-▍&nbsp;*Read two papers side by side, on one screen or two, if you turn this on.*
+<img src="docs/images/mark.svg" width="4" height="21" align="top" alt="">&nbsp;*Read two papers side by side, on one screen or two, if you turn this on.*
 
 **Drag a tab out.** Drop a tab outside the window, and its paper opens in a window of its own, at the same page.<br>
 **Tab bar in document windows.** In Zotero 10, document windows get the tab bar of Better Tabs. Drag a tab onto it, and both papers share one window, as tabs.<br>
